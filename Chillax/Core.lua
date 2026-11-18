@@ -391,6 +391,223 @@ function ns.ShowOnMap(place, title)
     return true
 end
 
+-- Sacs : ce que tes métiers mangent, ce qui part à la vente -----------------------------
+
+-- Le plan est écrit à la main (« Oeil de tigre », « Epée »), le jeu dit « Œil », « Épée ».
+-- On compare donc des noms sans accents, sans majuscules et avec l'apostrophe droite.
+local PLAIN = {
+    ["à"] = "a", ["â"] = "a", ["ä"] = "a", ["À"] = "a", ["Â"] = "a",
+    ["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e", ["É"] = "e", ["È"] = "e", ["Ê"] = "e",
+    ["î"] = "i", ["ï"] = "i", ["Î"] = "i", ["ô"] = "o", ["ö"] = "o", ["Ô"] = "o",
+    ["ù"] = "u", ["û"] = "u", ["ü"] = "u", ["ç"] = "c", ["Ç"] = "c",
+    ["œ"] = "oe", ["Œ"] = "oe", ["’"] = "'",
+}
+
+function ns.Normalize(name)
+    if type(name) ~= "string" then return "" end
+    local plain = name:gsub("[\192-\247][\128-\191]*", PLAIN)
+    return (plain:lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
+end
+
+-- Un minerai compte pour la barre qu'il donne : « minerai d'argent » → « barre d'argent ».
+local function barFor(key)
+    local metal = key:match("^minerai (d.*)$")
+    return metal and ("barre " .. metal) or nil
+end
+
+local function bagSlots(bag)
+    if C_Container and C_Container.GetContainerNumSlots then return C_Container.GetContainerNumSlots(bag) or 0 end
+    return GetContainerNumSlots and GetContainerNumSlots(bag) or 0
+end
+
+local function bagItem(bag, slot)
+    if C_Container and C_Container.GetContainerItemInfo then
+        local info = C_Container.GetContainerItemInfo(bag, slot)
+        return info and info.itemID and {
+            id = info.itemID, count = info.stackCount or 1, link = info.hyperlink, quality = info.quality, bound = info.isBound,
+        }
+    end
+    if not GetContainerItemInfo then return nil end
+    local _, count, _, quality, _, _, link, _, _, id = GetContainerItemInfo(bag, slot)
+    return id and { id = id, count = count or 1, link = link, quality = quality }
+end
+
+local function itemInfo(id)
+    local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    if not get then return nil end
+    local name, _, quality, _, _, _, _, _, _, texture, sellPrice, classID, subClassID, bindType = get(id)
+    return name, quality, texture, sellPrice, classID, subClassID, bindType
+end
+
+-- Contenu des sacs regroupé par objet. Mis en cache jusqu'au prochain BAG_UPDATE.
+local bagCache
+
+function ns.Bags()
+    if bagCache then return bagCache end
+    local byId, items, used, total, partial = {}, {}, 0, 0, false
+    for bag = 0, (NUM_BAG_SLOTS or 4) do
+        local slots = bagSlots(bag)
+        total = total + slots
+        for slot = 1, slots do
+            local item = bagItem(bag, slot)
+            if item then
+                used = used + 1
+                local entry = byId[item.id]
+                if not entry then
+                    local name, quality, texture, sellPrice, classID, subClassID, bindType = itemInfo(item.id)
+                    if not name then partial = true end
+                    entry = {
+                        id = item.id, count = 0, link = item.link, texture = texture,
+                        name = name or (item.link and item.link:match("%[(.-)%]")) or ("objet " .. item.id),
+                        quality = item.quality or quality, sellPrice = sellPrice or 0,
+                        classID = classID, subClassID = subClassID, bound = item.bound or bindType == 1,
+                    }
+                    entry.key = ns.Normalize(entry.name)
+                    byId[item.id] = entry
+                    table.insert(items, entry)
+                end
+                entry.count = entry.count + item.count
+            end
+        end
+    end
+    bagCache = { items = items, used = used, total = total, partial = partial }
+    return bagCache
+end
+
+-- Combien d'exemplaires d'un objet du plan dans tes sacs, plus les minerais qui en donneront.
+function ns.BagCount(name)
+    local key, have, ore = ns.Normalize(name), 0, 0
+    for _, entry in ipairs(ns.Bags().items) do
+        if entry.key == key then
+            have = have + entry.count
+        elseif barFor(entry.key) == key then
+            ore = ore + entry.count
+        end
+    end
+    return have, ore
+end
+
+-- Ce que tes métiers vont encore manger : compos des étapes restantes, métiers appris seulement
+-- (sans Secourisme, le tissu n'est réclamé par personne : il part à la vente).
+function ns.Needs()
+    local needs = {}
+    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+        if objectif.skill and ns.Skill(objectif.skill) then
+            for _, item in ipairs(ns.RouteState(objectif)) do
+                local recette = item.palier.recette
+                if recette and not item.status.done then
+                    for _, compo in ipairs(recette.compos or {}) do
+                        local key = ns.Normalize(compo.nom)
+                        needs[key] = (needs[key] or 0) + (compo.qte or 1) * (recette.fois or 1)
+                    end
+                end
+            end
+        end
+    end
+    return needs
+end
+
+local GEMS = { "malachite", "oeil de tigre", "agate", "gemme d'ombre", "jade", "citrine", "pierre de lune",
+    "aigue-marine", "rubis", "saphir", "diamant", "emeraude", "opale", "topaze", "perle" }
+local ALCHEMY_FISH = { "bouche-noire", "nagefeu" }
+
+local function hasAny(key, words)
+    for _, word in ipairs(words) do
+        if key:find(word, 1, true) then return true end
+    end
+    return false
+end
+
+-- Le destin d'un objet : "caisse", "garder" (tes métiers), "hv" (hôtel des ventes), "marchand", ou nil.
+-- `left` = besoin restant par nom, partagé entre barres et minerais : ce qui dépasse part à la vente.
+-- C'est ici que se règle la règle de la bourse : la forge mange ce que tu mines, le reste paie.
+function ns.ItemFate(entry, left)
+    local key = entry.key
+    if key:find("caisse", 1, true) then return "caisse" end
+    if entry.quality == 0 then return "marchand" end
+    local needKey = (left[key] and key) or (barFor(key) and left[barFor(key)] and barFor(key))
+    if needKey then
+        local keep = math.min(entry.count, left[needKey])
+        left[needKey] = left[needKey] - keep
+        return "garder", keep, needKey
+    end
+    local gem = (entry.classID == nil or entry.classID == 7 or entry.classID == 3) and hasAny(key, GEMS)
+    if gem then return "hv" end
+    if entry.classID == 7 and entry.subClassID == 7 then return "garder" end -- métal et pierre : la forge
+    if entry.classID == 7 and entry.subClassID == 5 then return "hv" end     -- tissu
+    if hasAny(key, ALCHEMY_FISH) then return "hv" end
+    if (entry.classID == 2 or entry.classID == 4) and (entry.quality or 0) >= 2 then
+        return entry.bound and "marchand" or "hv"
+    end
+    return nil
+end
+
+-- Prix unitaire en cuivre : Auctionator s'il a vu l'objet, sinon le prix du marchand.
+function ns.ItemPrice(entry, where)
+    if where == "hv" then
+        local api = _G.Auctionator and Auctionator.API and Auctionator.API.v1
+        if api and api.GetAuctionPriceByItemID then
+            local ok, price = pcall(api.GetAuctionPriceByItemID, "Chillax", entry.id)
+            if ok and type(price) == "number" and price > 0 then return price, true end
+        end
+    end
+    return entry.sellPrice or 0, false
+end
+
+-- Le sac trié : groupes de lignes { entry, count, unit, value, known, need }, valeurs totales.
+function ns.SortBags()
+    local bags = ns.Bags()
+    local needs = ns.Needs()
+    local left = {}
+    for key, quantity in pairs(needs) do left[key] = quantity end
+    -- Barres avant minerais : ce qui est déjà fondu se garde en premier, le minerai en trop se vend.
+    local ordered = {}
+    for _, entry in ipairs(bags.items) do table.insert(ordered, entry) end
+    table.sort(ordered, function(a, b)
+        local oreA, oreB = barFor(a.key) ~= nil, barFor(b.key) ~= nil
+        if oreA ~= oreB then return oreB end
+        return a.key < b.key
+    end)
+    local groups = { caisse = {}, garder = {}, hv = {}, marchand = {} }
+    local totals = { hv = 0, marchand = 0, unknown = 0 }
+    local function add(group, entry, count, need, surplus)
+        if count <= 0 then return end
+        local unit, known = ns.ItemPrice(entry, group)
+        local row = { entry = entry, count = count, unit = unit, value = unit * count, known = known, need = need, surplus = surplus }
+        table.insert(groups[group], row)
+        if totals[group] then totals[group] = totals[group] + row.value end
+        if group == "hv" and not known then totals.unknown = totals.unknown + 1 end
+    end
+    for _, entry in ipairs(ordered) do
+        local fate, keep, needKey = ns.ItemFate(entry, left)
+        if fate == "garder" and keep then
+            add("garder", entry, keep, needs[needKey])
+            add("hv", entry, entry.count - keep, needs[needKey], true)
+        elseif fate then
+            add(fate, entry, entry.count)
+        end
+    end
+    for _, list in pairs(groups) do
+        table.sort(list, function(a, b)
+            if a.value ~= b.value then return a.value > b.value end
+            return a.entry.key < b.entry.key
+        end)
+    end
+    return { groups = groups, totals = totals, used = bags.used, total = bags.total, partial = bags.partial }
+end
+
+ns.On("BAG_UPDATE", function()
+    bagCache = nil
+    ns.Fire("BAGS_CHANGED")
+end)
+-- Un nom d'objet pas encore en cache arrive plus tard : on relit les sacs à ce moment-là.
+ns.On("GET_ITEM_INFO_RECEIVED", function()
+    if bagCache and bagCache.partial then
+        bagCache = nil
+        ns.Fire("BAGS_CHANGED")
+    end
+end)
+
 -- Instantané ----------------------------------------------------------------------
 
 local pending = false

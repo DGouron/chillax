@@ -132,6 +132,43 @@ C_QuestLog = {
     GetLogIndexForQuestID = function(id) return (id == 1654 or id == 19) and 1 or nil end,
     GetAllCompletedQuestIDs = function() return { 65, 142 } end,
 }
+-- Sacs : un cas par règle de tri (barres avant minerais, « Œil » contre « Oeil », gris, caisse...).
+-- itemDB[id] = { nom, qualité, classID, subClassID, prix marchand, bindType }
+local itemDB = {
+    [2841] = { "Barre de bronze", 1, 7, 7, 50 },
+    [2842] = { "Barre d'argent", 1, 7, 7, 100 },
+    [2775] = { "Minerai d'argent", 1, 7, 7, 75 },
+    [818] = { "Œil de tigre", 2, 7, 7, 150 },
+    [2592] = { "Étoffe de laine", 1, 7, 5, 33 },
+    [2770] = { "Minerai de cuivre", 1, 7, 7, 5 },
+    [3300] = { "Dent cassée", 0, 15, 0, 4 },
+    [2850] = { "Épée courte en bronze", 2, 2, 7, 2000 },
+    [256001] = { "Caisse égarée", 1, 15, 0, 0 },
+    [4540] = { "Pain dur", 1, 0, 5, 1 },
+    [6358] = { "Bouche-noire huileux", 1, 7, 8, 4 },
+}
+local bagContents = {
+    [0] = { { 2841, 14 }, { 2842, 3 }, { 2775, 6 }, { 818, 10 }, { 2592, 12 }, { 2770, 20 }, { 3300, 3 }, { 2850, 1 }, { 256001, 1 }, { 4540, 5 }, { 6358, 4 } },
+}
+C_Container = {
+    GetContainerNumSlots = function(bag) return ({ [0] = 16, [1] = 10 })[bag] or 0 end,
+    GetContainerItemInfo = function(bag, slot)
+        local item = bagContents[bag] and bagContents[bag][slot]
+        if not item then return nil end
+        local info = itemDB[item[1]]
+        return { itemID = item[1], stackCount = item[2], quality = info[2], hyperlink = "|cffffffff|Hitem:" .. item[1] .. "|h[" .. info[1] .. "]|h|r" }
+    end,
+}
+function GetItemInfo(id)
+    local info = itemDB[id]
+    if not info then return nil end
+    return info[1], nil, info[2], 20, 1, "", "", 20, "", "Interface\\Icons\\INV_Misc_QuestionMark", info[5], info[3], info[4], info[6] or 0
+end
+Auctionator = { API = { v1 = { GetAuctionPriceByItemID = function(caller, id)
+    assert(caller == "Chillax", "Auctionator veut un identifiant d'appelant")
+    return ({ [2775] = 200, [818] = 900, [2592] = 120, [2850] = 5000 })[id]
+end } } }
+ITEM_QUALITY_COLORS = { [0] = { r = 0.6, g = 0.6, b = 0.6 }, [1] = { r = 1, g = 1, b = 1 }, [2] = { r = 0.12, g = 1, b = 0 } }
 function RequestTimePlayed() for _, f in ipairs(eventFrames.TIME_PLAYED_MSG or {}) do f.scripts.OnEvent(f, "TIME_PLAYED_MSG", 360000, 5400) end end
 function ChatFrame_DisplayTimePlayed() end
 local fakeDB = {
@@ -189,6 +226,9 @@ if MODE ~= "real" then
         { id = "forge", titre = "Forge 300", skill = "Forge", cible = 300, paliers = {
             { id = "forge-bronze", type = "artisanat", label = "Jambières en bronze", de = 105, a = 125,
                 recette = { nom = "Jambières en bronze grossières", fois = 20, compos = { { nom = "Barre de bronze", qte = 3 } } } },
+            { id = "forge-protecteur", type = "artisanat", label = "Cotte de protecteur", de = 108, a = 114,
+                recette = { nom = "Cotte d'anneaux argentés de protecteur", fois = 1, compos = {
+                    { nom = "Barre de bronze", qte = 20 }, { nom = "Barre d'argent", qte = 5 }, { nom = "Oeil de tigre", qte = 8 } } } },
         } },
         { id = "monture", titre = "Montures", paliers = { { id = "monture-40", label = "Destrier", level = 40, gold = 90 } } },
         { id = "secourisme", titre = "Secourisme (facultatif)", skill = "Secourisme", paliers = { { id = "secourisme-apprenti", type = "formation", label = "Apprenti", max = 75, level = 1 } } },
@@ -203,7 +243,7 @@ end
 
 SlashCmdList.CHILLAX("")
 check(panel:IsShown(), "panneau ouvert")
-for _, tab in ipairs({ "route", "metiers", "decouvertes", "quetes", "stats", "cap60", "disponibles" }) do
+for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "quetes", "stats", "cap60", "disponibles" }) do
     ns.db.ui.tab = tab
     texts = {}
     ns.Render()
@@ -287,6 +327,53 @@ if MODE ~= "real" then
     ns.plan.phases = saved
 end
 
+-- Sac : tri forge / vente / caisse, prix Auctionator, compteurs de recette.
+local function joinTexts()
+    local list = {}
+    for _, t in ipairs(texts) do if type(t) == "string" then table.insert(list, t) end end
+    return table.concat(list, "\n")
+end
+if MODE ~= "real" then
+    local sorted = ns.SortBags()
+    local function find(group, name)
+        for _, row in ipairs(sorted.groups[group]) do if row.entry.name == name then return row end end
+    end
+    check(sorted.used == 11 and sorted.total == 26, "sacs : 11 / 26 emplacements (" .. sorted.used .. " / " .. sorted.total .. ")")
+    local bronze = find("garder", "Barre de bronze")
+    check(bronze and bronze.count == 14 and bronze.need == 80, "bronze gardé, besoin 80 (3 × 20 + 20)")
+    local bars, ore, soldOre = find("garder", "Barre d'argent"), find("garder", "Minerai d'argent"), find("hv", "Minerai d'argent")
+    check(bars and bars.count == 3 and ore and ore.count == 2 and soldOre and soldOre.count == 4 and soldOre.surplus,
+        "argent : 5 gardés (barres d'abord), 4 minerais en surplus à vendre")
+    local tigerKept, tigerSold = find("garder", "Œil de tigre"), find("hv", "Œil de tigre")
+    check(tigerKept and tigerKept.count == 8 and tigerSold and tigerSold.count == 2 and tigerSold.value == 1800,
+        "« Œil » du jeu = « Oeil » du plan : 8 gardés, 2 vendus au prix Auctionator")
+    check(find("hv", "Étoffe de laine") ~= nil, "tissu à vendre (pas de Secourisme)")
+    check(find("garder", "Minerai de cuivre") ~= nil, "cuivre gardé (métal et pierre)")
+    check(find("marchand", "Dent cassée") ~= nil and sorted.totals.marchand == 12, "gris au marchand (12 pc)")
+    check(find("hv", "Épée courte en bronze") ~= nil, "vert non lié à l'hôtel des ventes")
+    check(find("caisse", "Caisse égarée") ~= nil, "caisse repérée")
+    local fish = find("hv", "Bouche-noire huileux")
+    check(fish and not fish.known and sorted.totals.unknown == 1, "poisson d'alchimie à vendre, prix HV inconnu signalé")
+    check(not find("hv", "Pain dur") and not find("garder", "Pain dur") and not find("marchand", "Pain dur"), "consommable ignoré")
+    local have, extra = ns.BagCount("Barre d'argent")
+    check(have == 3 and extra == 6, "compteur : 3 barres d'argent + 6 minerais")
+    ns.db.ui.tab = "sac"; texts = {}; ns.Render()
+    local joined = joinTexts()
+    check(joined:find("Caisses à livrer", 1, true) ~= nil and joined:find("Marcy", 1, true) ~= nil, "onglet Sac : caisse et Marcy")
+    check(joined:find("14 / 80", 1, true) ~= nil, "onglet Sac : bronze 14 / 80")
+    check(joined:find("scan Auctionator", 1, true) ~= nil, "onglet Sac : invite à scanner l'HV")
+    ns.db.ui.tab = "metiers"; ns.db.ui.sel.metiers = "forge"; ns.db.ui.sel["metier-forge"] = "forge-protecteur"; texts = {}; ns.Render()
+    joined = joinTexts()
+    check(joined:find("3 / 5", 1, true) ~= nil and joined:find("+6 en minerai", 1, true) ~= nil, "recette : 3 / 5 barres d'argent (+6 en minerai)")
+    check(joined:find("10 / 8", 1, true) ~= nil, "recette : 10 / 8 Yeux de tigre")
+    -- Un BAG_UPDATE vide le cache : un nouvel objet apparaît.
+    table.insert(bagContents[0], { 2841, 6 })
+    fire("BAG_UPDATE", 0)
+    check(select(1, ns.BagCount("Barre de bronze")) == 20, "BAG_UPDATE relit les sacs")
+    table.remove(bagContents[0])
+    fire("BAG_UPDATE", 0)
+end
+
 -- Journal : « Rendre à » seulement sous une quête finie (19), jamais sous une quête en cours (1654).
 if MODE ~= "real" then
     local function rendreCount(zone)
@@ -322,6 +409,12 @@ if MODE == "real" then
     for i = 1, #texts do io.write("    R ", tostring(texts[i]), "\n") end
     ns.db.ui.tab = "metiers"; ns.db.ui.sel.metiers = "bourse"; texts = {}; ns.Render()
     for i = 1, #texts do io.write("    B ", tostring(texts[i]), "\n") end
+    local sorted = ns.SortBags()
+    for _, group in ipairs({ "caisse", "garder", "hv", "marchand" }) do
+        for _, row in ipairs(sorted.groups[group]) do
+            print(string.format("SAC %-8s %-24s ×%-3d %6d pc %s", group, row.entry.name, row.count, row.value, row.need and ("besoin " .. row.need) or ""))
+        end
+    end
 end
 if MODE == "real" then
     for _, o in ipairs(Chillax_Plan.objectifs or {}) do

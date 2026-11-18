@@ -3319,10 +3319,11 @@
     },
     {
       "id": "bourse",
-      "titre": "Bourse : 40 po",
-      "cibleOr": 40,
+      "titre": "Bourse : 150 po pour le niveau 40",
+      "court": "Bourse",
+      "cibleOr": 150,
       "icon": "INV_Misc_Coin_02",
-      "pourquoi": "De l'or sans farmer et sans affamer la forge : tu vends seulement ce que tes métiers n'utilisent pas. Les jalons se cochent seuls selon l'or en poche.",
+      "pourquoi": "Au niveau 40 : Apprenti cavalier (100 po, 90 à Honoré, peut-être offert au paladin) et la double spécialisation (prix pas confirmé, 50 po annoncés). 150 po couvrent le pire cas ; si ton cheval de guerre s'invoque sans cavalier, 50 suffisent. De l'or sans farmer : tu vends seulement ce que tes métiers n'utilisent pas.",
       "paliers": [
         {
           "id": "bourse-10",
@@ -3373,11 +3374,25 @@
           "detail": "La forge suit ton minage, jamais l'inverse : n'achète ni minerai ni barres. Les épées et marteaux en bronze se revendent au marchand, ce qui rembourse catalyseurs et cuir ; chaque caisse égarée livrée paie aussi quelques pa."
         },
         {
-          "id": "bourse-40",
+          "id": "bourse-50",
           "type": "or",
-          "label": "40 po en poche",
-          "po": 40,
-          "detail": "Objectif atteint. Pour la monture, le plan garde une réserve de 100 po au niveau 40 si la quête paladin n'offre pas l'Apprenti cavalier."
+          "label": "50 po : la double spécialisation",
+          "po": 50,
+          "detail": "Le prix annoncé de la double spé au niveau 40, chez ton maître des paladins. Pas confirmé par Blizzard : regarde le vrai prix chez le maître dès que tu passes en ville."
+        },
+        {
+          "id": "bourse-100",
+          "type": "or",
+          "label": "100 po : Apprenti cavalier",
+          "po": 100,
+          "detail": "Le prix de l'Apprenti cavalier (90 po à Honoré avec Hurlevent). Si l'Invocation d'un cheval de guerre marche sans lui, cet or reste pour la suite."
+        },
+        {
+          "id": "bourse-150",
+          "type": "or",
+          "label": "150 po : cavalier et double spé",
+          "po": 150,
+          "detail": "Le pire cas couvert : cavalier et double spé le même jour, sans rien revendre."
         }
       ]
     },
@@ -3435,6 +3450,32 @@
               "y": 64.9,
               "npc": 4732,
               "note": "Randal Hunter, instructeur d'équitation, est de la forêt d'Elwynn"
+            }
+          ]
+        },
+        {
+          "id": "monture-40-double-spe",
+          "label": "Double spécialisation (niveau 40)",
+          "detail": "Chez un maître des paladins de capitale : une deuxième page de talents à côté de la protection (vindicte pour la quête en solo, sacré pour les donjons). Prix pas confirmé, 50 po d'après les guides.",
+          "zone": "Hurlevent",
+          "level": 40,
+          "gold": 50,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 48.4,
+              "y": 50.2,
+              "npc": 928,
+              "note": "Seigneur Grayson Shadowbreaker, maître des paladins, quartier de la cathédrale"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 23.1,
+              "y": 6.1,
+              "npc": 5149,
+              "note": "Brandur Ironhammer, maître des paladins"
             }
           ]
         },
@@ -4660,8 +4701,8 @@
     },
     {
       "level": 40,
-      "gold": 100,
-      "pour": "monture : réserve pour Apprenti cavalier si la quête paladin ne l'accorde pas"
+      "gold": 150,
+      "pour": "monture et double spé : Apprenti cavalier 100 po (si le paladin n'en est pas dispensé) + double spécialisation (environ 50 po, prix pas confirmé)"
     },
     {
       "level": 60,

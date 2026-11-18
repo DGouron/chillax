@@ -1318,11 +1318,16 @@ local function tierRail(objectif, skill)
     end
     rect(0, top, width, 5, C.road, 1, "BORDER")
     if ratio > 0 then rect(0, top, width * clamp(ratio, 0, 1), 5, C.gold, 1, "ARTWORK") end
+    -- Tous les repères ont leur trait ; une étiquette trop proche de la précédente se tait.
+    local lastLabel = -math.huge
     for _, tick in ipairs(ticks) do
         local tx = width * tick.at
         local color = tick.reached and C.done or C.muted
         rect(tx - 1, top - 4, 2, 13, color, 0.9, "ARTWORK")
-        putText(tick.label, F.tiny, color, clamp(tx - 25, 0, width - 50), top + 12, 50, "CENTER")
+        if tx - lastLabel >= 44 then
+            putText(tick.label, F.tiny, color, clamp(tx - 25, 0, width - 50), top + 12, 50, "CENTER")
+            lastLabel = tx
+        end
     end
     cur.y = top + 30
 end

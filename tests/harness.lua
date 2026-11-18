@@ -287,6 +287,19 @@ if MODE ~= "real" then
     ns.plan.phases = saved
 end
 
+-- Journal : « Rendre à » seulement sous une quête finie (19), jamais sous une quête en cours (1654).
+if MODE ~= "real" then
+    local function rendreCount(zone)
+        ns.db.ui.tab = "quetes"; ns.db.ui.questMode = "journal"; ns.db.ui.sel["quetes-journal"] = zone
+        texts = {}; ns.Render()
+        local n = 0
+        for _, t in ipairs(texts) do if type(t) == "string" and t:find("^Rendre à") then n = n + 1 end end
+        return n
+    end
+    local inProgress, finished = rendreCount("Bois de la Pénombre"), rendreCount("Les Paluns")
+    check(inProgress == 0 and finished == 1, "Journal : « Rendre à » seulement si finie (en cours " .. inProgress .. ", finie " .. finished .. ")")
+end
+
 -- Quêtes : journal puis autour.
 ns.db.ui.tab = "quetes"; ns.db.ui.questMode = "autour"; texts = {}; ns.Render()
 print("Autour de toi :", #texts, "textes")

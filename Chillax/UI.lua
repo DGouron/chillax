@@ -1610,9 +1610,16 @@ local function questRow(quest, isLog)
             addText(objective.text, F.small, objective.done and C.done or C.muted, 40, 2, cur.width - 130)
         end
     end
-    local npcId = isLog and quest.finisherId or (not isLog and quest.starterId)
+    -- Journal : le PNJ de rendu seulement quand la quête est finie (en cours, Questie montre déjà les objectifs).
+    -- Autour de toi : qui la donne.
+    local npcId
+    if isLog then
+        npcId = quest.complete and quest.finisherId or nil
+    else
+        npcId = quest.starterId
+    end
     local npcLabel
-    if isLog and quest.finisher then
+    if isLog and quest.complete and quest.finisher then
         npcLabel = "Rendre à " .. quest.finisher
     elseif not isLog and npcId and ns.Questie and ns.Questie.NpcName then
         local name = ns.Safe("nom PNJ", function() return ns.Questie.NpcName(npcId) end)

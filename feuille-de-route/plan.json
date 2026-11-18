@@ -100,16 +100,32 @@
         },
         {
           "id": "penombre-fer",
-          "label": "Miner le fer à l'est du Bosquet",
-          "detail": "Le Bosquet du Crépuscule lui-même n'a pas de filon. Le chapelet de gisements court juste à l'est, le long des collines : fer, étain et argent se partagent les mêmes emplacements. Le fer se vend bien et nourrit ta forge. Méfie-toi des patrouilles de worgens.",
+          "label": "Miner le fer : est de Sombre-Comté et crêtes du sud",
+          "detail": "Le fer partage ses emplacements avec l'étain et l'argent : un filon d'étain ou une place vide, c'est normal. Le petit chapelet à l'est du Bosquet ne compte que cinq points ; les collines à l'est de Sombre-Comté (manoir Mistmantle, puis vers le Défilé de Deuillevent) et les crêtes du sud-ouest en ont trois fois plus. Méfie-toi de Stalvan autour du manoir.",
           "ou": [
             {
-              "nom": "Gisements de fer, à l'est du Bosquet",
+              "nom": "Collines à l'est de Sombre-Comté",
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 79.4,
+              "y": 40.4,
+              "note": "circuit 64,53 → 77,39 → 79,29 → 85,32 → 88,52"
+            },
+            {
+              "nom": "Crêtes du sud-ouest (tertre de Vul'Gol)",
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 36.4,
+              "y": 79.9,
+              "note": "circuit 33,74 → 36,77 → 38,80 → 36,83"
+            },
+            {
+              "nom": "Petit chapelet à l'est du Bosquet",
               "zone": "Bois de la Pénombre",
               "map": 1431,
               "x": 58.7,
               "y": 37.8,
-              "note": "circuit 57,31 → 60,40 → 58,47"
+              "note": "cinq points seulement : 57,31 → 59,38 → 59,43 → 58,47"
             }
           ]
         }

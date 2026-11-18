@@ -1,0 +1,7 @@
+{
+  "name": "chillax-tests",
+  "private": true,
+  "description": "Tests de l'addon Chillax (banc Lua fengari) et de la page feuille de route (jsdom)",
+  "scripts": { "test": "./run-all.sh" },
+  "dependencies": { "fengari": "^0.1.4", "luaparse": "^0.3.1", "jsdom": "^24.1.3" }
+}

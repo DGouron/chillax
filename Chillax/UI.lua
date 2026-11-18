@@ -1002,6 +1002,22 @@ local function renderPhaseDetail(phase, ctx)
             addSpace(4)
         end
     end
+    -- Les quêtes du journal que la route ne cite pas mais qui se rendent ou se jouent ici.
+    local extra = ctx.journal and ctx.journal.byPhase[phase.id]
+    if extra and #extra > 0 then
+        section("Aussi dans ton journal")
+        for _, item in ipairs(extra) do
+            local quest = item.quest
+            if quest.complete and quest.finisherId then
+                cur.y = cur.y + 2
+                placeRow({ npc = quest.finisherId, map = item.map, zone = ns.MapName(item.map),
+                    nom = "Rendre à " .. (quest.finisher or "?"), note = quest.title }, quest.title)
+            else
+                local state = quest.complete and (hex(C.done) .. "finie|r") or (hex(C.muted) .. "en cours|r")
+                addText(quest.title .. "  " .. state, F.body, C.ink, 14, 5, cur.width - 14)
+            end
+        end
+    end
     if ctx.here == phase then
         local talentLevel, talent = ns.NextTalent()
         if talent then
@@ -1041,9 +1057,11 @@ end
 local function phaseNode(phase, ctx, selected)
     local status = ns.PhaseStatus(phase)
     local statusText, color = phaseLook(phase, status, ctx)
+    local extra = ctx.journal and ctx.journal.byPhase[phase.id]
+    local journalTag = (extra and #extra > 0) and (" · " .. #extra .. " du journal") or ""
     return {
         title = phase.title,
-        meta = hex(color) .. statusText .. "|r · " .. (phase.when or ""),
+        meta = hex(color) .. statusText .. "|r · " .. (phase.when or "") .. journalTag,
         icon = phase.icon and (ICON .. phase.icon),
         color = color,
         number = ctx.number[phase] and tostring(ctx.number[phase]) or nil,
@@ -1055,18 +1073,58 @@ local function phaseNode(phase, ctx, selected)
     }
 end
 
+-- Là où tu es, quand ce n'est pas l'étape en cours : quêtes à rendre et formations dues ici.
+local function renderHere(map)
+    local things = ns.ThingsHere(map)
+    eyebrow("Là où tu es")
+    heading(ns.MapName(map) or ns.Zone() or "Ici")
+    if #things == 0 then
+        addText("Rien à rendre ni à apprendre ici.", F.body, C.muted)
+        return
+    end
+    for _, thing in ipairs(things) do
+        local name = thing.kind == "rendre" and ("Rendre à " .. (thing.who or "?")) or thing.label
+        local note = thing.kind == "rendre" and thing.label or (thing.who and ("chez " .. thing.who) or nil)
+        local place = thing.place
+        placeRow({ npc = place.npc, map = place.map, x = place.x, y = place.y, zone = ns.MapName(map), nom = name, note = note }, name)
+    end
+end
+
 local function renderRoute()
     local ctx = routeContext()
+    ctx.journal = ns.Safe("journal → route", ns.JournalOnRoute)
     local level = UnitLevel("player")
     local phases = ns.plan.phases or {}
+    local map = ns.CurrentMap()
+    local offRoute = ctx.here ~= nil and map ~= nil and ctx.here.maps ~= nil and not ns.PhaseHasMap(ctx.here, map)
     local selected = selection("route")
-    if not selected then
+    if not selected or (selected == "ici" and not offRoute) then
         selected = ctx.here and ctx.here.id or "cap60"
     end
 
     use(left)
     eyebrow("Ta route")
     addText("Niveau " .. level .. " · " .. (ns.Zone() or "?"), F.small, C.muted, 0, 14)
+    -- Hors de l'étape en cours : la route ne t'oublie pas, elle dit ce qu'il y a ici.
+    if offRoute then
+        local things = ns.Safe("autour de toi", function() return ns.ThingsHere(map) end, {}) or {}
+        local top = beginCard()
+        addText("Tu es à " .. (ns.MapName(map) or ns.Zone() or "?") .. ", hors de l'étape en cours.", F.small, C.ink, 16, 4, cur.width - 32)
+        for _, leg in ipairs(ctx.legs) do
+            if leg ~= ctx.here and ns.PhaseHasMap(leg, map) and not ns.PhaseStatus(leg).allDone then
+                addText("Ta route y repasse à l'étape " .. ctx.number[leg] .. " : " .. leg.title .. ".", F.small, C.muted, 16, 4, cur.width - 32)
+                break
+            end
+        end
+        if #things > 0 then
+            addText(hex(C.gold) .. #things .. " chose" .. (#things > 1 and "s" or "") .. " à faire ici|r", F.heading, C.ink, 16, 6, cur.width - 32)
+            putButton("Voir", function() choose("route", "ici") end, 16, cur.y)
+            cur.y = cur.y + 28
+        else
+            addText("Rien à rendre ni à apprendre ici : profite du paysage.", F.small, C.muted, 16, 2, cur.width - 32)
+        end
+        endCard(top, #things > 0 and C.gold or C.hairline)
+    end
     local nodes = {}
     for _, phase in ipairs(ctx.legs) do
         table.insert(nodes, phaseNode(phase, ctx, selected))
@@ -1098,6 +1156,10 @@ local function renderRoute()
     use(right)
     if selected == "cap60" then
         renderCapSummary()
+        return
+    end
+    if selected == "ici" then
+        renderHere(map)
         return
     end
     for _, phase in ipairs(phases) do
@@ -2180,6 +2242,12 @@ SlashCmdList.CHILLAX = function(message)
         for _, entry in ipairs(list) do
             print(string.format("|cffe2b657Chillax|r [%s] %s : %s", date("%H:%M", entry.at), entry.label, entry.message))
         end
+        return
+    end
+    if message == "rappels" then
+        local on = ns.db.ui.reminders == false
+        ns.db.ui.reminders = on
+        print("|cffe2b657Chillax|r : rappels de passage " .. (on and "activés." or "coupés (/chill rappels pour les remettre)."))
         return
     end
     if message == "sac" then

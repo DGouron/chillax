@@ -6,6 +6,9 @@ Chillax_Plan = {
       ["title"] = "Marche de l'Ouest : boucler la chaîne",
       ["when"] = "Niveau 24",
       ["zone"] = "Marche de l'Ouest · Colline des sentinelles",
+      ["maps"] = {
+        1436,
+      },
       ["range"] = {
         24,
         25,
@@ -65,6 +68,9 @@ Chillax_Plan = {
       ["title"] = "Le Bois de la Pénombre : Sombre-Comté",
       ["when"] = "Niveau 24 à 25",
       ["zone"] = "Bois de la Pénombre · Sombre-Comté",
+      ["maps"] = {
+        1431,
+      },
       ["range"] = {
         24,
         26,
@@ -139,6 +145,9 @@ Chillax_Plan = {
         28,
       },
       ["zone"] = "Les Carmines · Comté-du-Lac",
+      ["maps"] = {
+        1433,
+      },
       ["title"] = "Les Carmines : Comté-du-Lac",
       ["why"] = "De Sombre-Comté, la route du nord mène à Comté-du-Lac. Trois quêtes solo de ton journal ; les deux élites seulement si un groupe passe dans le canal de la zone.",
       ["steps"] = {
@@ -209,6 +218,13 @@ Chillax_Plan = {
       ["title"] = "Vers le nord : Hurlevent, tram, Thelsamar",
       ["when"] = "Niveau 26",
       ["zone"] = "Hurlevent · Forgefer · Loch Modan",
+      ["maps"] = {
+        1453,
+        1429,
+        1426,
+        1455,
+        1432,
+      },
       ["range"] = {
         24,
         26,
@@ -246,6 +262,9 @@ Chillax_Plan = {
         28,
       },
       ["zone"] = "Les Paluns · Menethil",
+      ["maps"] = {
+        1437,
+      },
       ["title"] = "Les Paluns",
       ["why"] = "Zone 20-30, quêtes jaunes pour toi, quais de pêche qui rapportent de l'or et Rocher de Thelgen pour le minage. Bateau direct pour Sombrivage (Test de droiture).",
       ["steps"] = {
@@ -260,6 +279,9 @@ Chillax_Plan = {
         {
           ["id"] = "paluns-excavation",
           ["label"] = "Excavation en groupe, si un groupe se monte",
+          ["quests"] = {
+            95772,
+          },
           ["detail"] = "Au-dessus de l'excavation de Whelgar. En tank, le groupe se monte vite, et l'XP des quêtes de donjon est augmentée dans Forever.",
           ["option"] = true,
         },
@@ -284,6 +306,9 @@ Chillax_Plan = {
         30,
       },
       ["zone"] = "Bois de la Pénombre · Sombre-Comté",
+      ["maps"] = {
+        1431,
+      },
       ["title"] = "Retour au Bois de la Pénombre",
       ["why"] = "En redescendant vers Strangleronce : les quêtes de Sombre-Comté de plus haut niveau, que tu feras seul vers 29-31. Stalvan, élite, se fait en groupe.",
       ["steps"] = {
@@ -327,6 +352,9 @@ Chillax_Plan = {
         31,
       },
       ["zone"] = "Strangleronce",
+      ["maps"] = {
+        1434,
+      },
       ["title"] = "Cap sur Baie-du-Butin",
       ["steps"] = {
         {
@@ -351,6 +379,12 @@ Chillax_Plan = {
       ["when"] = "Avant le niveau 27",
       ["range"] = nil,
       ["zone"] = "Forgefer · Loch Modan · Sombrivage · Ombrecroc",
+      ["maps"] = {
+        1455,
+        1432,
+        1439,
+        1421,
+      },
       ["title"] = "Quête de classe : Le test de droiture",
       ["why"] = "Pas une étape du trajet : un fil rouge en quatre morceaux. La cargaison de Bailor est sur ta route (Thelsamar), le bois tombe aux Mortemines et le marteau au Donjon d'Ombrecroc, en groupe. Récompense : le Poing de Verigan.",
       ["steps"] = {
@@ -392,6 +426,9 @@ Chillax_Plan = {
         29,
       },
       ["zone"] = "Hurlevent, quartier des canaux",
+      ["maps"] = {
+        1453,
+      },
       ["title"] = "La Prison de Hurlevent",
       ["why"] = "Pas une étape du trajet : à faire quand un groupe se monte pendant que tu passes à Hurlevent. Trois quêtes de ton journal visent ses boss ; une seule sortie les termine toutes.",
       ["steps"] = {
@@ -425,6 +462,7 @@ Chillax_Plan = {
           ["detail"] = "Les Emeutes de la Prison, niveau 29.",
           ["quests"] = {
             391,
+            387,
           },
         },
       },
@@ -439,6 +477,9 @@ Chillax_Plan = {
         28,
       },
       ["zone"] = "Marche de l'Ouest · Mortemines",
+      ["maps"] = {
+        1436,
+      },
       ["title"] = "Les Mortemines en groupe",
       ["why"] = "Pas une étape du trajet : quand un groupe se monte. La quête VanCleef (niveau 22) reste verte jusqu'au niveau 28. Deux raisons d'y aller : le Bois de chêne de blanchepierre du Test de droiture et le butin de VanCleef.",
       ["steps"] = {
@@ -4572,7 +4613,7 @@ Chillax_Plan = {
 }
 
 Chillax_Sync = {
-  ["at"] = 1794986883,
+  ["at"] = 1794987140,
   ["etapes"] = {
     ["obj-minage-expert"] = {
       ["done"] = false,
@@ -4586,13 +4627,13 @@ Chillax_Sync = {
       ["done"] = true,
       ["at"] = 1794938677,
     },
-    ["defias-messager"] = {
-      ["done"] = false,
-      ["at"] = 1794950501,
-    },
     ["sombre-rendre"] = {
       ["done"] = true,
       ["at"] = 1794952051,
+    },
+    ["defias-messager"] = {
+      ["done"] = false,
+      ["at"] = 1794950501,
     },
   },
 }

@@ -103,9 +103,12 @@ C_AddOns = { GetAddOnMetadata = function() return "2.2.0" end }
 C_Timer = { After = function(delay, fn) table.insert(timers, fn) end }
 -- Carte : on enregistre chaque appel pour vérifier le bouton « Carte ».
 UiMapPoint = { CreateFromCoordinates = function(map, x, y) return { map = map, x = x, y = y } end }
+local currentMap = 1431
+local MAP_NAMES = { [1431] = "Bois de la Pénombre (Duskwood)", [1453] = "Hurlevent (Stormwind City)", [1455] = "Forgefer", [1437] = "Les Paluns" }
 C_Map = {
     GetAreaInfo = function(id) return "Zone " .. id end,
-    GetMapInfo = function(id) return { name = "Carte " .. id } end,
+    GetMapInfo = function(id) return { name = MAP_NAMES[id] or ("Carte " .. id) } end,
+    GetBestMapForUnit = function(unit) return currentMap end,
     CanSetUserWaypointOnMap = function() return true end,
     SetUserWaypoint = function(point) table.insert(calls, string.format("pin %d %.3f %.3f", point.map, point.x, point.y)) end,
 }
@@ -372,6 +375,51 @@ if MODE ~= "real" then
     check(select(1, ns.BagCount("Barre de bronze")) == 20, "BAG_UPDATE relit les sacs")
     table.remove(bagContents[0])
     fire("BAG_UPDATE", 0)
+end
+
+-- Journal → route : quêtes hors route rangées sur l'étape qui passe là où elles se rendent ou se jouent.
+if MODE ~= "real" then
+    local saved = ns.plan.phases
+    ns.plan.phases = {
+        { id = "jp", title = "Pénombre", maps = { 1431 }, steps = { { id = "jp1", label = "p1" } } },
+        { id = "jv", title = "Hurlevent", maps = { 1453, 1455 }, steps = { { id = "jv1", label = "v1" } } },
+        { id = "jg", title = "Prison", cote = "groupe", maps = { 1453 }, steps = { { id = "jg1", label = "g1" } } },
+    }
+    local journal = ns.JournalOnRoute()
+    local pen, ville = journal.byPhase.jp, journal.byPhase.jv
+    check(pen and #pen == 1 and pen[1].quest.id == 1654, "journal : en cours au Bois de la Pénombre → étape Pénombre")
+    check(ville and #ville == 1 and ville[1].quest.id == 19 and ville[1].map == 1453, "journal : finie, à rendre à Hurlevent → étape Hurlevent")
+    check(journal.byPhase.jg == nil, "journal : jamais rangée sur une phase à côté")
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = "jv"; texts = {}; ns.Render()
+    local joined = joinTexts()
+    check(joined:find("Aussi dans ton journal", 1, true) ~= nil and joined:find("Rendre à PNJ 5513", 1, true) ~= nil,
+        "détail : section journal avec le PNJ de rendu")
+    check(joined:find("1 du journal", 1, true) ~= nil, "jalon : compte des quêtes du journal")
+    check(joined:find("hors de l'étape", 1, true) == nil, "dans la zone de l'étape : pas de carte « Tu es à »")
+    -- Hors de l'étape en cours : la route dit ce qu'il y a ici.
+    currentMap = 1453
+    ns.db.ui.sel.route = nil; texts = {}; ns.Render()
+    joined = joinTexts()
+    check(joined:find("Tu es à Hurlevent, hors de l'étape en cours", 1, true) ~= nil, "position : « Tu es à Hurlevent »")
+    check(joined:find("repasse à l'étape 2 : Hurlevent", 1, true) ~= nil, "position : la route y repasse à l'étape 2")
+    local things = ns.ThingsHere()
+    check(#things == 2 and things[1].kind == "rendre" and things[2].kind == "formation", "ici : une quête à rendre et la formation Expert")
+    ns.db.ui.sel.route = "ici"; texts = {}; ns.Render()
+    joined = joinTexts()
+    check(joined:find("Là où tu es", 1, true) ~= nil and joined:find("Apprendre Expert", 1, true) ~= nil, "vue « Là où tu es »")
+    -- Rappels en chat : une fois par session, coupables.
+    local first = ns.RemindHere()
+    check(#first == 2 and first[1]:find("Tharil'zun", 1, true) ~= nil, "rappels : 2 lignes (" .. #first .. ")")
+    check(#ns.RemindHere() == 0, "rappels : pas de répétition")
+    SlashCmdList.CHILLAX("rappels")
+    check(ns.db.ui.reminders == false and #ns.RemindHere() == 0, "/chill rappels coupe les rappels")
+    SlashCmdList.CHILLAX("rappels")
+    check(ns.db.ui.reminders == true, "/chill rappels les remet")
+    fire("ZONE_CHANGED_NEW_AREA")
+    runTimers()
+    currentMap = 1431
+    ns.db.ui.sel.route = nil
+    ns.plan.phases = saved
 end
 
 -- Journal : « Rendre à » seulement sous une quête finie (19), jamais sous une quête en cours (1654).

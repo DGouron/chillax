@@ -6,6 +6,9 @@ Chillax_Plan = {
       ["title"] = "Marche de l'Ouest : boucler la chaîne",
       ["when"] = "Niveau 24",
       ["zone"] = "Marche de l'Ouest · Colline des sentinelles",
+      ["maps"] = {
+        1436,
+      },
       ["range"] = {
         24,
         25,
@@ -65,6 +68,9 @@ Chillax_Plan = {
       ["title"] = "Le Bois de la Pénombre : Sombre-Comté",
       ["when"] = "Niveau 24 à 25",
       ["zone"] = "Bois de la Pénombre · Sombre-Comté",
+      ["maps"] = {
+        1431,
+      },
       ["range"] = {
         24,
         26,
@@ -100,16 +106,32 @@ Chillax_Plan = {
         },
         {
           ["id"] = "penombre-fer",
-          ["label"] = "Miner le fer à l'est du Bosquet",
-          ["detail"] = "Le Bosquet du Crépuscule lui-même n'a pas de filon. Le chapelet de gisements court juste à l'est, le long des collines : fer, étain et argent se partagent les mêmes emplacements. Le fer se vend bien et nourrit ta forge. Méfie-toi des patrouilles de worgens.",
+          ["label"] = "Miner le fer : est de Sombre-Comté et crêtes du sud",
+          ["detail"] = "Le fer partage ses emplacements avec l'étain et l'argent : un filon d'étain ou une place vide, c'est normal. Le petit chapelet à l'est du Bosquet ne compte que cinq points ; les collines à l'est de Sombre-Comté (manoir Mistmantle, puis vers le Défilé de Deuillevent) et les crêtes du sud-ouest en ont trois fois plus. Méfie-toi de Stalvan autour du manoir.",
           ["ou"] = {
             {
-              ["nom"] = "Gisements de fer, à l'est du Bosquet",
+              ["nom"] = "Collines à l'est de Sombre-Comté",
+              ["zone"] = "Bois de la Pénombre",
+              ["map"] = 1431,
+              ["x"] = 79.4,
+              ["y"] = 40.4,
+              ["note"] = "circuit 64,53 → 77,39 → 79,29 → 85,32 → 88,52",
+            },
+            {
+              ["nom"] = "Crêtes du sud-ouest (tertre de Vul'Gol)",
+              ["zone"] = "Bois de la Pénombre",
+              ["map"] = 1431,
+              ["x"] = 36.4,
+              ["y"] = 79.9,
+              ["note"] = "circuit 33,74 → 36,77 → 38,80 → 36,83",
+            },
+            {
+              ["nom"] = "Petit chapelet à l'est du Bosquet",
               ["zone"] = "Bois de la Pénombre",
               ["map"] = 1431,
               ["x"] = 58.7,
               ["y"] = 37.8,
-              ["note"] = "circuit 57,31 → 60,40 → 58,47",
+              ["note"] = "cinq points seulement : 57,31 → 59,38 → 59,43 → 58,47",
             },
           },
         },
@@ -123,6 +145,9 @@ Chillax_Plan = {
         28,
       },
       ["zone"] = "Les Carmines · Comté-du-Lac",
+      ["maps"] = {
+        1433,
+      },
       ["title"] = "Les Carmines : Comté-du-Lac",
       ["why"] = "De Sombre-Comté, la route du nord mène à Comté-du-Lac. Trois quêtes solo de ton journal ; les deux élites seulement si un groupe passe dans le canal de la zone.",
       ["steps"] = {
@@ -193,6 +218,13 @@ Chillax_Plan = {
       ["title"] = "Vers le nord : Hurlevent, tram, Thelsamar",
       ["when"] = "Niveau 26",
       ["zone"] = "Hurlevent · Forgefer · Loch Modan",
+      ["maps"] = {
+        1453,
+        1429,
+        1426,
+        1455,
+        1432,
+      },
       ["range"] = {
         24,
         26,
@@ -230,6 +262,9 @@ Chillax_Plan = {
         28,
       },
       ["zone"] = "Les Paluns · Menethil",
+      ["maps"] = {
+        1437,
+      },
       ["title"] = "Les Paluns",
       ["why"] = "Zone 20-30, quêtes jaunes pour toi, quais de pêche qui rapportent de l'or et Rocher de Thelgen pour le minage. Bateau direct pour Sombrivage (Test de droiture).",
       ["steps"] = {
@@ -244,6 +279,9 @@ Chillax_Plan = {
         {
           ["id"] = "paluns-excavation",
           ["label"] = "Excavation en groupe, si un groupe se monte",
+          ["quests"] = {
+            95772,
+          },
           ["detail"] = "Au-dessus de l'excavation de Whelgar. En tank, le groupe se monte vite, et l'XP des quêtes de donjon est augmentée dans Forever.",
           ["option"] = true,
         },
@@ -268,6 +306,9 @@ Chillax_Plan = {
         30,
       },
       ["zone"] = "Bois de la Pénombre · Sombre-Comté",
+      ["maps"] = {
+        1431,
+      },
       ["title"] = "Retour au Bois de la Pénombre",
       ["why"] = "En redescendant vers Strangleronce : les quêtes de Sombre-Comté de plus haut niveau, que tu feras seul vers 29-31. Stalvan, élite, se fait en groupe.",
       ["steps"] = {
@@ -311,6 +352,9 @@ Chillax_Plan = {
         31,
       },
       ["zone"] = "Strangleronce",
+      ["maps"] = {
+        1434,
+      },
       ["title"] = "Cap sur Baie-du-Butin",
       ["steps"] = {
         {
@@ -335,6 +379,12 @@ Chillax_Plan = {
       ["when"] = "Avant le niveau 27",
       ["range"] = nil,
       ["zone"] = "Forgefer · Loch Modan · Sombrivage · Ombrecroc",
+      ["maps"] = {
+        1455,
+        1432,
+        1439,
+        1421,
+      },
       ["title"] = "Quête de classe : Le test de droiture",
       ["why"] = "Pas une étape du trajet : un fil rouge en quatre morceaux. La cargaison de Bailor est sur ta route (Thelsamar), le bois tombe aux Mortemines et le marteau au Donjon d'Ombrecroc, en groupe. Récompense : le Poing de Verigan.",
       ["steps"] = {
@@ -376,6 +426,9 @@ Chillax_Plan = {
         29,
       },
       ["zone"] = "Hurlevent, quartier des canaux",
+      ["maps"] = {
+        1453,
+      },
       ["title"] = "La Prison de Hurlevent",
       ["why"] = "Pas une étape du trajet : à faire quand un groupe se monte pendant que tu passes à Hurlevent. Trois quêtes de ton journal visent ses boss ; une seule sortie les termine toutes.",
       ["steps"] = {
@@ -409,6 +462,7 @@ Chillax_Plan = {
           ["detail"] = "Les Emeutes de la Prison, niveau 29.",
           ["quests"] = {
             391,
+            387,
           },
         },
       },
@@ -423,6 +477,9 @@ Chillax_Plan = {
         28,
       },
       ["zone"] = "Marche de l'Ouest · Mortemines",
+      ["maps"] = {
+        1436,
+      },
       ["title"] = "Les Mortemines en groupe",
       ["why"] = "Pas une étape du trajet : quand un groupe se monte. La quête VanCleef (niveau 22) reste verte jusqu'au niveau 28. Deux raisons d'y aller : le Bois de chêne de blanchepierre du Test de droiture et le butin de VanCleef.",
       ["steps"] = {
@@ -2951,10 +3008,11 @@ Chillax_Plan = {
     },
     {
       ["id"] = "bourse",
-      ["titre"] = "Bourse : 40 po",
-      ["cibleOr"] = 40,
+      ["titre"] = "Bourse : 150 po pour le niveau 40",
+      ["court"] = "Bourse",
+      ["cibleOr"] = 150,
       ["icon"] = "INV_Misc_Coin_02",
-      ["pourquoi"] = "De l'or sans farmer et sans affamer la forge : tu vends seulement ce que tes métiers n'utilisent pas. Les jalons se cochent seuls selon l'or en poche.",
+      ["pourquoi"] = "Au niveau 40 : Apprenti cavalier (100 po, 90 à Honoré, peut-être offert au paladin) et la double spécialisation (prix pas confirmé, 50 po annoncés). 150 po couvrent le pire cas ; si ton cheval de guerre s'invoque sans cavalier, 50 suffisent. De l'or sans farmer : tu vends seulement ce que tes métiers n'utilisent pas.",
       ["paliers"] = {
         {
           ["id"] = "bourse-10",
@@ -3005,11 +3063,25 @@ Chillax_Plan = {
           ["detail"] = "La forge suit ton minage, jamais l'inverse : n'achète ni minerai ni barres. Les épées et marteaux en bronze se revendent au marchand, ce qui rembourse catalyseurs et cuir ; chaque caisse égarée livrée paie aussi quelques pa.",
         },
         {
-          ["id"] = "bourse-40",
+          ["id"] = "bourse-50",
           ["type"] = "or",
-          ["label"] = "40 po en poche",
-          ["po"] = 40,
-          ["detail"] = "Objectif atteint. Pour la monture, le plan garde une réserve de 100 po au niveau 40 si la quête paladin n'offre pas l'Apprenti cavalier.",
+          ["label"] = "50 po : la double spécialisation",
+          ["po"] = 50,
+          ["detail"] = "Le prix annoncé de la double spé au niveau 40, chez ton maître des paladins. Pas confirmé par Blizzard : regarde le vrai prix chez le maître dès que tu passes en ville.",
+        },
+        {
+          ["id"] = "bourse-100",
+          ["type"] = "or",
+          ["label"] = "100 po : Apprenti cavalier",
+          ["po"] = 100,
+          ["detail"] = "Le prix de l'Apprenti cavalier (90 po à Honoré avec Hurlevent). Si l'Invocation d'un cheval de guerre marche sans lui, cet or reste pour la suite.",
+        },
+        {
+          ["id"] = "bourse-150",
+          ["type"] = "or",
+          ["label"] = "150 po : cavalier et double spé",
+          ["po"] = 150,
+          ["detail"] = "Le pire cas couvert : cavalier et double spé le même jour, sans rien revendre.",
         },
       },
     },
@@ -3067,6 +3139,32 @@ Chillax_Plan = {
               ["y"] = 64.9,
               ["npc"] = 4732,
               ["note"] = "Randal Hunter, instructeur d'équitation, est de la forêt d'Elwynn",
+            },
+          },
+        },
+        {
+          ["id"] = "monture-40-double-spe",
+          ["label"] = "Double spécialisation (niveau 40)",
+          ["detail"] = "Chez un maître des paladins de capitale : une deuxième page de talents à côté de la protection (vindicte pour la quête en solo, sacré pour les donjons). Prix pas confirmé, 50 po d'après les guides.",
+          ["zone"] = "Hurlevent",
+          ["level"] = 40,
+          ["gold"] = 50,
+          ["ou"] = {
+            {
+              ["zone"] = "Hurlevent",
+              ["map"] = 1453,
+              ["x"] = 48.4,
+              ["y"] = 50.2,
+              ["npc"] = 928,
+              ["note"] = "Seigneur Grayson Shadowbreaker, maître des paladins, quartier de la cathédrale",
+            },
+            {
+              ["zone"] = "Forgefer",
+              ["map"] = 1455,
+              ["x"] = 23.1,
+              ["y"] = 6.1,
+              ["npc"] = 5149,
+              ["note"] = "Brandur Ironhammer, maître des paladins",
             },
           },
         },
@@ -4539,8 +4637,8 @@ Chillax_Plan = {
     },
     {
       ["level"] = 40,
-      ["gold"] = 100,
-      ["pour"] = "monture : réserve pour Apprenti cavalier si la quête paladin ne l'accorde pas",
+      ["gold"] = 150,
+      ["pour"] = "monture et double spé : Apprenti cavalier 100 po (si le paladin n'en est pas dispensé) + double spécialisation (environ 50 po, prix pas confirmé)",
     },
     {
       ["level"] = 60,
@@ -4556,11 +4654,11 @@ Chillax_Plan = {
 }
 
 Chillax_Sync = {
-  ["at"] = 1794986070,
+  ["at"] = 1794989022,
   ["etapes"] = {
-    ["sombre-rendre"] = {
-      ["done"] = true,
-      ["at"] = 1794952051,
+    ["defias-messager"] = {
+      ["done"] = false,
+      ["at"] = 1794950501,
     },
     ["dec-tram-chasse-aux-rats"] = {
       ["done"] = true,
@@ -4570,13 +4668,13 @@ Chillax_Sync = {
       ["done"] = false,
       ["at"] = 1794924474,
     },
-    ["defias-messager"] = {
-      ["done"] = false,
-      ["at"] = 1794950501,
-    },
     ["defias-escorte"] = {
       ["done"] = true,
       ["at"] = 1794951768,
+    },
+    ["sombre-rendre"] = {
+      ["done"] = true,
+      ["at"] = 1794952051,
     },
   },
 }

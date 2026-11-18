@@ -391,6 +391,369 @@ function ns.ShowOnMap(place, title)
     return true
 end
 
+-- Sacs : ce que tes métiers mangent, ce qui part à la vente -----------------------------
+
+-- Le plan est écrit à la main (« Oeil de tigre », « Epée »), le jeu dit « Œil », « Épée ».
+-- On compare donc des noms sans accents, sans majuscules et avec l'apostrophe droite.
+local PLAIN = {
+    ["à"] = "a", ["â"] = "a", ["ä"] = "a", ["À"] = "a", ["Â"] = "a",
+    ["é"] = "e", ["è"] = "e", ["ê"] = "e", ["ë"] = "e", ["É"] = "e", ["È"] = "e", ["Ê"] = "e",
+    ["î"] = "i", ["ï"] = "i", ["Î"] = "i", ["ô"] = "o", ["ö"] = "o", ["Ô"] = "o",
+    ["ù"] = "u", ["û"] = "u", ["ü"] = "u", ["ç"] = "c", ["Ç"] = "c",
+    ["œ"] = "oe", ["Œ"] = "oe", ["’"] = "'",
+}
+
+function ns.Normalize(name)
+    if type(name) ~= "string" then return "" end
+    local plain = name:gsub("[\192-\247][\128-\191]*", PLAIN)
+    return (plain:lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
+end
+
+-- Un minerai compte pour la barre qu'il donne : « minerai d'argent » → « barre d'argent ».
+local function barFor(key)
+    local metal = key:match("^minerai (d.*)$")
+    return metal and ("barre " .. metal) or nil
+end
+
+local function bagSlots(bag)
+    if C_Container and C_Container.GetContainerNumSlots then return C_Container.GetContainerNumSlots(bag) or 0 end
+    return GetContainerNumSlots and GetContainerNumSlots(bag) or 0
+end
+
+local function bagItem(bag, slot)
+    if C_Container and C_Container.GetContainerItemInfo then
+        local info = C_Container.GetContainerItemInfo(bag, slot)
+        return info and info.itemID and {
+            id = info.itemID, count = info.stackCount or 1, link = info.hyperlink, quality = info.quality, bound = info.isBound,
+        }
+    end
+    if not GetContainerItemInfo then return nil end
+    local _, count, _, quality, _, _, link, _, _, id = GetContainerItemInfo(bag, slot)
+    return id and { id = id, count = count or 1, link = link, quality = quality }
+end
+
+local function itemInfo(id)
+    local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+    if not get then return nil end
+    local name, _, quality, _, _, _, _, _, _, texture, sellPrice, classID, subClassID, bindType = get(id)
+    return name, quality, texture, sellPrice, classID, subClassID, bindType
+end
+
+-- Contenu des sacs regroupé par objet. Mis en cache jusqu'au prochain BAG_UPDATE.
+local bagCache
+
+function ns.Bags()
+    if bagCache then return bagCache end
+    local byId, items, used, total, partial = {}, {}, 0, 0, false
+    for bag = 0, (NUM_BAG_SLOTS or 4) do
+        local slots = bagSlots(bag)
+        total = total + slots
+        for slot = 1, slots do
+            local item = bagItem(bag, slot)
+            if item then
+                used = used + 1
+                local entry = byId[item.id]
+                if not entry then
+                    local name, quality, texture, sellPrice, classID, subClassID, bindType = itemInfo(item.id)
+                    if not name then partial = true end
+                    entry = {
+                        id = item.id, count = 0, link = item.link, texture = texture,
+                        name = name or (item.link and item.link:match("%[(.-)%]")) or ("objet " .. item.id),
+                        quality = item.quality or quality, sellPrice = sellPrice or 0,
+                        classID = classID, subClassID = subClassID, bound = item.bound or bindType == 1,
+                    }
+                    entry.key = ns.Normalize(entry.name)
+                    byId[item.id] = entry
+                    table.insert(items, entry)
+                end
+                entry.count = entry.count + item.count
+            end
+        end
+    end
+    bagCache = { items = items, used = used, total = total, partial = partial }
+    return bagCache
+end
+
+-- Combien d'exemplaires d'un objet du plan dans tes sacs, plus les minerais qui en donneront.
+function ns.BagCount(name)
+    local key, have, ore = ns.Normalize(name), 0, 0
+    for _, entry in ipairs(ns.Bags().items) do
+        if entry.key == key then
+            have = have + entry.count
+        elseif barFor(entry.key) == key then
+            ore = ore + entry.count
+        end
+    end
+    return have, ore
+end
+
+-- Ce que tes métiers vont encore manger : compos des étapes restantes, métiers appris seulement
+-- (sans Secourisme, le tissu n'est réclamé par personne : il part à la vente).
+function ns.Needs()
+    local needs = {}
+    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+        if objectif.skill and ns.Skill(objectif.skill) then
+            for _, item in ipairs(ns.RouteState(objectif)) do
+                local recette = item.palier.recette
+                if recette and not item.status.done then
+                    for _, compo in ipairs(recette.compos or {}) do
+                        local key = ns.Normalize(compo.nom)
+                        needs[key] = (needs[key] or 0) + (compo.qte or 1) * (recette.fois or 1)
+                    end
+                end
+            end
+        end
+    end
+    return needs
+end
+
+local GEMS = { "malachite", "oeil de tigre", "agate", "gemme d'ombre", "jade", "citrine", "pierre de lune",
+    "aigue-marine", "rubis", "saphir", "diamant", "emeraude", "opale", "topaze", "perle" }
+local ALCHEMY_FISH = { "bouche-noire", "nagefeu" }
+
+local function hasAny(key, words)
+    for _, word in ipairs(words) do
+        if key:find(word, 1, true) then return true end
+    end
+    return false
+end
+
+-- Le destin d'un objet : "caisse", "garder" (tes métiers), "hv" (hôtel des ventes), "marchand", ou nil.
+-- `left` = besoin restant par nom, partagé entre barres et minerais : ce qui dépasse part à la vente.
+-- C'est ici que se règle la règle de la bourse : la forge mange ce que tu mines, le reste paie.
+function ns.ItemFate(entry, left)
+    local key = entry.key
+    if key:find("caisse", 1, true) then return "caisse" end
+    if entry.quality == 0 then return "marchand" end
+    local needKey = (left[key] and key) or (barFor(key) and left[barFor(key)] and barFor(key))
+    if needKey then
+        local keep = math.min(entry.count, left[needKey])
+        left[needKey] = left[needKey] - keep
+        return "garder", keep, needKey
+    end
+    local gem = (entry.classID == nil or entry.classID == 7 or entry.classID == 3) and hasAny(key, GEMS)
+    if gem then return "hv" end
+    if entry.classID == 7 and entry.subClassID == 7 then return "garder" end -- métal et pierre : la forge
+    if entry.classID == 7 and entry.subClassID == 5 then return "hv" end     -- tissu
+    if hasAny(key, ALCHEMY_FISH) then return "hv" end
+    if (entry.classID == 2 or entry.classID == 4) and (entry.quality or 0) >= 2 then
+        return entry.bound and "marchand" or "hv"
+    end
+    return nil
+end
+
+-- Prix unitaire en cuivre : Auctionator s'il a vu l'objet, sinon le prix du marchand.
+function ns.ItemPrice(entry, where)
+    if where == "hv" then
+        local api = _G.Auctionator and Auctionator.API and Auctionator.API.v1
+        if api and api.GetAuctionPriceByItemID then
+            local ok, price = pcall(api.GetAuctionPriceByItemID, "Chillax", entry.id)
+            if ok and type(price) == "number" and price > 0 then return price, true end
+        end
+    end
+    return entry.sellPrice or 0, false
+end
+
+-- Le sac trié : groupes de lignes { entry, count, unit, value, known, need }, valeurs totales.
+function ns.SortBags()
+    local bags = ns.Bags()
+    local needs = ns.Needs()
+    local left = {}
+    for key, quantity in pairs(needs) do left[key] = quantity end
+    -- Barres avant minerais : ce qui est déjà fondu se garde en premier, le minerai en trop se vend.
+    local ordered = {}
+    for _, entry in ipairs(bags.items) do table.insert(ordered, entry) end
+    table.sort(ordered, function(a, b)
+        local oreA, oreB = barFor(a.key) ~= nil, barFor(b.key) ~= nil
+        if oreA ~= oreB then return oreB end
+        return a.key < b.key
+    end)
+    local groups = { caisse = {}, garder = {}, hv = {}, marchand = {} }
+    local totals = { hv = 0, marchand = 0, unknown = 0 }
+    local function add(group, entry, count, need, surplus)
+        if count <= 0 then return end
+        local unit, known = ns.ItemPrice(entry, group)
+        local row = { entry = entry, count = count, unit = unit, value = unit * count, known = known, need = need, surplus = surplus }
+        table.insert(groups[group], row)
+        if totals[group] then totals[group] = totals[group] + row.value end
+        if group == "hv" and not known then totals.unknown = totals.unknown + 1 end
+    end
+    for _, entry in ipairs(ordered) do
+        local fate, keep, needKey = ns.ItemFate(entry, left)
+        if fate == "garder" and keep then
+            add("garder", entry, keep, needs[needKey])
+            add("hv", entry, entry.count - keep, needs[needKey], true)
+        elseif fate then
+            add(fate, entry, entry.count)
+        end
+    end
+    for _, list in pairs(groups) do
+        table.sort(list, function(a, b)
+            if a.value ~= b.value then return a.value > b.value end
+            return a.entry.key < b.entry.key
+        end)
+    end
+    return { groups = groups, totals = totals, used = bags.used, total = bags.total, partial = bags.partial }
+end
+
+ns.On("BAG_UPDATE", function()
+    bagCache = nil
+    ns.Fire("BAGS_CHANGED")
+end)
+-- Un nom d'objet pas encore en cache arrive plus tard : on relit les sacs à ce moment-là.
+ns.On("GET_ITEM_INFO_RECEIVED", function()
+    if bagCache and bagCache.partial then
+        bagCache = nil
+        ns.Fire("BAGS_CHANGED")
+    end
+end)
+
+-- Journal → route, et ce qu'il y a à faire là où tu es -----------------------------------
+
+local mapNames = {}
+function ns.MapName(map)
+    if not map then return nil end
+    if mapNames[map] == nil then
+        local info = C_Map and C_Map.GetMapInfo and ns.Safe("carte", function() return C_Map.GetMapInfo(map) end)
+        mapNames[map] = info and info.name and ns.CleanZone(info.name) or false
+    end
+    return mapNames[map] or nil
+end
+
+function ns.CurrentMap()
+    if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
+    return ns.Safe("carte actuelle", function() return C_Map.GetBestMapForUnit("player") end)
+end
+
+function ns.PhaseHasMap(phase, map)
+    for _, candidate in ipairs(phase and phase.maps or {}) do
+        if candidate == map then return true end
+    end
+    return false
+end
+
+-- Une phase couvre une quête par la carte où elle se rend, sinon par le nom de zone du journal.
+local function phaseCovers(phase, map, zone)
+    if map then return ns.PhaseHasMap(phase, map) end
+    for _, candidate in ipairs(phase.maps or {}) do
+        if zone and ns.MapName(candidate) == zone then return true end
+    end
+    return false
+end
+
+-- Carte où une quête finie se rend (PNJ de rendu d'après Questie), de préférence `preferredMap`.
+local function turnInMap(quest, preferredMap)
+    if not (quest.complete and quest.finisherId and ns.Questie and ns.Questie.NpcPosition) then return nil end
+    local found = ns.Safe("position PNJ", function() return ns.Questie.NpcPosition(quest.finisherId, preferredMap) end)
+    return found and found.map or nil
+end
+
+-- Les quêtes du journal que la route ne cite pas, rangées sur l'étape du trajet (à partir d'ici)
+-- qui passe là où elles se rendent (finies) ou se jouent (en cours). Le reste : `elsewhere`.
+function ns.JournalOnRoute()
+    local here = ns.NextStep()
+    local legs, passed = {}, here == nil
+    for _, phase in ipairs(ns.plan.phases or {}) do
+        if not phase.cote then
+            if phase == here then passed = true end
+            if passed and not ns.PhaseStatus(phase).allDone then table.insert(legs, phase) end
+        end
+    end
+    local cited = {}
+    for _, phase in ipairs(ns.plan.phases or {}) do
+        for _, step in ipairs(phase.steps or {}) do
+            for _, questID in ipairs(step.quests or {}) do cited[questID] = true end
+        end
+    end
+    local result = { byPhase = {}, elsewhere = {} }
+    for _, quest in ipairs(ns.Safe("journal de quêtes", ns.QuestLog, {}) or {}) do
+        if not cited[quest.id] then
+            local map = turnInMap(quest)
+            local zone = ns.CleanZone(quest.zone)
+            local target
+            for _, phase in ipairs(legs) do
+                if phaseCovers(phase, map, zone) then target = phase break end
+            end
+            local item = { quest = quest, map = map }
+            if target then
+                result.byPhase[target.id] = result.byPhase[target.id] or {}
+                table.insert(result.byPhase[target.id], item)
+            else
+                table.insert(result.elsewhere, item)
+            end
+        end
+    end
+    -- Les quêtes à rendre d'abord : ce sont elles qui rapportent tout de suite.
+    for _, list in pairs(result.byPhase) do
+        table.sort(list, function(a, b)
+            if a.quest.complete ~= b.quest.complete then return a.quest.complete end
+            return (a.quest.title or "") < (b.quest.title or "")
+        end)
+    end
+    return result
+end
+
+-- Ce qu'il y a à faire sur une carte : quêtes finies à rendre ici, formations dues ici.
+function ns.ThingsHere(map)
+    local things = {}
+    map = map or ns.CurrentMap()
+    if not map then return things end
+    for _, quest in ipairs(ns.Safe("journal de quêtes", ns.QuestLog, {}) or {}) do
+        if turnInMap(quest, map) == map then
+            table.insert(things, { kind = "rendre", label = quest.title, who = quest.finisher, place = { npc = quest.finisherId, map = map } })
+        end
+    end
+    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+        local items, focus = ns.RouteState(objectif)
+        local item = focus and items[focus]
+        -- Un métier facultatif que tu n'as pas pris ne mérite pas de rappel.
+        local optional = objectif.facultatif or (objectif.titre or ""):find("facultatif", 1, true) ~= nil
+        local skipped = optional and objectif.skill ~= nil and ns.Skill(objectif.skill) == nil
+        if item and item.status.now and not skipped then
+            for _, place in ipairs(item.palier.ou or {}) do
+                if ns.ResolvePlace(place) == map then
+                    local who = place.nom
+                    if not who and place.npc and ns.Questie and ns.Questie.NpcName then
+                        who = ns.Safe("nom PNJ", function() return ns.Questie.NpcName(place.npc) end)
+                    end
+                    table.insert(things, { kind = "formation", label = item.palier.label, who = who, place = place })
+                    break
+                end
+            end
+        end
+    end
+    return things
+end
+
+-- Rappels en chat : une fois par session et par chose, coupés avec /chill rappels.
+local announced = {}
+
+function ns.RemindHere()
+    if not ns.db or ns.db.ui.reminders == false then return {} end
+    local lines = {}
+    for _, thing in ipairs(ns.ThingsHere()) do
+        local key = thing.kind .. ":" .. tostring(thing.label)
+        if not announced[key] then
+            announced[key] = true
+            if thing.kind == "rendre" then
+                table.insert(lines, string.format("rends « %s » à %s, c'est ici.", thing.label, thing.who or "son PNJ"))
+            else
+                table.insert(lines, string.format("formation possible ici : %s%s.", thing.label, thing.who and (" chez " .. thing.who) or ""))
+            end
+        end
+    end
+    for _, line in ipairs(lines) do print("|cffe2b657Chillax|r : " .. line) end
+    return lines
+end
+
+-- La carte du joueur n'est à jour qu'un instant après le changement de zone.
+ns.On("ZONE_CHANGED_NEW_AREA", function()
+    C_Timer.After(2, function() ns.Safe("rappels", ns.RemindHere) end)
+end)
+ns.On("PLAYER_ENTERING_WORLD", function()
+    C_Timer.After(8, function() ns.Safe("rappels", ns.RemindHere) end)
+end)
+
 -- Instantané ----------------------------------------------------------------------
 
 local pending = false

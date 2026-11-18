@@ -8,7 +8,7 @@ Entrées :
   - export-page/etapes/*.json : cases cochées sur la page (export ArtifactData, facultatif)
 
 Sorties :
-  - AddOns/Chillax/Plan.lua : plan + cases de la page, lus par le jeu au prochain /reload
+  - ../Chillax/Plan.lua (AddOns/Chillax pointe ici) : plan + cases de la page, lus par le jeu au prochain /reload
   - perso.json, plan-db.json : documents pour la base de la page
   - etapes-vers-page.json : cases cochées en jeu à écrire dans la page
 
@@ -25,8 +25,10 @@ from pathlib import Path
 
 WOW = Path.home() / "Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_"
 ACCOUNT_SV = WOW / "WTF/Account/DAMIEN86100/SavedVariables"
-ADDON_DIR = WOW / "Interface/AddOns/Chillax"
 HERE = Path(__file__).resolve().parent
+# L'addon vit dans le dépôt (Interface/AddOns/Chillax est un lien vers lui) : écrire à côté du plan
+# garde chaque copie de travail (worktree) indépendante du client.
+ADDON_DIR = HERE.parent / "Chillax"
 CACHE = HERE / "noms-quetes.json"
 PAGE_EXPORT = HERE / "export-page/etapes"
 

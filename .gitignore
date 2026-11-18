@@ -11,3 +11,6 @@ feuille-de-route/export-page/
 # Sauvegardes automatiques avant modification du plan
 feuille-de-route/plan.avant-*.json
 feuille-de-route/research/*.brut.json
+
+# Copies de travail locales (worktrees)
+.claude/

@@ -234,7 +234,8 @@ if MODE ~= "real" then
                     { nom = "Barre de bronze", qte = 20 }, { nom = "Barre d'argent", qte = 5 }, { nom = "Oeil de tigre", qte = 8 } } } },
         } },
         { id = "monture", titre = "Montures", paliers = { { id = "monture-40", label = "Destrier", level = 40, gold = 90 } } },
-        { id = "secourisme", titre = "Secourisme (facultatif)", skill = "Secourisme", paliers = { { id = "secourisme-apprenti", type = "formation", label = "Apprenti", max = 75, level = 1 } } },
+        { id = "secourisme", titre = "Secourisme (facultatif)", skill = "Secourisme", paliers = { { id = "secourisme-apprenti", type = "formation", label = "Apprenti", max = 75, level = 1,
+            ou = { { zone = "Hurlevent", map = 1453, x = 52.0, y = 44.0 } } } } },
     }
     ns.plan.concours = { titre = "Concours de pêche", quand = "Dimanche 14 h", lieu = "Baie-du-Butin", detail = "Test.", map = 1434, x = 41.0, y = 69.5 }
     ns.plan.decouvertes = {

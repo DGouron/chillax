@@ -706,7 +706,10 @@ function ns.ThingsHere(map)
     for _, objectif in ipairs(ns.plan.objectifs or {}) do
         local items, focus = ns.RouteState(objectif)
         local item = focus and items[focus]
-        if item and item.status.now then
+        -- Un métier facultatif que tu n'as pas pris ne mérite pas de rappel.
+        local optional = objectif.facultatif or (objectif.titre or ""):find("facultatif", 1, true) ~= nil
+        local skipped = optional and objectif.skill ~= nil and ns.Skill(objectif.skill) == nil
+        if item and item.status.now and not skipped then
             for _, place in ipairs(item.palier.ou or {}) do
                 if ns.ResolvePlace(place) == map then
                     local who = place.nom

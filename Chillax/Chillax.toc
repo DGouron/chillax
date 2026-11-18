@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Chillax
+## Notes: Feuille de route tranquille : étapes, découvertes, métiers, quêtes enrichies par Questie et temps de jeu.
+## Author: Damien
+## Version: 2.2.0
+## OptionalDeps: Questie
+## SavedVariables: ChillaxDB
+
+Plan.lua
+Core.lua
+QuestieBridge.lua
+Journal.lua
+UI.lua

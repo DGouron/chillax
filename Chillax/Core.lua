@@ -1,0 +1,449 @@
+-- Chillax : état partagé, instantané du personnage et cases cochées.
+-- Le fichier SavedVariables n'est écrit sur disque qu'à la déconnexion ou après /reload.
+
+local ADDON, ns = ...
+local frame = CreateFrame("Frame")
+ns.handlers = {}
+ns.listeners = {}
+
+function ns.On(event, handler)
+    if not ns.handlers[event] then
+        ns.handlers[event] = {}
+        frame:RegisterEvent(event)
+    end
+    table.insert(ns.handlers[event], handler)
+end
+
+frame:SetScript("OnEvent", function(_, event, ...)
+    for _, handler in ipairs(ns.handlers[event]) do
+        handler(...)
+    end
+end)
+
+-- Signaux internes entre modules (rafraîchir l'interface, etc.).
+function ns.Listen(name, handler)
+    ns.listeners[name] = ns.listeners[name] or {}
+    table.insert(ns.listeners[name], handler)
+end
+
+function ns.Fire(name)
+    for _, handler in ipairs(ns.listeners[name] or {}) do
+        handler()
+    end
+end
+
+-- Royaume sans espaces : GetNormalizedRealmName peut manquer au tout début du chargement,
+-- et GetRealmName garde les espaces. Les deux donnaient deux clés pour le même perso.
+local function realmKey(realm)
+    return ((realm or "?"):gsub("%s", ""))
+end
+
+function ns.CharacterKey()
+    local realm = (GetNormalizedRealmName and GetNormalizedRealmName()) or (GetRealmName and GetRealmName())
+    return (UnitName("player") or "?") .. "-" .. realmKey(realm)
+end
+
+-- Forever renvoie les zones en deux langues : « Bois de la Pénombre (Duskwood) ». On garde le français.
+function ns.CleanZone(zone)
+    if type(zone) ~= "string" then return zone end
+    return (zone:gsub("%s*%b()%s*$", ""))
+end
+
+function ns.Zone()
+    return ns.CleanZone(ns.Safe("zone", GetRealZoneText))
+end
+
+-- Forever change parfois l'API (ex. C_SkillInfo). Chaque morceau de l'instantané est protégé :
+-- une fonction absente ne vide plus tout, et l'erreur reste lisible via /chill debug.
+function ns.Safe(label, fn, fallback)
+    local ok, result = pcall(fn)
+    if ok then return result end
+    if ns.db then
+        ns.db.errors = ns.db.errors or {}
+        local list = ns.db.errors
+        if #list >= 10 then table.remove(list, 1) end
+        table.insert(list, { label = label, message = tostring(result), at = time() })
+    end
+    return fallback
+end
+
+-- Plan et cases cochées sur la page, générés par la synchro (Plan.lua).
+ns.plan = Chillax_Plan or { phases = {}, decouvertes = {}, talentOrder = {} }
+ns.sync = Chillax_Sync or { etapes = {} }
+
+-- Base persistante. La v1 rangeait un instantané par personnage à la racine : on le déplace.
+local function initDB()
+    ChillaxDB = ChillaxDB or {}
+    local db = ChillaxDB
+    db.chars = db.chars or {}
+    for key, value in pairs(db) do
+        if type(value) == "table" and value.quests and value.completed then
+            db.chars[key] = value
+            db[key] = nil
+        end
+    end
+    -- Fusionne les doublons de la v2 (royaume avec et sans espaces) : on garde le plus récent.
+    for _, store in ipairs({ db.chars, db.journal or {} }) do
+        local keys = {}
+        for key in pairs(store) do table.insert(keys, key) end
+        for _, key in ipairs(keys) do
+            local value = store[key]
+            local name, realm = key:match("^(.-)%-(.*)$")
+            local clean = name and (name .. "-" .. realmKey(realm))
+            if clean and clean ~= key then
+                local other = store[clean]
+                if not other or ((value.updatedAt or #value) > (other.updatedAt or #other)) then store[clean] = value end
+                store[key] = nil
+            end
+        end
+    end
+    db.etapes = db.etapes or {}
+    db.revealed = db.revealed or {}
+    db.journal = db.journal or {}
+    db.minimap = db.minimap or { angle = 200 }
+    db.ui = db.ui or { tab = "route" }
+    ns.db = db
+end
+
+-- Quêtes ----------------------------------------------------------------------
+
+function ns.QuestDone(questID)
+    if C_QuestLog and C_QuestLog.IsQuestFlaggedCompleted then
+        return C_QuestLog.IsQuestFlaggedCompleted(questID) and true or false
+    end
+    return IsQuestFlaggedCompleted and IsQuestFlaggedCompleted(questID) and true or false
+end
+
+function ns.QuestInLog(questID)
+    if C_QuestLog and C_QuestLog.GetLogIndexForQuestID then
+        return C_QuestLog.GetLogIndexForQuestID(questID) ~= nil
+    end
+    return GetQuestLogIndexByID ~= nil and (GetQuestLogIndexByID(questID) or 0) > 0
+end
+
+local function questInfo(index)
+    if C_QuestLog and C_QuestLog.GetInfo then
+        return C_QuestLog.GetInfo(index)
+    end
+    local title, level, _, isHeader, _, _, _, questID = GetQuestLogTitle(index)
+    return title and { title = title, level = level, isHeader = isHeader, questID = questID }
+end
+
+function ns.QuestLog()
+    local quests, header = {}, nil
+    local numEntries = C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetNumQuestLogEntries()
+        or GetNumQuestLogEntries()
+    for index = 1, numEntries do
+        local info = questInfo(index)
+        if info then
+            if info.isHeader then
+                header = info.title
+            elseif info.questID and info.questID > 0 then
+                local objectives = {}
+                local rawObjectives = C_QuestLog and C_QuestLog.GetQuestObjectives and C_QuestLog.GetQuestObjectives(info.questID)
+                for _, objective in ipairs(rawObjectives or {}) do
+                    table.insert(objectives, {
+                        text = objective.text,
+                        done = objective.finished and true or false,
+                    })
+                end
+                local extra = ns.Questie and ns.Questie.QuestInfo(info.questID) or {}
+                table.insert(quests, {
+                    id = info.questID,
+                    title = info.title,
+                    level = info.level or extra.level,
+                    requiredLevel = extra.requiredLevel,
+                    zone = header or extra.zone,
+                    finisher = extra.finisher,
+                    finisherId = extra.finisherId,
+                    complete = C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(info.questID) or false,
+                    objectives = objectives,
+                })
+            end
+        end
+    end
+    return quests
+end
+
+local function completedQuests()
+    local ids = {}
+    if C_QuestLog and C_QuestLog.GetAllCompletedQuestIDs then
+        for _, questID in ipairs(C_QuestLog.GetAllCompletedQuestIDs()) do
+            table.insert(ids, questID)
+        end
+    elseif GetQuestsCompleted then
+        for questID in pairs(GetQuestsCompleted()) do
+            table.insert(ids, questID)
+        end
+    end
+    table.sort(ids)
+    return ids
+end
+
+-- Forever n'a plus GetNumSkillLines/GetSkillLineInfo : seulement C_SkillInfo (même constat dans QuestieCompat).
+local function skills()
+    local list = {}
+    local seen = {}
+    if C_SkillInfo and C_SkillInfo.GetNumSkillLines then
+        for index = 1, C_SkillInfo.GetNumSkillLines() do
+            local line = C_SkillInfo.GetSkillLineInfo(index)
+            -- Forever liste chaque métier deux fois : on ne garde que la première ligne.
+            if line and not line.isHeader and line.name and not seen[line.name] then
+                seen[line.name] = true
+                table.insert(list, {
+                    name = line.name,
+                    rank = line.rank or line.skillRank,
+                    max = line.maxRank or line.skillMaxRank or line.max,
+                })
+            end
+        end
+    end
+    return list
+end
+ns.Skills = skills
+
+local function talentPoints()
+    local ok, unspent = pcall(UnitCharacterPoints, "player")
+    if ok then return unspent end
+    return nil
+end
+
+-- Étapes de la route ------------------------------------------------------------
+
+-- La case la plus récente gagne : cochée en jeu ou sur la page.
+function ns.ManualState(id)
+    local localState = ns.db.etapes[id]
+    local synced = ns.sync.etapes and ns.sync.etapes[id]
+    if localState and synced then
+        return (localState.at or 0) >= (synced.at or 0) and localState or synced
+    end
+    return localState or synced
+end
+
+function ns.SetManual(id, done)
+    ns.db.etapes[id] = { done = done and true or false, at = time() }
+    ns.Fire("STATE_CHANGED")
+end
+
+function ns.StepStatus(step)
+    local quests = step.quests or {}
+    local allDone, touched = #quests > 0, false
+    for _, questID in ipairs(quests) do
+        local done = ns.QuestDone(questID)
+        allDone = allDone and done
+        touched = touched or done or ns.QuestInLog(questID)
+    end
+    local manual = ns.ManualState(step.id)
+    return {
+        auto = allDone,
+        progress = touched and not allDone,
+        done = allDone or (manual ~= nil and manual.done) or false,
+    }
+end
+
+-- Les étapes facultatives (option = true : élites, donjons) ne comptent pas dans l'avancement.
+function ns.PhaseStatus(phase)
+    local doneCount, total, statuses = 0, 0, {}
+    for index, step in ipairs(phase.steps) do
+        statuses[index] = ns.StepStatus(step)
+        if not step.option then
+            total = total + 1
+            if statuses[index].done then doneCount = doneCount + 1 end
+        end
+    end
+    return { statuses = statuses, doneCount = doneCount, total = total, allDone = doneCount == total }
+end
+
+-- La route est linéaire : la prochaine étape est la première étape obligatoire non faite du trajet.
+-- Les phases « à côté » (cote = "groupe" ou "classe") n'en font jamais partie.
+function ns.NextStep()
+    for _, phase in ipairs(ns.plan.phases) do
+        if not phase.cote then
+            for _, step in ipairs(phase.steps) do
+                if not step.option and not ns.StepStatus(step).done then
+                    return phase, step
+                end
+            end
+        end
+    end
+end
+
+function ns.NextTalent()
+    local level = UnitLevel("player")
+    local name = ns.plan.talentOrder and ns.plan.talentOrder[tostring(level + 1)]
+    return name and level + 1, name
+end
+
+-- Cap sur 60 : métiers, monture, or ----------------------------------------------------
+
+function ns.Skill(name)
+    if not name then return nil end
+    local wanted = name:lower()
+    for _, skill in ipairs(ns.Safe("métiers", ns.Skills, {})) do
+        if skill.name == name or (skill.name and skill.name:lower():find(wanted, 1, true)) then
+            return skill
+        end
+    end
+end
+
+-- Un palier se valide seul quand le métier atteint `rang`, quand le plafond appris atteint `max`
+-- (palier de formation acheté) ou quand le perso atteint `niveau`. Sinon il se coche à la main.
+-- `level` et `gold` sont des prérequis : ils disent seulement si le palier est à portée.
+function ns.PalierStatus(objectif, palier)
+    local id = "obj-" .. palier.id
+    local level = UnitLevel("player")
+    local skill = objectif.skill and ns.Skill(objectif.skill)
+    local auto = false
+    if skill then
+        if palier.rang and (skill.rank or 0) >= palier.rang then auto = true end
+        if palier.max and (skill.max or 0) >= palier.max then auto = true end
+    end
+    if palier.niveau and level >= palier.niveau then auto = true end
+    local rank, cap = skill and skill.rank or 0, skill and skill.max or 0
+    if skill and palier.a and rank >= palier.a then auto = true end
+    local manual = ns.ManualState(id)
+    local money = ns.Safe("or", GetMoney, 0) or 0
+    -- Jalon d'or : validé par ce qu'on a en poche, et seulement si on l'a déjà eu une fois (on peut dépenser ensuite).
+    if palier.po then
+        ns.db.richest = math.max(ns.db.richest or 0, money)
+        if ns.db.richest >= palier.po * 10000 then auto = true end
+    end
+    local ready = (not palier.level or level >= palier.level) and (not palier.gold or money >= palier.gold * 10000)
+        and (not palier.requis or (skill ~= nil and rank >= palier.requis))
+    local done = auto or (manual ~= nil and manual.done) or false
+    local band = palier.de ~= nil and palier.a ~= nil
+    local current = band and not done and skill ~= nil and rank >= palier.de and rank < palier.a
+    local kind = palier.type or (palier.max and "formation") or (band and "recolte") or "objet"
+    return {
+        id = id, auto = auto, done = done, ready = ready, skill = skill, kind = kind,
+        band = band,
+        current = current,
+        -- Dans la tranche, mais le maître plafonne : rien ne monte tant qu'on ne s'est pas formé.
+        capped = current and cap <= rank and cap < palier.a,
+        -- Une formation qu'on peut prendre tout de suite : c'est elle qu'on met en avant.
+        now = not done and ready and kind == "formation" and (not palier.requis or skill ~= nil),
+    }
+end
+
+-- La route d'un métier : statuts de chaque étape et l'étape à mettre en avant.
+-- Priorité : une formation possible maintenant, puis la tranche en cours, puis la première étape restante.
+function ns.RouteState(objectif)
+    local items, focus, current, firstLeft = {}, nil, nil, nil
+    for index, palier in ipairs(objectif.paliers or {}) do
+        local status = ns.PalierStatus(objectif, palier)
+        items[index] = { palier = palier, status = status }
+        if not status.done then
+            if status.now and not focus then focus = index end
+            if status.current and not current then current = index end
+            if not firstLeft then firstLeft = index end
+        end
+    end
+    local chosen = focus or current or firstLeft
+    if chosen then items[chosen].status.focus = true end
+    return items, chosen
+end
+
+-- Carte : épingle Blizzard suivie + TomTom s'il est là ----------------------------------
+
+-- Un lieu = { map, x, y } en 0-100, ou { npc } résolu en jeu par Questie (position réelle de Forever).
+function ns.ResolvePlace(place)
+    if type(place) ~= "table" then return nil end
+    if place.npc and ns.Questie and ns.Questie.NpcPosition then
+        local found = ns.Safe("position PNJ", function() return ns.Questie.NpcPosition(place.npc, place.map) end)
+        if found then return found.map, found.x, found.y end
+    end
+    if place.map and place.x and place.y then return place.map, place.x, place.y end
+end
+
+local tomtomPoint
+
+function ns.ShowOnMap(place, title)
+    local map, x, y = ns.ResolvePlace(place)
+    if not map then
+        print("|cffe2b657Chillax|r : pas de position connue pour « " .. (title or "?") .. " ».")
+        return false
+    end
+    local nx, ny = x / 100, y / 100
+    local tomtom = _G.TomTom
+    if tomtom and tomtom.AddWaypoint then
+        if tomtomPoint and tomtom.RemoveWaypoint then pcall(tomtom.RemoveWaypoint, tomtom, tomtomPoint) end
+        local ok, point = pcall(tomtom.AddWaypoint, tomtom, map, nx, ny, { title = title, from = "Chillax", persistent = false, crazy = true })
+        tomtomPoint = ok and point or nil
+    end
+    if C_Map and C_Map.SetUserWaypoint and UiMapPoint and UiMapPoint.CreateFromCoordinates
+        and (not C_Map.CanSetUserWaypointOnMap or C_Map.CanSetUserWaypointOnMap(map)) then
+        if pcall(C_Map.SetUserWaypoint, UiMapPoint.CreateFromCoordinates(map, nx, ny))
+            and C_SuperTrack and C_SuperTrack.SetSuperTrackedUserWaypoint then
+            pcall(C_SuperTrack.SetSuperTrackedUserWaypoint, true)
+        end
+    end
+    -- Ouvrir la carte est interdit en combat : l'épingle et la flèche suffisent.
+    if not (InCombatLockdown and InCombatLockdown()) then
+        if OpenWorldMap then
+            pcall(OpenWorldMap, map)
+        elseif WorldMapFrame then
+            pcall(ShowUIPanel, WorldMapFrame)
+            if WorldMapFrame.SetMapID then pcall(WorldMapFrame.SetMapID, WorldMapFrame, map) end
+        end
+    end
+    local info = C_Map and C_Map.GetMapInfo and ns.Safe("carte", function() return C_Map.GetMapInfo(map) end)
+    print(string.format("|cffe2b657Chillax|r : %s, %s %.1f, %.1f", title or "lieu", info and info.name or ("carte " .. map), x, y))
+    return true
+end
+
+-- Instantané ----------------------------------------------------------------------
+
+local pending = false
+
+function ns.Snapshot()
+    pending = false
+    if not ns.db then return end
+    local key = ns.CharacterKey()
+    local previous = ns.db.chars[key] or {}
+    local Safe = ns.Safe
+    ns.db.chars[key] = {
+        name = UnitName("player"),
+        class = Safe("classe", function() return select(2, UnitClass("player")) end),
+        level = UnitLevel("player"),
+        xp = Safe("xp", function() return UnitXP("player") end),
+        xpMax = Safe("xpMax", function() return UnitXPMax("player") end),
+        rested = Safe("repos", function() return GetXPExhaustion() or 0 end, 0),
+        zone = ns.Zone(),
+        subzone = ns.CleanZone(Safe("sous-zone", GetSubZoneText)),
+        money = Safe("or", GetMoney),
+        talentPointsUnspent = talentPoints(),
+        -- En cas d'échec on garde la dernière valeur connue plutôt qu'une liste vide.
+        quests = Safe("journal de quêtes", ns.QuestLog, previous.quests or {}),
+        completed = Safe("quêtes terminées", completedQuests, previous.completed or {}),
+        skills = Safe("métiers", skills, previous.skills or {}),
+        available = ns.available or previous.available,
+        played = ns.played or previous.played,
+        updatedAt = time(),
+        addonVersion = Safe("version", function() return C_AddOns.GetAddOnMetadata(ADDON, "Version") end),
+    }
+end
+
+-- QUEST_LOG_UPDATE tombe en rafale : on regroupe en un seul instantané.
+function ns.ScheduleSnapshot()
+    if pending then return end
+    pending = true
+    C_Timer.After(2, ns.Snapshot)
+end
+
+ns.On("ADDON_LOADED", function(name)
+    if name == ADDON then
+        initDB()
+    end
+end)
+
+for _, event in ipairs({
+    "PLAYER_ENTERING_WORLD", "QUEST_LOG_UPDATE", "QUEST_TURNED_IN", "PLAYER_LEVEL_UP",
+    "PLAYER_XP_UPDATE", "SKILL_LINES_CHANGED", "ZONE_CHANGED_NEW_AREA",
+}) do
+    ns.On(event, ns.ScheduleSnapshot)
+end
+
+ns.On("PLAYER_LOGOUT", function()
+    if ns.Questie then ns.Safe("quêtes disponibles", ns.Questie.RefreshAvailable) end
+    ns.Safe("instantané", ns.Snapshot)
+end)

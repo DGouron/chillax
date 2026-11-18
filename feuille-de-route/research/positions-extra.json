@@ -1,0 +1,62 @@
+[
+  {
+    "id": "ah-hurlevent",
+    "nom": "Hôtel des ventes de Hurlevent (Commissaire-priseur Chilton)",
+    "map": 1453,
+    "x": 60.8,
+    "y": 71.2,
+    "npc": 8670,
+    "precision": "exacte",
+    "source": "https://www.wowhead.com/forever/npc=8670/auctioneer-chilton"
+  },
+  {
+    "id": "ah-forgefer",
+    "nom": "Hôtel des ventes de Forgefer (Commissaire-priseur Redmuse)",
+    "map": 1455,
+    "x": 24.2,
+    "y": 74.5,
+    "npc": 8720,
+    "precision": "exacte",
+    "source": "https://www.wowhead.com/forever/npc=8720/auctioneer-redmuse"
+  },
+  {
+    "id": "fer-bosquet",
+    "nom": "Gisement de fer à l'est du Bosquet du Crépuscule",
+    "map": 1431,
+    "x": 58.7,
+    "y": 37.8,
+    "npc": null,
+    "precision": "approx",
+    "source": "https://www.wowhead.com/forever/object=1735/iron-deposit"
+  },
+  {
+    "id": "quais-menethil",
+    "nom": "Quais du Port de Menethil (près d'Harold Riggs, maître de pêche)",
+    "map": 1437,
+    "x": 8.1,
+    "y": 58.5,
+    "npc": null,
+    "precision": "exacte",
+    "source": "https://www.wowhead.com/forever/npc=3179/harold-riggs"
+  },
+  {
+    "id": "messager-route",
+    "nom": "Route ouest de la Marche de l'Ouest, embranchement vers la carrière de la Côte d'or (ronde du Messager défias)",
+    "map": 1436,
+    "x": 36.7,
+    "y": 43.8,
+    "npc": 550,
+    "precision": "approx",
+    "source": "https://github.com/Questie/QuestieDB/blob/HEAD/data/Forever/foreverNpcDB.lua"
+  },
+  {
+    "id": "gryan",
+    "nom": "Gryan Stoutmantle, Colline des sentinelles",
+    "map": 1436,
+    "x": 56.2,
+    "y": 47.5,
+    "npc": 234,
+    "precision": "exacte",
+    "source": "https://www.wowhead.com/forever/npc=234/gryan-stoutmantle"
+  }
+]

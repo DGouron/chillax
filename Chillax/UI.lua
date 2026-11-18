@@ -1,0 +1,2005 @@
+-- Chillax : le panneau en jeu et le bouton de la minicarte.
+-- v4 : fenêtre redimensionnable en deux colonnes (la route ou la liste à gauche, le détail à droite),
+-- une route par métier et un bouton « Carte » sur chaque lieu (épingle Blizzard + TomTom).
+-- Tout est dessiné avec des aplats, des disques et des lignes : aucune texture propre à une extension.
+
+local _, ns = ...
+
+local DEFAULT_W, DEFAULT_H = 900, 640
+local MIN_W, MIN_H, MAX_W, MAX_H = 760, 500, 1500, 1100
+local PAD = 20
+local LEFT_W = 310          -- colonne de gauche, marge du panneau comprise
+local TOP = 80              -- sous les onglets
+local BAND_H = 66           -- bandeau des métiers
+local GUTTER = 14           -- place de la barre de défilement
+
+local C = {
+    bg = { 0.055, 0.066, 0.094 },
+    card = { 1, 1, 1, 0.045 },
+    select = { 1, 1, 1, 0.07 },
+    hairline = { 1, 1, 1, 0.09 },
+    road = { 0.20, 0.21, 0.26 },
+    gold = { 0.89, 0.71, 0.34 },
+    ink = { 0.93, 0.91, 0.85 },
+    muted = { 0.60, 0.59, 0.64 },
+    done = { 0.42, 0.78, 0.54 },
+    azure = { 0.52, 0.71, 0.92 },
+    late = { 0.95, 0.60, 0.35 },
+    alert = { 1, 0.45, 0.42 },
+    violet = { 0.78, 0.62, 0.95 },
+    teal = { 0.45, 0.80, 0.85 },
+}
+
+local TABS = {
+    { key = "route", label = "Route" },
+    { key = "metiers", label = "Métiers" },
+    { key = "decouvertes", label = "Découvertes" },
+    { key = "quetes", label = "Quêtes" },
+    { key = "stats", label = "Rythme" },
+}
+local OLD_TABS = { cap60 = "metiers", disponibles = "quetes" }
+
+local KIND = {
+    paysage = { "Paysage", C.azure },
+    insolite = { "Insolite", C.violet },
+    secret = { "Secret", C.gold },
+    peche = { "Pêche", C.teal },
+    quete = { "Quête", C.done },
+}
+
+local STEP_KIND = {
+    formation = "Formation",
+    recolte = "Récolte",
+    artisanat = "Artisanat",
+    objet = "Objet",
+    plan = "Plan",
+    quete = "Quête",
+    specialisation = "Spécialisation",
+    ["or"] = "Bourse",
+}
+
+local ICON = "Interface\\Icons\\"
+local OBJ_ICON = {
+    minage = "Trade_Mining",
+    forge = "Trade_BlackSmithing",
+    peche = "Trade_Fishing",
+    monture = "Ability_Mount_Charger",
+    cuisine = "INV_Misc_Food_15",
+    secourisme = "Spell_Holy_SealOfSacrifice",
+    bourse = "INV_Misc_Coin_02",
+}
+local STEP_ICON = {
+    ["or"] = "INV_Misc_Coin_01",
+    formation = "INV_Misc_Book_11",
+    objet = "INV_Misc_Bag_10",
+    plan = "INV_Scroll_03",
+    quete = "INV_Misc_Note_01",
+    specialisation = "INV_Hammer_20",
+}
+
+local TIERS = { { 75, "Apprenti" }, { 150, "Compagnon" }, { 225, "Expert" }, { 300, "Artisan" } }
+
+local CIRCLE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local WHITE8 = "Interface\\Buttons\\WHITE8X8"
+local CHECKMARK = "Interface\\RaidFrame\\ReadyCheck-Ready"
+local MAP_ICON = ICON .. "INV_Misc_Map_01"
+local FINAL_ICON = ICON .. "Ability_Mount_Charger"
+local DEFAULT_ICON = ICON .. "INV_Misc_Map_01"
+
+local function rgb(color) return color[1], color[2], color[3] end
+local function hex(color)
+    return string.format("|cff%02x%02x%02x", math.floor(color[1] * 255), math.floor(color[2] * 255), math.floor(color[3] * 255))
+end
+local function clamp(value, low, high) return math.max(low, math.min(high, value)) end
+
+-- Polices : la police du jeu, à des tailles un peu plus généreuses que les modèles Blizzard.
+local function font(name, base, size)
+    local object = CreateFont and CreateFont(name)
+    local path, flags
+    if base and base.GetFont then
+        local basePath, _, baseFlags = base:GetFont()
+        path, flags = basePath, baseFlags
+    end
+    if object and object.SetFont and path then
+        object:SetFont(path, size, flags or "")
+        return object
+    end
+    return base
+end
+local F = {
+    title = font("ChillaxFontTitle", GameFontNormalLarge, 19),
+    heading = font("ChillaxFontHeading", GameFontNormal, 14),
+    body = font("ChillaxFontBody", GameFontHighlight, 13),
+    small = font("ChillaxFontSmall", GameFontHighlightSmall, 11),
+    tiny = font("ChillaxFontTiny", GameFontHighlightSmall, 10),
+}
+
+-- Panneau ------------------------------------------------------------------------------
+
+local panel = CreateFrame("Frame", "ChillaxPanel", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+panel:SetSize(DEFAULT_W, DEFAULT_H)
+panel:SetPoint("CENTER")
+panel:SetFrameStrata("HIGH")
+panel:SetMovable(true)
+panel:SetResizable(true)
+if panel.SetResizeBounds then
+    panel:SetResizeBounds(MIN_W, MIN_H, MAX_W, MAX_H)
+elseif panel.SetMinResize then
+    panel:SetMinResize(MIN_W, MIN_H)
+    if panel.SetMaxResize then panel:SetMaxResize(MAX_W, MAX_H) end
+end
+panel:EnableMouse(true)
+panel:RegisterForDrag("LeftButton")
+panel:SetClampedToScreen(true)
+panel:Hide()
+table.insert(UISpecialFrames, "ChillaxPanel")
+if panel.SetBackdrop then
+    panel:SetBackdrop({
+        bgFile = WHITE8,
+        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        edgeSize = 14,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    })
+    panel:SetBackdropColor(C.bg[1], C.bg[2], C.bg[3], 0.97)
+    panel:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], 0.45)
+end
+
+local render
+
+local function saveGeometry()
+    if not ns.db then return end
+    local point, _, relativePoint, x, y = panel:GetPoint(1)
+    ns.db.ui.geometry = { w = panel:GetWidth(), h = panel:GetHeight(), point = point, relativePoint = relativePoint, x = x, y = y }
+end
+
+local function restoreGeometry()
+    local g = ns.db and ns.db.ui.geometry
+    if not g then return end
+    local screenW = (UIParent:GetWidth() or MAX_W) - 40
+    local screenH = (UIParent:GetHeight() or MAX_H) - 40
+    panel:SetSize(clamp(g.w or DEFAULT_W, MIN_W, math.max(MIN_W, screenW)), clamp(g.h or DEFAULT_H, MIN_H, math.max(MIN_H, screenH)))
+    if g.point then
+        panel:ClearAllPoints()
+        panel:SetPoint(g.point, UIParent, g.relativePoint or g.point, g.x or 0, g.y or 0)
+    end
+end
+
+panel:SetScript("OnDragStart", panel.StartMoving)
+panel:SetScript("OnDragStop", function(self)
+    self:StopMovingOrSizing()
+    saveGeometry()
+end)
+
+local title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormalHuge")
+title:SetPoint("TOPLEFT", PAD, -16)
+title:SetText("Chillax")
+title:SetTextColor(rgb(C.gold))
+
+local subtitle = panel:CreateFontString(nil, "OVERLAY")
+subtitle:SetFontObject(F.small)
+subtitle:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 12, 3)
+subtitle:SetTextColor(rgb(C.muted))
+
+local closeButton = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
+closeButton:SetPoint("TOPRIGHT", -4, -4)
+
+-- Poignée de redimensionnement, en bas à droite.
+local grip = CreateFrame("Button", nil, panel)
+grip:SetSize(16, 16)
+grip:SetPoint("BOTTOMRIGHT", -5, 5)
+grip:SetFrameLevel(panel:GetFrameLevel() + 20)
+grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+grip:SetScript("OnMouseDown", function() panel:StartSizing("BOTTOMRIGHT") end)
+grip:SetScript("OnMouseUp", function()
+    panel:StopMovingOrSizing()
+    saveGeometry()
+    render()
+end)
+
+-- Onglets plats : texte gris, l'onglet actif passe en or et se souligne.
+local tabButtons = {}
+local tabX = PAD - 8
+for _, tab in ipairs(TABS) do
+    local button = CreateFrame("Button", nil, panel)
+    button.text = button:CreateFontString(nil, "OVERLAY")
+    button.text:SetFontObject(F.heading)
+    button.text:SetPoint("CENTER", 0, 1)
+    button.text:SetText(tab.label)
+    local width = (button.text:GetStringWidth() or 60) + 22
+    button:SetSize(width, 26)
+    button:SetPoint("TOPLEFT", panel, "TOPLEFT", tabX, -52)
+    tabX = tabX + width + 4
+    button.underline = button:CreateTexture(nil, "ARTWORK")
+    button.underline:SetColorTexture(rgb(C.gold))
+    button.underline:SetHeight(2)
+    button.underline:SetPoint("BOTTOMLEFT", 9, 0)
+    button.underline:SetPoint("BOTTOMRIGHT", -9, 0)
+    button:SetScript("OnEnter", function(self) if not self.active then self.text:SetTextColor(rgb(C.ink)) end end)
+    button:SetScript("OnLeave", function(self) if not self.active then self.text:SetTextColor(rgb(C.muted)) end end)
+    tabButtons[tab.key] = button
+end
+
+local separator = panel:CreateTexture(nil, "ARTWORK")
+separator:SetColorTexture(1, 1, 1, 0.08)
+separator:SetHeight(1)
+separator:SetPoint("TOPLEFT", PAD, -79)
+separator:SetPoint("TOPRIGHT", -PAD, -79)
+
+local divider = panel:CreateTexture(nil, "ARTWORK")
+divider:SetColorTexture(1, 1, 1, 0.07)
+divider:SetWidth(1)
+
+local bandLine = panel:CreateTexture(nil, "ARTWORK")
+bandLine:SetColorTexture(1, 1, 1, 0.07)
+bandLine:SetHeight(1)
+
+-- Toiles : une zone de dessin avec ses réserves d'éléments, défilante ou non ---------------
+
+local canvases = {}
+
+local function updateThumb(canvas)
+    local scroll, thumb = canvas.scroll, canvas.thumb
+    local visible, total = canvas.viewH or 0, canvas.contentH or 0
+    if visible <= 0 or total <= visible + 1 then
+        thumb:Hide()
+        scroll:SetVerticalScroll(0)
+        return
+    end
+    local maxScroll = total - visible
+    local offset = clamp(scroll:GetVerticalScroll() or 0, 0, maxScroll)
+    local height = math.max(28, visible * visible / total)
+    thumb:SetHeight(height)
+    thumb:ClearAllPoints()
+    thumb:SetPoint("TOPLEFT", scroll, "TOPRIGHT", 5, -(visible - height) * offset / maxScroll)
+    thumb:Show()
+end
+
+local function scrollTo(canvas, value)
+    local maxScroll = math.max(0, (canvas.contentH or 0) - (canvas.viewH or 0))
+    canvas.scroll:SetVerticalScroll(clamp(value, 0, maxScroll))
+    updateThumb(canvas)
+end
+
+local function newCanvas(parent, scrollable)
+    local canvas = { pools = {}, used = {}, y = 0, width = 100 }
+    if not scrollable then
+        canvas.content = parent
+        table.insert(canvases, canvas)
+        return canvas
+    end
+    local scroll = CreateFrame("ScrollFrame", nil, parent)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(100, 1)
+    scroll:SetScrollChild(content)
+    scroll:EnableMouseWheel(true)
+    scroll:SetScript("OnMouseWheel", function(_, delta)
+        scrollTo(canvas, (scroll:GetVerticalScroll() or 0) - delta * 54)
+    end)
+    -- Barre fine et discrète, qu'on peut aussi attraper à la souris.
+    local thumb = CreateFrame("Button", nil, parent)
+    thumb:SetWidth(4)
+    thumb.tex = thumb:CreateTexture(nil, "OVERLAY")
+    thumb.tex:SetAllPoints()
+    thumb.tex:SetColorTexture(1, 1, 1, 0.16)
+    thumb:SetHitRectInsets(-5, -5, 0, 0)
+    thumb:SetScript("OnEnter", function(self) self.tex:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 0.55) end)
+    thumb:SetScript("OnLeave", function(self) self.tex:SetColorTexture(1, 1, 1, 0.16) end)
+    thumb:SetScript("OnMouseDown", function(self)
+        local _, cursorY = GetCursorPosition()
+        local scale = self:GetEffectiveScale()
+        local startY, startScroll = cursorY / scale, scroll:GetVerticalScroll() or 0
+        self:SetScript("OnUpdate", function()
+            local _, nowY = GetCursorPosition()
+            local visible, total = canvas.viewH or 1, canvas.contentH or 1
+            local ratio = (total - visible) / math.max(1, visible - (self:GetHeight() or 28))
+            scrollTo(canvas, startScroll + (startY - nowY / scale) * ratio)
+        end)
+    end)
+    thumb:SetScript("OnMouseUp", function(self) self:SetScript("OnUpdate", nil) end)
+    thumb:Hide()
+    canvas.scroll, canvas.content, canvas.thumb = scroll, content, thumb
+    table.insert(canvases, canvas)
+    return canvas
+end
+
+local band = CreateFrame("Frame", nil, panel)
+local bandCanvas = newCanvas(band, false)
+local left = newCanvas(panel, true)
+local right = newCanvas(panel, true)
+
+-- Réserves d'éléments, recyclés à chaque rendu --------------------------------------------
+
+local factories = {}
+
+factories.text = function(parent)
+    local fs = parent:CreateFontString(nil, "OVERLAY")
+    fs:SetFontObject(F.body)
+    fs:SetJustifyV("TOP")
+    fs:SetWordWrap(true)
+    return fs
+end
+
+factories.tex = function(parent)
+    return parent:CreateTexture(nil, "BACKGROUND")
+end
+
+-- Line n'existe pas partout : sans elle, la route est tracée en pointillés de disques.
+factories.line = function(parent)
+    if not parent.CreateLine then return nil end
+    return parent:CreateLine(nil, "BORDER")
+end
+
+factories.check = function(parent)
+    local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
+    check:SetSize(22, 22)
+    check.label = check:CreateFontString(nil, "OVERLAY")
+    check.label:SetFontObject(F.body)
+    check.label:SetPoint("TOPLEFT", check, "TOPRIGHT", 4, -4)
+    check.label:SetJustifyH("LEFT")
+    check.label:SetWordWrap(true)
+    return check
+end
+
+-- Bouton discret : fond léger, texte doré, plus clair au survol ; icône optionnelle à gauche.
+factories.flat = function(parent)
+    local button = CreateFrame("Button", nil, parent)
+    button.bg = button:CreateTexture(nil, "BACKGROUND")
+    button.bg:SetAllPoints()
+    button.icon = button:CreateTexture(nil, "ARTWORK")
+    button.icon:SetSize(14, 14)
+    button.icon:SetPoint("LEFT", 7, 0)
+    button.text = button:CreateFontString(nil, "OVERLAY")
+    button.text:SetFontObject(F.small)
+    button:SetScript("OnEnter", function(self)
+        self.bg:SetColorTexture(1, 1, 1, 0.15)
+        if self.tooltip then
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            GameTooltip:AddLine(self.tooltip[1], rgb(C.gold))
+            if self.tooltip[2] then GameTooltip:AddLine(self.tooltip[2], 1, 1, 1, true) end
+            GameTooltip:Show()
+        end
+    end)
+    button:SetScript("OnLeave", function(self)
+        self.bg:SetColorTexture(1, 1, 1, self.baseAlpha or 0.07)
+        if self.tooltip then GameTooltip:Hide() end
+    end)
+    return button
+end
+
+-- Zone cliquable invisible (titre d'un jalon, ligne de liste).
+factories.hit = function(parent)
+    local hit = CreateFrame("Button", nil, parent)
+    hit:SetScript("OnLeave", function(self) if self.hover then self.hover:Hide() end end)
+    return hit
+end
+
+-- Jalon de la route : disque coloré, icône ronde, numéro, coche quand c'est fait, halo qui pulse ici.
+factories.pin = function(parent)
+    local pin = CreateFrame("Button", nil, parent)
+    pin:SetSize(38, 38)
+    pin:SetFrameLevel(parent:GetFrameLevel() + 5)
+    pin.glow = pin:CreateTexture(nil, "BACKGROUND")
+    pin.glow:SetTexture(CIRCLE)
+    pin.glow:SetSize(60, 60)
+    pin.glow:SetPoint("CENTER")
+    pin.ring = pin:CreateTexture(nil, "BORDER")
+    pin.ring:SetTexture(CIRCLE)
+    pin.ring:SetAllPoints()
+    pin.inner = pin:CreateTexture(nil, "ARTWORK", nil, 0)
+    pin.inner:SetTexture(CIRCLE)
+    pin.inner:SetSize(32, 32)
+    pin.inner:SetPoint("CENTER")
+    pin.inner:SetVertexColor(C.bg[1], C.bg[2], C.bg[3], 1)
+    pin.icon = pin:CreateTexture(nil, "ARTWORK", nil, 1)
+    pin.icon:SetSize(28, 28)
+    pin.icon:SetPoint("CENTER")
+    if pin.icon.SetMask then
+        pin.icon:SetMask(CIRCLE)
+    else
+        pin.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    end
+    pin.badge = pin:CreateTexture(nil, "ARTWORK", nil, 7)
+    pin.badge:SetTexture(CIRCLE)
+    pin.badge:SetSize(17, 17)
+    pin.badge:SetPoint("TOPLEFT", -4, 4)
+    pin.number = pin:CreateFontString(nil, "OVERLAY")
+    pin.number:SetFontObject(F.tiny)
+    pin.number:SetPoint("CENTER", pin.badge, "CENTER", 0, 0)
+    pin.check = pin:CreateTexture(nil, "OVERLAY")
+    pin.check:SetTexture(CHECKMARK)
+    pin.check:SetSize(18, 18)
+    pin.check:SetPoint("BOTTOMRIGHT", 5, -3)
+    local group = pin.glow.CreateAnimationGroup and pin.glow:CreateAnimationGroup()
+    if group then
+        group:SetLooping("BOUNCE")
+        local fade = group:CreateAnimation("Alpha")
+        if fade and fade.SetFromAlpha then
+            fade:SetFromAlpha(0.15)
+            fade:SetToAlpha(0.6)
+            fade:SetDuration(1.4)
+            pin.pulse = group
+        end
+    end
+    return pin
+end
+
+-- Pastille de métier du bandeau : icône, nom, rang, mini-barre.
+factories.chip = function(parent)
+    local chip = CreateFrame("Button", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    if chip.SetBackdrop then
+        chip:SetBackdrop({ bgFile = WHITE8, edgeFile = WHITE8, edgeSize = 1 })
+    end
+    chip.icon = chip:CreateTexture(nil, "ARTWORK")
+    chip.icon:SetSize(28, 28)
+    chip.icon:SetPoint("LEFT", 9, 0)
+    if chip.icon.SetMask then chip.icon:SetMask(CIRCLE) else chip.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92) end
+    chip.name = chip:CreateFontString(nil, "OVERLAY")
+    chip.name:SetFontObject(F.heading)
+    chip.name:SetPoint("TOPLEFT", chip.icon, "TOPRIGHT", 9, 2)
+    chip.name:SetJustifyH("LEFT")
+    chip.sub = chip:CreateFontString(nil, "OVERLAY")
+    chip.sub:SetFontObject(F.small)
+    chip.sub:SetPoint("TOPLEFT", chip.name, "BOTTOMLEFT", 0, -2)
+    chip.sub:SetJustifyH("LEFT")
+    chip.track = chip:CreateTexture(nil, "ARTWORK")
+    chip.track:SetHeight(3)
+    chip.fill = chip:CreateTexture(nil, "OVERLAY")
+    chip.fill:SetHeight(3)
+    return chip
+end
+
+local function acquire(kind)
+    local canvas = canvases.current
+    canvas.used[kind] = (canvas.used[kind] or 0) + 1
+    canvas.pools[kind] = canvas.pools[kind] or {}
+    local widget = canvas.pools[kind][canvas.used[kind]]
+    if not widget then
+        widget = factories[kind](canvas.content)
+        if not widget then
+            canvas.used[kind] = canvas.used[kind] - 1
+            return nil
+        end
+        canvas.pools[kind][canvas.used[kind]] = widget
+    end
+    if widget.ClearAllPoints then widget:ClearAllPoints() end
+    widget:Show()
+    return widget
+end
+
+local function releaseAll()
+    for _, canvas in ipairs(canvases) do
+        for kind, list in pairs(canvas.pools) do
+            for _, widget in ipairs(list) do
+                widget:Hide()
+                if widget.pulse then widget.pulse:Stop() end
+            end
+            canvas.used[kind] = 0
+        end
+        canvas.y = 0
+    end
+end
+
+-- Mise en page verticale sur la toile courante : chaque ajout descend le curseur y ---------
+
+local cur
+local function use(canvas)
+    cur = canvas
+    canvases.current = canvas
+end
+
+local function addSpace(height)
+    cur.y = cur.y + (height or 8)
+end
+
+local function styleText(fs, str, fontObject, color, width, justify)
+    fs:SetFontObject(fontObject or F.body)
+    fs:SetWidth(math.max(width, 10))
+    fs:SetJustifyH(justify or "LEFT")
+    if fs.SetSpacing then fs:SetSpacing(fontObject == F.body and 2 or 1) end
+    fs:SetText(str)
+    local c = color or C.ink
+    fs:SetTextColor(c[1], c[2], c[3], c[4] or 1)
+end
+
+local function addText(str, fontObject, color, x, gap, width, justify)
+    local fs = acquire("text")
+    x = x or 0
+    styleText(fs, str, fontObject, color, width or (cur.width - x), justify)
+    fs:SetPoint("TOPLEFT", cur.content, "TOPLEFT", x, -cur.y)
+    cur.y = cur.y + fs:GetStringHeight() + (gap or 4)
+    return fs
+end
+
+-- Texte posé à une hauteur donnée, sans faire descendre le curseur.
+local function putText(str, fontObject, color, x, top, width, justify)
+    local fs = acquire("text")
+    styleText(fs, str, fontObject, color, width, justify)
+    fs:SetPoint("TOPLEFT", cur.content, "TOPLEFT", x, -top)
+    return fs
+end
+
+local function rect(x, top, width, height, color, alpha, layer, sublevel)
+    local tex = acquire("tex")
+    tex:SetDrawLayer(layer or "BACKGROUND", sublevel or 0)
+    tex:SetVertexColor(1, 1, 1, 1)
+    tex:SetColorTexture(color[1], color[2], color[3], alpha or color[4] or 1)
+    tex:SetSize(math.max(width, 1), math.max(height, 1))
+    tex:SetPoint("TOPLEFT", cur.content, "TOPLEFT", x, -top)
+    return tex
+end
+
+local function disc(cx, cy, size, color, alpha, layer)
+    local tex = acquire("tex")
+    tex:SetDrawLayer(layer or "BORDER", 0)
+    tex:SetTexture(CIRCLE)
+    tex:SetVertexColor(color[1], color[2], color[3], alpha or 1)
+    tex:SetSize(size, size)
+    tex:SetPoint("CENTER", cur.content, "TOPLEFT", cx, -cy)
+    return tex
+end
+
+local function segment(x1, y1, x2, y2, thickness, color, alpha, layer)
+    local line = acquire("line")
+    if not line then return nil end
+    line:SetDrawLayer(layer or "BORDER", 0)
+    line:SetColorTexture(color[1], color[2], color[3], alpha or 1)
+    line:SetThickness(thickness)
+    line:SetStartPoint("TOPLEFT", cur.content, x1, -y1)
+    line:SetEndPoint("TOPLEFT", cur.content, x2, -y2)
+    return line
+end
+
+local function addCheck(label, checked, enabled, onClick, color, x, width)
+    local check = acquire("check")
+    x = x or 0
+    width = width or (cur.width - x)
+    check:SetPoint("TOPLEFT", cur.content, "TOPLEFT", x - 3, -cur.y + 3)
+    check:SetChecked(checked)
+    check:SetEnabled(enabled)
+    check.label:SetWidth(math.max(width - 28, 10))
+    check.label:SetText(label)
+    local c = color or (checked and C.muted or C.ink)
+    check.label:SetTextColor(c[1], c[2], c[3])
+    check:SetHitRectInsets(0, -(width - 28), 0, 0)
+    check:SetScript("OnClick", function(self) onClick(self:GetChecked()) end)
+    cur.y = cur.y + math.max(24, check.label:GetStringHeight() + 9)
+    return check
+end
+
+-- Bouton plat posé à (x, top) ; renvoie sa largeur pour aligner le suivant.
+local function putButton(label, onClick, x, top, options)
+    options = options or {}
+    local button = acquire("flat")
+    button.baseAlpha = options.active and 0.16 or 0.07
+    button.bg:SetColorTexture(1, 1, 1, button.baseAlpha)
+    button.text:SetText(label)
+    local color = options.color or C.gold
+    button.text:SetTextColor(rgb(color))
+    button.text:ClearAllPoints()
+    local textWidth = button.text:GetStringWidth() or 60
+    local width
+    if options.icon then
+        button.icon:SetTexture(options.icon)
+        button.icon:Show()
+        button.text:SetPoint("LEFT", button.icon, "RIGHT", 5, 0)
+        width = textWidth + 38
+    else
+        button.icon:Hide()
+        button.text:SetPoint("CENTER")
+        width = textWidth + 22
+    end
+    width = options.width or width
+    button:SetSize(width, options.height or 22)
+    button:SetPoint("TOPLEFT", cur.content, "TOPLEFT", x, -top)
+    button.tooltip = options.tooltip
+    button:SetScript("OnClick", onClick)
+    return width
+end
+
+-- Carte : un fond léger et un liseré coloré à gauche, dessinés une fois le contenu posé.
+local function beginCard()
+    local top = cur.y
+    cur.y = cur.y + 13
+    return top
+end
+
+local function endCard(top, accent, alpha)
+    cur.y = cur.y + 9
+    rect(0, top, cur.width, cur.y - top, C.card, alpha, "BACKGROUND", -6)
+    if accent then rect(0, top, 3, cur.y - top, accent, 0.9, "BORDER") end
+    addSpace(12)
+end
+
+local function eyebrow(str, color)
+    addText(str, F.small, color or C.gold, 0, 3)
+end
+
+local function heading(str, color)
+    addText(str, F.title, color or C.ink, 0, 6)
+end
+
+local function section(str)
+    addSpace(8)
+    addText(str, F.small, C.muted, 0, 6)
+end
+
+local function difficultyColor(level)
+    if level and GetQuestDifficultyColor then
+        local c = GetQuestDifficultyColor(level)
+        if c then return { c.r, c.g, c.b } end
+    end
+    return C.muted
+end
+
+local function money(copper)
+    copper = copper or 0
+    local gold, silver = math.floor(copper / 10000), math.floor((copper % 10000) / 100)
+    if gold > 0 then return silver > 0 and (gold .. " po " .. silver .. " pa") or (gold .. " po") end
+    return silver .. " pa"
+end
+
+-- « Les Paluns » est ici ; « Hurlevent / Forgefer » aussi quand on est à Hurlevent.
+local function isHere(zone, here)
+    return here ~= nil and zone ~= nil and (zone == here or zone:find(here, 1, true) ~= nil)
+end
+
+local function sameZone(a, b)
+    return a ~= nil and b ~= nil and (a == b or a:find(b, 1, true) ~= nil or b:find(a, 1, true) ~= nil)
+end
+
+-- Sélections mémorisées par onglet.
+local function selection(key) return ns.db.ui.sel[key] end
+local function choose(key, value)
+    ns.db.ui.sel[key] = value
+    scrollTo(right, 0)
+    render()
+end
+
+local function goTab(key)
+    ns.db.ui.tab = key
+    scrollTo(left, 0)
+    scrollTo(right, 0)
+    render()
+end
+ns.GoTab = goTab
+
+-- Carte du monde : la carte prend la place, Chillax revient quand on la ferme. --------------
+
+local reopenAfterMap, mapHooked = false, false
+local function openMap(place, label)
+    if not ns.ShowOnMap(place, label) then return end
+    local map = _G.WorldMapFrame
+    if map and map.IsShown and map:IsShown() then
+        if not mapHooked and map.HookScript then
+            map:HookScript("OnHide", function()
+                if reopenAfterMap then
+                    reopenAfterMap = false
+                    panel:Show()
+                end
+            end)
+            mapHooked = true
+        end
+        reopenAfterMap = mapHooked
+        panel:Hide()
+    end
+end
+
+local function hasPlace(place)
+    return type(place) == "table" and (place.npc ~= nil or (place.map ~= nil and place.x ~= nil))
+end
+
+-- Bouton « Carte » ; renvoie la largeur occupée (0 si le lieu n'a pas de position).
+local function mapButton(place, label, x, top, text, onBefore)
+    if not hasPlace(place) then return 0 end
+    return putButton(text or "Carte", function()
+        if onBefore then onBefore() end
+        openMap(place, label)
+    end, x, top, { icon = MAP_ICON, tooltip = { "Voir sur la carte", "Épingle sur ta carte" .. (_G.TomTom and " et flèche TomTom." or ".") } })
+end
+
+-- Ligne de lieu : nom, zone et coordonnées, bouton Carte à droite.
+local function placeRow(place, fallbackName)
+    local here = ns.Zone()
+    local name = place.nom or place.name
+    if not name and place.npc and ns.Questie and ns.Questie.NpcName then
+        name = ns.Safe("nom PNJ", function() return ns.Questie.NpcName(place.npc) end)
+    end
+    name = name or place.zone or fallbackName or "Lieu"
+    local parts = {}
+    if place.zone and place.zone ~= name then table.insert(parts, place.zone) end
+    if isHere(place.zone, here) then table.insert(parts, hex(C.gold) .. "tu y es|r") end
+    local map, x, y = ns.ResolvePlace(place)
+    if map and x then table.insert(parts, string.format("%.1f, %.1f", x, y)) end
+    if place.note then table.insert(parts, place.note) end
+    local top = cur.y
+    local textW = cur.width - 120
+    local nameText = putText(name, F.heading, C.ink, 14, top + 9, textW)
+    local subText = putText(table.concat(parts, " · "), F.small, C.muted, 14, top + 12 + nameText:GetStringHeight(), textW)
+    local height = 22 + nameText:GetStringHeight() + subText:GetStringHeight()
+    rect(0, top, cur.width, height, C.card, nil, "BACKGROUND", -6)
+    if isHere(place.zone, here) then rect(0, top, 3, height, C.gold, 0.9, "BORDER") end
+    if hasPlace(place) then
+        putButton("Carte", function() openMap(place, name) end, cur.width - 86, top + (height - 22) / 2,
+            { icon = MAP_ICON, width = 74, tooltip = { "Voir sur la carte", "Épingle sur ta carte" .. (_G.TomTom and " et flèche TomTom." or ".") } })
+    end
+    cur.y = top + height + 6
+end
+
+-- Ligne de liste sélectionnable (zones, filtres) : fond au survol, liseré quand choisie.
+local function listRow(options)
+    local top = cur.y
+    local textW = cur.width - 64 - (options.dot and 16 or 0)
+    local x = options.dot and 26 or 12
+    local nameText = putText(options.title, F.heading, options.selected and C.gold or (options.dim and C.muted or C.ink), x, top + 9, textW)
+    local height = 18 + nameText:GetStringHeight()
+    if options.sub then
+        local subText = putText(options.sub, F.small, C.muted, x, top + 11 + nameText:GetStringHeight(), textW)
+        height = height + subText:GetStringHeight() + 2
+    end
+    if options.count then putText(options.count, F.small, options.countColor or C.muted, cur.width - 56, top + 10, 46, "RIGHT") end
+    if options.dot then disc(14, top + height / 2, 9, C.gold, 1, "ARTWORK") end
+    if options.selected then
+        rect(0, top, cur.width, height, C.select, nil, "BACKGROUND", -6)
+        rect(0, top, 2, height, C.gold, 0.9, "BORDER")
+    end
+    local hit = acquire("hit")
+    hit:SetPoint("TOPLEFT", cur.content, "TOPLEFT", 0, -top)
+    hit:SetSize(cur.width, height)
+    hit:SetScript("OnClick", options.onClick)
+    hit:SetScript("OnEnter", nil)
+    cur.y = top + height + 3
+end
+
+-- Pastilles qui passent à la ligne (poissons, prérequis) ; infobulle optionnelle.
+local function pills(list)
+    local x, rowTop, rowH = 0, cur.y, 20
+    for _, item in ipairs(list) do
+        local button = acquire("flat")
+        button.icon:Hide()
+        button.text:ClearAllPoints()
+        button.text:SetPoint("CENTER")
+        button.text:SetText(item.text)
+        button.text:SetTextColor(rgb(item.color or C.muted))
+        button.baseAlpha = 0.07
+        button.bg:SetColorTexture(1, 1, 1, button.baseAlpha)
+        local width = (button.text:GetStringWidth() or 40) + 16
+        if x > 0 and x + width > cur.width then
+            x = 0
+            rowTop = rowTop + rowH + 5
+        end
+        button:SetSize(width, rowH)
+        button:SetPoint("TOPLEFT", cur.content, "TOPLEFT", x, -rowTop)
+        button.tooltip = item.tooltip
+        button:SetScript("OnClick", nil)
+        x = x + width + 6
+    end
+    if #list > 0 then cur.y = rowTop + rowH + 8 end
+end
+
+-- Route : jalons reliés par une route en S ---------------------------------------------------
+
+local PIN_X = { 24, 62 }
+local LABEL_X = 100
+local PIN_SIZE = 38
+
+-- Courbe en S (Bézier cubique) d'un jalon au suivant : la route serpente au lieu de zigzaguer.
+local function road(x1, y1, x2, y2, travelled)
+    local steps = 10
+    local bend = (y2 - y1) * 0.55
+    local points = {}
+    for i = 0, steps do
+        local t = i / steps
+        local u = 1 - t
+        local px = u * u * u * x1 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x2
+        local py = u * u * u * y1 + 3 * u * u * t * (y1 + bend) + 3 * u * t * t * (y2 - bend) + t * t * t * y2
+        points[i + 1] = { px, py }
+    end
+    local center = travelled and C.done or C.gold
+    for i = 1, steps do
+        local a, b = points[i], points[i + 1]
+        if segment(a[1], a[2], b[1], b[2], 12, C.road, 1, "BACKGROUND") then
+            disc(b[1], b[2], 12, C.road, 1, "BACKGROUND")
+            if i % 2 == 1 then
+                segment(a[1], a[2], b[1], b[2], 2, center, travelled and 0.75 or 0.35, "BORDER")
+            end
+        else
+            disc(a[1], a[2], 9, C.road, 1, "BACKGROUND")
+            disc((a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 9, C.road, 1, "BACKGROUND")
+        end
+    end
+end
+
+local function showPin(cx, cy, options)
+    local pin = acquire("pin")
+    pin:SetPoint("CENTER", cur.content, "TOPLEFT", cx, -cy)
+    local color = options.color
+    pin.ring:SetVertexColor(color[1], color[2], color[3], 1)
+    pin.badge:SetVertexColor(color[1], color[2], color[3], 1)
+    pin.badge:SetShown(options.number ~= nil)
+    pin.number:SetText(options.number or "")
+    pin.number:SetTextColor(C.bg[1], C.bg[2], C.bg[3])
+    pin.icon:SetTexture(options.icon or DEFAULT_ICON)
+    pin.icon:SetDesaturated(options.dim and true or false)
+    pin.icon:SetAlpha(options.dim and 0.7 or 1)
+    pin.check:SetShown(options.done and true or false)
+    pin.glow:SetVertexColor(color[1], color[2], color[3], 0.4)
+    pin.glow:SetShown(options.here and true or false)
+    if options.here and pin.pulse then pin.pulse:Play() end
+    pin:SetScript("OnClick", options.onClick)
+    pin:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(options.title or "", rgb(C.gold))
+        if options.hint then GameTooltip:AddLine(options.hint, rgb(C.muted)) end
+        GameTooltip:Show()
+    end)
+    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return pin
+end
+
+-- nodes : { title, meta, icon, color, done, here, dim, number, selected, onClick }
+-- free = true : jalons sans route entre eux (ce qui est à côté du trajet, pas dessus).
+local function drawNodes(nodes, free)
+    local previous
+    for index, node in ipairs(nodes) do
+        local px = free and (PIN_X[1] + PIN_X[2]) / 2 or PIN_X[(index % 2 == 1) and 1 or 2]
+        local top = cur.y
+        local labelW = cur.width - LABEL_X - 4
+        local titleColor = node.selected and C.gold or (node.done and C.done) or (node.dim and C.muted) or C.ink
+        local titleText = putText(node.title, F.heading, titleColor, LABEL_X, top + 7, labelW)
+        local textH = titleText:GetStringHeight()
+        if node.meta and node.meta ~= "" then
+            local metaText = putText(node.meta, F.small, C.muted, LABEL_X, top + 10 + textH, labelW)
+            textH = textH + 3 + metaText:GetStringHeight()
+        end
+        local blockH = math.max(PIN_SIZE + 18, textH + 22)
+        local cy = top + PIN_SIZE / 2 + 7
+        if node.selected then
+            rect(LABEL_X - 10, top, cur.width - LABEL_X + 10, blockH - 6, C.select, nil, "BACKGROUND", -8)
+            rect(LABEL_X - 10, top, 2, blockH - 6, C.gold, 0.9, "BORDER")
+        end
+        if previous and not free then road(previous.x, previous.y, px, cy, previous.done) end
+        node.hint = node.hint or "Clic : voir le détail"
+        showPin(px, cy, node)
+        local hit = acquire("hit")
+        hit:SetPoint("TOPLEFT", cur.content, "TOPLEFT", LABEL_X - 10, -top)
+        hit:SetSize(cur.width - LABEL_X + 10, blockH - 6)
+        hit:SetScript("OnClick", node.onClick)
+        hit:SetScript("OnEnter", nil)
+        cur.y = top + blockH + 2
+        previous = { x = px, y = cy, done = node.done }
+    end
+    addSpace(10)
+end
+
+-- Onglet Route : phases à gauche, détail de la phase choisie à droite -------------------------
+
+-- Le trajet (phases sans `cote`) est numéroté et linéaire : une seule phase « Tu es ici »,
+-- une seule « Ensuite ». Les phases à côté (donjons en groupe, quête de classe) ne sont pas numérotées.
+local function routeContext()
+    local here = ns.NextStep()
+    local ctx = { here = here, legs = {}, sides = {}, number = {} }
+    local passedHere = here == nil
+    for _, phase in ipairs(ns.plan.phases or {}) do
+        if phase.cote then
+            table.insert(ctx.sides, phase)
+        else
+            table.insert(ctx.legs, phase)
+            ctx.number[phase] = #ctx.legs
+            if passedHere and not ctx.upNext and phase ~= here and not ns.PhaseStatus(phase).allDone then
+                ctx.upNext = phase
+            end
+            if phase == here then passedHere = true end
+        end
+    end
+    return ctx
+end
+
+local function phaseLook(phase, status, ctx)
+    if status.allDone then return "Terminée", C.done end
+    if phase.cote == "groupe" then return "En groupe, à l'occasion", C.azure end
+    if phase.cote then return "Quête de classe", C.azure end
+    if phase == ctx.here then return "Tu es ici", C.gold end
+    if phase == ctx.upNext then return "Ensuite", C.ink end
+    return "Plus tard", C.muted
+end
+
+-- Quête finie dans le journal : à qui la rendre. Pas encore prise : qui la donne.
+-- En cours : rien, Questie montre déjà les objectifs sur la carte.
+local function questPlaces(step)
+    local places = {}
+    if not (ns.Questie and ns.Questie.QuestInfo) then return places end
+    for _, questID in ipairs(step.quests or {}) do
+        if not ns.QuestDone(questID) then
+            local info = ns.Safe("quête Questie", function() return ns.Questie.QuestInfo(questID) end)
+            if info then
+                local inLog = ns.QuestInLog(questID)
+                local complete = inLog and C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(questID)
+                local npc = complete and info.finisherId or (not inLog and info.starterId) or nil
+                if npc then
+                    local who = ns.Questie.NpcName and ns.Safe("nom PNJ", function() return ns.Questie.NpcName(npc) end)
+                    table.insert(places, {
+                        npc = npc,
+                        nom = (complete and "Rendre à " or "Prendre chez ") .. (who or "?"),
+                        note = info.name,
+                    })
+                end
+            end
+        end
+    end
+    return places
+end
+
+local function renderPhaseDetail(phase, ctx)
+    local status = ns.PhaseStatus(phase)
+    local statusText, color = phaseLook(phase, status, ctx)
+    eyebrow(hex(color) .. statusText .. "|r" .. hex(C.muted) .. "  ·  " .. (phase.when or "") .. "  ·  " .. (phase.zone or "") .. "|r")
+    heading(ctx.number[phase] and (ctx.number[phase] .. ". " .. phase.title) or phase.title)
+    local total = status.total
+    local barTop = cur.y + 2
+    rect(0, barTop, 160, 4, C.road, 1, "BORDER")
+    if status.doneCount > 0 then rect(0, barTop, 160 * status.doneCount / math.max(total, 1), 4, C.done, 1, "ARTWORK") end
+    putText(status.doneCount .. " sur " .. total, F.small, C.muted, 172, barTop - 5, 100)
+    cur.y = barTop + 16
+    if phase.why then addText(phase.why, F.body, C.muted, 0, 6) end
+    section("Étapes")
+    local detailShown = false
+    for stepIndex, step in ipairs(phase.steps) do
+        local s = status.statuses[stepIndex]
+        local label = step.label
+        if s.auto then
+            label = label .. hex(C.done) .. "  validée par tes quêtes|r"
+        elseif s.progress then
+            label = label .. hex(C.azure) .. "  dans ton journal|r"
+        elseif step.option and not s.done then
+            label = label .. hex(C.muted) .. "  facultatif|r"
+        end
+        addCheck(label, s.done, not s.auto, function(checked)
+            ns.SetManual(step.id, checked)
+        end, nil, 0)
+        -- Seul le détail de la prochaine étape obligatoire s'affiche ; une étape facultative garde le sien.
+        if not s.done and (step.option or not detailShown) then
+            if step.detail then addText(step.detail, F.body, C.muted, 26, 6, cur.width - 26) end
+            for _, place in ipairs(step.ou or {}) do
+                cur.y = cur.y + 2
+                placeRow(place, step.label)
+            end
+            -- Les PNJ des quêtes de l'étape, d'après Questie : qui la donne, ou à qui la rendre.
+            for _, place in ipairs(questPlaces(step)) do
+                cur.y = cur.y + 2
+                placeRow(place, step.label)
+            end
+            if not step.option then detailShown = true end
+            addSpace(4)
+        end
+    end
+    if ctx.here == phase then
+        local talentLevel, talent = ns.NextTalent()
+        if talent then
+            addSpace(10)
+            local top = beginCard()
+            addText("Prochain talent, au niveau " .. talentLevel, F.small, C.azure, 16, 3)
+            addText(talent, F.heading, C.ink, 16, 2)
+            endCard(top, C.azure)
+        end
+    end
+end
+
+local function renderCapSummary()
+    local level = UnitLevel("player")
+    eyebrow("Niveau " .. level .. " sur 60")
+    heading("Cap sur 60")
+    addText("Métiers montés, destrier, et tout le reste du monde à voir. Pas de course.", F.body, C.muted, 0, 12)
+    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+        local items, focus = ns.RouteState(objectif)
+        local skill = objectif.skill and ns.Skill(objectif.skill)
+        local nextItem = focus and items[focus]
+        local top = beginCard()
+        addText(objectif.titre, F.heading, C.ink, 16, 3, cur.width - 140)
+        if skill then putText((skill.rank or 0) .. " / " .. (skill.max or 0), F.small, C.muted, cur.width - 120, top + 14, 104, "RIGHT") end
+        if nextItem then
+            local tag = nextItem.status.now and (hex(C.gold) .. "Maintenant : |r") or (hex(C.muted) .. "Ensuite : |r")
+            addText(tag .. nextItem.palier.label, F.body, C.ink, 16, 2, cur.width - 32)
+        else
+            addText("Tout est fait.", F.body, C.done, 16, 2)
+        end
+        endCard(top, nextItem and nextItem.status.now and C.gold or C.hairline)
+    end
+    putButton("Ouvrir les métiers", function() goTab("metiers") end, 0, cur.y)
+    addSpace(30)
+end
+
+local function phaseNode(phase, ctx, selected)
+    local status = ns.PhaseStatus(phase)
+    local statusText, color = phaseLook(phase, status, ctx)
+    return {
+        title = phase.title,
+        meta = hex(color) .. statusText .. "|r · " .. (phase.when or ""),
+        icon = phase.icon and (ICON .. phase.icon),
+        color = color,
+        number = ctx.number[phase] and tostring(ctx.number[phase]) or nil,
+        done = status.allDone,
+        here = ctx.here == phase,
+        dim = statusText == "Plus tard",
+        selected = selected == phase.id,
+        onClick = function() choose("route", phase.id) end,
+    }
+end
+
+local function renderRoute()
+    local ctx = routeContext()
+    local level = UnitLevel("player")
+    local phases = ns.plan.phases or {}
+    local selected = selection("route")
+    if not selected then
+        selected = ctx.here and ctx.here.id or "cap60"
+    end
+
+    use(left)
+    eyebrow("Ta route")
+    addText("Niveau " .. level .. " · " .. (ns.Zone() or "?"), F.small, C.muted, 0, 14)
+    local nodes = {}
+    for _, phase in ipairs(ctx.legs) do
+        table.insert(nodes, phaseNode(phase, ctx, selected))
+    end
+    table.insert(nodes, {
+        title = "Cap sur 60",
+        meta = "Métiers, destrier, le monde",
+        icon = FINAL_ICON,
+        color = level >= 60 and C.done or C.gold,
+        number = "60",
+        done = level >= 60,
+        selected = selected == "cap60",
+        onClick = function() choose("route", "cap60") end,
+    })
+    drawNodes(nodes)
+
+    if #ctx.sides > 0 then
+        addSpace(8)
+        eyebrow("À côté de la route")
+        addText("Pas des étapes du trajet : des sorties en groupe et ta quête paladin, quand l'occasion vient.",
+            F.small, C.muted, 0, 10)
+        local sideNodes = {}
+        for _, phase in ipairs(ctx.sides) do
+            table.insert(sideNodes, phaseNode(phase, ctx, selected))
+        end
+        drawNodes(sideNodes, true)
+    end
+
+    use(right)
+    if selected == "cap60" then
+        renderCapSummary()
+        return
+    end
+    for _, phase in ipairs(phases) do
+        if phase.id == selected then
+            renderPhaseDetail(phase, ctx)
+            return
+        end
+    end
+    renderCapSummary()
+end
+
+-- Onglet Métiers : une pastille par métier, la route du métier, le détail de l'étape ----------
+
+local function objectifIcon(objectif)
+    return ICON .. (objectif.icon or OBJ_ICON[objectif.id] or "INV_Misc_Note_01")
+end
+
+local function shortName(objectif)
+    return objectif.court or objectif.skill or (objectif.titre or "?"):gsub("%s*%(facultatif%)", "")
+end
+
+local function stepIcon(objectif, palier, status)
+    if status.kind == "recolte" or status.kind == "artisanat" then return objectifIcon(objectif) end
+    return ICON .. (palier.icon or STEP_ICON[status.kind] or "INV_Misc_Note_01")
+end
+
+-- Étiquette et couleur d'une étape : c'est ce que l'œil doit attraper en premier.
+local function stepLook(status)
+    if status.done then return "Fait", C.done end
+    if status.kind == "or" then
+        if status.focus then return "Prochain cap", C.gold end
+        return "Plus tard", C.muted
+    end
+    if status.now then return "Maintenant", C.gold end
+    if status.capped then return "Bloqué par ton plafond", C.late end
+    if status.current then return "Tu es ici", C.gold end
+    if status.ready and not status.band then return "Possible", C.azure end
+    return "Plus tard", C.muted
+end
+
+local function stepMeta(objectif, palier, status)
+    local parts = {}
+    if status.band then
+        table.insert(parts, palier.de .. "-" .. palier.a)
+    elseif palier.po then
+        table.insert(parts, money(palier.po * 10000))
+    elseif palier.max then
+        table.insert(parts, "plafond " .. palier.max)
+    elseif palier.requis and objectif.skill then
+        table.insert(parts, objectif.skill .. " " .. palier.requis)
+    end
+    if palier.level then table.insert(parts, "niv. " .. palier.level) end
+    if palier.zone then table.insert(parts, palier.zone) end
+    return table.concat(parts, " · ")
+end
+
+local function renderBand(objectifs, selectedId)
+    use(bandCanvas)
+    local width = cur.width
+    local count = #objectifs
+    local moneyW, gap = 104, 8
+    local chipW = math.floor((width - moneyW - gap * (count - 1)) / math.max(count, 1))
+    if chipW < 108 then
+        moneyW = 0
+        chipW = math.floor((width - gap * (count - 1)) / math.max(count, 1))
+    end
+    local level = UnitLevel("player")
+    for index, objectif in ipairs(objectifs) do
+        local chip = acquire("chip")
+        local selected = objectif.id == selectedId
+        chip:SetSize(chipW, 46)
+        chip:SetPoint("TOPLEFT", cur.content, "TOPLEFT", (index - 1) * (chipW + gap), -10)
+        if chip.SetBackdropColor then
+            chip:SetBackdropColor(1, 1, 1, selected and 0.08 or 0.04)
+            chip:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], selected and 0.55 or 0)
+        end
+        chip.icon:SetTexture(objectifIcon(objectif))
+        local facultatif = objectif.facultatif or (objectif.titre or ""):find("facultatif", 1, true) ~= nil
+        chip.icon:SetDesaturated(facultatif and not selected)
+        chip.name:SetText(shortName(objectif))
+        chip.name:SetWidth(chipW - 52)
+        chip.name:SetTextColor(rgb(selected and C.gold or (facultatif and C.muted or C.ink)))
+        local skill = objectif.skill and ns.Skill(objectif.skill)
+        local items = ns.RouteState(objectif)
+        local nowCount = 0
+        for _, item in ipairs(items) do if item.status.now then nowCount = nowCount + 1 end end
+        local sub, ratio
+        if objectif.cibleOr then
+            local copper = ns.Safe("or", GetMoney, 0) or 0
+            sub = math.floor(copper / 10000) .. " / " .. objectif.cibleOr .. " po"
+            ratio = copper / (objectif.cibleOr * 10000)
+        elseif objectif.skill then
+            sub = skill and ((skill.rank or 0) .. " / " .. (skill.max or 0)) or "pas appris"
+            ratio = skill and (skill.rank or 0) / (objectif.cible or 300) or 0
+        else
+            local target = 60
+            for _, item in ipairs(items) do
+                if not item.status.done and item.palier.level then target = item.palier.level break end
+            end
+            sub = "niv. " .. level .. " / " .. target
+            ratio = level / target
+        end
+        if nowCount > 0 then sub = sub .. hex(C.gold) .. " · " .. nowCount .. " à faire|r" end
+        chip.sub:SetText(sub)
+        chip.sub:SetWidth(chipW - 52)
+        chip.sub:SetTextColor(rgb(C.muted))
+        local barW = chipW - 56
+        chip.track:ClearAllPoints()
+        chip.track:SetPoint("BOTTOMLEFT", chip, "BOTTOMLEFT", 46, 7)
+        chip.track:SetWidth(barW)
+        chip.track:SetColorTexture(rgb(C.road))
+        chip.fill:ClearAllPoints()
+        chip.fill:SetPoint("BOTTOMLEFT", chip, "BOTTOMLEFT", 46, 7)
+        chip.fill:SetWidth(math.max(1, barW * clamp(ratio, 0, 1)))
+        chip.fill:SetColorTexture(rgb(nowCount > 0 and C.gold or C.done))
+        chip:SetScript("OnClick", function() choose("metiers", objectif.id) end)
+        chip:SetScript("OnEnter", function(self)
+            GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+            GameTooltip:AddLine(objectif.titre, rgb(C.gold))
+            if objectif.pourquoi then GameTooltip:AddLine(objectif.pourquoi, 1, 1, 1, true) end
+            GameTooltip:Show()
+        end)
+        chip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    end
+    if moneyW > 0 then
+        local copper = ns.Safe("or", GetMoney, 0) or 0
+        putText(money(copper), F.heading, C.gold, width - moneyW, 16, moneyW, "RIGHT")
+        putText("en poche", F.small, C.muted, width - moneyW, 36, moneyW, "RIGHT")
+    end
+end
+
+local function tierRail(objectif, skill)
+    local cible = objectif.cible or 300
+    local width = cur.width - 8
+    local top = cur.y + 4
+    local level = UnitLevel("player")
+    local ratio, ticks = 0, {}
+    if objectif.cibleOr then
+        local copper = ns.Safe("or", GetMoney, 0) or 0
+        ratio = copper / (objectif.cibleOr * 10000)
+        for _, palier in ipairs(objectif.paliers or {}) do
+            if palier.po then
+                table.insert(ticks, { at = palier.po / objectif.cibleOr, label = palier.po .. " po", reached = copper >= palier.po * 10000 })
+            end
+        end
+    elseif objectif.skill then
+        ratio = skill and (skill.rank or 0) / cible or 0
+        for _, tier in ipairs(TIERS) do
+            table.insert(ticks, { at = tier[1] / cible, label = tostring(tier[1]), reached = skill ~= nil and (skill.max or 0) >= tier[1] })
+        end
+    else
+        ratio = level / 60
+        for _, mark in ipairs({ 20, 40, 60 }) do
+            table.insert(ticks, { at = mark / 60, label = "niv. " .. mark, reached = level >= mark })
+        end
+    end
+    rect(0, top, width, 5, C.road, 1, "BORDER")
+    if ratio > 0 then rect(0, top, width * clamp(ratio, 0, 1), 5, C.gold, 1, "ARTWORK") end
+    for _, tick in ipairs(ticks) do
+        local tx = width * tick.at
+        local color = tick.reached and C.done or C.muted
+        rect(tx - 1, top - 4, 2, 13, color, 0.9, "ARTWORK")
+        putText(tick.label, F.tiny, color, clamp(tx - 25, 0, width - 50), top + 12, 50, "CENTER")
+    end
+    cur.y = top + 30
+end
+
+local function renderStepDetail(objectif, items, index)
+    local item = items[index]
+    if not item then
+        heading("Tout est fait")
+        addText("Plus rien sur cette route. Profite.", F.body, C.muted)
+        return
+    end
+    local palier, status = item.palier, item.status
+    local skill = status.skill
+    local level = UnitLevel("player")
+    local copper = ns.Safe("or", GetMoney, 0) or 0
+    local look, color = stepLook(status)
+    eyebrow((STEP_KIND[status.kind] or "Étape") .. "  ·  " .. hex(color) .. look .. "|r")
+    heading(palier.label)
+
+    -- Prérequis en pastilles : vert si c'est bon, orange sinon.
+    local needs = {}
+    if status.band then
+        table.insert(needs, { text = "Rang " .. palier.de .. " à " .. palier.a, color = C.muted })
+    end
+    if palier.requis and objectif.skill then
+        local ok = skill ~= nil and (skill.rank or 0) >= palier.requis
+        table.insert(needs, { text = objectif.skill .. " " .. palier.requis, color = ok and C.done or C.late })
+    end
+    if palier.level then table.insert(needs, { text = "Niveau " .. palier.level, color = level >= palier.level and C.done or C.late }) end
+    if palier.gold and palier.gold > 0 then
+        table.insert(needs, { text = money(palier.gold * 10000), color = copper >= palier.gold * 10000 and C.done or C.late })
+    end
+    if palier.max then table.insert(needs, { text = "Plafond " .. palier.max, color = C.muted }) end
+    if palier.po then
+        table.insert(needs, { text = money(copper) .. " / " .. palier.po .. " po", color = copper >= palier.po * 10000 and C.done or C.late })
+    end
+    pills(needs)
+
+    if status.capped then
+        local top = beginCard()
+        addText("Tu plafonnes à " .. ((skill and skill.max) or "?") .. " : cette tranche ne rapporte plus rien tant que tu ne t'es pas formé.",
+            F.body, C.late, 16, 6, cur.width - 32)
+        for _, other in ipairs(items) do
+            if other.status.kind == "formation" and not other.status.done then
+                putButton("Voir la formation", function() choose("metier-" .. objectif.id, other.palier.id) end, 16, cur.y)
+                cur.y = cur.y + 26
+                break
+            end
+        end
+        endCard(top, C.late)
+    end
+
+    if palier.detail then addText(palier.detail, F.body, C.ink, 0, 8) end
+    if palier.forever then addText("Propre à Forever.", F.small, C.azure, 0, 6) end
+
+    local recette = palier.recette
+    if recette and recette.nom then
+        section("Recette")
+        local top = beginCard()
+        addText(recette.nom .. (recette.fois and ("  ×" .. recette.fois) or ""), F.heading, C.ink, 16, 5, cur.width - 32)
+        for _, compo in ipairs(recette.compos or {}) do
+            addText((compo.qte or 1) .. " × " .. compo.nom, F.body, C.muted, 16, 2, cur.width - 32)
+        end
+        endCard(top, C.hairline)
+    end
+
+    if palier.ou and #palier.ou > 0 then
+        section("Où")
+        for _, place in ipairs(palier.ou) do placeRow(place, palier.label) end
+    end
+
+    addSpace(6)
+    if status.auto then
+        addText(hex(C.done) .. "Validé automatiquement|r par ton métier ou ton niveau.", F.small, C.muted, 0, 6)
+    else
+        local manual = ns.ManualState(status.id)
+        local hint = (status.band or palier.max) and " (se cochera seul quand ton métier y sera)" or ""
+        addCheck("C'est fait" .. hint, manual ~= nil and manual.done, true, function(checked)
+            ns.SetManual(status.id, checked)
+        end, nil, 0)
+    end
+
+    for nextIndex = index + 1, #items do
+        if not items[nextIndex].status.done then
+            local nextPalier = items[nextIndex].palier
+            addSpace(10)
+            rect(0, cur.y, cur.width, 1, C.hairline, nil, "BORDER")
+            addSpace(10)
+            addText(hex(C.muted) .. "Ensuite : |r" .. nextPalier.label .. hex(C.muted) .. "  ·  " .. stepMeta(objectif, nextPalier, items[nextIndex].status) .. "|r",
+                F.body, C.ink, 0, 4)
+            break
+        end
+    end
+end
+
+local function renderMetiers()
+    local objectifs = ns.plan.objectifs or {}
+    if #objectifs == 0 then
+        use(right)
+        addText("Les objectifs arriveront avec la prochaine synchro.", F.body, C.muted)
+        return
+    end
+    local selectedId = selection("metiers")
+    local objectif
+    for _, candidate in ipairs(objectifs) do
+        if candidate.id == selectedId then objectif = candidate end
+    end
+    if not objectif then
+        for _, candidate in ipairs(objectifs) do
+            local candidateItems, candidateFocus = ns.RouteState(candidate)
+            if candidateFocus and candidateItems[candidateFocus].status.now then objectif = candidate break end
+        end
+        objectif = objectif or objectifs[1]
+    end
+    renderBand(objectifs, objectif.id)
+
+    local items, focus = ns.RouteState(objectif)
+    local skill = objectif.skill and ns.Skill(objectif.skill)
+    local key = "metier-" .. objectif.id
+    local selectedIndex
+    for index, item in ipairs(items) do
+        if item.palier.id == selection(key) then selectedIndex = index end
+    end
+    selectedIndex = selectedIndex or focus
+
+    use(left)
+    local headline
+    if objectif.cibleOr then
+        headline = money(ns.Safe("or", GetMoney, 0) or 0) .. " / " .. objectif.cibleOr .. " po"
+    elseif objectif.skill then
+        headline = skill and ((skill.rank or 0) .. " / " .. (objectif.cible or 300)) or "pas encore appris"
+    else
+        headline = "niveau " .. UnitLevel("player") .. " / 60"
+    end
+    eyebrow(shortName(objectif) .. "  ·  " .. headline)
+    tierRail(objectif, skill)
+
+    local doneCount = 0
+    for _, item in ipairs(items) do if item.status.done then doneCount = doneCount + 1 end end
+    local showDone = ns.db.ui.showDone[objectif.id]
+    if doneCount > 0 then
+        local top = cur.y
+        putText(hex(C.done) .. doneCount .. " étape" .. (doneCount > 1 and "s" or "") .. " derrière toi|r", F.small, C.ink, 0, top + 4, cur.width - 90)
+        putButton(showDone and "masquer" or "afficher", function()
+            ns.db.ui.showDone[objectif.id] = not showDone
+            render()
+        end, cur.width - 80, top, { width = 72, height = 20 })
+        cur.y = top + 32
+    end
+
+    local nodes = {}
+    for index, item in ipairs(items) do
+        if showDone or not item.status.done or index == selectedIndex then
+            local look, color = stepLook(item.status)
+            local meta = stepMeta(objectif, item.palier, item.status)
+            table.insert(nodes, {
+                title = item.palier.label,
+                meta = hex(color) .. look .. "|r" .. (meta ~= "" and (" · " .. meta) or ""),
+                icon = stepIcon(objectif, item.palier, item.status),
+                color = color,
+                done = item.status.done,
+                here = item.status.now or (index == focus and not item.status.done),
+                dim = look == "Plus tard",
+                selected = index == selectedIndex,
+                onClick = function() choose(key, item.palier.id) end,
+            })
+        end
+    end
+    drawNodes(nodes)
+    if objectif.pourquoi then addText(objectif.pourquoi, F.small, C.muted, 0, 4) end
+
+    use(right)
+    renderStepDetail(objectif, items, selectedIndex)
+end
+
+-- Onglet Découvertes : zones à gauche, cartes d'indices à droite ------------------------------
+
+local function zoneHasSpot(zone)
+    for _, spot in ipairs(ns.plan.peche or {}) do
+        if sameZone(spot.zone, zone) then return spot end
+    end
+end
+
+local function renderSpot(spot, here)
+    local top = beginCard()
+    local label = (isHere(spot.zone, here) and "Pêcher ici" or "Coin de pêche") .. "  ·  compétence " .. (spot.competence or "?")
+    addText(label, F.small, C.teal, 16, 3)
+    addText(spot.titre or spot.zone, F.heading, C.ink, 16, 8, cur.width - 32)
+    local fish = {}
+    for _, item in ipairs(spot.poissons or {}) do
+        table.insert(fish, { text = item.nom, color = C.teal, tooltip = item.usage and { item.nom, item.usage } })
+    end
+    -- Une pastille par poisson ; son usage s'affiche au survol.
+    local x, rowTop = 16, cur.y
+    for _, item in ipairs(fish) do
+        local button = acquire("flat")
+        button.icon:Hide()
+        button.text:ClearAllPoints()
+        button.text:SetPoint("CENTER")
+        button.text:SetText(item.text)
+        button.text:SetTextColor(rgb(item.color))
+        button.baseAlpha = 0.07
+        button.bg:SetColorTexture(1, 1, 1, button.baseAlpha)
+        local width = (button.text:GetStringWidth() or 40) + 16
+        if x > 16 and x + width > cur.width - 16 then
+            x = 16
+            rowTop = rowTop + 25
+        end
+        button:SetSize(width, 20)
+        button:SetPoint("TOPLEFT", cur.content, "TOPLEFT", x, -rowTop)
+        button.tooltip = item.tooltip
+        button:SetScript("OnClick", nil)
+        x = x + width + 6
+    end
+    if #fish > 0 then cur.y = rowTop + 28 end
+    if spot.conseil then addText(spot.conseil, F.body, C.muted, 16, 8, cur.width - 32) end
+    local width = mapButton(spot, spot.titre or spot.zone, 16, cur.y)
+    if width > 0 then cur.y = cur.y + 28 end
+    endCard(top, C.teal)
+end
+
+local function renderFind(item)
+    local id = "dec-" .. item.id
+    local state = ns.ManualState(id)
+    local isFound = state ~= nil and state.done
+    local revealed = ns.db.revealed[item.id] or isFound
+    local kind = KIND[item.type] or { "Découverte", C.muted }
+    local top = beginCard()
+    addText(kind[1], F.small, kind[2], 16, 3)
+    if item.titre then addText(item.titre, F.heading, isFound and C.muted or C.ink, 16, 5, cur.width - 32) end
+    addText(item.indice, F.body, isFound and C.muted or C.ink, 16, 8, cur.width - 32)
+    if revealed then
+        addText(item.lieu, F.body, C.done, 16, 4, cur.width - 32)
+        if item.prudence then addText(item.prudence, F.small, C.late, 16, 4, cur.width - 32) end
+        addSpace(4)
+    end
+    local x = 16
+    local actionsTop = cur.y
+    if not revealed then
+        x = x + putButton("Révéler", function()
+            ns.db.revealed[item.id] = true
+            render()
+        end, x, actionsTop, { tooltip = { "Révéler", "Seulement si tu cales : le lieu exact s'affiche." } }) + 8
+    end
+    x = x + mapButton(item, item.titre or kind[1], x, actionsTop, revealed and "Carte" or "Voir sur la carte", function()
+        ns.db.revealed[item.id] = true
+    end)
+    local check = acquire("check")
+    check:SetPoint("TOPLEFT", cur.content, "TOPLEFT", cur.width - 92, -actionsTop + 1)
+    check:SetChecked(isFound)
+    check:SetEnabled(true)
+    check.label:SetWidth(60)
+    check.label:SetText("Trouvé")
+    check.label:SetTextColor(rgb(isFound and C.done or C.ink))
+    check:SetHitRectInsets(0, -60, 0, 0)
+    check:SetScript("OnClick", function(self) ns.SetManual(id, self:GetChecked()) end)
+    cur.y = actionsTop + 26
+    endCard(top, kind[2], isFound and 0.025 or nil)
+end
+
+local function renderContest(contest)
+    eyebrow("Rendez-vous")
+    heading(contest.titre)
+    if contest.quand then addText(contest.quand, F.heading, C.gold, 0, 4) end
+    if contest.lieu then addText(contest.lieu, F.body, C.ink, 0, 8) end
+    if contest.detail then addText(contest.detail, F.body, C.muted, 0, 10) end
+    if hasPlace(contest) then
+        section("Où")
+        placeRow(contest, contest.lieu)
+    end
+end
+
+local function renderDecouvertes()
+    local list = ns.plan.decouvertes or {}
+    if #list == 0 then
+        use(right)
+        addText("Les découvertes arriveront avec la prochaine synchro.", F.body, C.muted)
+        return
+    end
+    local here = ns.Zone()
+    local zones, byZone = {}, {}
+    for _, item in ipairs(list) do
+        if not byZone[item.zone] then
+            byZone[item.zone] = {}
+            table.insert(zones, item.zone)
+        end
+        table.insert(byZone[item.zone], item)
+    end
+    table.sort(zones, function(a, b)
+        if isHere(a, here) ~= isHere(b, here) then return isHere(a, here) end
+        return a < b
+    end)
+    local selected = selection("decouvertes")
+    if selected ~= "concours" and not byZone[selected or ""] then selected = zones[1] end
+
+    use(left)
+    local contest = ns.plan.concours
+    if contest and contest.titre then
+        listRow({
+            title = contest.titre,
+            sub = (contest.quand or "") .. (contest.lieu and (" · " .. contest.lieu) or ""),
+            selected = selected == "concours",
+            onClick = function() choose("decouvertes", "concours") end,
+        })
+        addSpace(10)
+    end
+    local totalFound = 0
+    for _, zone in ipairs(zones) do
+        local found = 0
+        for _, item in ipairs(byZone[zone]) do
+            local state = ns.ManualState("dec-" .. item.id)
+            if state and state.done then found = found + 1 end
+        end
+        totalFound = totalFound + found
+        local sub = #byZone[zone] .. " indice" .. (#byZone[zone] > 1 and "s" or "")
+        if zoneHasSpot(zone) then sub = sub .. " · coin de pêche" end
+        if isHere(zone, here) then sub = hex(C.gold) .. "tu y es|r · " .. sub end
+        listRow({
+            title = zone,
+            sub = sub,
+            count = found .. " / " .. #byZone[zone],
+            countColor = found == #byZone[zone] and C.done or C.muted,
+            dot = isHere(zone, here),
+            selected = selected == zone,
+            onClick = function() choose("decouvertes", zone) end,
+        })
+    end
+    addSpace(12)
+    addText(totalFound .. " trouvée" .. (totalFound > 1 and "s" or "") .. " sur " .. #list .. ".", F.small, C.muted, 0, 8)
+    addCheck("Masquer les trouvées", ns.db.ui.hideFound and true or false, true, function(checked)
+        ns.db.ui.hideFound = checked
+        render()
+    end, C.muted, 0)
+
+    use(right)
+    if selected == "concours" then
+        renderContest(contest)
+        return
+    end
+    local items = byZone[selected] or {}
+    local found = 0
+    for _, item in ipairs(items) do
+        local state = ns.ManualState("dec-" .. item.id)
+        if state and state.done then found = found + 1 end
+    end
+    eyebrow(isHere(selected, here) and "Tu y es" or "Zone")
+    heading(selected)
+    addText(found .. " trouvée" .. (found > 1 and "s" or "") .. " sur " .. #items .. " · des indices, pas un itinéraire", F.small, C.muted, 0, 14)
+    for _, spot in ipairs(ns.plan.peche or {}) do
+        if sameZone(spot.zone, selected) then renderSpot(spot, here) end
+    end
+    local hidden = 0
+    for _, item in ipairs(items) do
+        local state = ns.ManualState("dec-" .. item.id)
+        if ns.db.ui.hideFound and state and state.done then
+            hidden = hidden + 1
+        else
+            renderFind(item)
+        end
+    end
+    if hidden > 0 then addText(hidden .. " trouvée(s) masquée(s).", F.small, C.muted, 0, 4) end
+end
+
+-- Onglet Quêtes : journal ou quêtes autour de toi, par zone -----------------------------------
+
+local function questRow(quest, isLog)
+    local top = cur.y
+    putText(tostring(quest.level or "?"), F.heading, difficultyColor(quest.level), 0, top + 1, 30, "CENTER")
+    local titleColor = (isLog and quest.complete) and C.done or C.ink
+    local titleText = (quest.title or quest.name or "?") .. ((isLog and quest.complete) and (hex(C.done) .. "  à rendre|r") or "")
+    cur.y = top
+    addText(titleText, F.heading, titleColor, 40, 4, cur.width - 130)
+    for _, objective in ipairs(quest.objectives or {}) do
+        if objective.text and objective.text ~= "" then
+            addText(objective.text, F.small, objective.done and C.done or C.muted, 40, 2, cur.width - 130)
+        end
+    end
+    local npcId = isLog and quest.finisherId or (not isLog and quest.starterId)
+    local npcLabel
+    if isLog and quest.finisher then
+        npcLabel = "Rendre à " .. quest.finisher
+    elseif not isLog and npcId and ns.Questie and ns.Questie.NpcName then
+        local name = ns.Safe("nom PNJ", function() return ns.Questie.NpcName(npcId) end)
+        if name then npcLabel = "Donnée par " .. name end
+    end
+    if npcLabel then addText(npcLabel, F.small, C.muted, 40, 2, cur.width - 130) end
+    if npcId then
+        mapButton({ npc = npcId }, npcLabel or (quest.title or quest.name), cur.width - 80, top, nil)
+    end
+    cur.y = math.max(cur.y, top + 26) + 10
+end
+
+local function renderQuetes()
+    local mode = ns.db.ui.questMode or "journal"
+    local log = ns.Safe("journal de quêtes", ns.QuestLog, {}) or {}
+    local around = (ns.Questie and (ns.available or ns.Safe("quêtes disponibles", ns.Questie.RefreshAvailable, {}))) or {}
+    local quests = mode == "journal" and log or around
+    local here = ns.Zone()
+    local zones, byZone = {}, {}
+    for _, quest in ipairs(quests) do
+        local zone = quest.zone or "Autres"
+        if not byZone[zone] then
+            byZone[zone] = {}
+            table.insert(zones, zone)
+        end
+        table.insert(byZone[zone], quest)
+    end
+    table.sort(zones, function(a, b)
+        if isHere(a, here) ~= isHere(b, here) then return isHere(a, here) end
+        return a < b
+    end)
+    local key = "quetes-" .. mode
+    local selected = selection(key)
+    if not byZone[selected or ""] then selected = zones[1] end
+
+    use(left)
+    local x = 0
+    x = x + putButton("Journal  " .. #log, function() ns.db.ui.questMode = "journal" render() end, x, 0,
+        { active = mode == "journal", color = mode == "journal" and C.gold or C.muted, height = 24 }) + 6
+    putButton("Autour de toi  " .. #around, function() ns.db.ui.questMode = "autour" render() end, x, 0,
+        { active = mode == "autour", color = mode == "autour" and C.gold or C.muted, height = 24 })
+    cur.y = 36
+    if mode == "autour" then
+        addText("D'après Questie : ce que tu peux prendre à ton niveau, sans les grises.", F.small, C.muted, 0, 10)
+    else
+        addText(#log .. " quêtes sur 40.", F.small, C.muted, 0, 10)
+    end
+    for _, zone in ipairs(zones) do
+        local count = #byZone[zone]
+        local ready = 0
+        for _, quest in ipairs(byZone[zone]) do if quest.complete then ready = ready + 1 end end
+        listRow({
+            title = zone,
+            sub = (isHere(zone, here) and (hex(C.gold) .. "tu y es|r") or nil),
+            count = tostring(count) .. (ready > 0 and (hex(C.done) .. " · " .. ready .. "|r") or ""),
+            dot = isHere(zone, here),
+            selected = selected == zone,
+            onClick = function() choose(key, zone) end,
+        })
+    end
+
+    use(right)
+    if #quests == 0 then
+        addText(mode == "autour" and "Questie n'a pas encore calculé les quêtes disponibles. Réessaie dans quelques secondes."
+            or "Ton journal est vide. Va voir l'onglet « Autour de toi ».", F.body, C.muted)
+        return
+    end
+    eyebrow(mode == "journal" and "Ton journal" or "Autour de toi")
+    heading(selected or "")
+    addSpace(4)
+    local list = byZone[selected] or {}
+    table.sort(list, function(a, b) return (a.level or 0) < (b.level or 0) end)
+    for _, quest in ipairs(list) do questRow(quest, mode == "journal") end
+end
+
+-- Onglet Rythme ---------------------------------------------------------------------------------
+
+local function tiles(list)
+    local gap = 12
+    local columns = cur.width >= 760 and 4 or 2
+    local width = (cur.width - gap * (columns - 1)) / columns
+    for index, item in ipairs(list) do
+        local col = (index - 1) % columns
+        local row = math.floor((index - 1) / columns)
+        local x, top = col * (width + gap), cur.y + row * 84
+        rect(x, top, width, 72, C.card)
+        putText(item[1], F.small, C.muted, x + 14, top + 11, width - 28)
+        putText(item[2], F.title, C.ink, x + 14, top + 27, width - 28)
+        if item[3] then putText(item[3], F.small, C.muted, x + 14, top + 52, width - 28) end
+    end
+    cur.y = cur.y + math.ceil(#list / columns) * 84 + 8
+end
+
+-- Temps de jeu par niveau (journal Chillax), sinon temps réel entre deux niveaux (journal Questie).
+local function levelRows()
+    local rows = {}
+    local journal = ns.db.journal[ns.CharacterKey()] or {}
+    if #journal > 1 then
+        for index = 2, #journal do
+            table.insert(rows, { level = journal[index].level, seconds = journal[index].played - journal[index - 1].played })
+        end
+        return rows, "Temps de jeu pour atteindre chaque niveau."
+    end
+    local journey = ns.Safe("journal Questie", function()
+        return Questie and Questie.db and Questie.db.char and Questie.db.char.journey
+    end)
+    local levels = {}
+    for _, event in ipairs(journey or {}) do
+        if event.Event == "Level" and event.NewLevel and event.Timestamp then
+            table.insert(levels, event)
+        end
+    end
+    for index = 2, #levels do
+        table.insert(rows, { level = levels[index].NewLevel, seconds = levels[index].Timestamp - levels[index - 1].Timestamp })
+    end
+    return rows, "Temps réel entre deux niveaux, hors ligne compris (journal de Questie)."
+end
+
+local function renderStats()
+    use(right)
+    local level = UnitLevel("player")
+    local xp, xpMax = UnitXP("player"), UnitXPMax("player")
+    local list = { { "Niveau", tostring(level), math.floor(xp / math.max(xpMax, 1) * 100) .. " % vers le suivant" } }
+    local rested = ns.Safe("repos", GetXPExhaustion)
+    if rested and rested > 0 then
+        table.insert(list, { "Reposé", math.floor(rested / math.max(xpMax, 1) * 100) .. " %", "d'un niveau en bonus" })
+    end
+    local pace = ns.Pace()
+    if pace then
+        table.insert(list, { "Temps de jeu", ns.Duration(pace.total), "dont " .. ns.Duration(pace.levelPlayed) .. " sur ce niveau" })
+        if pace.perHour then
+            table.insert(list, { "Rythme", math.floor(pace.perHour) .. " XP/h", "niveau suivant dans " .. ns.Duration(pace.eta) })
+        end
+    end
+    tiles(list)
+    if not pace then
+        addText("Le temps de jeu arrive quelques secondes après la connexion.", F.small, C.muted, 0, 10)
+    end
+
+    local rows, source = levelRows()
+    if #rows > 0 then
+        addSpace(10)
+        addText("Niveau par niveau", F.heading, C.ink, 0, 3)
+        addText(source, F.small, C.muted, 0, 14)
+        local longest = 1
+        for _, row in ipairs(rows) do longest = math.max(longest, row.seconds) end
+        local barX, barW = 60, cur.width - 60 - 96
+        for index = #rows, 1, -1 do
+            local row = rows[index]
+            putText("niv. " .. row.level, F.small, row.level == level and C.gold or C.muted, 0, cur.y, 56)
+            rect(barX, cur.y + 4, barW, 8, C.road, 1, "BORDER")
+            rect(barX, cur.y + 4, math.max(barW * row.seconds / longest, 3), 8, C.gold, 1, "ARTWORK")
+            putText(ns.Duration(row.seconds), F.small, C.ink, cur.width - 90, cur.y, 90, "RIGHT")
+            cur.y = cur.y + 20
+        end
+    end
+end
+
+local RENDERERS = {
+    route = renderRoute,
+    metiers = renderMetiers,
+    decouvertes = renderDecouvertes,
+    quetes = renderQuetes,
+    stats = renderStats,
+}
+
+-- Mise en page des colonnes selon l'onglet et la taille de la fenêtre.
+local function layout(tab)
+    local width, height = panel:GetWidth(), panel:GetHeight()
+    local split = tab ~= "stats"
+    local top = TOP + 14
+    band:SetShown(tab == "metiers")
+    bandLine:SetShown(tab == "metiers")
+    if tab == "metiers" then
+        band:ClearAllPoints()
+        band:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, -TOP)
+        band:SetSize(width - PAD * 2, BAND_H)
+        bandCanvas.width = width - PAD * 2
+        bandLine:ClearAllPoints()
+        bandLine:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, -(TOP + BAND_H))
+        bandLine:SetPoint("TOPRIGHT", panel, "TOPRIGHT", -PAD, -(TOP + BAND_H))
+        top = TOP + BAND_H + 14
+    end
+    local viewH = height - top - PAD
+    left.scroll:SetShown(split)
+    if not split then left.thumb:Hide() end
+    divider:SetShown(split)
+    local rightX = PAD
+    if split then
+        left.width = LEFT_W - PAD - GUTTER - 8
+        left.scroll:ClearAllPoints()
+        left.scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", PAD, -top)
+        left.scroll:SetSize(left.width, viewH)
+        left.content:SetWidth(left.width)
+        left.viewH = viewH
+        divider:ClearAllPoints()
+        divider:SetPoint("TOPLEFT", panel, "TOPLEFT", LEFT_W, -(top - 14))
+        divider:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", LEFT_W, PAD)
+        rightX = LEFT_W + 24
+    end
+    right.width = width - rightX - PAD - GUTTER
+    right.scroll:ClearAllPoints()
+    right.scroll:SetPoint("TOPLEFT", panel, "TOPLEFT", rightX, -top)
+    right.scroll:SetSize(right.width, viewH)
+    right.content:SetWidth(right.width)
+    right.viewH = viewH
+end
+
+render = function()
+    if not panel:IsShown() or not ns.db then return end
+    local ui = ns.db.ui
+    ui.sel = ui.sel or {}
+    ui.showDone = ui.showDone or {}
+    local tab = OLD_TABS[ui.tab] or ui.tab
+    if not RENDERERS[tab] then tab = "route" end
+    ui.tab = tab
+    releaseAll()
+    layout(tab)
+    for key, button in pairs(tabButtons) do
+        button.active = key == tab
+        button.text:SetTextColor(rgb(button.active and C.gold or C.muted))
+        button.underline:SetShown(button.active)
+    end
+    subtitle:SetText((UnitName("player") or "") .. " · niveau " .. UnitLevel("player") .. " · " .. (ns.Zone() or ""))
+    local ok, err = pcall(RENDERERS[tab])
+    if not ok then
+        use(right)
+        addText("Erreur d'affichage : " .. tostring(err), F.small, C.alert)
+        ns.Safe("affichage", function() error(err, 0) end)
+    end
+    for _, canvas in ipairs({ left, right }) do
+        canvas.contentH = canvas.y + 16
+        canvas.content:SetHeight(canvas.contentH)
+        updateThumb(canvas)
+    end
+end
+ns.Render = render
+
+for key, button in pairs(tabButtons) do
+    button:SetScript("OnClick", function() goTab(key) end)
+end
+
+panel:SetScript("OnShow", render)
+
+-- Redimensionnement : on redessine au plus vingt fois par seconde.
+local sizingQueued = false
+panel:SetScript("OnSizeChanged", function()
+    if sizingQueued or not panel:IsShown() then return end
+    sizingQueued = true
+    C_Timer.After(0.05, function()
+        sizingQueued = false
+        render()
+    end)
+end)
+
+function ns.TogglePanel()
+    if panel:IsShown() then panel:Hide() else panel:Show() end
+end
+
+-- Rafraîchit le panneau ouvert, au plus une fois par seconde.
+local refreshQueued = false
+local function queueRefresh()
+    if refreshQueued or not panel:IsShown() then return end
+    refreshQueued = true
+    C_Timer.After(1, function()
+        refreshQueued = false
+        render()
+    end)
+end
+ns.Listen("STATE_CHANGED", queueRefresh)
+ns.On("QUEST_LOG_UPDATE", queueRefresh)
+ns.On("ZONE_CHANGED_NEW_AREA", queueRefresh)
+ns.On("SKILL_LINES_CHANGED", queueRefresh)
+
+-- Bouton de la minicarte ------------------------------------------------------------------
+
+local minimapButton = CreateFrame("Button", "ChillaxMinimapButton", Minimap)
+minimapButton:SetSize(31, 31)
+minimapButton:SetFrameStrata("MEDIUM")
+minimapButton:SetFrameLevel(8)
+minimapButton:RegisterForClicks("AnyUp")
+minimapButton:RegisterForDrag("LeftButton")
+minimapButton:SetHighlightTexture("Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight")
+
+local background = minimapButton:CreateTexture(nil, "BACKGROUND")
+background:SetSize(20, 20)
+background:SetTexture("Interface\\Minimap\\UI-Minimap-Background")
+background:SetPoint("TOPLEFT", 7, -5)
+local icon = minimapButton:CreateTexture(nil, "ARTWORK")
+icon:SetSize(18, 18)
+icon:SetTexture(DEFAULT_ICON)
+icon:SetPoint("TOPLEFT", 7, -6)
+local border = minimapButton:CreateTexture(nil, "OVERLAY")
+border:SetSize(53, 53)
+border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
+border:SetPoint("TOPLEFT")
+
+local function placeButton()
+    local angle = math.rad(ns.db and ns.db.minimap.angle or 200)
+    local radius = Minimap:GetWidth() / 2 + 10
+    minimapButton:ClearAllPoints()
+    minimapButton:SetPoint("CENTER", Minimap, "CENTER", math.cos(angle) * radius, math.sin(angle) * radius)
+end
+
+local atan2 = math.atan2 or function(dy, dx) return math.atan(dy, dx) end
+
+minimapButton:SetScript("OnDragStart", function(self)
+    self:SetScript("OnUpdate", function()
+        local mx, my = Minimap:GetCenter()
+        local px, py = GetCursorPosition()
+        local scale = Minimap:GetEffectiveScale()
+        ns.db.minimap.angle = math.deg(atan2(py / scale - my, px / scale - mx))
+        placeButton()
+    end)
+end)
+minimapButton:SetScript("OnDragStop", function(self)
+    self:SetScript("OnUpdate", nil)
+end)
+minimapButton:SetScript("OnClick", function()
+    ns.TogglePanel()
+end)
+minimapButton:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+    GameTooltip:AddLine("Chillax", rgb(C.gold))
+    local phase, step = ns.NextStep()
+    if step then
+        GameTooltip:AddLine("Tu es ici : " .. phase.title, rgb(C.muted))
+        GameTooltip:AddLine(step.label, 1, 1, 1, true)
+    end
+    -- Une formation de métier à prendre maintenant mérite d'être signalée ici aussi.
+    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+        local items, focus = ns.RouteState(objectif)
+        if focus and items[focus].status.now then
+            GameTooltip:AddLine("Maintenant : " .. items[focus].palier.label, rgb(C.gold))
+        end
+    end
+    GameTooltip:AddLine(" ")
+    GameTooltip:AddLine("Clic : ouvrir ou fermer", rgb(C.muted))
+    GameTooltip:AddLine("Glisser : déplacer le bouton", rgb(C.muted))
+    GameTooltip:Show()
+end)
+minimapButton:SetScript("OnLeave", function()
+    GameTooltip:Hide()
+end)
+
+ns.On("PLAYER_LOGIN", function()
+    placeButton()
+    restoreGeometry()
+end)
+
+-- Commandes : /chill, /chillax, /fdr ---------------------------------------------------------
+
+SLASH_CHILLAX1 = "/chill"
+SLASH_CHILLAX2 = "/chillax"
+SLASH_CHILLAX3 = "/fdr"
+SlashCmdList.CHILLAX = function(message)
+    message = (message or ""):lower()
+    if message == "sync" then
+        ns.Safe("instantané", ns.Snapshot)
+        local data = ns.db.chars[ns.CharacterKey()]
+        if data then
+            print(string.format("|cffe2b657Chillax|r : %d quêtes en cours, %d terminées, %d métiers. Fais /reload pour l'écrire sur disque.",
+                #(data.quests or {}), #(data.completed or {}), #(data.skills or {})))
+        else
+            print("|cffe2b657Chillax|r : instantané impossible, tape /chill debug.")
+        end
+        return
+    end
+    if message == "debug" then
+        local list = ns.db.errors or {}
+        if #list == 0 then
+            print("|cffe2b657Chillax|r : aucune erreur enregistrée.")
+        end
+        for _, entry in ipairs(list) do
+            print(string.format("|cffe2b657Chillax|r [%s] %s : %s", date("%H:%M", entry.at), entry.label, entry.message))
+        end
+        return
+    end
+    if message == "reset" then
+        ns.db.ui.geometry = nil
+        panel:ClearAllPoints()
+        panel:SetPoint("CENTER")
+        panel:SetSize(DEFAULT_W, DEFAULT_H)
+        panel:Show()
+        render()
+        print("|cffe2b657Chillax|r : fenêtre remise au centre, taille d'origine.")
+        return
+    end
+    ns.TogglePanel()
+end

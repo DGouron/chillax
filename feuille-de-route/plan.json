@@ -1,0 +1,4620 @@
+{
+  "perso": "Gros Mur",
+  "phases": [
+    {
+      "id": "ouest",
+      "title": "Marche de l'Ouest : boucler la chaîne",
+      "when": "Niveau 24",
+      "zone": "Marche de l'Ouest · Colline des sentinelles",
+      "range": [
+        24,
+        25
+      ],
+      "icon": "INV_Misc_Bandana_03",
+      "why": "Le traître défias n'apparaît qu'une fois le message du messager rendu à Gryan Stoutmantle. L'escorte garde VanCleef ouvert pour une sortie en groupe ; l'XP, elle, est presque nulle à ton niveau : ne t'y attarde pas.",
+      "steps": [
+        {
+          "id": "defias-messager",
+          "label": "Tuer le Messager défias",
+          "detail": "Il fait sa ronde sur la route ouest, de la mine de Jangolode à Ruisselune. Rends Un message mystérieux à Gryan Stoutmantle, avec « … et cette note que vous avez trouvée ».",
+          "quests": [
+            142
+          ],
+          "ou": [
+            {
+              "npc": 550,
+              "nom": "Messager défias",
+              "zone": "Marche de l'Ouest",
+              "map": 1436,
+              "x": 36.7,
+              "y": 43.8,
+              "note": "ronde : Ruisselune → carrière de la Côte d'or → mine de Jangolode"
+            },
+            {
+              "npc": 234,
+              "nom": "Gryan Stoutmantle",
+              "zone": "Marche de l'Ouest",
+              "map": 1436,
+              "x": 56.2,
+              "y": 47.5
+            }
+          ]
+        },
+        {
+          "id": "defias-escorte",
+          "label": "Escorter le traître défias jusqu'à Ruisselune",
+          "detail": "Le traître attend à la Colline des sentinelles. S'il est déjà escorté, il revient quelques minutes plus tard. Avec du monde qui attend : groupez-vous, une seule escorte valide la quête pour tout le groupe.",
+          "quests": [
+            155
+          ],
+          "ou": [
+            {
+              "npc": 234,
+              "nom": "Gryan Stoutmantle (le traître attend près de lui)",
+              "zone": "Marche de l'Ouest",
+              "map": 1436,
+              "x": 56.2,
+              "y": 47.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sombre",
+      "title": "Le Bois de la Pénombre : Sombre-Comté",
+      "when": "Niveau 24 à 25",
+      "zone": "Bois de la Pénombre · Sombre-Comté",
+      "range": [
+        24,
+        26
+      ],
+      "icon": "Spell_Shadow_Twilight",
+      "why": "Tu es déjà dans le bois : on boucle ce qui s'y fait à ton niveau avant de partir. À Sombre-Comté, Matt Johnson t'apprend aussi Expert en minage (onglet Métiers).",
+      "steps": [
+        {
+          "id": "sombre-rendre",
+          "label": "Campement de Sven : Retourner voir Sven",
+          "quests": [
+            268
+          ],
+          "detail": "Sven campe à l'ouest du bois, près de la Marche de l'Ouest : dernier arrêt avant de descendre vers Strangleronce."
+        },
+        {
+          "id": "sombre-message",
+          "label": "Sombre-Comté : rendre le message",
+          "quests": [
+            146
+          ],
+          "detail": "Le message se rend à Sombre-Comté, à l'est du bois, en suivant la route depuis la Rive silencieuse."
+        },
+        {
+          "id": "sombre-solo",
+          "label": "Racines pourries, Totem d'affliction, Les Veilleurs",
+          "quests": [
+            156,
+            101,
+            57
+          ],
+          "detail": "Les trois sont dans ton journal et tiennent en une boucle autour de Sombre-Comté."
+        },
+        {
+          "id": "penombre-fer",
+          "label": "Miner le fer à l'est du Bosquet",
+          "detail": "Le Bosquet du Crépuscule lui-même n'a pas de filon. Le chapelet de gisements court juste à l'est, le long des collines : fer, étain et argent se partagent les mêmes emplacements. Le fer se vend bien et nourrit ta forge. Méfie-toi des patrouilles de worgens.",
+          "ou": [
+            {
+              "nom": "Gisements de fer, à l'est du Bosquet",
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 58.7,
+              "y": 37.8,
+              "note": "circuit 57,31 → 60,40 → 58,47"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "carmines",
+      "when": "Niveau 25 à 26",
+      "range": [
+        24,
+        28
+      ],
+      "zone": "Les Carmines · Comté-du-Lac",
+      "title": "Les Carmines : Comté-du-Lac",
+      "why": "De Sombre-Comté, la route du nord mène à Comté-du-Lac. Trois quêtes solo de ton journal ; les deux élites seulement si un groupe passe dans le canal de la zone.",
+      "steps": [
+        {
+          "id": "carmines-caisse",
+          "option": true,
+          "label": "Trois-Chemins : livrer une caisse égarée",
+          "detail": "Si tu as une caisse égarée remplie, Marcy la reprend au camp de l'Azeroth Commerce Authority, au carrefour des Trois-Chemins : 5 Faveur pour une caisse d'apprenti. Stondry, juste à côté, vend les plans de protecteur à 30 Faveur.",
+          "ou": [
+            {
+              "npc": 256390,
+              "nom": "Marcy, réception des caisses",
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 9.7,
+              "y": 70.9
+            },
+            {
+              "npc": 256730,
+              "nom": "Stondry, plans de forge",
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 10.4,
+              "y": 74.7
+            }
+          ]
+        },
+        {
+          "id": "carmines-solo",
+          "label": "Magie des Ténèbres et Les collines aux hurlements",
+          "quests": [
+            115,
+            126
+          ],
+          "detail": "Sphères de minuit sur les Ombremanciens rochenoirs, et les gnolls des collines : en solo."
+        },
+        {
+          "id": "carmines-prime",
+          "label": "La prime rochenoire",
+          "detail": "15 Champions rochenoires, au camp au nord, à l'ouest de la route des Steppes ardentes.",
+          "quests": [
+            128
+          ]
+        },
+        {
+          "id": "carmines-tharil",
+          "label": "Tharil'zun, en groupe",
+          "quests": [
+            19
+          ],
+          "option": true,
+          "detail": "Élite : quand un groupe passe dans le canal de la zone."
+        },
+        {
+          "id": "carmines-gath",
+          "label": "Avis de recherche : Gath'Ilzogg, en groupe",
+          "quests": [
+            169
+          ],
+          "option": true,
+          "detail": "Élite : quand un groupe passe dans le canal de la zone."
+        }
+      ],
+      "icon": "Ability_Warrior_BattleShout"
+    },
+    {
+      "id": "chemin",
+      "title": "Vers le nord : Hurlevent, tram, Thelsamar",
+      "when": "Niveau 26",
+      "zone": "Hurlevent · Forgefer · Loch Modan",
+      "range": [
+        24,
+        26
+      ],
+      "icon": "Ability_Mount_RidingHorse",
+      "why": "Des Carmines, la route de l'ouest traverse Elwynn jusqu'à Hurlevent, puis le tram, Forgefer et Thelsamar. Tu ne rends ici que ce qui se trouve sur ce trajet.",
+      "steps": [
+        {
+          "id": "chemin-encre",
+          "label": "Hurlevent : rendre Provisions d'encre",
+          "quests": [
+            345
+          ]
+        },
+        {
+          "id": "chemin-tram",
+          "label": "Tram des profondeurs vers Forgefer",
+          "detail": "À Forgefer, passe à l'hôtel des ventes vendre minerai et tissu avant de repartir."
+        },
+        {
+          "id": "droiture-bailor",
+          "label": "Thelsamar : cargaison de minerai de Bailor",
+          "detail": "Bailor Stonehand, à Thelsamar, sur la route entre Forgefer et les Paluns. Les ogres Mo'grosh ont la cargaison. C'est un morceau de ta quête paladin, Le test de droiture.",
+          "quests": [
+            1655
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paluns",
+      "when": "Niveau 26 à 29",
+      "range": [
+        24,
+        28
+      ],
+      "zone": "Les Paluns · Menethil",
+      "title": "Les Paluns",
+      "why": "Zone 20-30, quêtes jaunes pour toi, quais de pêche qui rapportent de l'or et Rocher de Thelgen pour le minage. Bateau direct pour Sombrivage (Test de droiture).",
+      "steps": [
+        {
+          "id": "paluns-vol",
+          "label": "Prendre le vol pour Menethil"
+        },
+        {
+          "id": "paluns-quetes",
+          "label": "Quêtes du port de Menethil et des environs"
+        },
+        {
+          "id": "paluns-excavation",
+          "label": "Excavation en groupe, si un groupe se monte",
+          "detail": "Au-dessus de l'excavation de Whelgar. En tank, le groupe se monte vite, et l'XP des quêtes de donjon est augmentée dans Forever.",
+          "option": true
+        },
+        {
+          "id": "paluns-thelgen",
+          "label": "Miner au Roc de Thelgen",
+          "detail": "Étain et incendicite."
+        },
+        {
+          "id": "paluns-peche",
+          "label": "Pêcher sur les quais de Menethil",
+          "detail": "Lis Expert pêcheur - Vous et la perche dès Pêche 125 : la limite passe à 225."
+        }
+      ],
+      "icon": "Spell_Nature_ResistNature"
+    },
+    {
+      "id": "penombre",
+      "when": "Niveau 29 à 30",
+      "range": [
+        28,
+        30
+      ],
+      "zone": "Bois de la Pénombre · Sombre-Comté",
+      "title": "Retour au Bois de la Pénombre",
+      "why": "En redescendant vers Strangleronce : les quêtes de Sombre-Comté de plus haut niveau, que tu feras seul vers 29-31. Stalvan, élite, se fait en groupe.",
+      "steps": [
+        {
+          "id": "penombre-quetes",
+          "label": "Finir les quêtes de Sombre-Comté"
+        },
+        {
+          "id": "penombre-etoiles",
+          "label": "Les yeux dans les étoiles",
+          "detail": "Faisable seul vers 31 en tirant les mobs un par un.",
+          "quests": [
+            174
+          ]
+        },
+        {
+          "id": "penombre-worgens",
+          "label": "Worgens dans les bois",
+          "detail": "Faisable seul, mais lent.",
+          "quests": [
+            173
+          ]
+        },
+        {
+          "id": "penombre-stalvan",
+          "label": "La légende de Stalvan, en groupe",
+          "detail": "Élite 35 : plutôt vers 33, en groupe.",
+          "quests": [
+            67
+          ],
+          "option": true
+        }
+      ],
+      "icon": "Spell_Shadow_Twilight"
+    },
+    {
+      "id": "baie",
+      "when": "Niveau 30",
+      "range": [
+        30,
+        31
+      ],
+      "zone": "Strangleronce",
+      "title": "Cap sur Baie-du-Butin",
+      "steps": [
+        {
+          "id": "baie-route",
+          "label": "Descendre la route de Strangleronce",
+          "detail": "Reste sur la route : les mobs y sont 30+."
+        },
+        {
+          "id": "baie-vol",
+          "label": "Prendre le point de vol de Baie-du-Butin"
+        },
+        {
+          "id": "baie-talent",
+          "label": "Prendre Bouclier sacré",
+          "detail": "Talent doré de la rangée 5, au niveau 30."
+        }
+      ],
+      "icon": "INV_Misc_Fish_02"
+    },
+    {
+      "id": "droiture",
+      "when": "Avant le niveau 27",
+      "range": null,
+      "zone": "Forgefer · Loch Modan · Sombrivage · Ombrecroc",
+      "title": "Quête de classe : Le test de droiture",
+      "why": "Pas une étape du trajet : un fil rouge en quatre morceaux. La cargaison de Bailor est sur ta route (Thelsamar), le bois tombe aux Mortemines et le marteau au Donjon d'Ombrecroc, en groupe. Récompense : le Poing de Verigan.",
+      "steps": [
+        {
+          "id": "droiture-kor",
+          "label": "À la recherche de la gemme de Kor",
+          "detail": "Thundris Windweaver, à Auberdine (Sombrivage). Bateau direct depuis Menethil.",
+          "quests": [
+            1442
+          ]
+        },
+        {
+          "id": "droiture-bois",
+          "label": "Bois de chêne de blanchepierre",
+          "detail": "Sur les gobelins sculpteurs des Mortemines, pendant la sortie VanCleef."
+        },
+        {
+          "id": "droiture-marteau",
+          "label": "Marteau de forge de Jordan",
+          "detail": "Dans le Donjon d'Ombrecroc."
+        },
+        {
+          "id": "droiture-jordan",
+          "label": "Tout rapporter à Jordan Stilwell, à Forgefer",
+          "quests": [
+            1654,
+            1806
+          ]
+        }
+      ],
+      "icon": "Spell_Holy_RighteousFury",
+      "cote": "classe"
+    },
+    {
+      "id": "prison",
+      "when": "Niveau 25 à 29",
+      "range": [
+        25,
+        29
+      ],
+      "zone": "Hurlevent, quartier des canaux",
+      "title": "La Prison de Hurlevent",
+      "why": "Pas une étape du trajet : à faire quand un groupe se monte pendant que tu passes à Hurlevent. Trois quêtes de ton journal visent ses boss ; une seule sortie les termine toutes.",
+      "steps": [
+        {
+          "id": "prison-entree",
+          "label": "Rendre Bazil Thredd et prendre les quêtes de la Prison",
+          "detail": "Gardien Thelwater, à l'entrée de la Prison. Il donne Écraser la rébellion et Les Emeutes : prends-les le jour où tu y vas.",
+          "quests": [
+            389
+          ]
+        },
+        {
+          "id": "prison-targorr",
+          "label": "Targorr le Terrifiant",
+          "detail": "Tête à rapporter au Garde Berton, à Comté-du-Lac.",
+          "quests": [
+            386
+          ]
+        },
+        {
+          "id": "prison-dextren",
+          "label": "Dextren Ward",
+          "detail": "Main à rapporter au conseiller Millstipe, à Sombre-Comté.",
+          "quests": [
+            377
+          ]
+        },
+        {
+          "id": "prison-bazil",
+          "label": "Bazil Thredd",
+          "detail": "Les Emeutes de la Prison, niveau 29.",
+          "quests": [
+            391
+          ]
+        }
+      ],
+      "icon": "INV_Misc_Key_03",
+      "cote": "groupe"
+    },
+    {
+      "id": "defias",
+      "when": "Niveau 24 à 28",
+      "range": [
+        24,
+        28
+      ],
+      "zone": "Marche de l'Ouest · Mortemines",
+      "title": "Les Mortemines en groupe",
+      "why": "Pas une étape du trajet : quand un groupe se monte. La quête VanCleef (niveau 22) reste verte jusqu'au niveau 28. Deux raisons d'y aller : le Bois de chêne de blanchepierre du Test de droiture et le butin de VanCleef.",
+      "steps": [
+        {
+          "id": "defias-abords",
+          "label": "Abords des Mortemines : cartes, contremaître et masques",
+          "detail": "Cartes du syndicat des mineurs et Contremaître Crispechardon sont avant le portail. Les masques rouges en soie (Eclaireur Riell, après l'escorte) tombent aussi sur les Défias autour de l'entrée.",
+          "quests": [
+            168,
+            167,
+            214
+          ]
+        },
+        {
+          "id": "defias-vancleef",
+          "label": "Mortemines : tuer Edwin VanCleef",
+          "detail": "Prends Le test de droiture avant : les gobelins sculpteurs y lâchent le Bois de chêne de blanchepierre si un paladin du groupe a la quête.",
+          "quests": [
+            166
+          ]
+        }
+      ],
+      "icon": "INV_Misc_Bandana_03",
+      "cote": "groupe"
+    }
+  ],
+  "chains": [
+    {
+      "title": "La Confrérie défias",
+      "nodes": [
+        [
+          65,
+          "Wiley"
+        ],
+        [
+          132,
+          "Note"
+        ],
+        [
+          135,
+          "Shaw"
+        ],
+        [
+          141,
+          "Rapport"
+        ],
+        [
+          142,
+          "Messager"
+        ],
+        [
+          155,
+          "Escorte"
+        ],
+        [
+          166,
+          "VanCleef"
+        ]
+      ]
+    },
+    {
+      "title": "Le test de droiture (paladin)",
+      "nodes": [
+        [
+          1649,
+          "Tome I"
+        ],
+        [
+          1650,
+          "Tome II"
+        ],
+        [
+          1651,
+          "Tome III"
+        ],
+        [
+          1653,
+          "Jordan"
+        ],
+        [
+          1654,
+          "Objets"
+        ],
+        [
+          1806,
+          "Verigan"
+        ]
+      ]
+    }
+  ],
+  "talentOrder": {
+    "10": "Redoute",
+    "11": "Redoute",
+    "12": "Redoute",
+    "13": "Redoute",
+    "14": "Redoute",
+    "15": "Précision",
+    "16": "Précision",
+    "17": "Précision",
+    "18": "Devoir sacré",
+    "19": "Devoir sacré",
+    "20": "Rempart de templier",
+    "21": "Spécialisation Bouclier",
+    "22": "Spécialisation Bouclier",
+    "23": "Résistance",
+    "24": "Résistance",
+    "25": "Jugement rapide",
+    "26": "Fureur vertueuse améliorée",
+    "27": "Fureur vertueuse améliorée",
+    "28": "Fureur vertueuse améliorée",
+    "29": "Résistance",
+    "30": "Bouclier sacré",
+    "31": "Rétribution",
+    "32": "Rétribution",
+    "33": "Rétribution",
+    "34": "Rétribution",
+    "35": "Credo de fer",
+    "36": "Credo de fer",
+    "37": "Credo de fer",
+    "38": "Rétribution",
+    "39": "Résistance",
+    "40": "Shieldsworn"
+  },
+  "decouvertes": [
+    {
+      "id": "paluns-nain-ivre",
+      "zone": "Les Paluns",
+      "type": "insolite",
+      "indice": "Une ancienne tour de guet dont le royaume ne voulait plus s'occuper a trouvé une seconde vie : on y sert à boire à qui prend la peine de quitter la grand-route.",
+      "lieu": "Le Nain ivre (The Drunken Dwarf), une nouveauté de Forever : une taverne installée dans un ancien poste de guet reconverti, au sud des Paluns, vers 53.0, 80.2. Elle est tenue par Agriel Brassefeu, qui vend un alcool maison et raconte, si on lui parle, que marchands et brasseurs se battent pour une place sur ses étagères.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Agriel_Firebrew",
+      "titre": "La tour qui sert à boire",
+      "map": 1437,
+      "x": 53.0,
+      "y": 80.2,
+      "npc": 265348,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=265348/agriel-firebrew"
+    },
+    {
+      "id": "paluns-flotte-perdue",
+      "zone": "Les Paluns",
+      "type": "quete",
+      "indice": "Sur le port, un vieux marin qui ne dessoûle plus n'attend qu'une chope pour raconter comment des dragons ont envoyé toute sa flotte par le fond. Ses anciens camarades, eux, n'ont jamais trouvé le repos.",
+      "lieu": "Le Premier officier Fitzsimmons, devant la Taverne de l'Eau-profonde au Port de Menethil (10.8, 59.4). Offre-lui une Cruche d'hydromel avec « La IIIe flotte », puis enchaîne « L'équipage maudit » et « Levée de la malédiction ». Les épaves de La flotte perdue, dont l'Intrépide, reposent dans la Baie de Baradin, au large du Marais des Branchies-bleues (nord-ouest de la zone).",
+      "prudence": "Quêtes de niveau 27 à 30 : marins et soldats de marine maudits en nombre, en partie sous l'eau. Surveille ton souffle.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Lost_Fleet",
+      "titre": "Une chope contre une histoire",
+      "map": 1437,
+      "x": 10.8,
+      "y": 59.5,
+      "npc": 1239,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=1239/first-mate-fitzsimmons"
+    },
+    {
+      "id": "paluns-viaduc-thandol",
+      "zone": "Les Paluns",
+      "type": "paysage",
+      "indice": "Tout au nord, deux arches de pierre enjambaient un gouffre pour relier deux royaumes. L'une a cédé sous les coups d'un clan rival, l'autre tient bon : approche-toi du bord et regarde en bas.",
+      "lieu": "Le Viaduc de Thandol, à l'extrême nord des Paluns, au-delà de Dun Modr. Ce grand ouvrage nain relie Khaz Modan aux Hautes-terres Arathies ; une attaque des nains Sombrefer a presque entièrement détruit l'un des deux ponts, l'autre est toujours debout.",
+      "prudence": "Nains Sombrefer hostiles autour de Dun Modr sur le trajet. De l'autre côté du pont commencent les Hautes-terres Arathies (zone 30-40).",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Thandol_Span",
+      "titre": "Au bord du gouffre",
+      "map": 1437,
+      "x": 51.3,
+      "y": 8.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/object=2652/ebenezer-rustlockes-corpse"
+    },
+    {
+      "id": "paluns-grim-batol",
+      "zone": "Les Paluns",
+      "type": "paysage",
+      "indice": "À l'est, une route grimpe vers une porte si colossale que personne ne l'a franchie depuis des années. Des ailes rouges veillent sur ce qu'elle cache : ici, on admire de loin.",
+      "lieu": "Grim Batol, à l'est des Paluns, au bout de la route qui passe par la Retraite des Gueules-de-dragon puis les Portes des Dragonmaw. En Classic, la forteresse se résume à une immense porte fermée, gardée par des draconiens rouges élites de niveau 60 et plus ; les restes d'une caravane orque jonchent la route.",
+      "prudence": "Dans Forever, des orcs Gueules-de-dragon élites de niveau 29-30 tiennent la route vers 69, 47. Plus loin, gardiens élites 60+ (Classic) : regarde, puis fais demi-tour.",
+      "confiance": "moyenne",
+      "source": "https://warcraft.wiki.gg/wiki/Grim_Batol",
+      "titre": "Une porte pour géants",
+      "map": 1437,
+      "x": 73.0,
+      "y": 70.0,
+      "precision": "approx",
+      "sourcePosition": "https://warcraft.wiki.gg/wiki/Grim_Batol"
+    },
+    {
+      "id": "paluns-rocher-thelgen",
+      "zone": "Les Paluns",
+      "type": "secret",
+      "indice": "Pour un mineur, il existe au sud une grotte grouillante d'araignées où affleure un minerai qu'on ne trouve nulle part ailleurs. Un pilote nain qui rêve d'obus plus explosifs en paierait cher.",
+      "lieu": "Le Rocher de Thelgen, grande caverne du sud des Paluns, au nord-ouest de la Porte d'Algaz. C'est le seul endroit où l'on trouve des Filons d'incendicite (Wowhead les place vers 46, 60-65 dans Forever). Le Pilote Stonegear, à Dun Morogh (49.6, 48.4), réclame 6 Minerai d'incendicite avec « À la recherche de l'incendicite », suite d'une première demande de sa part (minage 65 requis en Classic).",
+      "prudence": "Araignées venimeuses dans toute la caverne.",
+      "confiance": "moyenne",
+      "source": "https://warcraft.wiki.gg/wiki/Thelgen_Rock",
+      "titre": "La caverne aux mille pattes",
+      "map": 1437,
+      "x": 48.4,
+      "y": 62.1,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/object=1610/incendicite-mineral-vein"
+    },
+    {
+      "id": "loch-vallee-des-rois",
+      "zone": "Loch Modan",
+      "type": "paysage",
+      "indice": "Sur la route du sud-ouest, deux souverains de pierre montent la garde côte à côte. Leurs fils les ont fait sculpter pour que personne n'oublie le prix de la trahison.",
+      "lieu": "La Vallée des rois, coin sud-ouest du Loch Modan, juste à l'ouest de la Vallée des Brisepierre, sur le Passage de la porte Sud qui mène à Dun Morogh. Les deux statues géantes représentent les rois Madoran Bronzebeard et Khardros Wildhammer, sculptées à la demande de leurs fils après la guerre des Trois Marteaux.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Valley_of_Kings",
+      "titre": "Les gardiens du sud-ouest",
+      "map": 1432,
+      "x": 18.6,
+      "y": 82.4,
+      "precision": "approx",
+      "sourcePosition": "https://warcraft.wiki.gg/wiki/Valley_of_Kings"
+    },
+    {
+      "id": "loch-pebblebitty",
+      "zone": "Loch Modan",
+      "type": "insolite",
+      "indice": "Au pied de deux statues géantes, une naine bougonne garde une grande porte et répète à qui veut l'entendre qu'elle ne l'ouvrira JAMAIS. Sois donc un peu impoli avec elle, pour voir.",
+      "lieu": "La Montagnarde Pebblebitty, dans la Vallée des rois (18.2, 83.4). Elle garde le passage vers la Gorge des Vents brûlants et refuse de l'ouvrir avec une mauvaise foi savoureuse. Les développeurs lui ont prévu des réponses si tu lui fais l'émote /rude.",
+      "prudence": "Derrière la porte, la Gorge des Vents brûlants est une zone 43-56 : contente-toi de la conversation.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Mountaineer_Pebblebitty",
+      "titre": "Elle n'ouvrira jamais",
+      "map": 1432,
+      "x": 18.2,
+      "y": 83.6,
+      "npc": 3836,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=3836/mountaineer-pebblebitty"
+    },
+    {
+      "id": "loch-barrage",
+      "zone": "Loch Modan",
+      "type": "paysage",
+      "indice": "Le plus grand ouvrage de la région retient tout un lac. Peu de gens savent qui l'a réellement conçu, et la réponse ferait grincer des dents plus d'un nain de la capitale.",
+      "lieu": "Le Barrage de Formepierre, sur la rive nord du Loch, à l'est de Dun Algaz. Monte dessus pour embrasser tout le Loch du regard. Selon la lore, il est l'œuvre d'un architecte Sombrefer, Franclorn Forgewright, inventeur de la technique « stonewrought » ; il a plus que doublé la taille du Loch.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Stonewrought_Dam",
+      "titre": "Sur le toit du Loch",
+      "map": 1432,
+      "x": 46.0,
+      "y": 13.6,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=1093/chief-engineer-hinderweir-vii"
+    },
+    {
+      "id": "loch-peche-furie",
+      "zone": "Loch Modan",
+      "type": "peche",
+      "indice": "Ici, un poisson porte le nom du lac lui-même et ne vit nulle part ailleurs. Cuisiné, il rend la main plus sûre au lancer.",
+      "lieu": "Le Loch, tout le long des rives. La Furie du loch crue ne se pêche qu'au Loch Modan (les Furies du loch en lâchent aussi). Cuisinée en Délice de furie du loch (cuisine 50), elle donne dans Forever +3 en pêche et +5 % d'expérience pendant 15 min. On y pêche aussi la Sagerelle crue et le Poisson-chat moustachu cru, et des Débris flottants y cachent des malles.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Raw_Loch_Frenzy",
+      "titre": "Le seigneur du lac",
+      "map": 1432,
+      "x": 43.0,
+      "y": 18.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=1193/loch-frenzy"
+    },
+    {
+      "id": "penombre-torche-guetteur",
+      "zone": "Bois de la Pénombre",
+      "type": "secret",
+      "indice": "Des guetteurs de nuit ne sont jamais rentrés de leur ronde. Fouille bien les sous-bois : l'un d'eux serre encore dans sa main de quoi éclairer ce que l'obscurité cache.",
+      "lieu": "Huit corps de guetteurs, nouveauté de Forever : Colline-aux-Corbeaux (17.0, 54.6), Ferme des Addle (21.6, 72.5), Cimetière de Colline-aux-Corbeaux (23.4, 33.4), Tertre des ogres Vul'Gol (30.0, 67.6), lisière de Strangleronce (45.4, 79.2), entrée du Bosquet du crépuscule (47.6, 59.6), Bosquet de Clairbois (66.0, 33.8) et Le verger pourrissant (68.8, 69.6). Le corps lance « Une triste fin », qui donne la Torche du guetteur de nuit : une vraie lumière à allumer en exploration, et un outil pour plusieurs secrets de Forever.",
+      "prudence": "Plusieurs corps sont entourés d'ogres, d'araignées ou de morts-vivants : confortable dès le niveau 25. Les secrets qui utilisent la torche ensuite montent jusqu'au niveau 60.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/An_Unfortunate_End",
+      "titre": "Une ronde sans retour",
+      "map": 1431,
+      "x": 66.0,
+      "y": 33.8,
+      "npc": 271866,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=271866/night-watch-guard"
+    },
+    {
+      "id": "penombre-tombe-effritee",
+      "zone": "Bois de la Pénombre",
+      "type": "secret",
+      "indice": "Dans un recoin oublié du vieux cimetière de l'ouest, une stèle porte un seul nom. La terre a été remuée récemment, et pas par un fossoyeur.",
+      "lieu": "« Un tombeau dégradé par les intempéries », juste au nord de La masure lugubre, en bordure du Cimetière de Colline-aux-Corbeaux (17.7, 29.2). Clique sur la stèle de Morgan Ladimore : « La tombe effritée » t'envoie voir Sirra Von'Indi à Sombre-Comté (Darkshire) et ouvre une histoire triste et très belle.",
+      "prudence": "Mor'Ladim, élite de niveau 35 réputé pour attaquer de loin, rôde dans ce coin de la forêt (Wowhead le situe vers 13, 41). Approche prudemment.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/The_Weathered_Grave",
+      "titre": "Un seul nom gravé",
+      "map": 1431,
+      "x": 17.7,
+      "y": 29.2,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/object=61/a-weathered-grave"
+    },
+    {
+      "id": "penombre-bosquet-crepuscule",
+      "zone": "Bois de la Pénombre",
+      "type": "paysage",
+      "indice": "Au cœur de cette forêt sans soleil, un arbre gigantesque venu d'un autre continent veille sur un puits de lune. Les druides disent qu'il ouvre sur un rêve.",
+      "lieu": "Le Bosquet du crépuscule, au centre du Bois de la Pénombre. Un grand arbre né d'une branche de Nordrassil, un puits de lune, un petit kiosque elfe et l'un des quatre portails vers le Rêve d'émeraude. Un des guetteurs morts gît d'ailleurs à son entrée (47.6, 59.6).",
+      "prudence": "En Classic, de rares boss mondiaux (les dragons du Cauchemar, niveau 60+) pouvaient y apparaître : si un dragon vert géant est là, repars.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Twilight_Grove",
+      "titre": "L'arbre venu d'ailleurs",
+      "map": 1431,
+      "x": 49.2,
+      "y": 33.3,
+      "precision": "exacte",
+      "sourcePosition": "https://github.com/Questie/QuestieDB/blob/HEAD/data/Forever/foreverObjectDB.lua"
+    },
+    {
+      "id": "penombre-karazhan-horizon",
+      "zone": "Bois de la Pénombre",
+      "type": "paysage",
+      "indice": "À l'est, la route quitte les bois pour un défilé d'arbres pétrifiés où le vent ne se tait jamais. Au loin, une tour d'ivoire domine tout : la demeure d'un ancien Gardien.",
+      "lieu": "Le Défilé de Deuillevent : suis la route vers l'est depuis Sombre-Comté (Darkshire). La tour de Karazhan, ancienne demeure de Medivh, domine le sud du défilé. Avance juste assez pour l'apercevoir, puis rentre.",
+      "prudence": "Zone de niveau 50-60 : vautours et feux follets attaquent même sur la route, ogres plus au sud. Reste près de l'entrée.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Deadwind_Pass_(Classic)",
+      "titre": "Une tour à l'horizon",
+      "map": 1430,
+      "x": 35.5,
+      "y": 35.1,
+      "precision": "exacte",
+      "sourcePosition": "https://github.com/Questie/QuestieDB/blob/HEAD/data/Forever/foreverObjectDB.lua"
+    },
+    {
+      "id": "carmines-chutes",
+      "zone": "Les Carmines",
+      "type": "paysage",
+      "indice": "La rivière qui s'échappe du grand lac file vers l'est, longe une forteresse puis plonge d'un coup dans un bassin profond. Quelques pêcheurs à écailles y ont bâti leurs huttes.",
+      "lieu": "Les Chutes de Guet-de-pierre, au bout de la rivière qui part de l'est du Lac placide, sous le Donjon de Guet-de-Pierre. La cascade forme un lac profond au creux des montagnes de l'est, où vit une petite tribu de murlocs.",
+      "prudence": "Murlocs autour du bassin, orcs Rochenoire du côté du donjon.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Stonewatch_Falls",
+      "titre": "Le grand plongeon",
+      "map": 1433,
+      "x": 75.8,
+      "y": 61.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=544/murloc-nightcrawler"
+    },
+    {
+      "id": "carmines-batteur-lacustre",
+      "zone": "Les Carmines",
+      "type": "insolite",
+      "indice": "Le grand lac porte un nom bien paisible, et pourtant quelque chose d'énorme patrouille sous sa surface. Mieux vaut le savoir avant d'y piquer une tête.",
+      "lieu": "Le Batteur lacustre, une bête aquatique géante élite de niveau 25, dans le Lac placide (Wowhead le situe vers 29-31, 54-59 dans Forever ; la carte des Carmines a été redessinée, les coordonnées Classic ne valent plus). Le lac se pêche dès 55 de compétence.",
+      "prudence": "Élite de niveau 25 : observe-le depuis la rive ou depuis le pont.",
+      "confiance": "moyenne",
+      "source": "https://warcraft.wiki.gg/wiki/Lake_Thresher",
+      "titre": "Sous la surface paisible",
+      "map": 1433,
+      "x": 33.3,
+      "y": 60.0,
+      "npc": 14357,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=14357/lake-thresher"
+    },
+    {
+      "id": "carmines-tour-ilgalar",
+      "zone": "Les Carmines",
+      "type": "insolite",
+      "indice": "Un sorcier chassé de la capitale a décoré sa tour avec des ossements qui n'ont rien d'humain. Monte tout en haut : sur sa table d'alchimiste, deux crânes se font face.",
+      "lieu": "La Tour d'Ilgalar, à l'est des Carmines. Des os de dragon y sont exposés et, au dernier étage, une table d'alchimie porte un crâne humain et un crâne de dragon. Personne ne sait ce que l'ancien maître des lieux en faisait.",
+      "prudence": "Gnolls Sombrepoil dans et autour de la tour : monte étage par étage.",
+      "confiance": "moyenne",
+      "source": "https://warcraft.wiki.gg/wiki/Tower_of_Ilgalar",
+      "titre": "La tour du sorcier banni",
+      "map": 1433,
+      "x": 74.6,
+      "y": 48.8,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=819/servant-of-ilgalar"
+    },
+    {
+      "id": "ouest-tresor-sanders",
+      "zone": "Marche de l'Ouest",
+      "type": "secret",
+      "indice": "Les murlocs de la côte trimballent parfois un vieux parchemin détrempé. Suis-le : une ancre rouillée, des cheminées en ruine, un moulin... et le magot d'un capitaine qui tenait à son butin.",
+      "lieu": "La Carte au trésor du capitaine Sander tombe sur les murlocs de la côte et lance « Le trésor caché du capitaine Sanders ». Étapes (coord. Forever d'après Wowhead) : Cantine du capitaine près de l'épave à l'ancre rouillée (26.0, 47.8), Tonneau cassé près des cheminées en ruine (40.4, 47.9), Vieille cruche près du moulin (40.6, 17.1), puis le Coffre verrouillé (26.0, 17.0). Dans Forever, la récompense finale est le Coffret du capitaine Sander.",
+      "prudence": "Quête de bas niveau (16) : rapide et sans danger pour toi.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Captain_Sanders'_Hidden_Treasure_(Classic_4)",
+      "titre": "Le parchemin détrempé",
+      "map": 1436,
+      "x": 26.0,
+      "y": 47.8,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/object=35/captains-footlocker"
+    },
+    {
+      "id": "ouest-phare-grayson",
+      "zone": "Marche de l'Ouest",
+      "type": "paysage",
+      "indice": "Tout au sud de la côte, une lumière veille sur des récifs traîtres. Son gardien actuel n'a plus de pouls, mais il prend sa mission très au sérieux.",
+      "lieu": "Le Phare de l'Ouest, à la pointe sud-ouest de la Marche de l'Ouest. Le fantôme du Capitaine Grayson y veille (30.0, 85.8) : son navire s'est brisé sur les rochers une nuit où le phare était éteint, et il a vu les murlocs chasser la famille du gardien. Vas-y au coucher du soleil.",
+      "prudence": "Murlocs sur la plage en contrebas, faciles à ton niveau.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Captain_Grayson",
+      "titre": "Une lumière sur les récifs",
+      "map": 1436,
+      "x": 30.0,
+      "y": 85.8,
+      "npc": 392,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=392/captain-grayson"
+    },
+    {
+      "id": "ouest-longrivage-peche",
+      "zone": "Marche de l'Ouest",
+      "type": "peche",
+      "indice": "Le long de la grande plage de l'ouest, des épaves flottent entre deux eaux et des poissons gras se rassemblent en bancs : un coin tranquille pour pêcher sans voir une prise s'échapper.",
+      "lieu": "Longrivage, toute la côte ouest. Bancs de bouches-noires huileux, Thon arc-en-ciel cru, Maquereau ombré cru, et des Débris flottants qui donnent des Malles soigneusement scellées. La zone ne demande que 75 pour 100 % de prises : à 125, aucune perte.",
+      "prudence": "Murlocs le long de la plage.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Oily_Blackmouth",
+      "titre": "Pêche entre les épaves",
+      "map": 1436,
+      "x": 26.5,
+      "y": 47.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/object=35/captains-footlocker"
+    },
+    {
+      "id": "sombrivage-pierre-de-la-brasse",
+      "zone": "Sombrivage",
+      "type": "secret",
+      "indice": "Les nagas qui hantent des ruines du nord portent chacun un éclat d'un bijou ancien. Réunis-les, descends l'escalier qui s'enfonce dans l'eau, et quelque chose répondra à l'appel.",
+      "lieu": "Ruines de Mathystra, nouveauté de Forever. Récupère 20 Fragments d'amulette de Mathystra sur les nagas des ruines, assemble-les en Amulette de Mathystra, puis utilise-la près de la pierre de la Brasse, au fond du bassin, au bas de l'escalier en colimaçon (59.2, 22.6). Le Baron Marinous apparaît et laisse le Globe d'eau trouble, qui lance « Baron Marinous » à rendre à Onu, au Bosquet des Anciens (43.6, 76.4). Après la quête, demande-lui le globe : c'est le premier pas d'un long secret.",
+      "prudence": "Le Baron Marinous est un élite de niveau 21 (nova et éclairs de givre), abordable à ton niveau. La suite du secret demande d'être niveau 60.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Befouled_Water_Globe_(Forever)",
+      "titre": "L'appel des profondeurs",
+      "map": 1439,
+      "x": 59.1,
+      "y": 22.6,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=270294/baron-marinous"
+    },
+    {
+      "id": "sombrivage-glaive-du-maitre",
+      "zone": "Sombrivage",
+      "type": "paysage",
+      "indice": "Au sud, une arme si grande qu'aucun mortel n'a pu la manier est plantée dans un crâne de pierre, au milieu d'un petit lac. Des fidèles d'un culte sombre creusent tout autour.",
+      "lieu": "Le Glaive du Maître, au sud-ouest de Sombrivage (≈ 39, 87, coord. Classic). Un glaive d'adamantite géant fiché dans le crâne de Soggoth, un héraut des Dieux très anciens (Old Gods), au milieu d'un petit lac. Les cultistes du Marteau du crépuscule (Twilight's Hammer) fouillent les lieux.",
+      "prudence": "Cultistes hostiles sur place.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Master's_Glaive",
+      "titre": "Planté dans la pierre",
+      "map": 1439,
+      "x": 38.9,
+      "y": 86.5,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=2338/twilight-disciple"
+    },
+    {
+      "id": "sombrivage-creatures-echouees",
+      "zone": "Sombrivage",
+      "type": "insolite",
+      "indice": "Sur les plages de l'ouest, d'immenses bêtes marines viennent s'échouer et mourir, de plus en plus nombreuses. Une envoyée des prêtresses elfes aimerait bien comprendre pourquoi.",
+      "lieu": "Les Créatures marines échouées, carcasses géantes de threshadons sur la côte ouest (Forever : 36.4, 50.9 juste au sud d'Auberdine, 36.3, 71.2 et 32.9, 81.2). Gwennyth Bly'Leggonde, à Auberdine (36.6, 45.4), lance « Echouage » ; ensuite, chaque carcasse peut lancer sa propre petite quête.",
+      "prudence": "Murlocs autour des carcasses. Quêtes de bas niveau (13 environ).",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Beached_Sea_Creature",
+      "titre": "Le mystère des plages",
+      "map": 1439,
+      "x": 36.4,
+      "y": 50.9,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/object=175207/beached-sea-creature"
+    },
+    {
+      "id": "sombrivage-canne-blump",
+      "zone": "Sombrivage",
+      "type": "peche",
+      "indice": "Sur le ponton, un nain très fier de sa famille de pêcheurs ne parle que d'un poisson du coin. Rapporte-lui-en quelques-uns et il te confiera le trésor de la famille.",
+      "lieu": "Gubber Blump, sur le ponton d'Auberdine (36.0, 44.8). « La famille à la canne à pêche » : 6 Mérous de Sombrivage, pêchés en mer à Sombrivage. Récompense : la Canne à pêche de la famille Blump (+3 en pêche), toujours là dans Forever.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/The_Family_and_the_Fishing_Pole",
+      "titre": "Le trésor de famille",
+      "map": 1439,
+      "x": 36.0,
+      "y": 44.8,
+      "npc": 10216,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=10216/gubber-blump"
+    },
+    {
+      "id": "sombrivage-ameth-aran",
+      "zone": "Sombrivage",
+      "type": "insolite",
+      "indice": "Dans des ruines elfiques, des esprits errent encore autour de deux grandes tablettes. Qui prendra le temps de les lire apprendra comment toute une ville a fini prisonnière.",
+      "lieu": "Ameth'Aran (≈ 43.6, 60.4, coord. Classic), ruines de Bien-nés hantées. La Sentinelle Tysha Moonblade (40.2, 59.4) s'y est fait chasser par les fantômes ; « La chute d'Ameth'Aran » te demande de lire les deux tablettes, le Lai d'Ameth'Aran et la Chute d'Ameth'Aran.",
+      "prudence": "Fantômes agressifs, mais quête de bas niveau (12).",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Ameth'Aran",
+      "titre": "Là où errent les esprits",
+      "map": 1439,
+      "x": 43.3,
+      "y": 58.8,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/object=17188/the-lay-of-ametharan"
+    },
+    {
+      "id": "strangleronce-vertes-collines",
+      "zone": "Strangleronce",
+      "type": "quete",
+      "indice": "Un célèbre chasseur nain a perdu les pages de son grand récit de safari, éparpillées dans toute la jungle. Son fidèle serviteur rêve de reconstituer le livre, chapitre par chapitre.",
+      "lieu": "Barnil Stonepot, à l'Expédition de Nesingwary (35.6, 10.4), au nord de la Vallée de Strangleronce. Ramasse les pages des « Vertes collines de Strangleronce » sur les créatures de la jungle, rends-les par chapitres (« Chapitre I » : pages 1, 4, 6 et 8, etc.), puis la quête « Les vertes collines de Strangleronce » une fois les quatre chapitres complets. Prends le temps de lire les pages : c'est un vrai petit récit d'aventure.",
+      "prudence": "Zone 30-50 : tigres et panthères nombreux autour du camp.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/The_Green_Hills_of_Stranglethorn",
+      "titre": "Les pages du chasseur",
+      "map": 1434,
+      "x": 35.6,
+      "y": 10.5,
+      "npc": 716,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=716/barnil-stonepot"
+    },
+    {
+      "id": "strangleronce-recif-infame",
+      "zone": "Strangleronce",
+      "type": "secret",
+      "indice": "À l'ouest, sous les vagues, des ruines trolls englouties dorment parmi les coraux. Retiens ton souffle : certaines palourdes gardent des perles, et un peu plus loin une cité entière attend les plus audacieux.",
+      "lieu": "Le Récif infâme, sur la côte ouest près du Campement Grom'gol : ruines trolls immergées, murlocs et Palourdes géantes (vers 23.6, 23-30) qui peuvent contenir des Perles bleues. Au nord-ouest, une île hantée par des élémentaires d'eau où le gobelin Gazban apparaît et disparaît (vers 22.7, 24.1). Juste au sud de cette île, vers 21, 28, s'ouvre sous l'eau l'entrée de La cité Submergée, donjon de Forever (35-42) ; côté Alliance, ses quêtes partent du Camp rebelle dès le niveau 30.",
+      "prudence": "Noyade (un Breuvage de respiration aquatique aide beaucoup), élémentaires et Gazban de niveau 40 autour de l'île. Le donjon vise 35-42.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Drowned_City",
+      "titre": "Sous les vagues de l'ouest",
+      "map": 1434,
+      "x": 26.0,
+      "y": 26.7,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/object=2744/giant-clam"
+    },
+    {
+      "id": "strangleronce-arene-gurubashi",
+      "zone": "Strangleronce",
+      "type": "insolite",
+      "indice": "Au sud, une arène de pierre bâtie par d'anciens trolls sert maintenant de terrain de jeu aux pirates. Toutes les trois heures, un coffre tombe au milieu du sable, et chacun devient l'ennemi de tous.",
+      "lieu": "L'Arène des Gurubashi, dans le cap Strangleronce. En Classic, un capitaine pirate dépose le Coffre au trésor de l'arène au centre (30.4, 47.8) toutes les 3 heures à partir de minuit (0 h, 3 h, 6 h...). Le JcJ est libre pour tous sur le sable. Short John Mithril (29.5, 47.5) y supervise les combats.",
+      "prudence": "JcJ ouvert à tous sur le sable, souvent avec des joueurs bien plus hauts que toi : regarde depuis les gradins. Horaire du coffre non confirmé dans Forever.",
+      "confiance": "moyenne",
+      "source": "https://warcraft.wiki.gg/wiki/Gurubashi_Arena",
+      "titre": "Chacun pour soi",
+      "map": 1434,
+      "x": 30.4,
+      "y": 47.8,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/object=179697/arena-treasure-chest"
+    },
+    {
+      "id": "baie-machoires-de-requin",
+      "zone": "Baie-du-Butin",
+      "type": "paysage",
+      "indice": "Pour entrer dans la ville des pirates, il faut passer entre des dents plus grandes que toi. De l'autre côté, un lagon bleu et des maisons accrochées aux falaises.",
+      "lieu": "L'entrée de Baie-du-Butin par la route de la jungle : on passe entre les mâchoires blanchies d'un requin géant, puis la ville apparaît, bâtie dans les falaises autour d'un lagon. Monte tout en haut de l'auberge : le Baron Revilgaz (27.2, 76.8), qui dirige la ville, y siège avec l'amiral Seahorn, et la vue plonge sur toute la baie.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Booty_Bay",
+      "titre": "Une entrée mordante",
+      "map": 1434,
+      "x": 29.2,
+      "y": 73.3,
+      "precision": "approx",
+      "sourcePosition": "https://warcraft.wiki.gg/wiki/Booty_Bay"
+    },
+    {
+      "id": "baie-philippe-le-chancelant",
+      "zone": "Baie-du-Butin",
+      "type": "quete",
+      "indice": "Un loup de mer de la ville veut récupérer une dette de jeu, et il a une idée bien tordue pour effrayer son débiteur. Il te faudra des abats... et laisser l'autre imaginer le pire.",
+      "lieu": "MacKinley « Loup des mers » (27.8, 77.0), à Baie-du-Butin : « Effrayer Philippe le Chancelant ». Apporte 5 Abats de Valbrume, pris sur les Anciens gorilles de Valbrume, à Phillippe le Chancelant sur les quais (26.8, 73.6), sans lui dire d'où ils viennent. Suite : « De retour chez MacKinley ».",
+      "prudence": "Les Anciens gorilles de Valbrume sont de niveau 40-41 : à garder pour plus tard.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Scaring_Shaky",
+      "titre": "Le mauvais payeur",
+      "map": 1434,
+      "x": 27.8,
+      "y": 77.0,
+      "npc": 2501,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=2501/sea-wolf-mackinley"
+    },
+    {
+      "id": "tram-nessy",
+      "zone": "Hurlevent / Forgefer",
+      "type": "secret",
+      "indice": "Pendant le trajet sous l'eau entre les deux capitales, oublie tes sacs et colle-toi à la vitre : il y a bien plus que de l'eau là-dehors.",
+      "lieu": "Le Tram des profondeurs, dans sa section sous-marine. Dans l'eau inaccessible autour du tunnel : un coffre au trésor, un scaphandrier, des épaves, une palourde géante, deux sirènes nagas, un requin pèlerin, et une grosse bête nommée Nessy.",
+      "confiance": "moyenne",
+      "source": "https://warcraft.wiki.gg/wiki/Deeprun_Tram",
+      "titre": "Collé à la vitre",
+      "map": 1453,
+      "x": 71.7,
+      "y": 50.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/classic/zone=2257/deeprun-tram"
+    },
+    {
+      "id": "tram-chasse-aux-rats",
+      "zone": "Hurlevent / Forgefer",
+      "type": "quete",
+      "indice": "Sur le quai côté nains, un gnome qui parle comme un pirate a un problème de rats. Il te prêtera un instrument, et les rongeurs te suivront comme dans un conte.",
+      "lieu": "Monty, Spécialiste de l'extermination de la vermine, au dépôt du Tram des profondeurs côté Forgefer : « Chasse au rat dans les profondeurs » (capture 5 Rats des profondeurs avec le Pipeau du dératiseur, sans les attaquer). La suite, « Mon frère, Nipsy », t'envoie au dépôt de Hurlevent chez Nipsy, qui vend... des brochettes de rat.",
+      "confiance": "haute",
+      "source": "https://warcraft.wiki.gg/wiki/Deeprun_Rat_Roundup",
+      "titre": "Le joueur de pipeau",
+      "map": 1455,
+      "x": 73.3,
+      "y": 50.8,
+      "npc": 12997,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/classic/zone=2257/deeprun-tram"
+    },
+    {
+      "id": "hurlevent-bibliotheque",
+      "zone": "Hurlevent / Forgefer",
+      "type": "secret",
+      "indice": "Un bibliothécaire de la capitale collectionne les livres égarés. Ils traînent dans des ruines, des repaires d'ogres ou des catacombes, souvent sur ta route : ouvre l'œil, chaque volume compte.",
+      "lieu": "Garion Wendell, Bibliothécaire, dans le Sanctum des magiciens (Wizard's Sanctum) du Quartier des mages (Mage Quarter) de Hurlevent. Dans Forever, toutes les classes peuvent lui rendre des livres : 10 livres débloquent « Ami de la bibliothèque » (pendentif ou amulette au choix). Livres signalés sur ta route (coordonnées relevées en Saison de la découverte) : « Archimage Antonidas : L'autobiographie intégrale » à la Salle des explorateurs (Hall of Explorers) de Forgefer (75.7, 10.5), « Parchemins de Goaz » aux Excavations de Whelgar (33.6, 47.9), « Almanach de Nar'thalas vol. 74 » aux Ruines de Mathystra (59.6, 22.2), « Crimes contre l'anatomie » aux Catacombes du Bois-de-l'Aube (16.7, 28.5), et d'autres à Thelsamar, au Bastion des Mo'grosh, à Ruisselune, à la Colline des sentinelles et dans la Vallée de Strangleronce.",
+      "prudence": "Wowhead signale que certains de ces livres ne sont peut-être pas présents dans Forever, et les coordonnées peuvent avoir bougé : prends la liste comme une piste.",
+      "confiance": "moyenne",
+      "source": "https://warcraft.wiki.gg/wiki/Library_book",
+      "titre": "Le collectionneur de livres",
+      "map": 1453,
+      "x": 48.9,
+      "y": 86.5,
+      "npc": 211033,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=211033/garion-wendell"
+    }
+  ],
+  "peche": [
+    {
+      "id": "peche-les-paluns",
+      "zone": "Les Paluns",
+      "competence": "≈ 55-150",
+      "poissons": [
+        {
+          "nom": "Bouche-noire huileux",
+          "usage": "Alchimie : 2 donnent une Huile de bouche-noire (alchimie 80), qui entre dans la Potion de Nage rapide, la Potion de libre action et le Breuvage de respiration aquatique. Se vend 4 pc au marchand : bien plus intéressant à garder ou à vendre aux alchimistes."
+        },
+        {
+          "nom": "Lutjan de nagefeu",
+          "usage": "Alchimie : 2 donnent une Huile de feu (alchimie 130), pour l'Élixir de puissance du feu et la Potion de protection contre le Feu. Recherché par les alchimistes."
+        },
+        {
+          "nom": "Thon arc-en-ciel cru",
+          "usage": "Cuisine 50 : Thon arc-en-ciel, petit bonus aux dégâts des sorts et +5 % d'expérience dans Forever."
+        },
+        {
+          "nom": "Poisson-chat moustachu cru",
+          "usage": "Eau douce. Cuisine 100 : Poisson-chat moustachu, +8 en pêche et +5 % d'expérience pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Lutjan à longue mâchoire cru",
+          "usage": "Eau douce. Cuisine 50 : Lutjan à longue mâchoire, +10 en puissance d'attaque pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Malle étanche",
+          "usage": "Repêchée dans les Débris flottants : souvent du tissu et du cuir, utile pour un forgeron qui fait de l'artisanat."
+        }
+      ],
+      "conseil": "Les Bancs de bouches-noires huileux longent la côte, et les quais du Port de Menethil sont un spot classique. À 125, quelques prises s'échappent encore sur la côte : une Verroterie brillante (+25) ou des Asticots (+50) règlent le problème.",
+      "source": "https://warcraft.wiki.gg/wiki/Wetlands_(Classic)",
+      "titre": "Les quais de Menethil",
+      "map": 1437,
+      "x": 8.1,
+      "y": 58.5,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=3179/harold-riggs"
+    },
+    {
+      "id": "peche-loch-modan",
+      "zone": "Loch Modan",
+      "competence": "≈ 1-75",
+      "poissons": [
+        {
+          "nom": "Furie du loch crue",
+          "usage": "Uniquement au Loch Modan. Cuisine 50 : Délice de furie du loch, +3 en pêche et +5 % d'expérience pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Sagerelle crue",
+          "usage": "Cuisine 80 : Sagerelle fumée, +4 aux dégâts des sorts pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Poisson-chat moustachu cru",
+          "usage": "Cuisine 100 : +8 en pêche et +5 % d'expérience pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Malle soigneusement scellée",
+          "usage": "Repêchée dans les Débris flottants, petit butin aléatoire."
+        }
+      ],
+      "conseil": "Zone très facile pour toi : 100 % de prises. Dans Forever, la progression de la pêche ne dépend que des poissons attrapés et pas de la difficulté de la zone : pêcher ici fait monter la compétence aussi bien qu'ailleurs, sans aucune perte.",
+      "source": "https://warcraft.wiki.gg/wiki/Forever_fishing_techniques",
+      "titre": "La rive du barrage",
+      "map": 1432,
+      "x": 43.0,
+      "y": 18.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=1193/loch-frenzy"
+    },
+    {
+      "id": "peche-bois-de-la-pnombre",
+      "zone": "Bois de la Pénombre",
+      "competence": "≈ 55-150",
+      "poissons": [
+        {
+          "nom": "Lutjan à longue mâchoire cru",
+          "usage": "Cuisine 50 : +10 en puissance d'attaque pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Poisson-chat moustachu cru",
+          "usage": "Cuisine 100 : +8 en pêche et +5 % d'expérience pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Malle soigneusement scellée",
+          "usage": "Repêchée dans les Débris flottants."
+        }
+      ],
+      "conseil": "Peu de poissons rares ici : la rivière du nord (La Rive sombre) sert surtout à monter la compétence entre deux quêtes, avec une ambiance brumeuse très réussie.",
+      "source": "https://warcraft.wiki.gg/wiki/Duskwood_(Classic)",
+      "titre": "La Rive sombre",
+      "map": 1431,
+      "x": 80.5,
+      "y": 16.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=2142/watcher-callahan"
+    },
+    {
+      "id": "peche-les-carmines",
+      "zone": "Les Carmines",
+      "competence": "≈ 55-150",
+      "poissons": [
+        {
+          "nom": "Poisson-chat moustachu cru",
+          "usage": "Cuisine 100 : +8 en pêche et +5 % d'expérience pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Lutjan à longue mâchoire cru",
+          "usage": "Cuisine 50 : +10 en puissance d'attaque pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Goujon brillant cru",
+          "usage": "Petit poisson de base, cuisine 1."
+        },
+        {
+          "nom": "Malle soigneusement scellée",
+          "usage": "Repêchée dans les Débris flottants."
+        }
+      ],
+      "conseil": "Le Lac placide se pêche dès 55. Garde un œil sur le Batteur lacustre, élite de niveau 25 qui patrouille dans le lac, et sur les murlocs des berges.",
+      "source": "https://warcraft.wiki.gg/wiki/Lake_Everstill",
+      "titre": "Le pont de Comté-du-Lac",
+      "map": 1433,
+      "x": 27.0,
+      "y": 48.5,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=341/foreman-oslow"
+    },
+    {
+      "id": "peche-marche-de-l-ouest",
+      "zone": "Marche de l'Ouest",
+      "competence": "≈ 1-75",
+      "poissons": [
+        {
+          "nom": "Bouche-noire huileux",
+          "usage": "Bancs sur la côte. Base de l'Huile de bouche-noire (alchimie)."
+        },
+        {
+          "nom": "Thon arc-en-ciel cru",
+          "usage": "Côte. Cuisine 50."
+        },
+        {
+          "nom": "Maquereau ombré cru",
+          "usage": "Côte. Petit poisson de base, cuisine 1."
+        },
+        {
+          "nom": "Malle soigneusement scellée",
+          "usage": "Repêchée dans les Débris flottants."
+        }
+      ],
+      "conseil": "Côte facile et sans perte à ton niveau : idéale pour remplir un sac de bouches-noires huileux tout en montant la compétence.",
+      "source": "https://warcraft.wiki.gg/wiki/Westfall_(Classic)",
+      "titre": "Les plages de Longrivage",
+      "map": 1436,
+      "x": 26.5,
+      "y": 47.0,
+      "precision": "approx",
+      "sourcePosition": "https://www.wowhead.com/forever/object=35/captains-footlocker"
+    },
+    {
+      "id": "peche-sombrivage",
+      "zone": "Sombrivage",
+      "competence": "≈ 1-75",
+      "poissons": [
+        {
+          "nom": "Mérou de Sombrivage",
+          "usage": "Uniquement en mer à Sombrivage. Demandé par Gubber Blump (6 pour la Canne à pêche de la famille Blump, +3)."
+        },
+        {
+          "nom": "Bouche-noire huileux",
+          "usage": "Côte. Base de l'Huile de bouche-noire (alchimie)."
+        },
+        {
+          "nom": "Maquereau ombré cru",
+          "usage": "Côte. Petit poisson de base."
+        },
+        {
+          "nom": "Malle soigneusement scellée",
+          "usage": "Repêchée dans les Débris flottants."
+        }
+      ],
+      "conseil": "Fais la quête de Gubber Blump en passant : la canne Blump fait mieux que la canne de base. Si ta route passe par les Profondeurs de Brassenoire (Orneval), Gelihast peut lâcher le schéma du Râtelier de pêche, un outil de camping de Forever (pêche 140) qui fait mordre des poissons peu communs.",
+      "source": "https://warcraft.wiki.gg/wiki/Darkshore_(Classic)",
+      "titre": "Le ponton d'Auberdine",
+      "map": 1439,
+      "x": 36.0,
+      "y": 44.8,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=10216/gubber-blump"
+    },
+    {
+      "id": "peche-strangleronce-et-baie-du-butin",
+      "zone": "Strangleronce et Baie-du-Butin",
+      "competence": "≈ 130-225",
+      "poissons": [
+        {
+          "nom": "Morue rochécaille crue",
+          "usage": "Côte. Cuisine 175 : Morue rochécaille, +12 en pêche et +5 % d'expérience pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Truite tête-mithril crue",
+          "usage": "Lacs et rivières. Cuisine 175 : Truite tête-mithril, +20 en puissance d'attaque pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Lutjan de nagefeu",
+          "usage": "Côte. Base de l'Huile de feu (alchimie 130)."
+        },
+        {
+          "nom": "Bouche-noire huileux",
+          "usage": "Bancs sur la côte, par exemple au nord du Campement Grom'gol et aux quais de Baie-du-Butin."
+        },
+        {
+          "nom": "Barracuda luisant cru",
+          "usage": "Côte. Cuisine 225 : Barracuda luisant cuit, +30 en puissance d'attaque pendant 15 min dans Forever."
+        },
+        {
+          "nom": "Malle cerclée de mithril",
+          "usage": "Repêchée dans les Débris flottants de la côte : butin de niveau plus élevé."
+        },
+        {
+          "nom": "Courbine",
+          "usage": "Uniquement le dimanche pendant le concours, dans les Bancs de courbines. Disparaît au bout de 4 h."
+        }
+      ],
+      "conseil": "Dans Forever, il faut le rang Expert pour pêcher à Strangleronce (tu l'as), et en Classic la zone demande 130 au minimum et 225 pour ne rien rater. Monte d'abord vers 150 ailleurs, avec des Asticots ou de la Verroterie (+75 dès 100) en appoint. Le Vieil Heming et Myizz Luckycatch sont sur les quais de Baie-du-Butin. À 225 et au niveau 35, Nat Pagle, au Marécage d'Âprefange, ouvre le rang Artisan avec « Nat Pagle, pêcheur de l'extrême ».",
+      "source": "https://warcraft.wiki.gg/wiki/Forever_fishing_techniques",
+      "titre": "Les quais de Baie-du-Butin",
+      "map": 1434,
+      "x": 27.4,
+      "y": 77.0,
+      "precision": "exacte",
+      "sourcePosition": "https://www.wowhead.com/forever/npc=2626/old-man-heming"
+    }
+  ],
+  "concours": {
+    "titre": "Le grand concours du dimanche",
+    "quand": "Chaque dimanche, de 14 h à 16 h (heure de Paris)",
+    "lieu": "Baie-du-Butin, ponton de Riggle Bassbait",
+    "detail": "Quête « Maître pêcheur » : rapporter 40 Courbines, pêchées dans les Bancs de courbines. Dans Forever, les 50 premiers gagnent la Canne à pêche en arcanite (+35, Pêche 300 pour l'équiper) et un jeton à échanger auprès de Jang. Pour tous : le Pêchebot 5000 échange les poissons rares du concours contre un chapeau, des bottes ou une ligne (+5 en pêche). Vise Pêche 225 pour ne rien rater dans les bancs.",
+    "map": 1434,
+    "x": 27.4,
+    "y": 76.8,
+    "npc": 15077,
+    "precision": "exacte",
+    "sourcePosition": "https://www.wowhead.com/forever/npc=15077/riggle-bassbait"
+  },
+  "objectifs": [
+    {
+      "id": "minage",
+      "titre": "Minage 300",
+      "type": "metier",
+      "skill": "Minage",
+      "cible": 300,
+      "pourquoi": "Le minage nourrit la forge et fournit en chemin les diamants et cristaux du destrier : il monte tout seul en suivant les zones de quête.",
+      "paliers": [
+        {
+          "id": "minage-compagnon",
+          "type": "formation",
+          "label": "Apprendre Compagnon (150)",
+          "detail": "Les « apprentis maîtres des mineurs » des zones de départ (Kelsey Fond à Elwynn) s'arrêtent à 75, et la Magnétite (Minage 20, campement : 1 Pierre brute + 1 Barre de cuivre) s'apprend chez n'importe quel maître.",
+          "max": 150,
+          "requis": 50,
+          "level": 10,
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 49.6,
+              "npc": 3137,
+              "note": "Matt Johnson, maître des mineurs à Sombre-Comté"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 59.2,
+              "y": 37.8,
+              "npc": 5513,
+              "note": "Gelman Stonehand, Quartier des Nains"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 50.0,
+              "y": 26.3,
+              "npc": 4254,
+              "note": "Geofram Bouldertoe, maître des mineurs"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "minage-etain-argent",
+          "type": "recolte",
+          "label": "Étain et argent (65-125)",
+          "detail": "Étain, argent et fer sortent des mêmes amas de filons. Garde l'argent et les Yeux de tigre (filons d'étain) pour les pièces de protecteur de la forge.",
+          "de": 65,
+          "a": 125,
+          "level": 24,
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 62.1,
+              "y": 78.9,
+              "note": "Amas de filons au sud du Bois de la Pénombre"
+            },
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 35.9,
+              "y": 45.5,
+              "note": "Amas de filons au centre des Paluns"
+            },
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 67.7,
+              "y": 31.6,
+              "note": "Amas de filons à l'est des Paluns"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-expert",
+          "type": "formation",
+          "label": "Apprendre Expert (225)",
+          "detail": "Gelman Stonehand (Hurlevent), Geofram Bouldertoe (Forgefer) ou Matt Johnson (Sombre-Comté) enseignent Expert, environ 50 pa : prends celui qui est sur ton chemin. Les guides Forever ne donnent pas de niveau requis pour le maître des mineurs, prévois 20 par sécurité.",
+          "max": 225,
+          "requis": 125,
+          "level": 20,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 59.2,
+              "y": 37.8,
+              "npc": 5513,
+              "note": "Gelman Stonehand, Quartier des Nains"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 50.0,
+              "y": 26.3,
+              "npc": 4254,
+              "note": "Geofram Bouldertoe, maître des mineurs"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 49.6,
+              "npc": 3137,
+              "note": "Matt Johnson, maître des mineurs à Sombre-Comté"
+            }
+          ]
+        },
+        {
+          "id": "minage-fer-150",
+          "type": "recolte",
+          "label": "Fer au Bois de la Pénombre (128-150)",
+          "detail": "Le Minerai de fer (125) donne un point à chaque filon jusqu'à 150 : tourne sur les crêtes sud du bois. Fonds-le à n'importe quelle forge : la Fonte du fer est orange jusqu'à 130.",
+          "de": 128,
+          "a": 150,
+          "level": 24,
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 37.0,
+              "y": 78.9,
+              "note": "Amas sud-ouest du bois"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 62.1,
+              "y": 78.9,
+              "note": "Amas sud, sous le cimetière"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.7,
+              "y": 76.5,
+              "note": "Amas sud-est du bois"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 48.5,
+              "npc": 3136,
+              "note": "Clarise Gnarltree, forge et enclume de Sombre-Comté"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-fer-or",
+          "type": "recolte",
+          "label": "Fer et or (150-175)",
+          "detail": "Le fer reste jaune jusqu'à 175 et l'or (155) sort des mêmes zones ; évite le bastion horde de Trépas-d'Orgrim (Arathi, vers 83,32). Garde du fer : la forge en veut beaucoup (Bracelets en fer émeraude, acier).",
+          "de": 150,
+          "a": 175,
+          "level": 30,
+          "ou": [
+            {
+              "zone": "Hautes-terres Arathies",
+              "map": 1417,
+              "x": 33.9,
+              "y": 45.1,
+              "note": "Amas ouest des Hautes-terres Arathies"
+            },
+            {
+              "zone": "Hautes-terres Arathies",
+              "map": 1417,
+              "x": 54.8,
+              "y": 75.0,
+              "note": "Amas sud des Hautes-terres Arathies"
+            },
+            {
+              "zone": "Désolace",
+              "map": 1443,
+              "x": 35.5,
+              "y": 55.2,
+              "note": "Amas central de Désolace"
+            },
+            {
+              "zone": "Mille pointes",
+              "map": 1441,
+              "x": 27.1,
+              "y": 52.5,
+              "note": "Amas ouest de Mille pointes"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-fonte-or",
+          "type": "artisanat",
+          "label": "Fondre l'or (155-170)",
+          "detail": "La Fonte de l'or est orange de 155 à 170 : chaque Minerai d'or fondu donne un point. Garde les barres, certains plans de forge et la Clé squelette en or en demandent.",
+          "de": 155,
+          "a": 170,
+          "recette": {
+            "nom": "Fonte de l'or",
+            "compos": [
+              {
+                "nom": "Minerai d'or",
+                "qte": 1
+              }
+            ],
+            "fois": 15
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 48.5,
+              "npc": 3136,
+              "note": "Clarise Gnarltree, forge et enclume de Sombre-Comté"
+            },
+            {
+              "zone": "Hautes-terres Arathies",
+              "map": 1417,
+              "x": 46.5,
+              "y": 47.4,
+              "npc": 2810,
+              "note": "Refuge de l'Ornière : forge, Hammon Karwn vend le Charbon"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-acier",
+          "type": "artisanat",
+          "label": "Barres d'acier (165)",
+          "detail": "Apprends la Fonte de l'acier à 165 (1 Barre de fer + 1 Charbon, un seul point) chez ton maître. Prévois une centaine de barres pour les Brassards en écailles dorées et le Heaume en plaques d'acier de la forge.",
+          "de": 165,
+          "a": 166,
+          "recette": {
+            "nom": "Fonte de l'acier",
+            "compos": [
+              {
+                "nom": "Barre de fer",
+                "qte": 1
+              },
+              {
+                "nom": "Charbon",
+                "qte": 1
+              }
+            ],
+            "fois": 100
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 78.0,
+              "y": 48.3,
+              "npc": 3133,
+              "note": "Herble Baubbletump : fournitures de mineur, Charbon"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 49.6,
+              "npc": 3137,
+              "note": "Matt Johnson, maître des mineurs à Sombre-Comté"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-jardin",
+          "type": "objet",
+          "label": "Plan : jardin de pierres (140)",
+          "detail": "Le Gardien des reliques, dernier boss du donjon Forever « Excavations : les Paluns » (26-32), lâche le plan (environ 6 %). Le jardin fait pousser un petit gisement près de ton feu de camp.",
+          "requis": 140,
+          "level": 28,
+          "recette": {
+            "nom": "Jardin de pierres",
+            "compos": [
+              {
+                "nom": "Pierre lourde",
+                "qte": 2
+              },
+              {
+                "nom": "Minerai de fer",
+                "qte": 1
+              },
+              {
+                "nom": "Barre d'argent",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 47.8,
+              "y": 56.2,
+              "npc": 260326,
+              "note": "Entrée des Excavations : les Paluns, Gardien des reliques au fond"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "minage-mithril",
+          "type": "recolte",
+          "label": "Mithril (175-225)",
+          "detail": "Le Minerai de mithril est orange jusqu'à 200 puis jaune jusqu'à 225. En Forever, la Fonte du mithril ne donne plus de point : fonds-le seulement pour la forge.",
+          "de": 175,
+          "a": 225,
+          "level": 40,
+          "ou": [
+            {
+              "zone": "Les Hinterlands",
+              "map": 1425,
+              "x": 59.8,
+              "y": 42.8,
+              "note": "Amas centre-est des Hinterlands"
+            },
+            {
+              "zone": "Terres ingrates",
+              "map": 1418,
+              "x": 15.1,
+              "y": 85.8,
+              "note": "Amas sud-ouest des Terres ingrates"
+            },
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 32.9,
+              "y": 44.4,
+              "note": "Amas ouest de Tanaris"
+            },
+            {
+              "zone": "Gorge des Vents brûlants",
+              "map": 1427,
+              "x": 21.6,
+              "y": 36.5,
+              "note": "Amas ouest de la Gorge des Vents brûlants"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "minage-artisan",
+          "type": "formation",
+          "label": "Apprendre Artisan (300)",
+          "detail": "Matt Johnson (Sombre-Comté), Brock Stoneseeker (Thelsamar) ou les maîtres des capitales, environ 5 po. Fais-le avant 225 pour ne perdre aucun point.",
+          "max": 300,
+          "requis": 200,
+          "level": 35,
+          "gold": 5,
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 49.6,
+              "npc": 3137,
+              "note": "Matt Johnson, maître des mineurs à Sombre-Comté"
+            },
+            {
+              "zone": "Loch Modan",
+              "map": 1432,
+              "x": 37.0,
+              "y": 47.8,
+              "npc": 1681,
+              "note": "Brock Stoneseeker, Thelsamar"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 50.0,
+              "y": 26.3,
+              "npc": 4254,
+              "note": "Geofram Bouldertoe, maître des mineurs"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 59.2,
+              "y": 37.8,
+              "npc": 5513,
+              "note": "Gelman Stonehand, Quartier des Nains"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-vrai-argent",
+          "type": "recolte",
+          "label": "Mithril et vrai-argent (225-250)",
+          "detail": "Le Filon de vrai-argent (230) reste orange jusqu'à 255 mais il est rare : enchaîne les amas de mithril où il apparaît. Dès 245, les petits filons de thorium des Terres foudroyées prennent le relais (pas dans l'Armurerie de la garnison).",
+          "de": 225,
+          "a": 250,
+          "level": 45,
+          "ou": [
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 57.8,
+              "y": 71.9,
+              "note": "Amas sud-est de Tanaris"
+            },
+            {
+              "zone": "Les Hinterlands",
+              "map": 1425,
+              "x": 53.1,
+              "y": 66.3,
+              "note": "Amas sud des Hinterlands"
+            },
+            {
+              "zone": "Terres foudroyées",
+              "map": 1419,
+              "x": 65.5,
+              "y": 29.7,
+              "note": "Amas nord-est des Terres foudroyées (mithril et petit thorium)"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-thorium",
+          "type": "recolte",
+          "label": "Petit thorium (250-275)",
+          "detail": "Le Petit filon de thorium est orange jusqu'à 270 ; Un'Goro et Gangrebois sont sur ta route de niveau 50. Les filons de thorium donnent aussi la Pierre dense dont la forge a besoin.",
+          "de": 250,
+          "a": 275,
+          "level": 50,
+          "ou": [
+            {
+              "zone": "Cratère d'Un'Goro",
+              "map": 1449,
+              "x": 67.6,
+              "y": 16.7,
+              "note": "Amas nord-est du Cratère d'Un'Goro"
+            },
+            {
+              "zone": "Cratère d'Un'Goro",
+              "map": 1449,
+              "x": 78.0,
+              "y": 41.0,
+              "note": "Amas est du Cratère d'Un'Goro"
+            },
+            {
+              "zone": "Gangrebois",
+              "map": 1448,
+              "x": 43.2,
+              "y": 46.7,
+              "note": "Amas central de Gangrebois"
+            },
+            {
+              "zone": "Steppes ardentes",
+              "map": 1428,
+              "x": 44.3,
+              "y": 40.6,
+              "note": "Amas central des Steppes ardentes"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-thorium-riche",
+          "type": "recolte",
+          "label": "Thorium riche (275-300)",
+          "detail": "Le Riche filon de thorium est orange de 275 à 300 et donne Cristaux des arcanes et Diamants d'Azeroth, utiles pour le destrier. Garde Pierres denses et un peu de vrai-argent pour la Fonderie en fusion.",
+          "de": 275,
+          "a": 300,
+          "level": 55,
+          "ou": [
+            {
+              "zone": "Cratère d'Un'Goro",
+              "map": 1449,
+              "x": 51.4,
+              "y": 48.1,
+              "note": "Amas central du Cratère d'Un'Goro"
+            },
+            {
+              "zone": "Berceau-de-l'Hiver",
+              "map": 1452,
+              "x": 68.5,
+              "y": 37.4,
+              "note": "Amas est du Berceau-de-l'Hiver"
+            },
+            {
+              "zone": "Maleterres de l'Est",
+              "map": 1423,
+              "x": 48.1,
+              "y": 57.1,
+              "note": "Amas central des Maleterres de l'Est"
+            },
+            {
+              "zone": "Steppes ardentes",
+              "map": 1428,
+              "x": 80.2,
+              "y": 43.5,
+              "note": "Amas est des Steppes ardentes"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "minage-azerothium",
+          "type": "artisanat",
+          "label": "Barre d'azerothium (275)",
+          "detail": "Nouveau en Forever : 2 Pechblende + 1 Charbon donnent une Barre d'azerothium, demandée par les armes en thorium de la forge. La Pechblende est un minerai rare dont la source exacte n'est pas confirmée (probablement les filons de thorium).",
+          "de": 275,
+          "recette": {
+            "nom": "Fonte d'azerothium",
+            "compos": [
+              {
+                "nom": "Pechblende",
+                "qte": 2
+              },
+              {
+                "nom": "Charbon",
+                "qte": 1
+              }
+            ],
+            "fois": 10
+          },
+          "ou": [
+            {
+              "zone": "Berceau-de-l'Hiver",
+              "map": 1452,
+              "x": 61.8,
+              "y": 38.6,
+              "npc": 11186,
+              "note": "Lunnix Sprocketslip, Long-guet : Charbon et fournitures de mineur"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "minage-thorium-lourd",
+          "type": "recolte",
+          "label": "Thorium lourd au Mont Hyjal (300)",
+          "detail": "Nouveau en Forever : le Minerai de thorium lourd se mine au Mont Hyjal et se fond (Fonte de thorium lourd, 300) en Barre de thorium lourd, base du Bouclier sempervirent. Position des filons non trouvée : repère le camp allié de Toron Rockhoof.",
+          "de": 300,
+          "level": 58,
+          "ou": [
+            {
+              "zone": "Mont Hyjal",
+              "map": 2482,
+              "x": 69.0,
+              "y": 47.4,
+              "npc": 243855,
+              "note": "Toron Rockhoof, fournitures de forge ; filons non localisés"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "minage-fonderie",
+          "type": "objet",
+          "label": "Plan : fonderie en fusion (300)",
+          "detail": "Campement de mineur niveau 300 (5 Barres de thorium, 2 Pierres denses, 1 Barre de vrai-argent). La source du plan n'est pas encore connue.",
+          "requis": 300,
+          "recette": {
+            "nom": "Fonderie en fusion",
+            "compos": [
+              {
+                "nom": "Barre de thorium",
+                "qte": 5
+              },
+              {
+                "nom": "Pierre dense",
+                "qte": 2
+              },
+              {
+                "nom": "Barre de vrai-argent",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "forever": true
+        }
+      ]
+    },
+    {
+      "id": "forge",
+      "titre": "Forge 300",
+      "type": "metier",
+      "skill": "Forge",
+      "cible": 300,
+      "pourquoi": "La forge habille le tank de pièces faites main (Endurance, Défense, puissance des sorts) et mène à la spécialisation Fabricant d'armures.",
+      "paliers": [
+        {
+          "id": "forge-compagnon",
+          "type": "formation",
+          "label": "Apprendre Compagnon (150)",
+          "detail": "Prends aussi la Meule à aiguiser (Forge 20, campement : 1 Pierre brute + 1 Barre de cuivre) si ce n'est pas fait.",
+          "max": 150,
+          "requis": 50,
+          "level": 10,
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 48.5,
+              "npc": 3136,
+              "note": "Clarise Gnarltree, forge et enclume de Sombre-Comté"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 63.7,
+              "y": 37.0,
+              "npc": 5511,
+              "note": "Therum Deepforge, Quartier des Nains"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 52.4,
+              "y": 42.5,
+              "npc": 10276,
+              "note": "Rotgath Stonebeard, Grande Forge"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-silex-lourd",
+          "type": "artisanat",
+          "label": "Silex à aiguiser lourd (108-110)",
+          "detail": "Deux points pour atteindre 110, le niveau de la Cotte de protecteur. Garde tous les silex : la Cotte en demande, puis la Ceinture et les Gantelets de grand gardien. La Pierre lourde sort des filons de fer.",
+          "de": 108,
+          "a": 110,
+          "recette": {
+            "nom": "Silex à aiguiser lourd",
+            "compos": [
+              {
+                "nom": "Pierre lourde",
+                "qte": 3
+              }
+            ],
+            "fois": 6
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 62.1,
+              "y": 78.9,
+              "note": "Filons de fer : Pierre lourde"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 48.5,
+              "npc": 3136,
+              "note": "Clarise Gnarltree, forge et enclume de Sombre-Comté"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-protecteur",
+          "type": "artisanat",
+          "label": "Pièces de protecteur (Cotte dès 110)",
+          "detail": "Plans chez Stondry, 30 Faveur chacun : Cotte (110), Heaume (95), Jambières (125). Chaque pièce est un équipement rare pour ton tank. Cotte : 20 barres de bronze, 6 silex grossiers, 5 barres d'argent, 6 cuirs immaculés et 8 Yeux de tigre (filons d'étain). Une caisse d'apprenti livrée à Marcy rapporte 5 Faveur, la première une étiquette d'expédition de 50 en plus.",
+          "de": 110,
+          "a": 114,
+          "recette": {
+            "nom": "Cotte d'anneaux argentés de protecteur",
+            "compos": [
+              {
+                "nom": "Barre de bronze",
+                "qte": 20
+              },
+              {
+                "nom": "Silex à aiguiser grossier",
+                "qte": 6
+              },
+              {
+                "nom": "Barre d'argent",
+                "qte": 5
+              },
+              {
+                "nom": "Cuir immaculé",
+                "qte": 6
+              },
+              {
+                "nom": "Oeil de tigre",
+                "qte": 8
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 10.4,
+              "y": 74.7,
+              "npc": 256730,
+              "note": "Stondry Sombremartel, camp de l'Administration commerciale d'Azeroth (plans contre Faveur marchande)"
+            },
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 9.7,
+              "y": 70.9,
+              "npc": 256390,
+              "note": "Marcy Fournier : rends les Caisses égarées remplies (Faveur marchande)"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-epee-bronze",
+          "type": "artisanat",
+          "label": "Épées courtes en bronze (114-125)",
+          "detail": "Orange jusqu'à 125, donc un point par épée, et elles se revendent bien au marchand. Le bronze se fond toi-même (1 Barre de cuivre + 1 Barre d'étain donnent 2 barres) et le Catalyseur léger s'achète chez Gunder Thornbush.",
+          "de": 114,
+          "a": 125,
+          "recette": {
+            "nom": "Epée courte en bronze",
+            "compos": [
+              {
+                "nom": "Barre de bronze",
+                "qte": 5
+              },
+              {
+                "nom": "Catalyseur léger",
+                "qte": 4
+              },
+              {
+                "nom": "Cuir moyen",
+                "qte": 2
+              }
+            ],
+            "fois": 11
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 74.0,
+              "y": 48.5,
+              "npc": 3136,
+              "note": "Clarise Gnarltree, forge et enclume de Sombre-Comté"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-expert",
+          "type": "formation",
+          "label": "Apprendre Expert (225)",
+          "detail": "Bengus Deepforge (Grande Forge de Forgefer), 50 pa, Forge 125 et niveau 20 : Clarise à Sombre-Comté ne va pas au-delà de Compagnon. Achète au passage des Catalyseurs puissants chez Thurgrum Deepforge, juste à côté.",
+          "max": 225,
+          "requis": 125,
+          "level": 20,
+          "ou": [
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 52.5,
+              "y": 41.5,
+              "npc": 4258,
+              "note": "Bengus Deepforge, Grande Forge"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 51.7,
+              "y": 42.8,
+              "npc": 4259,
+              "note": "Thurgrum Deepforge : catalyseurs, Charbon"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-plan-pointe-fer",
+          "type": "objet",
+          "label": "Plan : pointe de bouclier en fer",
+          "detail": "Butin aléatoire des squelettes du cimetière à l'est de Sombre-Comté et des Dévoreurs à l'ouest, au Bois de la Pénombre. La pointe (orange de 125 à 155) inflige des dégâts quand tu bloques, parfait pour un paladin protection.",
+          "requis": 125,
+          "level": 22,
+          "recette": {
+            "nom": "Pointe de bouclier en fer",
+            "compos": [
+              {
+                "nom": "Barre de fer",
+                "qte": 6
+              },
+              {
+                "nom": "Silex à aiguiser grossier",
+                "qte": 4
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 79.7,
+              "y": 61.9,
+              "npc": 202,
+              "note": "Squelettes infernaux, cimetière à l'est de Sombre-Comté"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 77.4,
+              "y": 73.8,
+              "npc": 48,
+              "note": "Guerriers squelettes, plus au sud"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 25.1,
+              "y": 38.2,
+              "npc": 3,
+              "note": "Dévoreurs, ouest du bois"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-plan-enclume",
+          "type": "objet",
+          "label": "Plan : enclume (campement, 140)",
+          "detail": "Gilnid, aux Mortemines, lâche le Plan : enclume (Forge 140) : 5 Barres de bronze, 2 Silex à aiguiser grossiers et 2 Cuirs moyens pour une enclume à côté de ton feu de camp. Dans la même instance, Macaron lâche le Plan : festin de Macaron pour la cuisine.",
+          "requis": 140,
+          "level": 20,
+          "recette": {
+            "nom": "Enclume",
+            "compos": [
+              {
+                "nom": "Barre de bronze",
+                "qte": 5
+              },
+              {
+                "nom": "Silex à aiguiser grossier",
+                "qte": 2
+              },
+              {
+                "nom": "Cuir moyen",
+                "qte": 2
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Marche de l'Ouest",
+              "map": 1436,
+              "x": 42.5,
+              "y": 71.7,
+              "npc": 1763,
+              "note": "Entrée des Mortemines ; Gilnid est le deuxième boss"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-125-150",
+          "type": "artisanat",
+          "label": "Marteaux de guerre en bronze (125-150)",
+          "detail": "En Forever, le Marteau de guerre en bronze s'apprend à 100 et reste orange jusqu'à 155. Gros mangeur : 25 marteaux, c'est 200 barres de bronze (100 cuivre + 100 étain). Monte cette tranche avec ton propre minerai ; si la Pointe de bouclier en fer tombe, alterne pour épargner le bronze.",
+          "de": 125,
+          "a": 150,
+          "recette": {
+            "nom": "Marteau de guerre en bronze",
+            "compos": [
+              {
+                "nom": "Barre de bronze",
+                "qte": 8
+              },
+              {
+                "nom": "Catalyseur puissant",
+                "qte": 1
+              },
+              {
+                "nom": "Cuir moyen",
+                "qte": 1
+              }
+            ],
+            "fois": 25
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 51.7,
+              "y": 42.8,
+              "npc": 4259,
+              "note": "Thurgrum Deepforge : catalyseurs, Charbon"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 63.3,
+              "y": 37.7,
+              "npc": 5512,
+              "note": "Kaita Deepforge : catalyseurs, Charbon"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-grand-gardien",
+          "type": "artisanat",
+          "label": "Ceinture et gantelets de grand gardien",
+          "detail": "La Ceinture (Forge 150, niveau 30) s'apprend chez le maître ; les Gantelets (Forge 175, niveau 35) coûtent 60 Faveur chez Stondry, réputation Amical. Endurance, Défense et puissance des sorts : prévois des Perles noires (palourdes, HV), du Papier de verre et de l'Acide sulfurique (ingénieurs, alchimistes, HV).",
+          "de": 150,
+          "a": 151,
+          "requis": 150,
+          "level": 30,
+          "recette": {
+            "nom": "Ceinture de grand gardien",
+            "compos": [
+              {
+                "nom": "Barre de fer",
+                "qte": 6
+              },
+              {
+                "nom": "Silex à aiguiser lourd",
+                "qte": 2
+              },
+              {
+                "nom": "Perle noire",
+                "qte": 2
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 52.5,
+              "y": 41.5,
+              "npc": 4258,
+              "note": "Bengus Deepforge, Grande Forge"
+            },
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 10.4,
+              "y": 74.7,
+              "npc": 256730,
+              "note": "Stondry Sombremartel, camp de l'Administration commerciale d'Azeroth (plans contre Faveur marchande)"
+            },
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 9.7,
+              "y": 70.9,
+              "npc": 256390,
+              "note": "Marcy Fournier : rends les Caisses égarées remplies (Faveur marchande)"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-150-175",
+          "type": "artisanat",
+          "label": "Bracelets en fer émeraude (150-175)",
+          "detail": "Recette de maître, orange puis jaune dès 165 : environ 30 crafts. La Teinture verte se vend chez les fournisseurs de tailleur (Lohgan Eva à Sombre-Comté).",
+          "de": 150,
+          "a": 175,
+          "recette": {
+            "nom": "Bracelets en fer émeraude",
+            "compos": [
+              {
+                "nom": "Barre de fer",
+                "qte": 6
+              },
+              {
+                "nom": "Teinture verte",
+                "qte": 1
+              }
+            ],
+            "fois": 30
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 75.7,
+              "y": 44.6,
+              "npc": 1672,
+              "note": "Lohgan Eva : Teinture verte"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 52.5,
+              "y": 41.5,
+              "npc": 4258,
+              "note": "Bengus Deepforge, Grande Forge"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-silex-solide",
+          "type": "artisanat",
+          "label": "Silex à aiguiser solide (175-180)",
+          "detail": "Garde-les : Espauliers, Solerets et Sangle de grand gardien, Heaume en plaques d'acier et Pointe de bouclier en mithril en demandent. Le Caillou solide (1 Pierre solide, mêmes paliers) est la version pour tes masses.",
+          "de": 175,
+          "a": 180,
+          "recette": {
+            "nom": "Silex à aiguiser solide",
+            "compos": [
+              {
+                "nom": "Pierre solide",
+                "qte": 4
+              }
+            ],
+            "fois": 8
+          },
+          "ou": [
+            {
+              "zone": "Les Hinterlands",
+              "map": 1425,
+              "x": 59.8,
+              "y": 42.8,
+              "note": "Filons de mithril : Pierre solide"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-180-195",
+          "type": "artisanat",
+          "label": "Brassards en écailles dorées (180-195)",
+          "detail": "Fonds l'acier toi-même dès Minage 165 (Barre de fer + Charbon) : environ 20 brassards. Garde-en 6 si tu vises Fabricant d'armures (Hank le Marteau les réclame).",
+          "de": 180,
+          "a": 195,
+          "recette": {
+            "nom": "Brassards en écailles dorées",
+            "compos": [
+              {
+                "nom": "Barre d'acier",
+                "qte": 5
+              },
+              {
+                "nom": "Silex à aiguiser lourd",
+                "qte": 2
+              }
+            ],
+            "fois": 20
+          },
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 63.3,
+              "y": 37.7,
+              "npc": 5512,
+              "note": "Kaita Deepforge : catalyseurs, Charbon"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-195-210",
+          "type": "artisanat",
+          "label": "Jambières plaques de mithril (195-210)",
+          "detail": "Jaunes dès 205, compte environ 17 crafts ; elles se revendent bien plus cher que les Gantelets lourds en mithril. C'est là que file l'essentiel du mithril miné entre 175 et 225.",
+          "de": 195,
+          "a": 210,
+          "recette": {
+            "nom": "Jambières en plaques de mithril",
+            "compos": [
+              {
+                "nom": "Barre de mithril",
+                "qte": 12
+              }
+            ],
+            "fois": 17
+          },
+          "ou": [
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 29.0,
+              "y": 75.6,
+              "npc": 2836,
+              "note": "Brikk Keencraft, forge de Baie-du-Butin"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-artisan",
+          "type": "formation",
+          "label": "Apprendre Artisan (300)",
+          "detail": "Brikk Keencraft, à la forge de Baie-du-Butin, est le seul maître Artisan cité par les guides Forever ; environ 5 po, Forge 200 et niveau 35. Hurklor, juste à côté, vend Charbon et catalyseurs.",
+          "max": 300,
+          "requis": 200,
+          "level": 35,
+          "gold": 5,
+          "ou": [
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 29.0,
+              "y": 75.6,
+              "npc": 2836,
+              "note": "Brikk Keencraft, forge de Baie-du-Butin"
+            },
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 29.0,
+              "y": 75.1,
+              "npc": 2844,
+              "note": "Hurklor : fournitures de forge"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-armurier",
+          "type": "specialisation",
+          "label": "Spécialisation Fabricant d'armures",
+          "detail": "Niveau 40 et Forge 200 : parle à Myolor Sunderfury puis fais « L'art de l'armurier » chez Grumnus Steelshaper (4 Heaumes ornés, 2 Bottes ornées, 1 Cuirasse ornée en mithril). Les plans viennent de la chaîne de l'Ordre du mithril : Hank le Marteau, Galvan l'Ancien, puis Trenton Lighthammer.",
+          "requis": 200,
+          "level": 40,
+          "ou": [
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 51.7,
+              "y": 41.4,
+              "npc": 11145,
+              "note": "Myolor Sunderfury, Grande Forge"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 50.0,
+              "y": 42.8,
+              "npc": 5164,
+              "note": "Grumnus Steelshaper, Fabricant d'armures"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 62.9,
+              "y": 36.8,
+              "npc": 7798,
+              "note": "Hank le Marteau, Ordre du mithril"
+            },
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 50.6,
+              "y": 20.5,
+              "npc": 7802,
+              "note": "Galvan l'Ancien, nord de Strangleronce"
+            },
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 51.4,
+              "y": 28.8,
+              "npc": 7804,
+              "note": "Trenton Lighthammer, Gadgetzan"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-210-215",
+          "type": "artisanat",
+          "label": "Heaume en plaques d'acier (210-215)",
+          "detail": "Jaune jusqu'à 220 et c'est un casque en plaques pour ton niveau 40 ; garde-en un, vends le reste. Sinon la Hache lourde en mithril du guide Forever fait le même travail.",
+          "de": 210,
+          "a": 215,
+          "recette": {
+            "nom": "Heaume en plaques d'acier",
+            "compos": [
+              {
+                "nom": "Barre d'acier",
+                "qte": 14
+              },
+              {
+                "nom": "Silex à aiguiser solide",
+                "qte": 1
+              }
+            ],
+            "fois": 6
+          },
+          "ou": [
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 29.0,
+              "y": 75.6,
+              "npc": 2836,
+              "note": "Brikk Keencraft, forge de Baie-du-Butin"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-215-225",
+          "type": "artisanat",
+          "label": "Cuirasse lourde en mithril (215-225)",
+          "detail": "Environ 10 cuirasses jusqu'à 225. Garde-en 2 : la chaîne de l'Ordre du mithril (Trenton) en réclame.",
+          "de": 215,
+          "a": 225,
+          "recette": {
+            "nom": "Cuirasse lourde en mithril",
+            "compos": [
+              {
+                "nom": "Barre de mithril",
+                "qte": 16
+              }
+            ],
+            "fois": 10
+          },
+          "ou": [
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 29.0,
+              "y": 75.6,
+              "npc": 2836,
+              "note": "Brikk Keencraft, forge de Baie-du-Butin"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-225-230",
+          "type": "artisanat",
+          "label": "Cailloux denses (225-230)",
+          "detail": "En Forever, les pierres denses s'apprennent dès 225 (250 en Classic) : cinq crafts suffisent. Le Caillou dense est le meilleur caillou pour tes masses ; la Pierre dense vient des filons de thorium.",
+          "de": 225,
+          "a": 230,
+          "recette": {
+            "nom": "Caillou dense",
+            "compos": [
+              {
+                "nom": "Pierre dense",
+                "qte": 1
+              }
+            ],
+            "fois": 5
+          },
+          "ou": [
+            {
+              "zone": "Cratère d'Un'Goro",
+              "map": 1449,
+              "x": 67.6,
+              "y": 16.7,
+              "note": "Filons de thorium : Pierre dense"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-230-240",
+          "type": "artisanat",
+          "label": "Bottes lourdes en mithril (230-240)",
+          "detail": "Environ 16 paires ; garde-en 2 pour l'Ordre du mithril. Le Cuir épais s'achète à l'HV.",
+          "de": 230,
+          "a": 240,
+          "recette": {
+            "nom": "Bottes lourdes en mithril",
+            "compos": [
+              {
+                "nom": "Barre de mithril",
+                "qte": 14
+              },
+              {
+                "nom": "Cuir épais",
+                "qte": 4
+              }
+            ],
+            "fois": 16
+          },
+          "ou": [
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 29.0,
+              "y": 75.6,
+              "npc": 2836,
+              "note": "Brikk Keencraft, forge de Baie-du-Butin"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "forge-plaques-gardien",
+          "type": "artisanat",
+          "label": "Plaques de grand gardien (210-250)",
+          "detail": "Chez Stondry : Espauliers (210, niveau 42, Amical, 60 Faveur), puis Garde-poignets (225), Solerets (240, niveau 47) et Sangle (250) à Honoré, 90 Faveur chacun. Chaque plan donne une pièce de tank et quelques points orange au passage.",
+          "de": 210,
+          "a": 250,
+          "requis": 210,
+          "level": 42,
+          "recette": {
+            "nom": "Solerets de grand gardien",
+            "compos": [
+              {
+                "nom": "Barre de thorium",
+                "qte": 20
+              },
+              {
+                "nom": "Silex à aiguiser solide",
+                "qte": 3
+              },
+              {
+                "nom": "Papier de verre",
+                "qte": 4
+              },
+              {
+                "nom": "Acide sulfurique",
+                "qte": 4
+              },
+              {
+                "nom": "Perle noire",
+                "qte": 6
+              },
+              {
+                "nom": "Cuir immaculé",
+                "qte": 4
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 10.4,
+              "y": 74.7,
+              "npc": 256730,
+              "note": "Stondry Sombremartel, camp de l'Administration commerciale d'Azeroth (plans contre Faveur marchande)"
+            },
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 9.7,
+              "y": 70.9,
+              "npc": 256390,
+              "note": "Marcy Fournier : rends les Caisses égarées remplies (Faveur marchande)"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-240-245",
+          "type": "artisanat",
+          "label": "Ceinture impériale en plaques (240-245)",
+          "detail": "Plan par la quête de Derotain Mudsipper à Gadgetzan (niveau 50, 20 Barres de thorium) ; Forever a baissé la recette de 265 à 240 mais la quête n'a pas été vérifiée. Apporte au moins 250 barres pour débloquer les quatre plans impériaux d'un coup.",
+          "de": 240,
+          "a": 245,
+          "level": 50,
+          "recette": {
+            "nom": "Ceinture impériale en plaques",
+            "compos": [
+              {
+                "nom": "Barre de thorium",
+                "qte": 22
+              },
+              {
+                "nom": "Cuir robuste",
+                "qte": 6
+              },
+              {
+                "nom": "Aigue-marine",
+                "qte": 1
+              }
+            ],
+            "fois": 5
+          },
+          "ou": [
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 51.4,
+              "y": 28.7,
+              "npc": 14567,
+              "note": "Derotain Mudsipper, Gadgetzan : quêtes des plans impériaux"
+            },
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 51.5,
+              "y": 28.8,
+              "npc": 5411,
+              "note": "Krinkle Goodsteel : fournitures de forge"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-245-270",
+          "type": "artisanat",
+          "label": "Bracelets impériaux en plaques (245-270)",
+          "detail": "Plan par la quête Bracelets de Derotain (20 Barres de thorium). Environ 27 crafts ; le Rubis étoilé sort parfois des filons de thorium.",
+          "de": 245,
+          "a": 270,
+          "recette": {
+            "nom": "Bracelets impériaux en plaques",
+            "compos": [
+              {
+                "nom": "Barre de thorium",
+                "qte": 20
+              },
+              {
+                "nom": "Rubis étoilé",
+                "qte": 1
+              }
+            ],
+            "fois": 27
+          },
+          "ou": [
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 51.4,
+              "y": 28.7,
+              "npc": 14567,
+              "note": "Derotain Mudsipper, Gadgetzan : quêtes des plans impériaux"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-270-290",
+          "type": "artisanat",
+          "label": "Bottes impériales en plaques (270-290)",
+          "detail": "Plan par la quête Bottes de Derotain (40 Barres de thorium). Environ 20 crafts.",
+          "de": 270,
+          "a": 290,
+          "recette": {
+            "nom": "Bottes impériales en plaques",
+            "compos": [
+              {
+                "nom": "Barre de thorium",
+                "qte": 34
+              },
+              {
+                "nom": "Rubis étoilé",
+                "qte": 1
+              },
+              {
+                "nom": "Aigue-marine",
+                "qte": 1
+              }
+            ],
+            "fois": 20
+          },
+          "ou": [
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 51.4,
+              "y": 28.7,
+              "npc": 14567,
+              "note": "Derotain Mudsipper, Gadgetzan : quêtes des plans impériaux"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "forge-300",
+          "type": "artisanat",
+          "label": "Forge 300 et Bouclier sempervirent",
+          "detail": "Jambières impériales jusqu'à 300 (plan : quête de Derotain, 60 barres), puis vise le Bouclier sempervirent (2 Essences malléables de la nature, 1 Barre de légionite, 10 Barres de thorium lourd). La source du plan du bouclier reste inconnue, et les Pointes de bouclier en mithril (190) et en thorium (250) tombent en butin.",
+          "de": 290,
+          "a": 300,
+          "level": 60,
+          "recette": {
+            "nom": "Jambières impériales en plaques",
+            "compos": [
+              {
+                "nom": "Barre de thorium",
+                "qte": 44
+              },
+              {
+                "nom": "Rubis étoilé",
+                "qte": 2
+              }
+            ],
+            "fois": 10
+          },
+          "ou": [
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 51.4,
+              "y": 28.7,
+              "npc": 14567,
+              "note": "Derotain Mudsipper, Gadgetzan : quêtes des plans impériaux"
+            }
+          ],
+          "forever": true
+        }
+      ]
+    },
+    {
+      "id": "peche",
+      "titre": "Pêche 300",
+      "type": "metier",
+      "skill": "Pêche",
+      "cible": 300,
+      "pourquoi": "Une activité calme pour les pauses, qui fournit la cuisine et fait voyager jusqu'aux eaux de Baie-du-Butin et d'Âprefange.",
+      "paliers": [
+        {
+          "id": "peche-compagnon",
+          "type": "formation",
+          "label": "Apprendre Compagnon (150)",
+          "detail": "Le Bocal à poisson (Pêche 20, campement) coûte 1 Goujon brillant cru et 1 Fiole vide.",
+          "max": 150,
+          "requis": 50,
+          "level": 10,
+          "ou": [
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 21.9,
+              "y": 51.1,
+              "npc": 1680,
+              "note": "Matthew Hooper, ponton de Comté-du-Lac"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 55.0,
+              "y": 69.7,
+              "npc": 5493,
+              "note": "Arnold Leland, maître des pêcheurs, canal juste à côté"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 48.1,
+              "y": 6.9,
+              "npc": 5161,
+              "note": "Grimnur Stonebrand, maître des pêcheurs"
+            },
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 8.1,
+              "y": 58.6,
+              "npc": 3179,
+              "note": "Harold Riggs, maître des pêcheurs à Menethil"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "peche-eaux-75",
+          "type": "recolte",
+          "label": "Finir Compagnon (142-150)",
+          "detail": "N'importe quelle eau convient pour finir : le Bois de la Pénombre, le lac de Comté-du-Lac ou les Paluns. Garde les Lutjans à longue mâchoire et Poissons-chats moustachus pour la cuisine.",
+          "de": 142,
+          "a": 150,
+          "level": 24,
+          "ou": [
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 21.9,
+              "y": 51.1,
+              "npc": 1680,
+              "note": "Matthew Hooper, ponton de Comté-du-Lac"
+            },
+            {
+              "zone": "Loch Modan",
+              "map": 1432,
+              "x": 40.5,
+              "y": 39.7,
+              "npc": 1683,
+              "note": "Warg Deepwater, rive du Loch"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 55.0,
+              "y": 69.7,
+              "npc": 5493,
+              "note": "Arnold Leland, maître des pêcheurs, canal juste à côté"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "peche-expert",
+          "type": "formation",
+          "label": "Livre Expert (225)",
+          "detail": "« Expert pêcheur - Vous et la perche » chez le Vieil Heming, 1 po. Il vend aussi la Verroterie (+75).",
+          "max": 225,
+          "requis": 125,
+          "level": 20,
+          "gold": 1,
+          "ou": [
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 27.4,
+              "y": 77.2,
+              "npc": 2626,
+              "note": "Vieil Heming, quai inférieur de Baie-du-Butin"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "peche-canne",
+          "type": "objet",
+          "label": "Meilleure canne",
+          "detail": "Canne à pêche ravagée (+15, nouvelle, niveau 20 et Pêche 50) sur le Seigneur Angler, rare de niveau 44 à Âprefange ; ou Grande canne à pêche en fer (+20, Pêche 100) dans les casiers à crustacés de Désolace ou à l'HV. En attendant, la Solide canne à pêche (+5) s'achète chez tous les fournisseurs de pêche.",
+          "requis": 100,
+          "level": 44,
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 57.8,
+              "y": 61.6,
+              "npc": 14236,
+              "note": "Seigneur Angler (rare), près de l'île de Nat Pagle"
+            },
+            {
+              "zone": "Désolace",
+              "map": 1443,
+              "x": 23.1,
+              "y": 81.0,
+              "note": "Casiers à crustacés, côte sud-ouest de Désolace"
+            },
+            {
+              "zone": "Désolace",
+              "map": 1443,
+              "x": 20.3,
+              "y": 71.3,
+              "note": "Casiers à crustacés, côte ouest de Désolace"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 55.1,
+              "y": 69.8,
+              "npc": 5494,
+              "note": "Catherine Leland : cannes, appâts, recette Poisson-chat moustachu"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "peche-ratelier",
+          "type": "objet",
+          "label": "Plan : râtelier de pêche (140)",
+          "detail": "Le plan tombe sur Gelihast dans les Profondeurs de Brassenoire (22-32) ; près du feu de camp, le râtelier fait mordre des poissons peu communs pendant une heure. Il coûte 2 Bois simples, 1 Fiole de cristal et 2 Truites tête-mithril crues.",
+          "requis": 140,
+          "level": 25,
+          "recette": {
+            "nom": "Râtelier de pêche",
+            "compos": [
+              {
+                "nom": "Bois simple",
+                "qte": 2
+              },
+              {
+                "nom": "Fiole de cristal",
+                "qte": 1
+              },
+              {
+                "nom": "Truite tête-mithril crue",
+                "qte": 2
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Orneval",
+              "map": 1440,
+              "x": 14.5,
+              "y": 14.2,
+              "npc": 6243,
+              "note": "Entrée des Profondeurs de Brassenoire, Gelihast au milieu de l'instance"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "peche-eaux-150",
+          "type": "recolte",
+          "label": "Eaux 150-190",
+          "detail": "Quais de Menethil (Paluns) et d'Austrivage (Hautebrande) : tu y pêches la Truite tête-mithril pour la cuisine et le râtelier. Achète de la Verroterie (+75) chez Stuart Fleming ou Lindea Rabonne.",
+          "de": 150,
+          "a": 190,
+          "level": 30,
+          "ou": [
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 8.0,
+              "y": 58.4,
+              "npc": 3178,
+              "note": "Stuart Fleming : Verroterie, Attracteur, recette Truite tête-mithril"
+            },
+            {
+              "zone": "Contreforts de Hautebrande",
+              "map": 1424,
+              "x": 50.6,
+              "y": 61.0,
+              "npc": 2383,
+              "note": "Lindea Rabonne, quai d'Austrivage : appâts et recettes"
+            },
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 10.4,
+              "y": 60.6,
+              "npc": 1456,
+              "note": "Kersok Prond, Menethil : Verroterie"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "peche-190-225",
+          "type": "recolte",
+          "label": "Eaux 190-225",
+          "detail": "Âprefange est pratique : la quête Artisan commence chez Nat Pagle, et la côte de Désolace et le quai de Baie-du-Butin sont aussi bons. Garde la Verroterie montée pour limiter les poissons qui s'échappent.",
+          "de": 190,
+          "a": 225,
+          "level": 35,
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 58.6,
+              "y": 60.1,
+              "npc": 12919,
+              "note": "Nat Pagle, île au sud-ouest de Theramore"
+            },
+            {
+              "zone": "Désolace",
+              "map": 1443,
+              "x": 25.8,
+              "y": 78.5,
+              "note": "Côte sud-ouest de Désolace (Frappeurs Sar'theris)"
+            },
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 27.4,
+              "y": 77.2,
+              "npc": 2626,
+              "note": "Vieil Heming, quai inférieur de Baie-du-Butin"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "peche-artisan",
+          "type": "quete",
+          "label": "Quête de Nat Pagle (Artisan 300)",
+          "detail": "« Nat Pagle, pêcheur de l'extrême » (Pêche 225, niveau 35) : rapporte le Mahi Mahi de Brumejonc, le Frappeur Sar'theris, l'Ahi de Feralas et le Sailfin bleu de la Côte sauvage. Il t'apprend ensuite la Pêche Artisan.",
+          "max": 300,
+          "requis": 225,
+          "level": 35,
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 58.6,
+              "y": 60.1,
+              "npc": 12919,
+              "note": "Nat Pagle, île au sud-ouest de Theramore"
+            },
+            {
+              "zone": "Marais des Chagrins",
+              "map": 1435,
+              "x": 90.5,
+              "y": 73.5,
+              "note": "Mahi Mahi de Brumejonc, côte est du Marais des Chagrins"
+            },
+            {
+              "zone": "Désolace",
+              "map": 1443,
+              "x": 25.8,
+              "y": 78.5,
+              "note": "Frappeur Sar'theris, côte de Désolace"
+            },
+            {
+              "zone": "Feralas",
+              "map": 1444,
+              "x": 62.7,
+              "y": 51.0,
+              "note": "Ahi de Feralas, rivière Verdantis"
+            },
+            {
+              "zone": "Vallée de Strangleronce",
+              "map": 1434,
+              "x": 29.5,
+              "y": 25.0,
+              "note": "Sailfin bleu de la Côte sauvage, nord-ouest de Strangleronce"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "peche-eaux-225",
+          "type": "recolte",
+          "label": "Eaux 225-260",
+          "detail": "Côte de Feralas près de Savanne et port de Gentepression (Tanaris) : Jaune-queue tacheté et Lutjan nagenuit pour la cuisine. Savanne vend l'Attracteur de poissons aquadynamique (+100).",
+          "de": 225,
+          "a": 260,
+          "level": 45,
+          "ou": [
+            {
+              "zone": "Feralas",
+              "map": 1444,
+              "x": 31.1,
+              "y": 46.1,
+              "npc": 7945,
+              "note": "Savanne : appâts et Attracteur aquadynamique"
+            },
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 66.6,
+              "y": 22.1,
+              "npc": 8137,
+              "note": "Gikkix, port de Gentepression : recettes 225-290"
+            },
+            {
+              "zone": "Feralas",
+              "map": 1444,
+              "x": 62.7,
+              "y": 51.0,
+              "note": "Rivière Verdantis (eau douce)"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "peche-260-300",
+          "type": "recolte",
+          "label": "Eaux 260-300",
+          "detail": "Garde l'Attracteur aquadynamique en place : ces eaux demandent beaucoup de compétence. Le lac Darrowmere, autour de Caer Darrow, est sur la route de la Scholomance pour le destrier.",
+          "de": 260,
+          "a": 300,
+          "level": 55,
+          "ou": [
+            {
+              "zone": "Maleterres de l'Ouest",
+              "map": 1422,
+              "x": 66.0,
+              "y": 76.0,
+              "note": "Lac Darrowmere, rive près de Caer Darrow"
+            },
+            {
+              "zone": "Feralas",
+              "map": 1444,
+              "x": 62.7,
+              "y": 51.0,
+              "note": "Rivière Verdantis"
+            },
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 66.6,
+              "y": 22.1,
+              "npc": 8137,
+              "note": "Gikkix, port de Gentepression : recettes 225-290"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "peche-hutte",
+          "type": "objet",
+          "label": "Plan : hutte de pêche (300)",
+          "detail": "Campement de pêche niveau 300 qui permet les poissons rares (5 Bois simples, 2 Rouleaux d'étoffe runique, 1 Filets de poisson de saison). La source du plan n'est pas encore connue.",
+          "requis": 300,
+          "recette": {
+            "nom": "Hutte de pêche",
+            "compos": [
+              {
+                "nom": "Bois simple",
+                "qte": 5
+              },
+              {
+                "nom": "Rouleau d'étoffe runique",
+                "qte": 2
+              },
+              {
+                "nom": "Filets de poisson de saison",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "forever": true
+        }
+      ]
+    },
+    {
+      "id": "bourse",
+      "titre": "Bourse : 40 po",
+      "cibleOr": 40,
+      "icon": "INV_Misc_Coin_02",
+      "pourquoi": "De l'or sans farmer et sans affamer la forge : tu vends seulement ce que tes métiers n'utilisent pas. Les jalons se cochent seuls selon l'or en poche.",
+      "paliers": [
+        {
+          "id": "bourse-10",
+          "type": "or",
+          "label": "10 po : vendre ce que tes métiers ne mangent pas",
+          "po": 10,
+          "detail": "À l'hôtel des ventes avec Auctionator : tissu (lin, laine, soie), objets verts, minerai d'argent (garde 5 barres pour la Cotte de protecteur), gemmes sauf les Yeux de tigre. Au marchand : le gris. Tu gardes cuivre, étain, fer et pierres lourdes : c'est la forge jusqu'à 175.",
+          "ou": [
+            {
+              "nom": "Hôtel des ventes (Chilton)",
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 60.8,
+              "y": 71.2,
+              "npc": 8670
+            },
+            {
+              "nom": "Hôtel des ventes (Redmuse)",
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 24.2,
+              "y": 74.5,
+              "npc": 8720
+            }
+          ]
+        },
+        {
+          "id": "bourse-20",
+          "type": "or",
+          "label": "20 po : les poissons qui paient",
+          "po": 20,
+          "detail": "Aux Paluns, les Bouches-noires huileux et les Lutjans de nagefeu partent aux alchimistes, bien plus cher qu'au marchand. Ta cuisine ne s'en sert pas : tout se vend.",
+          "ou": [
+            {
+              "nom": "Quais de Menethil (Harold Riggs)",
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 8.1,
+              "y": 58.5
+            }
+          ]
+        },
+        {
+          "id": "bourse-30",
+          "type": "or",
+          "label": "30 po : rien d'acheté pour la forge",
+          "po": 30,
+          "detail": "La forge suit ton minage, jamais l'inverse : n'achète ni minerai ni barres. Les épées et marteaux en bronze se revendent au marchand, ce qui rembourse catalyseurs et cuir ; chaque caisse égarée livrée paie aussi quelques pa."
+        },
+        {
+          "id": "bourse-40",
+          "type": "or",
+          "label": "40 po en poche",
+          "po": 40,
+          "detail": "Objectif atteint. Pour la monture, le plan garde une réserve de 100 po au niveau 40 si la quête paladin n'offre pas l'Apprenti cavalier."
+        }
+      ]
+    },
+    {
+      "id": "monture",
+      "titre": "Montures",
+      "type": "monture",
+      "pourquoi": "Le cheval de guerre à 40 puis le destrier à 60 sont les deux grands caps du paladin ; le second se gagne au bout d'une longue chaîne de quêtes.",
+      "paliers": [
+        {
+          "id": "monture-40",
+          "label": "Cheval de guerre : « Le Tome de noblesse »",
+          "detail": "Au niveau 40, parler à Duthorian Rall (cathédrale de la Lumière, Hurlevent) : on apprend Invocation d'un cheval de guerre sur place, sans frais. À Forgefer, Tiza Battleforge ou Brandur Ironhammer renvoient vers lui.",
+          "zone": "Hurlevent",
+          "level": 40,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 50.5,
+              "y": 47.5,
+              "npc": 6171,
+              "note": "Duthorian Rall, cathédrale de la Lumière"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 27.6,
+              "y": 12.2,
+              "npc": 6179,
+              "note": "Tiza Battleforge, Salle mystique"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 23.1,
+              "y": 6.1,
+              "npc": 5149,
+              "note": "Brandur Ironhammer, maître des paladins"
+            }
+          ]
+        },
+        {
+          "id": "monture-40-cavalier",
+          "label": "Garder 100 po pour Apprenti cavalier",
+          "detail": "Forever reporte le coût sur l'entraînement (Apprenti cavalier 100 po, monture de race offerte, -10 % à Honoré). Les guides disent que le paladin en est dispensé, sans confirmation officielle : ne payer Randal Hunter (est de la forêt d'Elwynn) que si le cheval refuse d'apparaître.",
+          "zone": "Forêt d'Elwynn",
+          "level": 40,
+          "gold": 100,
+          "ou": [
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 84.3,
+              "y": 64.9,
+              "npc": 4732,
+              "note": "Randal Hunter, instructeur d'équitation, est de la forêt d'Elwynn"
+            }
+          ]
+        },
+        {
+          "id": "monture-60-depart",
+          "label": "Destrier : « Le seigneur Grayson Shadowbreaker »",
+          "detail": "À 60, Duthorian Rall envoie au seigneur Grayson Shadowbreaker (quartier de la cathédrale, Hurlevent), qui ouvre deux branches à mener dans l'ordre souhaité.",
+          "zone": "Hurlevent",
+          "level": 60,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 50.5,
+              "y": 47.5,
+              "npc": 6171,
+              "note": "Duthorian Rall, cathédrale de la Lumière"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 48.4,
+              "y": 50.2,
+              "npc": 928,
+              "note": "Seigneur Grayson Shadowbreaker, quartier de la cathédrale"
+            }
+          ]
+        },
+        {
+          "id": "monture-60-encensoir",
+          "label": "Encensoir et Val-Terreur",
+          "detail": "« L'accent sur le sacrifice » : don de 150 po au Grandprêtre Rohan (Forgefer) pour l'Encensoir d'exorcisme, retour à Grayson, puis « Exorciser Val-Terreur » : 25 esprits à chasser, faisable seul.",
+          "zone": "Maleterres de l'est",
+          "level": 60,
+          "gold": 150,
+          "ou": [
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 24.7,
+              "y": 8.2,
+              "npc": 11406,
+              "note": "Grandprêtre Rohan : don de 150 po pour l'encensoir"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 48.4,
+              "y": 50.2,
+              "npc": 928,
+              "note": "Seigneur Grayson Shadowbreaker, quartier de la cathédrale"
+            },
+            {
+              "zone": "Maleterres de l'Est",
+              "map": 1423,
+              "x": 11.4,
+              "y": 20.9,
+              "npc": 14564,
+              "note": "Esprits de Val-Terreur, nord-ouest des Maleterres de l'Est"
+            }
+          ]
+        },
+        {
+          "id": "monture-60-caparacon",
+          "label": "Caparaçon de Grimand Elmore",
+          "detail": "« Une ribambelle d'objets » : 40 Étoffes runiques, 6 Barres d'arcanite, 10 Larmes d'Arthas, 5 Eau sacrée de Stratholme et 150 po à Grimand Elmore (Quartier des Nains, Hurlevent). Les Cristaux des arcanes du thorium riche deviennent des barres d'arcanite chez un alchimiste.",
+          "zone": "Hurlevent",
+          "level": 60,
+          "gold": 150,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 59.7,
+              "y": 33.8,
+              "npc": 1416,
+              "note": "Grimand Elmore, Quartier des Nains"
+            }
+          ]
+        },
+        {
+          "id": "monture-60-hache-tripes",
+          "label": "Esprit équin à Hache-tripes (groupe)",
+          "detail": "« Fourrage enrichi en manne » : 20 Biscuits enrichis en manne (Aube d'argent, Amical) et 50 po à Merideth Carlson (Austrivage). Puis « L'ancien esprit équin » : vaincre Tendris Crochebois à Hache-tripes Ouest en groupe pour faire bénir le caparaçon.",
+          "zone": "Feralas",
+          "level": 60,
+          "gold": 50,
+          "ou": [
+            {
+              "zone": "Contreforts de Hautebrande",
+              "map": 1424,
+              "x": 52.2,
+              "y": 55.5,
+              "npc": 2357,
+              "note": "Merideth Carlson, Austrivage"
+            },
+            {
+              "zone": "Maleterres de l'Ouest",
+              "map": 1422,
+              "x": 42.8,
+              "y": 83.7,
+              "npc": 10857,
+              "note": "Intendant de l'Aube d'argent Lightspark : Biscuits enrichis en manne"
+            },
+            {
+              "zone": "Maleterres de l'Est",
+              "map": 1423,
+              "x": 71.8,
+              "y": 50.2,
+              "npc": 11536,
+              "note": "Intendante Miranda Breechlock : Biscuits enrichis en manne"
+            },
+            {
+              "zone": "Feralas",
+              "map": 1444,
+              "x": 60.3,
+              "y": 30.2,
+              "npc": 11489,
+              "note": "Entrée de Hache-tripes ; Tendris Crochebois à Hache-tripes Ouest"
+            }
+          ]
+        },
+        {
+          "id": "monture-60-scholomance",
+          "label": "Clairvoyant et Scholomance (groupe)",
+          "detail": "« Le Clairvoyant » demande un Diamant d'Azeroth et un Diamant noir parfait ; « Jugement et rédemption » se joue en groupe au Grand ossuaire contre le Chevalier de la mort Ravassombre et apprend Invocation de destrier.",
+          "zone": "Scholomance",
+          "level": 60,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 48.4,
+              "y": 50.2,
+              "npc": 928,
+              "note": "Seigneur Grayson Shadowbreaker, quartier de la cathédrale"
+            },
+            {
+              "zone": "Maleterres de l'Ouest",
+              "map": 1422,
+              "x": 69.7,
+              "y": 73.2,
+              "npc": 14516,
+              "note": "Entrée de la Scholomance (Caer Darrow) ; Ravassombre au Grand ossuaire"
+            }
+          ]
+        },
+        {
+          "id": "monture-60-compagnon-cavalier",
+          "label": "Compagnon cavalier, si exigé",
+          "detail": "Forever vend Compagnon cavalier 1 000 po (montures épiques de race 200 po de plus). On ignore encore si le destrier l'exige : demander au maître avant d'épargner cette somme.",
+          "zone": "Forêt d'Elwynn",
+          "level": 60,
+          "gold": 1000,
+          "ou": [
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 84.3,
+              "y": 64.9,
+              "npc": 4732,
+              "note": "Randal Hunter, instructeur d'équitation, est de la forêt d'Elwynn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cuisine",
+      "titre": "Cuisine (facultatif)",
+      "type": "facultatif",
+      "skill": "Cuisine",
+      "cible": 300,
+      "pourquoi": "Facultatif : la cuisine valorise la pêche (en Forever, les plats donnent +5 % d'XP).",
+      "paliers": [
+        {
+          "id": "cuisine-compagnon",
+          "type": "formation",
+          "label": "Compagnon (150)",
+          "detail": "En Forever, les plats donnent +5 % d'XP sur les monstres : cuisine ce que tu pêches.",
+          "max": 150,
+          "requis": 50,
+          "level": 10,
+          "ou": [
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 17.7,
+              "y": 43.5,
+              "npc": 3087,
+              "note": "Crystal Boughman, maîtresse des cuisiniers à Comté-du-Lac"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 78.2,
+              "y": 53.1,
+              "npc": 5482,
+              "note": "Stephen Ryback, Vieille ville"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 60.1,
+              "y": 36.4,
+              "npc": 5159,
+              "note": "Daryl Riknussun, maître des cuisiniers"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "cuisine-60-100",
+          "type": "artisanat",
+          "label": "Lutjan à longue mâchoire (60-100)",
+          "detail": "Orange jusqu'à 90 puis jaune : tu pêches ce lutjan dans le lac de Comté-du-Lac, la Marche de l'Ouest ou le Loch Modan. Recette chez Tharynn Bouden (Comté-de-l'Or) ou Khara Deepwater (Loch Modan).",
+          "de": 60,
+          "a": 100,
+          "recette": {
+            "nom": "Lutjan à longue mâchoire",
+            "compos": [
+              {
+                "nom": "Lutjan à longue mâchoire cru",
+                "qte": 1
+              }
+            ],
+            "fois": 45
+          },
+          "ou": [
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 41.8,
+              "y": 67.2,
+              "npc": 66,
+              "note": "Tharynn Bouden, Comté-de-l'Or : recette"
+            },
+            {
+              "zone": "Loch Modan",
+              "map": 1432,
+              "x": 40.3,
+              "y": 39.3,
+              "npc": 1684,
+              "note": "Khara Deepwater : recette"
+            },
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 21.9,
+              "y": 51.1,
+              "npc": 1680,
+              "note": "Matthew Hooper, ponton de Comté-du-Lac"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-feu-compagnon",
+          "type": "objet",
+          "label": "Plan : feu de camp (90)",
+          "detail": "Facultatif : le Seigneur Serpentis (Cavernes des Lamentations, Tarides) lâche le Plan : feu de camp de compagnon (Cuisine 90, 1 Bois d'étoile). Un meilleur feu de camp pour ton campement.",
+          "requis": 90,
+          "level": 20,
+          "recette": {
+            "nom": "Feu de camp de compagnon",
+            "compos": [
+              {
+                "nom": "Bois d'étoile",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Tarides",
+              "map": 1413,
+              "x": 46.0,
+              "y": 36.5,
+              "npc": 3673,
+              "note": "Entrée des Cavernes des Lamentations ; Seigneur Serpentis à l'intérieur"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "cuisine-kebab-quete",
+          "type": "quete",
+          "label": "Quête « Kébabs de loup assaisonnés »",
+          "detail": "Chef Grual, à Sombre-Comté, demande 10 Steaks de loup (viande des loups du bois) et 1 Herbes d'assaisonnement de Hurlevent ; Cuisine 50 requise. Il t'apprend le Kébab de loup assaisonné, orange de 100 à 140.",
+          "requis": 50,
+          "level": 18,
+          "ou": [
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 43.5,
+              "npc": 272,
+              "note": "Chef Grual, Sombre-Comté"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 47.8,
+              "y": 65.5,
+              "npc": 923,
+              "note": "Jeunes ravageurs noirs (Steak de loup)"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 33.6,
+              "y": 23.3,
+              "npc": 213,
+              "note": "Loups redoutables affamés (Steak de loup)"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 69.3,
+              "y": 71.3,
+              "npc": 1303,
+              "note": "Felicia Gump : Herbes d'assaisonnement de Hurlevent"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-100-140",
+          "type": "artisanat",
+          "label": "Poisson-chat moustachu (100-140)",
+          "detail": "Orange jusqu'à 140 : un point par poisson-chat, que tu pêches dans les eaux du Bois de la Pénombre et des Paluns. Complète avec le Kébab de loup assaisonné (2 Steaks de loup + 1 Epices douces), orange lui aussi.",
+          "de": 100,
+          "a": 140,
+          "recette": {
+            "nom": "Poisson-chat moustachu",
+            "compos": [
+              {
+                "nom": "Poisson-chat moustachu cru",
+                "qte": 1
+              }
+            ],
+            "fois": 40
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 55.1,
+              "y": 69.8,
+              "npc": 5494,
+              "note": "Catherine Leland : cannes, appâts, recette Poisson-chat moustachu"
+            },
+            {
+              "zone": "Contreforts de Hautebrande",
+              "map": 1424,
+              "x": 50.6,
+              "y": 61.0,
+              "npc": 2383,
+              "note": "Lindea Rabonne, quai d'Austrivage : appâts et recettes"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-expert",
+          "type": "objet",
+          "label": "Livre de cuisine pour expert (225)",
+          "detail": "Chez Shandrina, à Astranaar (Orneval), environ 1 po ; Cuisine 125 requise selon les guides Forever (150 selon d'autres sources). Lis-le avant 150 pour ne pas bloquer.",
+          "max": 225,
+          "requis": 125,
+          "level": 20,
+          "gold": 1,
+          "ou": [
+            {
+              "zone": "Orneval",
+              "map": 1440,
+              "x": 49.5,
+              "y": 67.1,
+              "npc": 3955,
+              "note": "Shandrina, Astranaar : Livre de cuisine pour expert"
+            }
+          ]
+        },
+        {
+          "id": "cuisine-festin",
+          "type": "objet",
+          "label": "Plan : festin de Macaron (140)",
+          "detail": "Macaron, aux Mortemines, lâche le plan (Cuisine 140) : fais-le dans le même passage que Gilnid pour l'enclume. Le festin coûte 2 Viandes mystère, 1 Viande de kodo épaisse et 1 Epices apaisantes.",
+          "requis": 140,
+          "level": 20,
+          "recette": {
+            "nom": "Festin de Macaron",
+            "compos": [
+              {
+                "nom": "Viande mystère",
+                "qte": 2
+              },
+              {
+                "nom": "Viande de kodo épaisse",
+                "qte": 1
+              },
+              {
+                "nom": "Epices apaisantes",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Marche de l'Ouest",
+              "map": 1436,
+              "x": 42.5,
+              "y": 71.7,
+              "npc": 645,
+              "note": "Entrée des Mortemines ; Macaron est le dernier boss avant le navire"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "cuisine-140-175",
+          "type": "artisanat",
+          "label": "Palourdes gobelines (140-175)",
+          "detail": "Recette du maître, orange jusqu'à 165 puis jaune. La Chair de palourde relevée sort des Palourdes à coque épaisse que lâchent les monstres 20-30 du Bois de la Pénombre et des Paluns ; Epices fortes chez Gunder Thornbush.",
+          "de": 140,
+          "a": 175,
+          "recette": {
+            "nom": "Palourdes gobelines",
+            "compos": [
+              {
+                "nom": "Chair de palourde relevée",
+                "qte": 1
+              },
+              {
+                "nom": "Epices fortes",
+                "qte": 1
+              }
+            ],
+            "fois": 35
+          },
+          "ou": [
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 17.7,
+              "y": 43.5,
+              "npc": 3087,
+              "note": "Crystal Boughman, maîtresse des cuisiniers à Comté-du-Lac"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 64.1,
+              "y": 67.7,
+              "npc": 205,
+              "note": "Worgens du sud-est du bois (Palourdes à coque épaisse)"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-175-225",
+          "type": "artisanat",
+          "label": "Truite tête-mithril (175-225)",
+          "detail": "Orange jusqu'à 215 puis jaune : tu pêches la truite en même temps que tu montes la Pêche de 150 à 225. Complète avec le Rôti de raptor (Chair de raptor + Epices fortes) si tu tues des raptors aux Hautes-terres ou à Strangleronce.",
+          "de": 175,
+          "a": 225,
+          "recette": {
+            "nom": "Truite tête-mithril",
+            "compos": [
+              {
+                "nom": "Truite tête-mithril crue",
+                "qte": 1
+              }
+            ],
+            "fois": 55
+          },
+          "ou": [
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 8.0,
+              "y": 58.4,
+              "npc": 3178,
+              "note": "Stuart Fleming : Verroterie, Attracteur, recette Truite tête-mithril"
+            },
+            {
+              "zone": "Contreforts de Hautebrande",
+              "map": 1424,
+              "x": 50.6,
+              "y": 61.0,
+              "npc": 2383,
+              "note": "Lindea Rabonne, quai d'Austrivage : appâts et recettes"
+            },
+            {
+              "zone": "Hautes-terres Arathies",
+              "map": 1417,
+              "x": 46.5,
+              "y": 47.4,
+              "npc": 2810,
+              "note": "Hammon Karwn : recette Rôti de raptor"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-artisan",
+          "type": "quete",
+          "label": "« Surprise de palourdes » (300)",
+          "detail": "Daryl Riknussun (Forgefer) t'envoie chez Dirge Quikcleave à Gadgetzan (Cuisine 225, niveau 35) : 12 Oeufs géants, 10 Chairs de palourde piquante et 20 Emmentals d'Alterac. L'Emmental se vend chez les aubergistes, comme Farley à Comté-de-l'Or.",
+          "max": 300,
+          "requis": 225,
+          "level": 35,
+          "ou": [
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 60.1,
+              "y": 36.4,
+              "npc": 5159,
+              "note": "Daryl Riknussun, maître des cuisiniers"
+            },
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 52.6,
+              "y": 28.1,
+              "npc": 8125,
+              "note": "Dirge Quikcleave, Gadgetzan"
+            },
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 43.8,
+              "y": 65.8,
+              "npc": 295,
+              "note": "Aubergiste Farley : Emmental d'Alterac"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-225-265",
+          "type": "artisanat",
+          "label": "Jaune-queue tacheté (225-265)",
+          "detail": "Orange jusqu'à 265 : pêché sur les côtes de Feralas et de Tanaris. Recette chez Gikkix ; le Steak de loup tendre (recette chez Truk Wildbeard, Hinterlands) marche aussi.",
+          "de": 225,
+          "a": 265,
+          "recette": {
+            "nom": "Jaune-queue tacheté",
+            "compos": [
+              {
+                "nom": "Jaune-queue tacheté cru",
+                "qte": 1
+              }
+            ],
+            "fois": 40
+          },
+          "ou": [
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 66.6,
+              "y": 22.1,
+              "npc": 8137,
+              "note": "Gikkix, port de Gentepression : recettes 225-290"
+            },
+            {
+              "zone": "Les Hinterlands",
+              "map": 1425,
+              "x": 14.4,
+              "y": 42.3,
+              "npc": 4782,
+              "note": "Truk Wildbeard, Nid-de-l'Aigle : recette Steak de loup tendre"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-265-290",
+          "type": "artisanat",
+          "label": "Soupe de lutjan nagenuit (265-290)",
+          "detail": "Orange jusqu'à 290 : 1 Lutjan nagenuit cru et 1 Eau de source. Recette chez Gikkix, comme le Saumon solécaille poché qui monte au même rythme.",
+          "de": 265,
+          "a": 290,
+          "recette": {
+            "nom": "Soupe de lutjan nagenuit",
+            "compos": [
+              {
+                "nom": "Lutjan nagenuit cru",
+                "qte": 1
+              },
+              {
+                "nom": "Eau de source",
+                "qte": 1
+              }
+            ],
+            "fois": 25
+          },
+          "ou": [
+            {
+              "zone": "Tanaris",
+              "map": 1446,
+              "x": 66.6,
+              "y": 22.1,
+              "npc": 8137,
+              "note": "Gikkix, port de Gentepression : recettes 225-290"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-290-300",
+          "type": "artisanat",
+          "label": "Ragoût de homard (290-300)",
+          "detail": "Recette chez Vivianna (Feralas), qui vend aussi le Steak de barracuda et le Pain de saumon, orange jusqu'à 315. Le Homard Pince-noire se pêche dans les eaux côtières de haut niveau.",
+          "de": 290,
+          "a": 300,
+          "recette": {
+            "nom": "Ragoût de homard",
+            "compos": [
+              {
+                "nom": "Homard Pince-noire",
+                "qte": 1
+              },
+              {
+                "nom": "Eau de source",
+                "qte": 1
+              }
+            ],
+            "fois": 10
+          },
+          "ou": [
+            {
+              "zone": "Feralas",
+              "map": 1444,
+              "x": 31.3,
+              "y": 43.5,
+              "npc": 7947,
+              "note": "Vivianna : recettes 275+, Epices apaisantes"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "cuisine-four",
+          "type": "objet",
+          "label": "Plan : four en fer (300)",
+          "detail": "Campement de cuisine niveau 300 (10 Farine simple, 5 Eau de source, 4 Epices apaisantes). La source du plan n'est pas encore connue.",
+          "requis": 300,
+          "recette": {
+            "nom": "Four en fer",
+            "compos": [
+              {
+                "nom": "Farine simple",
+                "qte": 10
+              },
+              {
+                "nom": "Eau de source",
+                "qte": 5
+              },
+              {
+                "nom": "Epices apaisantes",
+                "qte": 4
+              }
+            ],
+            "fois": 1
+          },
+          "forever": true
+        }
+      ]
+    },
+    {
+      "id": "secourisme",
+      "titre": "Secourisme (facultatif)",
+      "type": "facultatif",
+      "skill": "Secourisme",
+      "cible": 300,
+      "pourquoi": "Facultatif : bandages et potions de soins, précieux pour un tank.",
+      "paliers": [
+        {
+          "id": "secourisme-apprenti",
+          "type": "formation",
+          "label": "Apprendre Apprenti (75)",
+          "detail": "En Forever, l'Apprenti n'a aucun niveau requis. Prends aussi la Trousse de premiers soins (Secourisme 20, campement : 3 Bandages en lin + 1 Eau de source).",
+          "max": 75,
+          "level": 1,
+          "ou": [
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 43.4,
+              "y": 65.5,
+              "npc": 2329,
+              "note": "Michelle Belle, Comté-de-l'Or"
+            },
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.0,
+              "y": 44.7,
+              "npc": 2327,
+              "note": "Shaina Fuller, place de la Cathédrale"
+            },
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 10.8,
+              "y": 61.4,
+              "npc": 3181,
+              "note": "Fremal Doohickey, Menethil"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "secourisme-1-50",
+          "type": "artisanat",
+          "label": "Bandages en lin (1-50)",
+          "detail": "Orange jusqu'à 30 puis jaune : ton stock d'Etoffe de lin suffit. Garde-en pour la Trousse de premiers soins.",
+          "de": 1,
+          "a": 50,
+          "recette": {
+            "nom": "Bandage en lin",
+            "compos": [
+              {
+                "nom": "Etoffe de lin",
+                "qte": 1
+              }
+            ],
+            "fois": 55
+          },
+          "ou": [
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 43.4,
+              "y": 65.5,
+              "npc": 2329,
+              "note": "Michelle Belle, Comté-de-l'Or"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-compagnon",
+          "type": "formation",
+          "label": "Compagnon (150)",
+          "detail": "Shaina Fuller (Hurlevent) ou Nissa Firestone (Forgefer) dès Secourisme 50. Le maître apprend aussi les potions de soins (mineure, inférieure, normale), nouveauté Forever.",
+          "max": 150,
+          "requis": 50,
+          "level": 10,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.0,
+              "y": 44.7,
+              "npc": 2327,
+              "note": "Shaina Fuller, place de la Cathédrale"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 55.1,
+              "y": 58.3,
+              "npc": 5150,
+              "note": "Nissa Firestone, maîtresse des premiers soins"
+            },
+            {
+              "zone": "Les Paluns",
+              "map": 1437,
+              "x": 10.8,
+              "y": 61.4,
+              "npc": 3181,
+              "note": "Fremal Doohickey, Menethil"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "secourisme-50-80",
+          "type": "artisanat",
+          "label": "Bandages épais en lin (50-80)",
+          "detail": "Jaune jusqu'à 75 puis vert : prévois quelques bandages de plus. Alternative : la Potion de soins inférieure (55, Fiole vide + 2 Epices douces + 1 Eglantine).",
+          "de": 50,
+          "a": 80,
+          "recette": {
+            "nom": "Bandage épais en lin",
+            "compos": [
+              {
+                "nom": "Etoffe de lin",
+                "qte": 2
+              }
+            ],
+            "fois": 40
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.0,
+              "y": 44.7,
+              "npc": 2327,
+              "note": "Shaina Fuller, place de la Cathédrale"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-80-115",
+          "type": "artisanat",
+          "label": "Bandages en laine (80-115)",
+          "detail": "Jaune de 80 à 115 : environ 45 bandages. L'Etoffe de laine tombe sur les humanoïdes du Bois de la Pénombre.",
+          "de": 80,
+          "a": 115,
+          "recette": {
+            "nom": "Bandage en laine",
+            "compos": [
+              {
+                "nom": "Etoffe de laine",
+                "qte": 1
+              }
+            ],
+            "fois": 45
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.0,
+              "y": 44.7,
+              "npc": 2327,
+              "note": "Shaina Fuller, place de la Cathédrale"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-115-150",
+          "type": "artisanat",
+          "label": "Bandages épais en laine (115-150)",
+          "detail": "Jaune jusqu'à 150 : environ 45 bandages. Pour ton tank, la Potion de soins (110 : Fiole plombée + Epices fortes + Doulourante) est l'autre option utile.",
+          "de": 115,
+          "a": 150,
+          "recette": {
+            "nom": "Bandage épais en laine",
+            "compos": [
+              {
+                "nom": "Etoffe de laine",
+                "qte": 2
+              }
+            ],
+            "fois": 45
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.0,
+              "y": 44.7,
+              "npc": 2327,
+              "note": "Shaina Fuller, place de la Cathédrale"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 73.8,
+              "y": 45.1,
+              "npc": 960,
+              "note": "Gunder Thornbush : Charbon, catalyseurs, épices, fioles"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-expert",
+          "type": "objet",
+          "label": "« Sous les pansements » (225)",
+          "detail": "Le livre « Expert en premiers soins - Sous les pansements » et les manuels de bandages s'achètent chez Deneb Walker, à Stromgarde, environ 1 po. Achète en même temps les Manuels Bandage épais en soie et Bandage en tisse-mage.",
+          "max": 225,
+          "requis": 125,
+          "level": 30,
+          "gold": 1,
+          "ou": [
+            {
+              "zone": "Hautes-terres Arathies",
+              "map": 1417,
+              "x": 27.0,
+              "y": 58.8,
+              "npc": 2805,
+              "note": "Deneb Walker, Stromgarde : livre Expert et manuels"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-toxines",
+          "type": "objet",
+          "label": "Plan : étude des toxines (140)",
+          "detail": "Le Commandant Springvale (Donjon d'Ombrecroc) lâche le plan de ce campement de secourisme (Secourisme 140). Il coûte 1 Anti-venin, 2 Bandages en tisse-mage et 2 Bois simples.",
+          "requis": 140,
+          "level": 22,
+          "recette": {
+            "nom": "Étude des toxines",
+            "compos": [
+              {
+                "nom": "Anti-venin",
+                "qte": 1
+              },
+              {
+                "nom": "Bandage en tisse-mage",
+                "qte": 2
+              },
+              {
+                "nom": "Bois simple",
+                "qte": 2
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Forêt des Pins-Argentés",
+              "map": 1421,
+              "x": 44.8,
+              "y": 67.8,
+              "npc": 4278,
+              "note": "Entrée du Donjon d'Ombrecroc ; Commandant Springvale à l'intérieur"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "secourisme-150-180",
+          "type": "artisanat",
+          "label": "Bandages en soie (150-180)",
+          "detail": "Jaune jusqu'à 180 : environ 40 bandages. L'Etoffe de soie tombe sur les humanoïdes de niveau 30 et plus.",
+          "de": 150,
+          "a": 180,
+          "recette": {
+            "nom": "Bandage en soie",
+            "compos": [
+              {
+                "nom": "Etoffe de soie",
+                "qte": 1
+              }
+            ],
+            "fois": 40
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.0,
+              "y": 44.7,
+              "npc": 2327,
+              "note": "Shaina Fuller, place de la Cathédrale"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-180-210",
+          "type": "artisanat",
+          "label": "Bandages épais en soie (180-210)",
+          "detail": "Manuel chez Deneb Walker : jaune jusqu'à 210, environ 40 bandages.",
+          "de": 180,
+          "a": 210,
+          "recette": {
+            "nom": "Bandage épais en soie",
+            "compos": [
+              {
+                "nom": "Etoffe de soie",
+                "qte": 2
+              }
+            ],
+            "fois": 40
+          },
+          "ou": [
+            {
+              "zone": "Hautes-terres Arathies",
+              "map": 1417,
+              "x": 27.0,
+              "y": 58.8,
+              "npc": 2805,
+              "note": "Deneb Walker, Stromgarde : livre Expert et manuels"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-210-225",
+          "type": "artisanat",
+          "label": "Bandages en tisse-mage (210-225)",
+          "detail": "Manuel chez Deneb Walker. Arrête-toi à 225 le temps de faire « Triage ».",
+          "de": 210,
+          "a": 225,
+          "recette": {
+            "nom": "Bandage en tisse-mage",
+            "compos": [
+              {
+                "nom": "Etoffe de tisse-mage",
+                "qte": 1
+              }
+            ],
+            "fois": 20
+          },
+          "ou": [
+            {
+              "zone": "Hautes-terres Arathies",
+              "map": 1417,
+              "x": 27.0,
+              "y": 58.8,
+              "npc": 2805,
+              "note": "Deneb Walker, Stromgarde : livre Expert et manuels"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-artisan",
+          "type": "quete",
+          "label": "« Triage » (300)",
+          "detail": "Docteur Gustaf VanHowzen à Theramore (Secourisme 225, niveau 35) : soigne les blessés dans le bon ordre. Il t'apprend ensuite Artisan et les bandages en étoffe runique.",
+          "max": 300,
+          "requis": 225,
+          "level": 35,
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 67.8,
+              "y": 49.0,
+              "npc": 12939,
+              "note": "Docteur Gustaf VanHowzen, Theramore"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "secourisme-225-260",
+          "type": "artisanat",
+          "label": "Bandages épais en tisse-mage (225-260)",
+          "detail": "Si le Bandage épais en tisse-mage n'est pas encore jaune, continue le Bandage en tisse-mage jusqu'à 240. Les données Forever donnent un apprentissage à 175, contre 240 en Classic.",
+          "de": 225,
+          "a": 260,
+          "recette": {
+            "nom": "Bandage épais en tisse-mage",
+            "compos": [
+              {
+                "nom": "Etoffe de tisse-mage",
+                "qte": 2
+              }
+            ],
+            "fois": 40
+          },
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 67.8,
+              "y": 49.0,
+              "npc": 12939,
+              "note": "Docteur Gustaf VanHowzen, Theramore"
+            }
+          ]
+        },
+        {
+          "id": "secourisme-260-290",
+          "type": "artisanat",
+          "label": "Bandages en étoffe runique (260-290)",
+          "detail": "Appris avec « Triage » ; jaune jusqu'à 290, environ 35 bandages. L'Etoffe runique tombe sur les humanoïdes de niveau 50 et plus.",
+          "de": 260,
+          "a": 290,
+          "recette": {
+            "nom": "Bandage en étoffe runique",
+            "compos": [
+              {
+                "nom": "Etoffe runique",
+                "qte": 1
+              }
+            ],
+            "fois": 35
+          },
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 67.8,
+              "y": 49.0,
+              "npc": 12939,
+              "note": "Docteur Gustaf VanHowzen, Theramore"
+            }
+          ]
+        },
+        {
+          "id": "secourisme-290-300",
+          "type": "artisanat",
+          "label": "Bandages épais runiques (290-300)",
+          "detail": "Jaune de 290 à 320 : une quinzaine de bandages suffit. Ce sont les meilleurs bandages pour toi au niveau 60.",
+          "de": 290,
+          "a": 300,
+          "recette": {
+            "nom": "Bandage épais en étoffe runique",
+            "compos": [
+              {
+                "nom": "Etoffe runique",
+                "qte": 2
+              }
+            ],
+            "fois": 15
+          },
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 67.8,
+              "y": 49.0,
+              "npc": 12939,
+              "note": "Docteur Gustaf VanHowzen, Theramore"
+            }
+          ]
+        },
+        {
+          "id": "secourisme-potion-majeure",
+          "type": "objet",
+          "label": "Potion de soins majeure (275)",
+          "detail": "Nouveau en Forever : le secourisme fabrique la Potion de soins majeure (Fiole de cristal, 3 Epices apaisantes, 1 Sansam doré). Manuel chez Pexmit au Mont Hyjal (environ 8 po) ou à l'HV.",
+          "requis": 275,
+          "level": 55,
+          "recette": {
+            "nom": "Potion de soins majeure",
+            "compos": [
+              {
+                "nom": "Fiole de cristal",
+                "qte": 1
+              },
+              {
+                "nom": "Epices apaisantes",
+                "qte": 3
+              },
+              {
+                "nom": "Sansam doré",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Mont Hyjal",
+              "map": 2482,
+              "x": 58.8,
+              "y": 41.8,
+              "npc": 266901,
+              "note": "Pexmit : Manuel : potion de soins majeure"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "secourisme-labo",
+          "type": "objet",
+          "label": "Plan : labo de médecin de peste (300)",
+          "detail": "Campement de secourisme niveau 300 (2 Bois simples, 2 Sérums anti-venin supérieurs, 5 Bandages épais en étoffe runique). La source du plan n'est pas encore connue.",
+          "requis": 300,
+          "recette": {
+            "nom": "Laboratoire de médecin de peste",
+            "compos": [
+              {
+                "nom": "Bois simple",
+                "qte": 2
+              },
+              {
+                "nom": "Sérum anti-venin supérieur",
+                "qte": 2
+              },
+              {
+                "nom": "Bandage épais en étoffe runique",
+                "qte": 5
+              }
+            ],
+            "fois": 1
+          },
+          "forever": true
+        }
+      ]
+    }
+  ],
+  "or": [
+    {
+      "level": 35,
+      "gold": 15,
+      "pour": "formations Artisan (Minage et Forge, environ 5 po chacune) et livres Expert (environ 1 po pièce)"
+    },
+    {
+      "level": 40,
+      "gold": 100,
+      "pour": "monture : réserve pour Apprenti cavalier si la quête paladin ne l'accorde pas"
+    },
+    {
+      "level": 60,
+      "gold": 800,
+      "pour": "monture épique : chaîne du destrier, 350 po de frais de quête plus les composants (estimation)"
+    },
+    {
+      "level": 60,
+      "gold": 1800,
+      "pour": "monture épique si Compagnon cavalier (1 000 po) est exigé en plus pour le destrier"
+    }
+  ]
+}

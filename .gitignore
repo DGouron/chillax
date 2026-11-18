@@ -1,0 +1,13 @@
+# Dépendances et caches
+node_modules/
+__pycache__/
+
+# Générés par sync.py à chaque synchro (état du perso, export de la page)
+feuille-de-route/perso.json
+feuille-de-route/plan-db.json
+feuille-de-route/etapes-vers-page.json
+feuille-de-route/export-page/
+
+# Sauvegardes automatiques avant modification du plan
+feuille-de-route/plan.avant-*.json
+feuille-de-route/research/*.brut.json

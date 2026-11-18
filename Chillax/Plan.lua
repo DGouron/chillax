@@ -4556,27 +4556,27 @@ Chillax_Plan = {
 }
 
 Chillax_Sync = {
-  ["at"] = 1794986070,
+  ["at"] = 1794986162,
   ["etapes"] = {
-    ["sombre-rendre"] = {
-      ["done"] = true,
-      ["at"] = 1794952051,
+    ["obj-minage-expert"] = {
+      ["done"] = false,
+      ["at"] = 1794924474,
     },
     ["dec-tram-chasse-aux-rats"] = {
       ["done"] = true,
       ["at"] = 1794938677,
     },
-    ["obj-minage-expert"] = {
-      ["done"] = false,
-      ["at"] = 1794924474,
+    ["defias-escorte"] = {
+      ["done"] = true,
+      ["at"] = 1794951768,
+    },
+    ["sombre-rendre"] = {
+      ["done"] = true,
+      ["at"] = 1794952051,
     },
     ["defias-messager"] = {
       ["done"] = false,
       ["at"] = 1794950501,
-    },
-    ["defias-escorte"] = {
-      ["done"] = true,
-      ["at"] = 1794951768,
     },
   },
 }

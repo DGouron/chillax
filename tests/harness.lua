@@ -506,6 +506,19 @@ SlashCmdList.CHILLAX("reset")
 fire("PLAYER_LOGOUT")
 local snap = ns.db.chars["Gros-Royaume"]
 print("Instantané :", snap and snap.level, snap and #snap.skills, "métiers")
+-- Au login, les API répondent vide un instant : l'instantané garde les métiers et quêtes connus.
+if MODE ~= "real" then
+    local knownSkills, knownDone = #snap.skills, #snap.completed
+    local savedLines = skillLines
+    skillLines = {}
+    C_QuestLog.GetAllCompletedQuestIDs, C_QuestLog.savedAll = function() return {} end, C_QuestLog.GetAllCompletedQuestIDs
+    ns.Snapshot()
+    local after = ns.db.chars["Gros-Royaume"]
+    check(knownSkills > 0 and #after.skills == knownSkills, "instantané : métiers vides au login → on garde les " .. knownSkills .. " connus")
+    check(knownDone > 0 and #after.completed == knownDone, "instantané : quêtes terminées vides → on garde les " .. knownDone .. " connues")
+    skillLines = savedLines
+    C_QuestLog.GetAllCompletedQuestIDs = C_QuestLog.savedAll
+end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)
 for _, e in ipairs(errors) do print("  " .. e) end

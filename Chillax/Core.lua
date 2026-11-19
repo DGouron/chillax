@@ -967,6 +967,13 @@ end)
 
 local pending = false
 
+-- Juste après la connexion, certaines API répondent une liste vide sans erreur : les quêtes
+-- terminées et les métiers ne retombent jamais à zéro, donc une liste vide n'écrase pas une liste connue.
+local function kept(fresh, old)
+    if type(fresh) == "table" and #fresh == 0 and type(old) == "table" and #old > 0 then return old end
+    return fresh
+end
+
 function ns.Snapshot()
     pending = false
     if not ns.db then return end
@@ -986,8 +993,8 @@ function ns.Snapshot()
         talentPointsUnspent = talentPoints(),
         -- En cas d'échec on garde la dernière valeur connue plutôt qu'une liste vide.
         quests = Safe("journal de quêtes", ns.QuestLog, previous.quests or {}),
-        completed = Safe("quêtes terminées", completedQuests, previous.completed or {}),
-        skills = Safe("métiers", skills, previous.skills or {}),
+        completed = kept(Safe("quêtes terminées", completedQuests, previous.completed or {}), previous.completed),
+        skills = kept(Safe("métiers", skills, previous.skills or {}), previous.skills),
         available = ns.available or previous.available,
         played = ns.played or previous.played,
         updatedAt = time(),

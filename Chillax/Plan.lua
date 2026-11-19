@@ -375,6 +375,750 @@ Chillax_Plan = {
       ["icon"] = "INV_Misc_Fish_02",
     },
     {
+      ["id"] = "strangle",
+      ["when"] = "Niveau 30 à 32",
+      ["range"] = {
+        30,
+        32,
+      },
+      ["zone"] = "Strangleronce · Expédition Nesingwary",
+      ["maps"] = {
+        1434,
+      },
+      ["title"] = "La jungle de Strangleronce",
+      ["why"] = "Tu es à Baie-du-Butin : remonte la vallée par la route du nord. Les chasses de Nesingwary et le camp rebelle se font seul, en tirant les mobs un par un.",
+      ["steps"] = {
+        {
+          ["id"] = "strangle-krazek",
+          ["label"] = "Prendre les quêtes de Krazek, à Baie-du-Butin",
+          ["detail"] = "Il t'envoie repérer le camp des chasseurs et ravitailler le soldat Thorsen, au camp rebelle.",
+          ["quests"] = {
+            201,
+            198,
+          },
+        },
+        {
+          ["id"] = "strangle-nesingwary",
+          ["label"] = "Chasser pour l'expédition Nesingwary",
+          ["detail"] = "Barnil Stonepot t'accueille au camp ; commence par les tigres et les panthères.",
+          ["quests"] = {
+            583,
+            185,
+            190,
+          },
+        },
+        {
+          ["id"] = "strangle-rebelles",
+          ["label"] = "Aider le camp rebelle",
+          ["detail"] = "Le sergent Yohwa, tout au nord de la vallée, contre les troupes de Kurzen.",
+          ["quests"] = {
+            203,
+            204,
+            215,
+          },
+        },
+      },
+      ["icon"] = "Ability_Mount_JungleTiger",
+    },
+    {
+      ["id"] = "hautebrande",
+      ["when"] = "Niveau 32 à 34",
+      ["range"] = {
+        32,
+        34,
+      },
+      ["zone"] = "Contreforts de Hautebrande · Austrivage",
+      ["maps"] = {
+        1453,
+        1437,
+        1424,
+        1416,
+      },
+      ["title"] = "Austrivage et la côte de Hautebrande",
+      ["why"] = "Forever ajoute un bateau de Menethil vers Austrivage. Le lieutenant Farren, le magistrat et les lions des collines donnent une série de quêtes à ton niveau, toutes autour du village.",
+      ["steps"] = {
+        {
+          ["id"] = "hautebrande-route",
+          ["label"] = "Rejoindre Austrivage",
+          ["detail"] = "Le seigneur Grayson Shadowbreaker, à la cathédrale de Hurlevent, t'y envoie par le bateau de Menethil ; prends le point de vol en arrivant.",
+          ["quests"] = {
+            98219,
+          },
+        },
+        {
+          ["id"] = "hautebrande-cote",
+          ["label"] = "Le long de la côte, pour le lieutenant Farren",
+          ["detail"] = "Murlocs puis nagas du littoral ; la preuve passe par le maréchal Redpath.",
+          ["quests"] = {
+            536,
+            559,
+            560,
+            561,
+            562,
+          },
+        },
+        {
+          ["id"] = "hautebrande-syndicat",
+          ["label"] = "Traquer le Syndicat",
+          ["detail"] = "Le magistrat Henry Maleb ; les documents sont dans un camp d'Alterac, au nord.",
+          ["quests"] = {
+            505,
+            510,
+          },
+        },
+        {
+          ["id"] = "hautebrande-lions",
+          ["label"] = "Un problème très coûteux",
+          ["detail"] = "Darren Malvew, à Austrivage.",
+          ["quests"] = {
+            564,
+          },
+        },
+        {
+          ["id"] = "hautebrande-dalaran",
+          ["label"] = "Une requête alarmante",
+          ["detail"] = "Propre à Forever : l'émissaire Jacques t'envoie vers l'image de l'archimage Modera, devant la cité de Dalaran.",
+          ["quests"] = {
+            92432,
+          },
+        },
+      },
+      ["icon"] = "INV_Misc_Head_Murloc_01",
+    },
+    {
+      ["id"] = "theramore",
+      ["when"] = "Niveau 34 à 36",
+      ["range"] = {
+        34,
+        36,
+      },
+      ["zone"] = "Marécage d'Âprefange · Theramore",
+      ["maps"] = {
+        1437,
+        1445,
+      },
+      ["title"] = "Theramore",
+      ["why"] = "Du port de Menethil, un bateau mène à Theramore. Le capitaine Garran Vimaire enquête sur l'auberge du Repos ombragé : des quêtes de niveau 35, à faire seul.",
+      ["steps"] = {
+        {
+          ["id"] = "theramore-hyal",
+          ["label"] = "James Hyal, puis le bateau pour Theramore",
+          ["detail"] = "Vincent Hyal attend sur le port de Menethil ; à Theramore, rends-la au greffier Lendry et prends le point de vol.",
+          ["quests"] = {
+            1302,
+          },
+        },
+        {
+          ["id"] = "theramore-jim",
+          ["label"] = "Ils l'appellent Jim le Souriant",
+          ["detail"] = "Le garde Byron, à l'entrée de Theramore, puis les empreintes près de l'auberge du Repos ombragé.",
+          ["quests"] = {
+            1282,
+            1284,
+          },
+        },
+        {
+          ["id"] = "theramore-bouclier",
+          ["label"] = "Le Bouclier noir",
+          ["detail"] = "Trouvé à l'auberge du Repos ombragé ; Vimaire t'envoie ensuite chez Caz Twosprocket.",
+          ["quests"] = {
+            1253,
+            1319,
+            1320,
+          },
+        },
+        {
+          ["id"] = "theramore-rapport",
+          ["label"] = "Le rapport orc",
+          ["detail"] = "Un indice enterré au nord du marais, à rendre au lieutenant puis à Vimaire.",
+          ["quests"] = {
+            1219,
+            1220,
+          },
+        },
+      },
+      ["icon"] = "INV_Shield_09",
+    },
+    {
+      ["id"] = "arathi",
+      ["when"] = "Niveau 36 à 38",
+      ["range"] = {
+        36,
+        38,
+      },
+      ["zone"] = "Hautes-terres Arathies · Refuge de l'Ornière",
+      ["maps"] = {
+        1437,
+        1417,
+      },
+      ["title"] = "Les Hautes-terres Arathies",
+      ["why"] = "De Menethil, monte à pied vers le nord. Le Refuge de l'Ornière est le camp Alliance de la zone ; Forever ajoute des quêtes dans le donjon de Stromgarde.",
+      ["steps"] = {
+        {
+          ["id"] = "arathi-refuge",
+          ["label"] = "Rejoindre le Refuge de l'Ornière",
+          ["detail"] = "Par le pont au nord des Paluns ; prends le point de vol.",
+        },
+        {
+          ["id"] = "arathi-nials",
+          ["label"] = "Les quêtes du capitaine Nials",
+          ["detail"] = "Le manoir de Nordclos, puis les insignes à prendre au Syndicat, à Stromgarde.",
+          ["quests"] = {
+            681,
+            682,
+          },
+        },
+        {
+          ["id"] = "arathi-kryten",
+          ["label"] = "Valoir son poids en or",
+          ["detail"] = "L'apprenti Kryten ; la suite chez Skuerto, au même camp.",
+          ["quests"] = {
+            691,
+            693,
+          },
+        },
+        {
+          ["id"] = "arathi-stromgarde",
+          ["label"] = "Tenir le donjon de Stromgarde",
+          ["detail"] = "Propre à Forever : le conservateur Alaric, dans la crypte, et le paysagiste Lomar.",
+          ["quests"] = {
+            92872,
+            92867,
+          },
+        },
+        {
+          ["id"] = "arathi-myzrael",
+          ["label"] = "La Princesse emprisonnée",
+          ["detail"] = "Les éclats de Myzrael, à l'est ; une chaîne qui monte jusqu'au niveau 40.",
+          ["quests"] = {
+            642,
+            651,
+          },
+        },
+      },
+      ["icon"] = "INV_Banner_02",
+    },
+    {
+      ["id"] = "ingrates",
+      ["when"] = "Niveau 38 à 40",
+      ["range"] = {
+        38,
+        40,
+      },
+      ["zone"] = "Loch Modan · Terres ingrates",
+      ["maps"] = {
+        1432,
+        1418,
+      },
+      ["title"] = "Les Terres ingrates",
+      ["why"] = "Depuis Thelsamar, au Loch Modan, une route descend au sud dans les Terres ingrates. Le camp du prospecteur Ryedol sert de base ; Uldaman s'ouvre au nord.",
+      ["steps"] = {
+        {
+          ["id"] = "ingrates-agmond",
+          ["label"] = "Trouver Agmond",
+          ["detail"] = "Le prospecteur Ironband, au Loch Modan, sur ta route ; la suite, Murdaloc, est de niveau 42.",
+          ["quests"] = {
+            738,
+          },
+        },
+        {
+          ["id"] = "ingrates-ryedol",
+          ["label"] = "Les outils du prospecteur Ryedol",
+          ["detail"] = "Une carte froissée mène à Hammertoe Grez, près de l'entrée d'Uldaman.",
+          ["quests"] = {
+            719,
+            720,
+            721,
+          },
+        },
+        {
+          ["id"] = "ingrates-sigrun",
+          ["label"] = "Mirages et demandes de Sigrun",
+          ["detail"] = "Sigrun Ironhew, au même camp.",
+          ["quests"] = {
+            718,
+            733,
+          },
+        },
+        {
+          ["id"] = "ingrates-lotwil",
+          ["label"] = "Étude des éléments : la roche",
+          ["detail"] = "Lotwil Veriatus, à l'ouest de la zone.",
+          ["quests"] = {
+            710,
+            711,
+          },
+        },
+        {
+          ["id"] = "ingrates-talent",
+          ["label"] = "Prendre Serment du bouclier",
+          ["detail"] = "Talent de la rangée 7, au niveau 40 ; il demande Bouclier sacré.",
+        },
+      },
+      ["icon"] = "INV_Pick_02",
+    },
+    {
+      ["id"] = "rives-claires",
+      ["when"] = "Niveau 40 à 44",
+      ["range"] = {
+        40,
+        44,
+      },
+      ["zone"] = "Rives Claires · donjon de Fort-Lointain",
+      ["maps"] = {
+        1418,
+        2548,
+      },
+      ["title"] = "Les Rives Claires",
+      ["why"] = "Zone ajoutée par Forever, à l'est des Terres ingrates. L'Alliance tient le donjon de Fort-Lointain, au sud. Ses quêtes ne sont pas encore dans la base de l'addon : coche-les à la main.",
+      ["steps"] = {
+        {
+          ["id"] = "rives-entree",
+          ["label"] = "Entrer dans les Rives Claires par l'est des Terres ingrates",
+          ["detail"] = "Le passage arrive au nord du Suaire du Crépuscule, un lieu hostile.",
+        },
+        {
+          ["id"] = "rives-fort",
+          ["label"] = "Rejoindre le donjon de Fort-Lointain",
+          ["detail"] = "Au sud de la zone : le chevalier-commandant Demar Brant et le point de vol.",
+        },
+        {
+          ["id"] = "rives-quetes",
+          ["label"] = "Les quêtes de Fort-Lointain",
+          ["detail"] = "Registre du grand maréchal, On n'abandonne personne, L'essence rémanente : niveaux 38 à 44.",
+        },
+        {
+          ["id"] = "rives-ryan",
+          ["label"] = "Il faut sauver le maréchal Ryan",
+          ["detail"] = "Niveau 47 d'après le wiki, au Suaire du Crépuscule ; la fin se rend à Hurlevent.",
+          ["option"] = true,
+        },
+      },
+      ["icon"] = "Spell_Holy_SealOfValor",
+    },
+    {
+      ["id"] = "tanaris",
+      ["when"] = "Niveau 44 à 47",
+      ["range"] = {
+        44,
+        47,
+      },
+      ["zone"] = "Tanaris · Gadgetzan",
+      ["maps"] = {
+        2548,
+        1446,
+      },
+      ["title"] = "Tanaris",
+      ["why"] = "Forever relie les Rives Claires à Tanaris : un bateau part du port gobelin de leur côte est et accoste à Port Gentepression. Gadgetzan, au nord du désert, sert de base.",
+      ["steps"] = {
+        {
+          ["id"] = "tanaris-bateau",
+          ["label"] = "Prendre le bateau pour Port Gentepression",
+          ["detail"] = "Depuis le port gobelin, sur la côte est des Rives Claires.",
+        },
+        {
+          ["id"] = "tanaris-pirates",
+          ["label"] = "Les pirates des Mers du sud",
+          ["detail"] = "Le chef de la sécurité Bilgewhizzle, à Port Gentepression ; André Barbe-en-feu est avec eux, sur la côte.",
+          ["quests"] = {
+            8366,
+            2875,
+          },
+        },
+        {
+          ["id"] = "tanaris-gadgetzan",
+          ["label"] = "Rejoindre Gadgetzan et châtier les Bat-le-désert",
+          ["detail"] = "Prends le point de vol ; l'ingénieur en chef Bilgewhizzle et l'opérateur du robinet Luglunket cherchent de l'aide.",
+          ["quests"] = {
+            1690,
+            1707,
+          },
+        },
+        {
+          ["id"] = "tanaris-eaux",
+          ["label"] = "Étude des eaux de Gadgetzan",
+          ["detail"] = "Le grand géomètre Fizzledowser ; la suite mène au Repaire nuisible.",
+          ["quests"] = {
+            992,
+            82,
+          },
+        },
+      },
+      ["icon"] = "INV_Drink_Waterskin_01",
+    },
+    {
+      ["id"] = "feralas",
+      ["when"] = "Niveau 47 à 50",
+      ["range"] = {
+        47,
+        50,
+      },
+      ["zone"] = "Feralas · bastion de Feathermoon",
+      ["maps"] = {
+        1446,
+        1441,
+        1444,
+      },
+      ["title"] = "Feralas",
+      ["why"] = "Par Mille pointes, à pied vers l'ouest, jusqu'à la forêt de Feralas. Le bastion de Feathermoon est sur une île au large de la côte Oubliée.",
+      ["steps"] = {
+        {
+          ["id"] = "feralas-totem",
+          ["label"] = "Liberté pour toutes les créatures",
+          ["detail"] = "Kindal Moonweaver, à l'est de Feralas, sur ta route ; le Camp du Totem sinistre est tout près.",
+          ["quests"] = {
+            2969,
+            2970,
+          },
+        },
+        {
+          ["id"] = "feralas-zorbin",
+          ["label"] = "Les géants de Zorbin",
+          ["detail"] = "Aux quais de la côte Oubliée, avant le bateau pour l'île.",
+          ["quests"] = {
+            7003,
+            7721,
+          },
+        },
+        {
+          ["id"] = "feralas-messager",
+          ["label"] = "Le messager disparu",
+          ["detail"] = "Au bastion de Feathermoon (prends le point de vol) : une longue chaîne de Ginro Hearthkindle qui finit au Gouffre grouillant.",
+          ["quests"] = {
+            4124,
+            4131,
+            4135,
+            4265,
+            4266,
+          },
+        },
+        {
+          ["id"] = "feralas-shay",
+          ["label"] = "Shay l'égarée",
+          ["detail"] = "Croque-roc, un géant du nord de la zone, cherche une jeune elfe : escorte de niveau 49.",
+          ["quests"] = {
+            2844,
+            2845,
+          },
+        },
+      },
+      ["icon"] = "Spell_Nature_Starfall",
+    },
+    {
+      ["id"] = "ungoro",
+      ["when"] = "Niveau 50 à 52",
+      ["range"] = {
+        50,
+        52,
+      },
+      ["zone"] = "Cratère d'Un'Goro · refuge des Marshal",
+      ["maps"] = {
+        1446,
+        1449,
+      },
+      ["title"] = "Le cratère d'Un'Goro",
+      ["why"] = "À l'ouest de Tanaris, un chemin descend dans le cratère. Le refuge des Marshal, au nord, regroupe presque tous les donneurs de quêtes ; elles sont de niveau 52 à 53.",
+      ["steps"] = {
+        {
+          ["id"] = "ungoro-refuge",
+          ["label"] = "Rejoindre le refuge des Marshal",
+          ["detail"] = "Au nord du cratère ; Williden et Hol'anyee Marshal y lancent leurs quêtes.",
+          ["quests"] = {
+            3883,
+            3881,
+          },
+        },
+        {
+          ["id"] = "ungoro-pylones",
+          ["label"] = "Les pylônes de J.D. Collie",
+          ["detail"] = "Cristaux de puissance, puis les pylônes nord, est et ouest.",
+          ["quests"] = {
+            4284,
+            4285,
+            4287,
+            4288,
+          },
+        },
+        {
+          ["id"] = "ungoro-ame",
+          ["label"] = "À la poursuite d'A-mi 01",
+          ["detail"] = "Karna Remtravel, près du refuge, jusqu'à l'escorte du robot.",
+          ["quests"] = {
+            4243,
+            4244,
+            4245,
+          },
+        },
+        {
+          ["id"] = "ungoro-secret",
+          ["label"] = "C'est un secret pour tout le monde",
+          ["detail"] = "Un radeau échoué au sud-est du cratère ; la suite se rend à Linken, au refuge.",
+          ["quests"] = {
+            3844,
+            3845,
+          },
+        },
+      },
+      ["icon"] = "Ability_Hunter_Pet_Raptor",
+    },
+    {
+      ["id"] = "gangrebois",
+      ["when"] = "Niveau 52 à 54",
+      ["range"] = {
+        52,
+        54,
+      },
+      ["zone"] = "Gangrebois · Sanctuaire d'émeraude",
+      ["maps"] = {
+        1440,
+        1448,
+      },
+      ["title"] = "Gangrebois",
+      ["why"] = "De l'Orneval, monte au nord dans la forêt corrompue. Le Sanctuaire d'émeraude, au sud de Gangrebois, est ton premier camp ; en mineur, tes filons y servent les quêtes cénariennes.",
+      ["steps"] = {
+        {
+          ["id"] = "gangrebois-jaedenar",
+          ["label"] = "Les forces de Jaedenar",
+          ["detail"] = "Greta Mosshoof, au Sanctuaire d'émeraude ; l'eau souillée se puise au puits de lune de Jaedenar.",
+          ["quests"] = {
+            5155,
+            5157,
+          },
+        },
+        {
+          ["id"] = "gangrebois-jadefeu",
+          ["label"] = "La corruption des Jadefeu",
+          ["detail"] = "Eridan Bluewind, au même camp.",
+          ["quests"] = {
+            4421,
+            4906,
+          },
+        },
+        {
+          ["id"] = "gangrebois-baume",
+          ["label"] = "Purifie Gangrebois",
+          ["detail"] = "Arathandris Silversky : avec la balise cénarienne, tes filons de minerai donnent du vitriol contaminé.",
+          ["quests"] = {
+            4101,
+            5883,
+          },
+        },
+        {
+          ["id"] = "gangrebois-arkonarin",
+          ["label"] = "Sauvetage à Jaedenar",
+          ["detail"] = "Une étrange clé rouge tombe à Jaedenar ; l'escorte qui suit est exigeante.",
+          ["quests"] = {
+            5202,
+            5203,
+          },
+        },
+        {
+          ["id"] = "gangrebois-grumegueules",
+          ["label"] = "Allié des Grumegueules",
+          ["detail"] = "Grifleur, près du Sanctuaire d'émeraude : tes premiers points de réputation chez les Grumegueules.",
+          ["quests"] = {
+            8460,
+          },
+        },
+      },
+      ["icon"] = "Spell_Shadow_DarkRitual",
+    },
+    {
+      ["id"] = "maleterres-ouest",
+      ["when"] = "Niveau 54 à 56",
+      ["range"] = {
+        54,
+        56,
+      },
+      ["zone"] = "Maleterres de l'Ouest · camp du Noroît",
+      ["maps"] = {
+        1424,
+        1416,
+        1422,
+      },
+      ["title"] = "Les Maleterres de l'Ouest",
+      ["why"] = "D'Austrivage, une route monte au nord à travers les montagnes d'Alterac jusqu'au camp du Noroît. L'Aube d'argent et le commandant Ashlam Valorfist y combattent le Fléau : le terrain du paladin.",
+      ["steps"] = {
+        {
+          ["id"] = "mo-noroit",
+          ["label"] = "Rejoindre le camp du Noroît",
+          ["detail"] = "Prends le point de vol en arrivant.",
+        },
+        {
+          ["id"] = "mo-passage",
+          ["label"] = "Nettoyer le passage",
+          ["detail"] = "Le commandant Ashlam Valorfist ; la suite mène aux chaudrons du Champ de Felstone.",
+          ["quests"] = {
+            5092,
+            5215,
+            5216,
+            5217,
+          },
+        },
+        {
+          ["id"] = "mo-aube",
+          ["label"] = "Brevet de l'Aube d'argent",
+          ["detail"] = "L'officier Pureheart, au camp : avec le brevet, les pierres du Fléau tombent sur les morts-vivants.",
+          ["quests"] = {
+            5401,
+          },
+        },
+        {
+          ["id"] = "mo-chromie",
+          ["label"] = "Une question de temps",
+          ["detail"] = "Chromie, à Andorhal.",
+          ["quests"] = {
+            4971,
+            4972,
+          },
+        },
+      },
+      ["icon"] = "Spell_Shadow_PlagueCloud",
+    },
+    {
+      ["id"] = "maleterres-est",
+      ["when"] = "Niveau 56 à 58",
+      ["range"] = {
+        56,
+        58,
+      },
+      ["zone"] = "Maleterres de l'Est",
+      ["maps"] = {
+        1422,
+        1423,
+      },
+      ["title"] = "Les Maleterres de l'Est",
+      ["why"] = "Plus à l'est, la terre la plus touchée par la peste. Tirion Fordring vit en exil près de la frontière ; ses quêtes et celles de Darrowshire racontent ce qu'il reste de la région.",
+      ["steps"] = {
+        {
+          ["id"] = "me-tirion",
+          ["label"] = "Les quêtes de Tirion Fordring",
+          ["detail"] = "Sa cabane est à l'extrême ouest de la zone.",
+          ["quests"] = {
+            5542,
+            5543,
+            5544,
+            5742,
+          },
+        },
+        {
+          ["id"] = "me-pamela",
+          ["label"] = "Poupée de Pamela",
+          ["detail"] = "Pamela Redpath, dans les ruines de Darrowshire, au sud.",
+          ["quests"] = {
+            5149,
+          },
+        },
+        {
+          ["id"] = "me-carlin",
+          ["label"] = "Oncle Carlin et les défenseurs de Darrowshire",
+          ["detail"] = "Carlin Redpath, à l'est, près de la chapelle de l'Aube d'argent ; prends-y le point de vol.",
+          ["quests"] = {
+            5241,
+            5211,
+          },
+        },
+      },
+      ["icon"] = "Spell_Holy_HolyBolt",
+    },
+    {
+      ["id"] = "berceau",
+      ["when"] = "Niveau 58 à 60",
+      ["range"] = {
+        58,
+        60,
+      },
+      ["zone"] = "Berceau-de-l'Hiver · Long-guet",
+      ["maps"] = {
+        1448,
+        1452,
+      },
+      ["title"] = "Le Berceau-de-l'Hiver",
+      ["why"] = "Au nord de Gangrebois, le tunnel des Grumegueules mène au Berceau-de-l'Hiver. Long-guet, ville gobeline au centre, sert de base pour les dernières quêtes avant le niveau 60.",
+      ["steps"] = {
+        {
+          ["id"] = "berceau-tunnel",
+          ["label"] = "Traverser le tunnel des Grumegueules jusqu'à Long-guet",
+          ["detail"] = "Prends le point de vol de Long-guet.",
+        },
+        {
+          ["id"] = "berceau-donova",
+          ["label"] = "Troubles au Berceau-de-l'Hiver",
+          ["detail"] = "Meggi Peppinrocker, à Long-guet, t'envoie chez Donova Snowden, à l'ouest.",
+          ["quests"] = {
+            6603,
+            5082,
+          },
+        },
+        {
+          ["id"] = "berceau-yeti",
+          ["label"] = "Yéti ? Y es-tu ?",
+          ["detail"] = "Umi Rumplesnicker, à Long-guet.",
+          ["quests"] = {
+            3783,
+            977,
+          },
+        },
+        {
+          ["id"] = "berceau-keltheril",
+          ["label"] = "Les ruines de Kel'Theril",
+          ["detail"] = "Wynd Nightchaser, au nord-ouest de Long-guet.",
+          ["quests"] = {
+            5244,
+          },
+        },
+        {
+          ["id"] = "berceau-indomptables",
+          ["label"] = "Les Indomptables enragés",
+          ["detail"] = "Harlo Wigglesworth, à Long-guet, puis Jaron Stoneshaper.",
+          ["quests"] = {
+            6604,
+            4861,
+          },
+        },
+      },
+      ["icon"] = "Spell_Frost_IceStorm",
+    },
+    {
+      ["id"] = "hyjal",
+      ["when"] = "Niveau 60",
+      ["range"] = {
+        60,
+        60,
+      },
+      ["zone"] = "Mont Hyjal",
+      ["maps"] = {
+        1452,
+        2482,
+      },
+      ["title"] = "Le mont Hyjal",
+      ["why"] = "Zone de niveau 60 propre à Forever, au sud du Berceau-de-l'Hiver. Ses quêtes ne sont pas encore dans la base de l'addon : avance à la découverte et coche à la main.",
+      ["steps"] = {
+        {
+          ["id"] = "hyjal-gorge",
+          ["label"] = "Monter au mont Hyjal à pied",
+          ["detail"] = "Par la gorge qui s'ouvre au sud du Berceau-de-l'Hiver.",
+        },
+        {
+          ["id"] = "hyjal-vol",
+          ["label"] = "Prendre les points de vol du mont",
+          ["detail"] = "Les guides en signalent deux, au pied et au sommet ; à confirmer en jeu.",
+        },
+        {
+          ["id"] = "hyjal-quetes",
+          ["label"] = "Les quêtes du premier camp",
+          ["detail"] = "Pas encore dans la base de l'addon.",
+        },
+        {
+          ["id"] = "hyjal-raids",
+          ["label"] = "Repérer les deux raids du mont",
+          ["detail"] = "Ouverture annoncée le 9 décembre.",
+          ["option"] = true,
+        },
+      },
+      ["icon"] = "Spell_Nature_ProtectionformNature",
+    },
+    {
       ["id"] = "droiture",
       ["when"] = "Avant le niveau 27",
       ["range"] = nil,
@@ -504,6 +1248,570 @@ Chillax_Plan = {
       },
       ["icon"] = "INV_Misc_Bandana_03",
       ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "dalaran",
+      ["when"] = "Niveau 28 à 34",
+      ["range"] = {
+        28,
+        34,
+      },
+      ["zone"] = "Montagnes d'Alterac · Cité de Dalaran",
+      ["maps"] = {
+        1453,
+        1424,
+        1416,
+      },
+      ["title"] = "La Cité de Dalaran en groupe",
+      ["why"] = "Pas une étape du trajet : donjon propre à Forever, à l'ouest des montagnes d'Alterac. L'image de l'archimage Modera remet la clé des égouts ; le dernier boss est de niveau 31.",
+      ["steps"] = {
+        {
+          ["id"] = "dalaran-hurlevent",
+          ["label"] = "Prendre les quêtes de Hurlevent avant de partir",
+          ["detail"] = "Shylamiir et le grand sorcier Andromath.",
+          ["quests"] = {
+            92456,
+            92489,
+          },
+        },
+        {
+          ["id"] = "dalaran-modera",
+          ["label"] = "Parler à l'image de l'archimage Modera",
+          ["detail"] = "Devant la cité : elle donne la clé et deux quêtes.",
+          ["quests"] = {
+            92457,
+            92458,
+          },
+        },
+        {
+          ["id"] = "dalaran-kirin",
+          ["label"] = "Amitié avec le Kirin Tor",
+          ["detail"] = "À rendre à l'archimage Célindra, dans la cité.",
+          ["quests"] = {
+            92459,
+          },
+        },
+      },
+      ["icon"] = "Spell_Arcane_Blink",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "monastere",
+      ["when"] = "Niveau 32 à 42",
+      ["range"] = {
+        32,
+        42,
+      },
+      ["zone"] = "Clairières de Tirisfal · Monastère écarlate",
+      ["maps"] = {
+        1455,
+        1416,
+        1420,
+      },
+      ["title"] = "Le Monastère écarlate en groupe",
+      ["why"] = "Pas une étape du trajet : quatre ailes au nord-est des clairières de Tirisfal, en terre de la Horde. On y va en groupe, aile par aile.",
+      ["steps"] = {
+        {
+          ["id"] = "monastere-mae",
+          ["label"] = "Mythologie des Titans",
+          ["detail"] = "La bibliothécaire Mae Paledust, à Forgefer : le livre est à la Bibliothèque.",
+          ["quests"] = {
+            1050,
+          },
+        },
+        {
+          ["id"] = "monastere-olvek",
+          ["label"] = "Retard de retour",
+          ["detail"] = "Propre à Forever : le magus Olvek, près de la cité de Dalaran.",
+          ["quests"] = {
+            96800,
+          },
+        },
+        {
+          ["id"] = "monastere-ailes",
+          ["label"] = "Les quatre ailes",
+          ["detail"] = "Cimetière, Bibliothèque, Armurerie puis Cathédrale, de la plus facile à la plus dure.",
+        },
+        {
+          ["id"] = "monastere-lumiere",
+          ["label"] = "Au nom de la Lumière",
+          ["detail"] = "Si tu passes par la Combe de Nijel, en Désolace : frère Anton lance la chaîne, Raleigh le Dévot la conclut à Austrivage.",
+          ["quests"] = {
+            261,
+            1052,
+            1053,
+          },
+          ["option"] = true,
+        },
+      },
+      ["icon"] = "Spell_Holy_HolySmite",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "submergee",
+      ["when"] = "Niveau 35 à 42",
+      ["range"] = {
+        35,
+        42,
+      },
+      ["zone"] = "Strangleronce · la cité Submergée",
+      ["maps"] = {
+        1434,
+      },
+      ["title"] = "La cité Submergée en groupe",
+      ["why"] = "Pas une étape du trajet : donjon propre à Forever, sous la mer, à l'ouest de Strangleronce. Le dernier boss est de niveau 40 : n'y va pas trop tôt.",
+      ["steps"] = {
+        {
+          ["id"] = "submergee-entree",
+          ["label"] = "Trouver l'entrée sous l'eau",
+          ["detail"] = "Au large de la côte ouest de Strangleronce.",
+        },
+        {
+          ["id"] = "submergee-nimetz",
+          ["label"] = "Voir frère Nimetz, au camp rebelle",
+          ["detail"] = "D'après le wiki, sa chaîne mène au donjon ; à vérifier en jeu.",
+        },
+        {
+          ["id"] = "submergee-quetes",
+          ["label"] = "Les autres quêtes Alliance",
+          ["detail"] = "Elles partent aussi de Dalaran et ne sont pas encore dans la base de l'addon.",
+        },
+      },
+      ["icon"] = "Spell_Frost_SummonWaterElemental",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "kroldok",
+      ["when"] = "Niveau 40 à 45",
+      ["range"] = {
+        40,
+        45,
+      },
+      ["zone"] = "Rives Claires · bastion Krol'dok",
+      ["maps"] = {
+        2548,
+      },
+      ["title"] = "Le bastion Krol'dok en groupe",
+      ["why"] = "Pas une étape du trajet : la forteresse des ogres au centre des Rives Claires, donjon propre à Forever. Ses quêtes ne sont pas encore dans la base de l'addon.",
+      ["steps"] = {
+        {
+          ["id"] = "kroldok-entree",
+          ["label"] = "Trouver l'entrée",
+          ["detail"] = "Au centre de la zone, non loin des chemins qui viennent des Terres ingrates et des Carmines.",
+        },
+        {
+          ["id"] = "kroldok-mugg",
+          ["label"] = "L'œil de Mugg",
+          ["detail"] = "Pour le chevalier-commandant Demar Brant, au donjon de Fort-Lointain ; niveau 45.",
+        },
+        {
+          ["id"] = "kroldok-autres",
+          ["label"] = "Les autres quêtes du bastion",
+          ["detail"] = "Elles se prennent dans les Rives Claires, et une à Dalaran.",
+        },
+      },
+      ["icon"] = "Ability_Warrior_Sunder",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "uldaman",
+      ["when"] = "Niveau 41 à 47",
+      ["range"] = {
+        41,
+        47,
+      },
+      ["zone"] = "Terres ingrates · Uldaman",
+      ["maps"] = {
+        1455,
+        1418,
+      },
+      ["title"] = "Uldaman en groupe",
+      ["why"] = "Pas une étape du trajet : la cité des titans, au nord des Terres ingrates. Trois de ses quêtes partent de Forgefer : prends-les avant d'y aller.",
+      ["steps"] = {
+        {
+          ["id"] = "uldaman-nains",
+          ["label"] = "Les nains perdus",
+          ["detail"] = "Le prospecteur Foudrepique, à Forgefer, t'envoie vers Baelog, dans Uldaman.",
+          ["quests"] = {
+            2398,
+            2240,
+          },
+        },
+        {
+          ["id"] = "uldaman-collier",
+          ["label"] = "Le Collier brisé",
+          ["detail"] = "Le collier tombe dans le donjon ; Talvash del Kissel, à Forgefer, demande ensuite cinq barres d'argent : ton minage les fournit.",
+          ["quests"] = {
+            2198,
+            2199,
+          },
+        },
+        {
+          ["id"] = "uldaman-tresors",
+          ["label"] = "Des Trésors à recouvrer",
+          ["detail"] = "Krom Stoutarm, à Forgefer.",
+          ["quests"] = {
+            1360,
+          },
+        },
+        {
+          ["id"] = "uldaman-disques",
+          ["label"] = "Les Disques de platine",
+          ["detail"] = "Dans la dernière salle du donjon.",
+          ["quests"] = {
+            2278,
+          },
+        },
+      },
+      ["icon"] = "INV_Misc_Platnumdisks",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "zulfarrak",
+      ["when"] = "Niveau 44 à 50",
+      ["range"] = {
+        44,
+        50,
+      },
+      ["zone"] = "Tanaris · Zul'Farrak",
+      ["maps"] = {
+        1446,
+      },
+      ["title"] = "Zul'Farrak en groupe",
+      ["why"] = "Pas une étape du trajet : la cité troll au nord-ouest de Tanaris. Presque toutes ses quêtes se prennent à Gadgetzan.",
+      ["steps"] = {
+        {
+          ["id"] = "zf-gadgetzan",
+          ["label"] = "Les quêtes de Gadgetzan",
+          ["detail"] = "L'ingénieur en chef Bilgewhizzle, Tran'rek et Trenton Lighthammer.",
+          ["quests"] = {
+            2768,
+            2865,
+            3042,
+          },
+        },
+        {
+          ["id"] = "zf-gahzrilla",
+          ["label"] = "Gahz'rilla",
+          ["detail"] = "Wizzle Brassbolts, dans les Salines de Mille pointes ; niveau 50.",
+          ["quests"] = {
+            2770,
+          },
+        },
+        {
+          ["id"] = "zf-tiare",
+          ["label"] = "La tiare des abysses",
+          ["detail"] = "Tabetha, au marécage d'Âprefange.",
+          ["quests"] = {
+            2846,
+          },
+        },
+        {
+          ["id"] = "zf-moshar",
+          ["label"] = "La prophétie de Mosh'aru",
+          ["detail"] = "Yeh'kinya, à Port Gentepression : d'abord Esprits de Hurleurs, en Feralas.",
+          ["quests"] = {
+            3520,
+            3527,
+          },
+        },
+      },
+      ["icon"] = "INV_Misc_Head_Troll_01",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "maraudon",
+      ["when"] = "Niveau 45 à 52",
+      ["range"] = {
+        45,
+        52,
+      },
+      ["zone"] = "Désolace · Maraudon",
+      ["maps"] = {
+        1445,
+        1443,
+      },
+      ["title"] = "Maraudon en groupe",
+      ["why"] = "Pas une étape du trajet : les cavernes des centaures, au sud-ouest de la Désolace. Ses quêtes se prennent en Désolace, sauf une à Theramore.",
+      ["steps"] = {
+        {
+          ["id"] = "maraudon-tervosh",
+          ["label"] = "Fragments d'Ombréclat",
+          ["detail"] = "L'archimage Tervosh, à Theramore.",
+          ["quests"] = {
+            7070,
+          },
+        },
+        {
+          ["id"] = "maraudon-abords",
+          ["label"] = "Les quêtes de la Désolace",
+          ["detail"] = "Talendria, à la Combe de Nijel, et Saule, au centre de la Désolace.",
+          ["quests"] = {
+            7041,
+            7028,
+          },
+        },
+        {
+          ["id"] = "maraudon-celebras",
+          ["label"] = "Le sceptre de Celebras",
+          ["detail"] = "Cavindra, à l'entrée des cavernes.",
+          ["quests"] = {
+            7044,
+            7046,
+          },
+        },
+        {
+          ["id"] = "maraudon-graine",
+          ["label"] = "Corruption de la terre et de la Graine",
+          ["detail"] = "Le gardien Marandis, à la Combe de Nijel.",
+          ["quests"] = {
+            7065,
+          },
+        },
+      },
+      ["icon"] = "Spell_Nature_Earthquake",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "alcaz",
+      ["when"] = "Niveau 48 à 53",
+      ["range"] = {
+        48,
+        53,
+      },
+      ["zone"] = "Marécage d'Âprefange · Prison d'Alcaz",
+      ["maps"] = {
+        1445,
+      },
+      ["title"] = "La Prison d'Alcaz en groupe",
+      ["why"] = "Pas une étape du trajet : donjon propre à Forever, sur l'île d'Alcaz, au large de Theramore. Le dernier boss est de niveau 51.",
+      ["steps"] = {
+        {
+          ["id"] = "alcaz-ile",
+          ["label"] = "Rejoindre l'île d'Alcaz",
+          ["detail"] = "Au nord-est de Theramore, en mer.",
+        },
+        {
+          ["id"] = "alcaz-quetes",
+          ["label"] = "Prendre les quêtes de Theramore",
+          ["detail"] = "D'après le wiki ; elles ne sont pas encore dans la base de l'addon.",
+        },
+        {
+          ["id"] = "alcaz-interrogateur",
+          ["label"] = "Vaincre l'Interrogateur",
+          ["detail"] = "Pour L'homme aux chaînes de fer, niveau 53.",
+        },
+      },
+      ["icon"] = "INV_Misc_Key_13",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "temple",
+      ["when"] = "Niveau 50 à 56",
+      ["range"] = {
+        50,
+        56,
+      },
+      ["zone"] = "Marais des Chagrins · temple d'Atal'Hakkar",
+      ["maps"] = {
+        1435,
+      },
+      ["title"] = "Le temple d'Atal'Hakkar en groupe",
+      ["why"] = "Pas une étape du trajet : le temple englouti au milieu du Marais des Chagrins. Ses quêtes viennent de loin : Hurlevent, les Hinterlands et Tanaris.",
+      ["steps"] = {
+        {
+          ["id"] = "temple-brohann",
+          ["label"] = "Dans le temple d'Atal'Hakkar",
+          ["detail"] = "Brohann Caskbelly, à Hurlevent, après L'histoire de Rhapsody.",
+          ["quests"] = {
+            1469,
+            1475,
+          },
+        },
+        {
+          ["id"] = "temple-jammalan",
+          ["label"] = "Jammal'an le Prophète",
+          ["detail"] = "L'exilé atal'ai, dans les Hinterlands.",
+          ["quests"] = {
+            1446,
+          },
+        },
+        {
+          ["id"] = "temple-hakkar",
+          ["label"] = "Le dieu Hakkar",
+          ["detail"] = "Yeh'kinya, à Port Gentepression : la suite de La prophétie de Mosh'aru.",
+          ["quests"] = {
+            4787,
+            3528,
+          },
+        },
+      },
+      ["icon"] = "INV_Misc_Head_Dragon_Green",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "rochenoire",
+      ["when"] = "Niveau 52 à 60",
+      ["range"] = {
+        52,
+        60,
+      },
+      ["zone"] = "Mont Rochenoire · Profondeurs de Rochenoire",
+      ["maps"] = {
+        1427,
+        1428,
+      },
+      ["title"] = "Les Profondeurs de Rochenoire en groupe",
+      ["why"] = "Pas une étape du trajet : la cité des Sombrefer sous le mont Rochenoire, entre la Gorge des Vents brûlants et les Steppes ardentes. Un donjon long : compte plusieurs sorties.",
+      ["steps"] = {
+        {
+          ["id"] = "rochenoire-franclorn",
+          ["label"] = "Héritage Sombrefer",
+          ["detail"] = "Le fantôme de Franclorn Forgewright, dans le mont Rochenoire.",
+          ["quests"] = {
+            3801,
+            3802,
+          },
+        },
+        {
+          ["id"] = "rochenoire-windsor",
+          ["label"] = "Maréchal Windsor",
+          ["detail"] = "Le maréchal Maxwell, aux Steppes ardentes, lance la chaîne.",
+          ["quests"] = {
+            4241,
+            4242,
+          },
+        },
+        {
+          ["id"] = "rochenoire-moira",
+          ["label"] = "Kharan Mighthammer et la princesse Moira",
+          ["detail"] = "Le roi Magni Bronzebeard, à Forgefer ; niveau 59.",
+          ["quests"] = {
+            4341,
+            4362,
+            4363,
+          },
+        },
+      },
+      ["icon"] = "Spell_Fire_LavaSpawn",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "noiregueules",
+      ["when"] = "Niveau 55 à 60",
+      ["range"] = {
+        55,
+        60,
+      },
+      ["zone"] = "Azshara · Repaire des Noiregueules",
+      ["maps"] = {
+        1447,
+      },
+      ["title"] = "Le Repaire des Noiregueules en groupe",
+      ["why"] = "Pas une étape du trajet : donjon propre à Forever, en Azshara. Ses quêtes s'ouvrent dès le niveau 45, mais le dernier boss est de niveau 57 : n'y va pas trop tôt.",
+      ["steps"] = {
+        {
+          ["id"] = "noiregueules-entree",
+          ["label"] = "Trouver le repaire, en Azshara",
+        },
+        {
+          ["id"] = "noiregueules-quetes",
+          ["label"] = "Prendre ses quêtes",
+          ["detail"] = "Pas encore dans la base de l'addon.",
+        },
+        {
+          ["id"] = "noiregueules-boss",
+          ["label"] = "Vaincre le dernier boss",
+          ["detail"] = "Niveau 57.",
+        },
+      },
+      ["icon"] = "INV_Misc_Pelt_Wolf_01",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "faconneur",
+      ["when"] = "Niveau 58 à 60",
+      ["range"] = {
+        58,
+        60,
+      },
+      ["zone"] = "Cratère d'Un'Goro · La terrasse du Façonneur",
+      ["maps"] = {
+        1449,
+      },
+      ["title"] = "La terrasse du Façonneur en groupe",
+      ["why"] = "Pas une étape du trajet : donjon propre à Forever, près du pylône nord du cratère d'Un'Goro, pensé pour les niveaux 58 à 60.",
+      ["steps"] = {
+        {
+          ["id"] = "faconneur-entree",
+          ["label"] = "Trouver l'entrée",
+          ["detail"] = "Près du pylône nord du cratère.",
+        },
+        {
+          ["id"] = "faconneur-quetes",
+          ["label"] = "Prendre ses quêtes",
+          ["detail"] = "Pas encore dans la base de l'addon.",
+        },
+        {
+          ["id"] = "faconneur-fin",
+          ["label"] = "Terminer la terrasse",
+          ["detail"] = "Le dernier donjon de ton chemin vers le niveau 60.",
+        },
+      },
+      ["icon"] = "INV_Misc_Gem_Variety_01",
+      ["cote"] = "groupe",
+    },
+    {
+      ["id"] = "destrier",
+      ["when"] = "Niveau 40 à 52",
+      ["range"] = {
+        40,
+        52,
+      },
+      ["zone"] = "Hurlevent · Maleterres de l'Ouest",
+      ["maps"] = {
+        1453,
+        1422,
+      },
+      ["title"] = "Quêtes de classe : cheval de guerre et pierre de pouvoir",
+      ["why"] = "Pas une étape du trajet : deux fils rouges de paladin. Au niveau 40, ton cheval de guerre ; dès 50, une chaîne au camp du Noroît qui passe par le temple d'Atal'Hakkar.",
+      ["steps"] = {
+        {
+          ["id"] = "destrier-tome",
+          ["label"] = "Le Tome de noblesse",
+          ["detail"] = "Duthorian Rall, à la cathédrale de Hurlevent, au niveau 40.",
+          ["quests"] = {
+            1661,
+          },
+        },
+        {
+          ["id"] = "destrier-noroit",
+          ["label"] = "La pointe du Noroît",
+          ["detail"] = "Le seigneur Grayson Shadowbreaker, à Hurlevent, t'envoie au commandant Ashlam Valorfist, au camp du Noroît.",
+          ["quests"] = {
+            8415,
+          },
+        },
+        {
+          ["id"] = "destrier-pierres",
+          ["label"] = "La dissipation du mal",
+          ["detail"] = "Le grand prêtre Thel'danis, au camp du Noroît : une pierre du Fléau inerte à rapporter.",
+          ["quests"] = {
+            8414,
+            8416,
+          },
+        },
+        {
+          ["id"] = "destrier-plumes",
+          ["label"] = "Forger la pierre de pouvoir",
+          ["detail"] = "Il faut trois plumes vaudou, sur les trolls du temple d'Atal'Hakkar : à faire en groupe.",
+          ["quests"] = {
+            8418,
+          },
+        },
+      },
+      ["icon"] = "Spell_Nature_Swiftness",
+      ["cote"] = "classe",
     },
   },
   ["decouvertes"] = {
@@ -1173,7 +2481,7 @@ Chillax_Plan = {
           ["id"] = "minage-fer-or",
           ["type"] = "recolte",
           ["label"] = "Fer et or (150-175)",
-          ["detail"] = "Le fer reste jaune jusqu'à 175 et l'or (155) sort des mêmes zones ; en Arathi, évite le bastion horde de Trépas-d'Orgrim (vers 73, 32). Garde du fer : la forge en veut beaucoup (Bracelets en fer émeraude, acier).",
+          ["detail"] = "Le fer reste jaune jusqu'à 175 et l'or (155) sort des mêmes zones ; en Arathi, évite le bastion horde de Trépas-d'Orgrim (vers 74, 33). Garde du fer : la forge en veut beaucoup (Bracelets en fer émeraude, acier).",
           ["de"] = 150,
           ["a"] = 175,
           ["level"] = 30,
@@ -6557,19 +7865,19 @@ Chillax_Plan = {
 }
 
 Chillax_Sync = {
-  ["at"] = 1795075053,
+  ["at"] = 1795090832,
   ["etapes"] = {
-    ["dec-tram-nessy"] = {
-      ["done"] = true,
-      ["at"] = 1795072381,
-    },
     ["defias-escorte"] = {
       ["done"] = true,
       ["at"] = 1794951768,
     },
-    ["dec-tram-chasse-aux-rats"] = {
+    ["carmines-caisse"] = {
       ["done"] = true,
-      ["at"] = 1794938677,
+      ["at"] = 1795074150,
+    },
+    ["defias-messager"] = {
+      ["done"] = false,
+      ["at"] = 1794950501,
     },
     ["dec-penombre-torche-guetteur"] = {
       ["done"] = true,
@@ -6583,13 +7891,13 @@ Chillax_Sync = {
       ["done"] = false,
       ["at"] = 1794924474,
     },
-    ["carmines-caisse"] = {
+    ["dec-tram-chasse-aux-rats"] = {
       ["done"] = true,
-      ["at"] = 1795074150,
+      ["at"] = 1794938677,
     },
-    ["defias-messager"] = {
-      ["done"] = false,
-      ["at"] = 1794950501,
+    ["dec-tram-nessy"] = {
+      ["done"] = true,
+      ["at"] = 1795072381,
     },
     ["sombre-rendre"] = {
       ["done"] = true,

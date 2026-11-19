@@ -1044,7 +1044,9 @@ local function renderCapSummary()
         if skill then putText((skill.rank or 0) .. " / " .. (skill.max or 0), F.small, C.muted, cur.width - 120, top + 14, 104, "RIGHT") end
         if nextItem then
             local tag = nextItem.status.now and (hex(C.gold) .. "Maintenant : |r") or (hex(C.muted) .. "Ensuite : |r")
-            addText(tag .. nextItem.palier.label, F.body, C.ink, 16, 2, cur.width - 32)
+            local hint = nextItem.palier.gisement and ns.Safe("gisements", function() return ns.FarmHint(objectif) end)
+            addText(tag .. nextItem.palier.label .. (hint and (hex(C.muted) .. "  ·  " .. hint.zone.zone .. "|r") or ""),
+                F.body, C.ink, 16, 2, cur.width - 32)
         else
             addText("Tout est fait.", F.body, C.done, 16, 2)
         end
@@ -1332,6 +1334,52 @@ local function tierRail(objectif, skill)
     cur.y = top + 30
 end
 
+local function everyMinutes(rate)
+    local minutes = 1 / rate
+    if minutes < 1.5 then return "un filon par minute" end
+    return "un filon toutes les " .. math.floor(minutes + 0.5) .. " min"
+end
+
+-- Où miner maintenant : les trois meilleures zones pour ton rang, avec leur meilleur amas.
+local function renderFarm(objectif)
+    local data = ns.plan.gisements
+    local skill = objectif.skill and ns.Skill(objectif.skill)
+    if not (data and skill and objectif.skill == data.metier) then return end
+    local map = ns.CurrentMap()
+    local best = ns.Safe("gisements", function() return ns.BestFarm(skill.rank or 0, UnitLevel("player"), map) end) or {}
+    section("Où miner maintenant")
+    if #best == 0 then
+        addText("Aucun amas connu ne te fait monter à ce rang.", F.body, C.muted, 0, 4)
+        return
+    end
+    local shownHere = false
+    for index = 1, math.min(3, #best) do
+        local option = best[index]
+        local parts = {}
+        if index == 1 then table.insert(parts, hex(C.gold) .. "le meilleur pour toi|r") end
+        table.insert(parts, "amas de " .. option.amas.n .. " filons")
+        table.insert(parts, math.floor(option.share * 100 + 0.5) .. " % te font monter"
+            .. (option.main and (", surtout " .. (option.main.court or option.main.nom)) or ""))
+        for _, reason in ipairs(option.reasons or {}) do table.insert(parts, reason) end
+        if option.rate then table.insert(parts, "ta mesure : " .. everyMinutes(option.rate)) end
+        if option.here then shownHere = true end
+        placeRow({
+            nom = option.zone.zone, zone = option.zone.zone,
+            map = option.zone.map, x = option.amas.x, y = option.amas.y,
+            note = table.concat(parts, " · "),
+        })
+    end
+    -- Là où tu es, si ta mesure l'a fait sortir du classement : dis-le, c'est la raison du changement.
+    local rate, samples
+    if map then rate, samples = ns.MeasuredRate(map) end
+    if rate and not shownHere then
+        addText(string.format("Ici (%s) : %s sur tes %d derniers, la zone est trop disputée en ce moment.",
+            ns.MapName(map) or "ta zone", everyMinutes(rate), math.floor(samples + 0.5)), F.small, C.late, 0, 4)
+    end
+    addText("Classé pour ton rang, ton niveau et ta route. Chaque filon miné mesure le temps qui le sépare du précédent : "
+        .. "une zone bondée descend d'elle-même.", F.small, C.muted, 0, 4)
+end
+
 local function renderStepDetail(objectif, items, index)
     local item = items[index]
     if not item then
@@ -1416,8 +1464,10 @@ local function renderStepDetail(objectif, items, index)
         endCard(top, C.hairline)
     end
 
+    if palier.gisement and not status.done then renderFarm(objectif) end
+
     if palier.ou and #palier.ou > 0 then
-        section("Où")
+        section(palier.ouTitre or "Où")
         for _, place in ipairs(palier.ou) do placeRow(place, palier.label) end
     end
 
@@ -2143,6 +2193,10 @@ ns.On("SKILL_LINES_CHANGED", queueRefresh)
 ns.Listen("BAGS_CHANGED", function()
     local tab = ns.db and ns.db.ui.tab
     if tab == "sac" or tab == "metiers" then queueRefresh() end
+end)
+-- Un filon miné peut changer le classement des zones de récolte.
+ns.Listen("NODE_MINED", function()
+    if ns.db and ns.db.ui.tab == "metiers" then queueRefresh() end
 end)
 
 -- Bouton de la minicarte ------------------------------------------------------------------

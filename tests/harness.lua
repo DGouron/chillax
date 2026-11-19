@@ -436,6 +436,64 @@ if MODE ~= "real" then
     check(inProgress == 0 and finished == 1, "Journal : « Rendre à » seulement si finie (en cours " .. inProgress .. ", finie " .. finished .. ")")
 end
 
+-- Gisements : la meilleure zone suit le rang, le niveau, la route et ce que tu mesures en minant.
+if MODE ~= "real" then
+    local data = ns.plan.gisements
+    check(data ~= nil and #data.zones > 20 and #data.minerais == 9, "gisements : zones et minerais chargés depuis le plan")
+    check(ns.NodeOdds(125, 128) == 1 and ns.NodeOdds(65, 128) == 0.25 and ns.NodeOdds(155, 128) == 0 and ns.NodeOdds(1, 128) == 0,
+        "gisements : fer orange, étain vert, or trop dur, cuivre gris au rang 128")
+    ns.db.gisements = {}
+    local list = ns.BestFarm(128, 24, 1431)
+    local first = list[1]
+    check(first and first.main and first.main.id == "fer" and first.zone.continent == "ek" and first.zone.niveaux[1] <= 24,
+        "gisements : rang 128, niveau 24 → " .. (first and (first.zone.zone .. ", surtout " .. first.main.id) or "rien"))
+    local far, duskwoodRank = false, nil
+    for index, option in ipairs(list) do
+        if option.zone.niveaux[1] >= 45 then far = true end
+        if option.zone.map == 1431 then duskwoodRank = index end
+    end
+    check(not far, "gisements : aucune zone 45+ proposée au niveau 24")
+    check(duskwoodRank and duskwoodRank <= 3, "gisements : le Bois de la Pénombre dans les trois premiers tant qu'il n'est pas mesuré")
+    -- Un filon toutes les 6 minutes au Bois de la Pénombre (là où tu es) : bondé, il sort du classement et l'écran le dit.
+    local t = 1000
+    for _ = 1, 6 do ns.RecordNode(1431, t); t = t + 360 end
+    local rate, samples = ns.MeasuredRate(1431)
+    check(rate and math.abs(rate - 1 / 6) < 0.001 and samples == 5, "gisements : mesure d'un filon toutes les 6 min (5 écarts)")
+    ns.RecordNode(1431, t + 1500)
+    check(select(2, ns.MeasuredRate(1431)) == 5, "gisements : un écart de plus de 10 min ne compte pas")
+    list = ns.BestFarm(128, 24, 1431)
+    local stillTop = false
+    for index = 1, 3 do if list[index].zone.map == 1431 then stillTop = true end end
+    check(not stillTop, "gisements : Bois de la Pénombre bondé → hors des trois premiers")
+    -- La zone en tête, mesurée bondée à son tour, laisse sa place.
+    local crowded = list[1].zone.map
+    t = 50000
+    for _ = 1, 6 do ns.RecordNode(crowded, t); t = t + 420 end
+    list = ns.BestFarm(128, 24, 1431)
+    check(list[1].zone.map ~= crowded, "gisements : zone en tête bondée → " .. list[1].zone.zone .. " passe devant")
+    -- Plus haut : à 160 et niveau 34, l'or et le fer des zones 30-40 l'emportent.
+    list = ns.BestFarm(160, 34, 1417)
+    check(list[1].zone.niveaux[1] == 30 and list[1].zone.continent == "ek", "gisements : rang 160, niveau 34 → " .. list[1].zone.zone)
+    -- Métiers : l'étape de récolte montre « Où miner maintenant », et dit pourquoi la zone où tu es a disparu.
+    ns.plan.objectifs[1].paliers[4].gisement = true
+    ns.db.ui.tab = "metiers"; ns.db.ui.sel.metiers = "minage"; ns.db.ui.sel["metier-minage"] = "minage-fer"
+    texts = {}; ns.Render()
+    local joined = joinTexts()
+    check(joined:find("Où miner maintenant", 1, true) ~= nil and joined:find("le meilleur pour toi", 1, true) ~= nil,
+        "métiers : carte « Où miner maintenant »")
+    check(joined:find("trop disputée", 1, true) ~= nil, "métiers : la zone où tu es, bondée, est signalée")
+    ns.db.ui.sel["metier-minage"] = nil
+    -- Un sort de minage réussi enregistre un filon ; un autre sort non.
+    ns.db.gisements = {}
+    C_Spell = { GetSpellName = function(id) return id == 999001 and "Minage" or "Bouclier divin" end }
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 642)
+    check(ns.db.gisements[1431] == nil, "gisements : un autre sort ne compte pas")
+    fire("UNIT_SPELLCAST_SUCCEEDED", "player", "cast", 999001)
+    check(ns.db.gisements[1431] ~= nil, "gisements : le sort « Minage » enregistre un filon")
+    C_Spell = nil
+    ns.db.gisements = nil
+end
+
 -- Quêtes : journal puis autour.
 ns.db.ui.tab = "quetes"; ns.db.ui.questMode = "autour"; texts = {}; ns.Render()
 print("Autour de toi :", #texts, "textes")
@@ -472,5 +530,15 @@ if MODE == "real" then
         local st = it and it.status or {}
         local flags = (st.now and "now " or "") .. (st.current and "current " or "") .. (st.capped and "capped " or "") .. (st.ready and "ready" or "")
         print(string.format("METIER %-11s %2d étapes · focus %s [%s] %s", o.id, #items, it and it.palier.id or "-", flags, it and it.palier.label or ""))
+    end
+    for _, probe in ipairs({ { 128, 26, 1431 }, { 160, 32, 1417 }, { 200, 42, 1446 }, { 260, 52, 1449 }, { 285, 57, 1428 } }) do
+        local list = ns.BestFarm(probe[1], probe[2], probe[3])
+        local parts = {}
+        for i = 1, math.min(3, #list) do
+            local o = list[i]
+            table.insert(parts, string.format("%s %.1f,%.1f n%d %d%% %s %.1f", o.zone.zone, o.amas.x, o.amas.y, o.amas.n,
+                math.floor(o.share * 100 + 0.5), o.main and o.main.id or "-", o.score))
+        end
+        print(string.format("FARM rang %d niv %d carte %d : %s", probe[1], probe[2], probe[3], table.concat(parts, " | ")))
     end
 end

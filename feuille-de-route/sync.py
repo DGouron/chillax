@@ -279,7 +279,7 @@ def main():
     game_steps = {k: v for k, v in (addon_db.get("etapes") or {}).items() if isinstance(v, dict)}
     merged, to_page = merge_steps(game_steps, page_steps())
 
-    lua_plan = {k: plan.get(k) for k in ("phases", "decouvertes", "talentOrder", "objectifs", "peche", "concours", "or")}
+    lua_plan = {k: plan.get(k) for k in ("phases", "decouvertes", "talentOrder", "objectifs", "peche", "concours", "or", "gisements")}
     lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
     (ADDON_DIR / "Plan.lua").write_text(
         "-- Généré par sync.py : ne pas modifier à la main.\n"

@@ -1160,7 +1160,8 @@
         }
       ],
       "icon": "Spell_Holy_RighteousFury",
-      "cote": "classe"
+      "cote": "classe",
+      "classe": "PALADIN"
     },
     {
       "id": "prison",
@@ -1811,7 +1812,8 @@
         }
       ],
       "icon": "Spell_Nature_Swiftness",
-      "cote": "classe"
+      "cote": "classe",
+      "classe": "PALADIN"
     }
   ],
   "chains": [
@@ -1911,6 +1913,7 @@
     "39": "Résistance",
     "40": "Shieldsworn"
   },
+  "talentClasse": "PALADIN",
   "decouvertes": [
     {
       "id": "paluns-nain-ivre",
@@ -4770,7 +4773,8 @@
             }
           ]
         }
-      ]
+      ],
+      "classe": "PALADIN"
     },
     {
       "id": "cuisine",

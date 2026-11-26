@@ -1161,6 +1161,7 @@ Chillax_Plan = {
       },
       ["icon"] = "Spell_Holy_RighteousFury",
       ["cote"] = "classe",
+      ["classe"] = "PALADIN",
     },
     {
       ["id"] = "prison",
@@ -1812,6 +1813,7 @@ Chillax_Plan = {
       },
       ["icon"] = "Spell_Nature_Swiftness",
       ["cote"] = "classe",
+      ["classe"] = "PALADIN",
     },
   },
   ["decouvertes"] = {
@@ -2364,6 +2366,7 @@ Chillax_Plan = {
     ["39"] = "Résistance",
     ["40"] = "Shieldsworn",
   },
+  ["talentClasse"] = "PALADIN",
   ["objectifs"] = {
     {
       ["id"] = "minage",
@@ -4460,6 +4463,7 @@ Chillax_Plan = {
           },
         },
       },
+      ["classe"] = "PALADIN",
     },
     {
       ["id"] = "cuisine",
@@ -7865,15 +7869,48 @@ Chillax_Plan = {
 }
 
 Chillax_Sync = {
-  ["at"] = 1795090832,
+  ["at"] = 1795679468,
+  ["name"] = "Gros",
   ["etapes"] = {
+    ["carmines-caisse"] = {
+      ["done"] = true,
+      ["at"] = 1795074150,
+    },
+    ["dec-tram-nessy"] = {
+      ["done"] = true,
+      ["at"] = 1795072381,
+    },
+    ["droiture-bailor"] = {
+      ["done"] = true,
+      ["at"] = 1795379921,
+    },
+    ["chemin-tram"] = {
+      ["done"] = true,
+      ["at"] = 1795179178,
+    },
+    ["paluns-vol"] = {
+      ["done"] = true,
+      ["at"] = 1795282031,
+    },
+    ["penombre-fer"] = {
+      ["done"] = true,
+      ["at"] = 1795074135,
+    },
     ["defias-escorte"] = {
       ["done"] = true,
       ["at"] = 1794951768,
     },
-    ["carmines-caisse"] = {
+    ["obj-minage-expert"] = {
+      ["done"] = false,
+      ["at"] = 1794924474,
+    },
+    ["sombre-rendre"] = {
       ["done"] = true,
-      ["at"] = 1795074150,
+      ["at"] = 1794952051,
+    },
+    ["dec-tram-chasse-aux-rats"] = {
+      ["done"] = true,
+      ["at"] = 1794938677,
     },
     ["defias-messager"] = {
       ["done"] = false,
@@ -7882,26 +7919,6 @@ Chillax_Sync = {
     ["dec-penombre-torche-guetteur"] = {
       ["done"] = true,
       ["at"] = 1795036727,
-    },
-    ["penombre-fer"] = {
-      ["done"] = true,
-      ["at"] = 1795074135,
-    },
-    ["obj-minage-expert"] = {
-      ["done"] = false,
-      ["at"] = 1794924474,
-    },
-    ["dec-tram-chasse-aux-rats"] = {
-      ["done"] = true,
-      ["at"] = 1794938677,
-    },
-    ["dec-tram-nessy"] = {
-      ["done"] = true,
-      ["at"] = 1795072381,
-    },
-    ["sombre-rendre"] = {
-      ["done"] = true,
-      ["at"] = 1794952051,
     },
   },
 }

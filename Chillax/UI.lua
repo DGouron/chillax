@@ -37,6 +37,7 @@ local TABS = {
     { key = "decouvertes", label = "Découvertes" },
     { key = "quetes", label = "Quêtes" },
     { key = "stats", label = "Rythme" },
+    { key = "persos", label = "Persos" },
 }
 local OLD_TABS = { cap60 = "metiers", disponibles = "quetes" }
 
@@ -668,6 +669,10 @@ local function money(copper)
     return silver .. " pa"
 end
 
+local function plural(count, word, words)
+    return count .. " " .. (count > 1 and (words or (word .. "s")) or word)
+end
+
 -- « Les Paluns » est ici ; « Hurlevent / Forgefer » aussi quand on est à Hurlevent.
 local function isHere(zone, here)
     return here ~= nil and zone ~= nil and (zone == here or zone:find(here, 1, true) ~= nil)
@@ -906,31 +911,70 @@ end
 -- Le trajet (phases sans `cote`) est numéroté et linéaire : une seule phase « Tu es ici »,
 -- une seule « Ensuite ». Les phases à côté (donjons en groupe, quête de classe) ne sont pas numérotées.
 local function routeContext()
-    local here = ns.NextStep()
-    local ctx = { here = here, legs = {}, sides = {}, number = {} }
+    local me = ns.Me()
+    local here = ns.NextStep(me)
+    local ctx = { me = me, level = me.level, here = here, legs = {}, sides = {}, number = {}, fit = {}, gap = {} }
     local passedHere = here == nil
     for _, phase in ipairs(ns.plan.phases or {}) do
-        if phase.cote then
-            table.insert(ctx.sides, phase)
-        else
-            table.insert(ctx.legs, phase)
-            ctx.number[phase] = #ctx.legs
-            if passedHere and not ctx.upNext and phase ~= here and not ns.PhaseStatus(phase).allDone then
-                ctx.upNext = phase
+        if ns.ForWho(phase, me) then
+            ctx.fit[phase], ctx.gap[phase] = ns.PhaseFit(phase, me.level)
+            if phase.cote then
+                table.insert(ctx.sides, phase)
+            else
+                table.insert(ctx.legs, phase)
+                ctx.number[phase] = #ctx.legs
+                if passedHere and not ctx.upNext and phase ~= here and ctx.fit[phase] ~= "depassee"
+                    and not ns.PhaseStatus(phase, me).allDone then
+                    ctx.upNext = phase
+                end
+                if phase == here then passedHere = true end
             end
-            if phase == here then passedHere = true end
         end
     end
     return ctx
 end
 
 local function phaseLook(phase, status, ctx)
+    local fit, gap = ctx.fit[phase], ctx.gap[phase] or 0
     if status.allDone then return "Terminée", C.done end
-    if phase.cote == "groupe" then return "En groupe, à l'occasion", C.azure end
+    if phase.cote == "groupe" then
+        if fit == "depassee" then return "Dépassée", C.muted end
+        if fit == "tot" then return "En groupe, plus tard", C.muted end
+        return "En groupe, à l'occasion", C.azure
+    end
     if phase.cote then return "Quête de classe", C.azure end
-    if phase == ctx.here then return "Tu es ici", C.gold end
+    if phase == ctx.here then
+        if fit == "tot" then return "Tu es ici, il te manque " .. plural(gap, "niveau", "niveaux"), C.late end
+        return "Tu es ici", C.gold
+    end
+    if fit == "depassee" then return "Dépassée", C.muted end
     if phase == ctx.upNext then return "Ensuite", C.ink end
     return "Plus tard", C.muted
+end
+
+-- Il manque des niveaux pour l'étape en cours : ce qui peut combler, d'après ton journal et tes sorties.
+local function renderCatchUp(phase, gap, ctx)
+    local xpState = ns.Safe("XP", ns.XPState)
+    local top = beginCard()
+    addText("Il te manque " .. plural(gap, "niveau", "niveaux") .. " pour cette étape.", F.heading, C.ink, 16, 4, cur.width - 32)
+    if xpState and xpState.readyCount > 0 then
+        addText(hex(C.gold) .. "Rends " .. plural(xpState.readyCount, "quête finie", "quêtes finies") .. "|r : +"
+            .. xpState.ready .. " XP" .. (xpState.levelUpReady and ", de quoi passer un niveau." or "."),
+            F.small, C.ink, 16, 3, cur.width - 32)
+    end
+    local elsewhere = ctx.journal and #ctx.journal.elsewhere or 0
+    if elsewhere > 0 then
+        addText("Ton journal a " .. plural(elsewhere, "quête", "quêtes") .. " hors de la route : c'est le bon moment.",
+            F.small, C.ink, 16, 3, cur.width - 32)
+    end
+    for _, side in ipairs(ctx.sides) do
+        if side.cote == "groupe" and ctx.fit[side] == "ok" and not ns.PhaseStatus(side, ctx.me).allDone then
+            addText("En groupe à ton niveau : " .. side.title .. ".", F.small, C.ink, 16, 3, cur.width - 32)
+            break
+        end
+    end
+    addText("Sinon, l'onglet Quêtes liste ce que Questie voit autour de toi.", F.small, C.muted, 16, 2, cur.width - 32)
+    endCard(top, C.late)
 end
 
 -- Quête finie dans le journal : à qui la rendre. Pas encore prise : qui la donne.
@@ -971,6 +1015,17 @@ local function renderPhaseDetail(phase, ctx)
     putText(status.doneCount .. " sur " .. total, F.small, C.muted, 172, barTop - 5, 100)
     cur.y = barTop + 16
     if phase.why then addText(phase.why, F.body, C.muted, 0, 6) end
+    local fit, gap = ctx.fit[phase], ctx.gap[phase] or 0
+    if not status.allDone and fit == "depassee" then
+        addSpace(4)
+        local top = beginCard()
+        addText("Dépassée de " .. plural(gap, "niveau", "niveaux") .. " : ses quêtes ne te rapportent presque plus d'XP, "
+            .. "la route passe à la suite. Tu peux quand même la finir pour l'histoire.", F.small, C.muted, 16, 2, cur.width - 32)
+        endCard(top, C.hairline)
+    elseif ctx.here == phase and fit == "tot" then
+        addSpace(4)
+        renderCatchUp(phase, gap, ctx)
+    end
     section("Étapes")
     local detailShown = false
     for stepIndex, step in ipairs(phase.steps) do
@@ -1034,8 +1089,9 @@ local function renderCapSummary()
     local level = UnitLevel("player")
     eyebrow("Niveau " .. level .. " sur 60")
     heading("Cap sur 60")
-    addText("Métiers montés, destrier, et tout le reste du monde à voir. Pas de course.", F.body, C.muted, 0, 12)
-    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+    addText("Métiers montés, monture, et tout le reste du monde à voir. Pas de course.", F.body, C.muted, 0, 12)
+    local objectifs, notLearned = ns.Objectifs()
+    for _, objectif in ipairs(objectifs) do
         local items, focus = ns.RouteState(objectif)
         local skill = objectif.skill and ns.Skill(objectif.skill)
         local nextItem = focus and items[focus]
@@ -1051,6 +1107,11 @@ local function renderCapSummary()
             addText("Tout est fait.", F.body, C.done, 16, 2)
         end
         endCard(top, nextItem and nextItem.status.now and C.gold or C.hairline)
+    end
+    if #notLearned > 0 then
+        local names = {}
+        for _, objectif in ipairs(notLearned) do table.insert(names, objectif.skill) end
+        addText("Pas appris sur ce perso : " .. table.concat(names, ", ") .. ".", F.small, C.muted, 0, 10)
     end
     putButton("Ouvrir les métiers", function() goTab("metiers") end, 0, cur.y)
     addSpace(30)
@@ -1069,7 +1130,7 @@ local function phaseNode(phase, ctx, selected)
         number = ctx.number[phase] and tostring(ctx.number[phase]) or nil,
         done = status.allDone,
         here = ctx.here == phase,
-        dim = statusText == "Plus tard",
+        dim = statusText == "Plus tard" or statusText == "Dépassée",
         selected = selected == phase.id,
         onClick = function() choose("route", phase.id) end,
     }
@@ -1092,8 +1153,53 @@ local function renderHere(map)
     end
 end
 
+local function renderLive(ctx)
+    local xpState = ns.Safe("XP", ns.XPState)
+    local gold = ns.Safe("or", ns.GoldState)
+    local width = cur.width - 32
+    local top = beginCard()
+    if xpState and xpState.xpMax > 0 and ctx.level < 60 then
+        local barTop = cur.y + 2
+        local fill = math.min(xpState.xp / xpState.xpMax, 1)
+        local withReady = math.min((xpState.xp + xpState.ready) / xpState.xpMax, 1)
+        rect(16, barTop, width, 6, C.road, 1, "BORDER")
+        if withReady > fill then rect(16, barTop, width * withReady, 6, C.gold, 0.35, "ARTWORK", 0) end
+        rect(16, barTop, math.max(width * fill, 1), 6, C.gold, 1, "ARTWORK", 1)
+        cur.y = barTop + 13
+        local line = math.floor(fill * 100) .. " % vers le niveau " .. (ctx.level + 1)
+        if xpState.readyCount > 0 then line = line .. hex(C.gold) .. "  ·  +" .. xpState.ready .. " XP à rendre|r" end
+        addText(line, F.small, C.ink, 16, 3, width)
+        if xpState.levelUpReady then
+            addText("Rends tes quêtes finies : tu passes niveau " .. (ctx.level + 1) .. ".", F.small, C.gold, 16, 3, width)
+        end
+    end
+    if gold then
+        local line = "Or : " .. money(gold.money)
+        if gold.session and gold.session ~= 0 then
+            line = line .. hex(C.muted) .. "  ·  " .. (gold.session > 0 and "+" or "-") .. money(math.abs(gold.session)) .. " cette session|r"
+        end
+        addText(line, F.small, C.ink, 16, 3, width)
+        if gold.goal then
+            local eta = gold.eta and (", dans " .. ns.Duration(gold.eta) .. " à ce rythme") or ""
+            addText("Prochain cap : " .. gold.goal.label .. eta, F.small, C.muted, 16, 2, width)
+        end
+    end
+    endCard(top, C.hairline)
+end
+
 local function renderRoute()
     local ctx = routeContext()
+    if ctx.me.profil == "mule" then
+        use(left)
+        eyebrow("Profil mule")
+        addText("Pas de route pour ce perso : les sacs, l'or et les métiers suffisent.", F.body, C.muted, 0, 10)
+        putButton("Lui donner une route", function() ns.SetProfil("route") end, 0, cur.y)
+        cur.y = cur.y + 32
+        renderLive(ctx)
+        use(right)
+        renderCapSummary()
+        return
+    end
     ctx.journal = ns.Safe("journal → route", ns.JournalOnRoute)
     local level = UnitLevel("player")
     local phases = ns.plan.phases or {}
@@ -1106,14 +1212,15 @@ local function renderRoute()
 
     use(left)
     eyebrow("Ta route")
-    addText("Niveau " .. level .. " · " .. (ns.Zone() or "?"), F.small, C.muted, 0, 14)
+    addText("Niveau " .. level .. " · " .. (ns.Zone() or "?"), F.small, C.muted, 0, 10)
+    renderLive(ctx)
     -- Hors de l'étape en cours : la route ne t'oublie pas, elle dit ce qu'il y a ici.
     if offRoute then
         local things = ns.Safe("autour de toi", function() return ns.ThingsHere(map) end, {}) or {}
         local top = beginCard()
         addText("Tu es à " .. (ns.MapName(map) or ns.Zone() or "?") .. ", hors de l'étape en cours.", F.small, C.ink, 16, 4, cur.width - 32)
         for _, leg in ipairs(ctx.legs) do
-            if leg ~= ctx.here and ns.PhaseHasMap(leg, map) and not ns.PhaseStatus(leg).allDone then
+            if leg ~= ctx.here and ctx.fit[leg] ~= "depassee" and ns.PhaseHasMap(leg, map) and not ns.PhaseStatus(leg).allDone then
                 addText("Ta route y repasse à l'étape " .. ctx.number[leg] .. " : " .. leg.title .. ".", F.small, C.muted, 16, 4, cur.width - 32)
                 break
             end
@@ -1146,7 +1253,7 @@ local function renderRoute()
     if #ctx.sides > 0 then
         addSpace(8)
         eyebrow("À côté de la route")
-        addText("Pas des étapes du trajet : des sorties en groupe et ta quête paladin, quand l'occasion vient.",
+        addText("Pas des étapes du trajet : des sorties en groupe et tes quêtes de classe, quand l'occasion vient.",
             F.small, C.muted, 0, 10)
         local sideNodes = {}
         for _, phase in ipairs(ctx.sides) do
@@ -1496,10 +1603,14 @@ local function renderStepDetail(objectif, items, index)
 end
 
 local function renderMetiers()
-    local objectifs = ns.plan.objectifs or {}
+    local objectifs, notLearned = ns.Objectifs()
     if #objectifs == 0 then
         use(right)
-        addText("Les objectifs arriveront avec la prochaine synchro.", F.body, C.muted)
+        if #notLearned > 0 then
+            addText("Aucun métier du plan n'est appris sur ce perso.", F.body, C.muted)
+        else
+            addText("Les objectifs arriveront avec la prochaine synchro.", F.body, C.muted)
+        end
         return
     end
     local selectedId = selection("metiers")
@@ -1945,6 +2056,84 @@ local function renderStats()
     end
 end
 
+-- Persos : un profil par perso, où en est chacun ---------------------------------------------
+
+local CLASS_FR = {
+    PALADIN = "Paladin", PRIEST = "Prêtre", WARRIOR = "Guerrier", MAGE = "Mage", ROGUE = "Voleur",
+    HUNTER = "Chasseur", WARLOCK = "Démoniste", DRUID = "Druide", SHAMAN = "Chaman",
+}
+
+local function classColor(class)
+    local color = RAID_CLASS_COLORS and class and RAID_CLASS_COLORS[class]
+    if color then return { color.r, color.g, color.b } end
+    return C.ink
+end
+
+local function seenAgo(at)
+    if not at or at == 0 then return "pas encore vu" end
+    local seconds = time() - at
+    if seconds < 120 then return "à l'instant" end
+    return "vu il y a " .. ns.Duration(seconds)
+end
+
+local function renderPersos()
+    use(right)
+    eyebrow("Tes persos")
+    heading("Un profil par perso")
+    addText("Chaque perso a sa route, ses cases cochées et son or. Les autres se mettent à jour quand tu te connectes avec eux.",
+        F.body, C.muted, 0, 12)
+    local current = ns.CharacterKey()
+    local keys = {}
+    for key, char in pairs(ns.db.chars) do
+        if type(char) == "table" then table.insert(keys, key) end
+    end
+    if not ns.db.chars[current] then table.insert(keys, current) end
+    table.sort(keys, function(a, b)
+        if (a == current) ~= (b == current) then return a == current end
+        local ca, cb = ns.db.chars[a] or {}, ns.db.chars[b] or {}
+        if (ca.level or 0) ~= (cb.level or 0) then return (ca.level or 0) > (cb.level or 0) end
+        return a < b
+    end)
+    local width = cur.width - 32
+    for _, key in ipairs(keys) do
+        local isMe = key == current
+        local char = ns.db.chars[key] or {}
+        local who = isMe and ns.Me() or ns.Other(key)
+        local live = isMe and ns.ReadLive() or char
+        local top = beginCard()
+        local name = char.name or (who and who.name) or key:match("^(.-)%-") or key
+        local class = who and who.class or char.class
+        addText(name .. hex(C.muted) .. "  ·  " .. (CLASS_FR[class] or class or "?") .. " niveau "
+            .. tostring(who and who.level or char.level or "?") .. "|r", F.heading, classColor(class), 16, 3, width)
+        local parts = {}
+        if live.xpMax and live.xpMax > 0 and (who and who.level or 0) < 60 then
+            table.insert(parts, math.floor((live.xp or 0) / live.xpMax * 100) .. " % du niveau suivant")
+        end
+        if live.money then table.insert(parts, money(live.money)) end
+        local zone = isMe and ns.Zone() or char.zone
+        if zone then table.insert(parts, zone) end
+        table.insert(parts, isMe and "connecté" or seenAgo(char.updatedAt))
+        addText(table.concat(parts, "  ·  "), F.small, C.muted, 16, 4, width)
+        if who and who.profil == "mule" then
+            addText("Profil mule : pas de route.", F.small, C.ink, 16, 4, width)
+        elseif who then
+            local phase, step = ns.NextStep(who)
+            if phase then
+                local fit, gap = ns.PhaseFit(phase, who.level)
+                local late = fit == "tot" and (hex(C.late) .. "  ·  il manque " .. plural(gap, "niveau", "niveaux") .. "|r") or ""
+                addText(hex(C.gold) .. "Étape : |r" .. phase.title .. hex(C.muted) .. "  ·  " .. step.label .. "|r" .. late,
+                    F.small, C.ink, 16, 4, width)
+            else
+                addText("Route terminée.", F.small, C.done, 16, 4, width)
+            end
+        end
+        local other = (who and who.profil == "mule") and "route" or "mule"
+        putButton(other == "mule" and "Passer en mule" or "Lui donner une route", function() ns.SetProfil(other, key) end, 16, cur.y + 2)
+        cur.y = cur.y + 30
+        endCard(top, isMe and C.gold or C.hairline)
+    end
+end
+
 -- Sac : forge, vente, caisses ------------------------------------------------------------
 
 local MARCY = { nom = "Marcy (Trois-Chemins)", zone = "Les Carmines", map = 1433, x = 9.7, y = 70.9, npc = 256390 }
@@ -2023,7 +2212,7 @@ local function renderSac()
     addText("La forge mange ce que tu mines : minerais, barres, pierres et tout ce que tes recettes réclament encore. "
         .. "Le reste paie : tissu, verts, gemmes en trop, poissons d'alchimie. Sacs seulement, pas la banque.",
         F.small, C.muted, 0, 8)
-    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+    for _, objectif in ipairs((ns.Objectifs())) do
         if objectif.cibleOr then
             for _, palier in ipairs(objectif.paliers or {}) do
                 if palier.ou and #palier.ou > 0 then
@@ -2080,12 +2269,13 @@ local RENDERERS = {
     decouvertes = renderDecouvertes,
     quetes = renderQuetes,
     stats = renderStats,
+    persos = renderPersos,
 }
 
 -- Mise en page des colonnes selon l'onglet et la taille de la fenêtre.
 local function layout(tab)
     local width, height = panel:GetWidth(), panel:GetHeight()
-    local split = tab ~= "stats"
+    local split = tab ~= "stats" and tab ~= "persos"
     local top = TOP + 14
     band:SetShown(tab == "metiers")
     bandLine:SetShown(tab == "metiers")
@@ -2139,7 +2329,8 @@ render = function()
         button.text:SetTextColor(rgb(button.active and C.gold or C.muted))
         button.underline:SetShown(button.active)
     end
-    subtitle:SetText((UnitName("player") or "") .. " · niveau " .. UnitLevel("player") .. " · " .. (ns.Zone() or ""))
+    local profil = ns.Perso().profil == "mule" and " · mule" or ""
+    subtitle:SetText((UnitName("player") or "") .. " · niveau " .. UnitLevel("player") .. profil .. " · " .. (ns.Zone() or ""))
     local ok, err = pcall(RENDERERS[tab])
     if not ok then
         use(right)
@@ -2193,6 +2384,11 @@ ns.On("SKILL_LINES_CHANGED", queueRefresh)
 ns.Listen("BAGS_CHANGED", function()
     local tab = ns.db and ns.db.ui.tab
     if tab == "sac" or tab == "metiers" then queueRefresh() end
+end)
+-- XP, or et niveau : la route, le rythme et les persos les montrent en direct.
+ns.Listen("LIVE_CHANGED", function()
+    local tab = ns.db and ns.db.ui.tab
+    if tab == "route" or tab == "stats" or tab == "persos" then queueRefresh() end
 end)
 -- Un filon miné peut changer le classement des zones de récolte.
 ns.Listen("NODE_MINED", function()
@@ -2255,7 +2451,7 @@ minimapButton:SetScript("OnEnter", function(self)
         GameTooltip:AddLine(step.label, 1, 1, 1, true)
     end
     -- Une formation de métier à prendre maintenant mérite d'être signalée ici aussi.
-    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+    for _, objectif in ipairs((ns.Objectifs())) do
         local items, focus = ns.RouteState(objectif)
         if focus and items[focus].status.now then
             GameTooltip:AddLine("Maintenant : " .. items[focus].palier.label, rgb(C.gold))
@@ -2300,6 +2496,15 @@ SlashCmdList.CHILLAX = function(message)
         end
         for _, entry in ipairs(list) do
             print(string.format("|cffe2b657Chillax|r [%s] %s : %s", date("%H:%M", entry.at), entry.label, entry.message))
+        end
+        return
+    end
+    local profil = message:match("^profil%s*(%a*)$")
+    if profil then
+        if profil ~= "" and ns.SetProfil(profil) then
+            print("|cffe2b657Chillax|r : profil « " .. profil .. " » pour ce perso.")
+        else
+            print("|cffe2b657Chillax|r : profil actuel « " .. (ns.Perso().profil or "route") .. " ». /chill profil route ou /chill profil mule.")
         end
         return
     end

@@ -53,6 +53,20 @@ function Bridge.QuestInfo(questID)
     }
 end
 
+-- XP que rapporte une quête du journal à ton niveau : l'API du jeu d'abord, Questie sinon.
+function Bridge.QuestXP(questID)
+    if GetQuestLogRewardXP then
+        local ok, xp = pcall(GetQuestLogRewardXP, questID)
+        if ok and type(xp) == "number" and xp > 0 then return xp end
+    end
+    local QuestXP = module("QuestXP")
+    if QuestXP and QuestXP.GetQuestLogRewardXP then
+        local ok, xp = pcall(QuestXP.GetQuestLogRewardXP, QuestXP, questID, false)
+        if ok and type(xp) == "number" and xp > 0 then return xp end
+    end
+    return nil
+end
+
 -- Position d'un PNJ dans Forever : apparitions Questie {[zone] = {{x, y}, ...}} puis carte de la zone.
 -- On préfère la carte demandée (un maître présent dans deux villes), sinon la première trouvée.
 function Bridge.NpcPosition(npcId, preferredMap)

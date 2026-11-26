@@ -38,9 +38,21 @@ local function realmKey(realm)
     return ((realm or "?"):gsub("%s", ""))
 end
 
+-- Juste après la connexion, Forever peut aussi renvoyer un royaume vide : on se rabat sur le
+-- dernier royaume connu, sinon le perso aurait une seconde clé (« Gros- » à côté de « Gros-Royaume »).
+local function currentRealm()
+    for _, getter in ipairs({ GetNormalizedRealmName or false, GetRealmName or false }) do
+        if getter then
+            local ok, realm = pcall(getter)
+            if ok and type(realm) == "string" and realm ~= "" then return realmKey(realm) end
+        end
+    end
+end
+
 function ns.CharacterKey()
-    local realm = (GetNormalizedRealmName and GetNormalizedRealmName()) or (GetRealmName and GetRealmName())
-    return (UnitName("player") or "?") .. "-" .. realmKey(realm)
+    local realm = currentRealm()
+    if realm and ns.db then ns.db.realm = realm end
+    return (UnitName("player") or "?") .. "-" .. (realm or (ns.db and ns.db.realm) or "")
 end
 
 -- Forever renvoie les zones en deux langues : « Bois de la Pénombre (Duskwood) ». On garde le français.
@@ -97,12 +109,107 @@ local function initDB()
             end
         end
     end
-    db.etapes = db.etapes or {}
     db.revealed = db.revealed or {}
     db.journal = db.journal or {}
+    db.perso = db.perso or {}
     db.minimap = db.minimap or { angle = 200 }
     db.ui = db.ui or { tab = "route" }
+    ns.MergeBlankRealms(db)
+    ns.MigratePerso(db)
     ns.db = db
+end
+
+local function count(list) return type(list) == "table" and #list or 0 end
+
+-- Deux fiches du même perso : la plus récente gagne, sans perdre ce qu'elle aurait lu vide.
+local function newerChar(a, b)
+    local newer, older = a, b
+    if (b.updatedAt or 0) > (a.updatedAt or 0) then newer, older = b, a end
+    for _, field in ipairs({ "completed", "skills" }) do
+        if count(newer[field]) == 0 and count(older[field]) > 0 then newer[field] = older[field] end
+    end
+    return newer
+end
+
+local function mergePerso(a, b)
+    local merged = { etapes = {}, richest = math.max(a.richest or 0, b.richest or 0) }
+    for _, source in ipairs({ a, b }) do
+        for id, state in pairs(source.etapes or {}) do
+            local known = merged.etapes[id]
+            if not known or (state.at or 0) > (known.at or 0) then merged.etapes[id] = state end
+        end
+        for key, value in pairs(source) do
+            if key ~= "etapes" and key ~= "richest" and merged[key] == nil then merged[key] = value end
+        end
+    end
+    return merged
+end
+
+local function longer(a, b) return count(a) >= count(b) and a or b end
+
+-- Les clés sans royaume (« Gros- », « Gros-? ») rejoignent la clé complète du même perso.
+-- Le royaume de repli se déduit des fiches déjà écrites avec un royaume.
+function ns.MergeBlankRealms(db)
+    if not db.realm then
+        for key in pairs(db.chars) do
+            local realm = key:match("^.-%-(.+)$")
+            if realm and realm ~= "?" then db.realm = realm break end
+        end
+    end
+    db.journal, db.perso = db.journal or {}, db.perso or {}
+    local stores = { { db.chars, newerChar }, { db.journal, longer }, { db.perso, mergePerso } }
+    for _, pair in ipairs(stores) do
+        local store, merge = pair[1], pair[2]
+        local byName = {}
+        for key in pairs(store) do
+            local name, realm = key:match("^(.-)%-(.*)$")
+            if name then
+                byName[name] = byName[name] or { full = {}, blank = {} }
+                table.insert((realm == "" or realm == "?") and byName[name].blank or byName[name].full, key)
+            end
+        end
+        for name, keys in pairs(byName) do
+            local full
+            if #keys.full == 1 then
+                full = keys.full[1]
+            elseif #keys.full == 0 and db.realm then
+                full = name .. "-" .. db.realm
+            end
+            if full then
+                for _, blank in ipairs(keys.blank) do
+                    store[full] = store[full] and merge(store[blank], store[full]) or store[blank]
+                    store[blank] = nil
+                end
+            end
+        end
+    end
+end
+
+-- Avant les profils, cases cochées et or le plus haut étaient communs au compte : ils
+-- reviennent au perso principal (celui qui a le plus de quêtes terminées).
+function ns.MigratePerso(db)
+    if db.etapes == nil and db.richest == nil then return end
+    local main, best = nil, -1
+    for key, char in pairs(db.chars) do
+        if count(char.completed) > best then main, best = key, count(char.completed) end
+    end
+    if main then
+        db.perso[main] = mergePerso(db.perso[main] or {}, { etapes = db.etapes or {}, richest = db.richest })
+        db.main = db.main or main
+    end
+    db.etapes, db.richest = nil, nil
+end
+
+-- Ce qui appartient à un perso et survit aux instantanés : cases cochées, or le plus haut, profil.
+function ns.Perso(key)
+    key = key or ns.CharacterKey()
+    local perso = ns.db.perso[key]
+    if not perso then
+        perso = { etapes = {} }
+        ns.db.perso[key] = perso
+    end
+    perso.etapes = perso.etapes or {}
+    return perso
 end
 
 -- Quêtes ----------------------------------------------------------------------
@@ -151,7 +258,8 @@ function ns.QuestLog()
                 table.insert(quests, {
                     id = info.questID,
                     title = info.title,
-                    level = info.level or extra.level,
+                    -- Forever renvoie 0 pour le niveau d'une quête du journal : on prend celui de Questie.
+                    level = (info.level and info.level > 0) and info.level or extra.level,
                     requiredLevel = extra.requiredLevel,
                     zone = header or extra.zone,
                     finisher = extra.finisher,
@@ -211,9 +319,17 @@ end
 -- Étapes de la route ------------------------------------------------------------
 
 -- La case la plus récente gagne : cochée en jeu ou sur la page.
-function ns.ManualState(id)
-    local localState = ns.db.etapes[id]
-    local synced = ns.sync.etapes and ns.sync.etapes[id]
+-- Les cases de la page ne valent que pour le perso que la synchro a lu (le principal).
+local function syncedFor(key)
+    if ns.sync.name then return ns.sync.name == key:match("^(.-)%-") end
+    return ns.db.main == nil or ns.db.main == key
+end
+
+function ns.ManualState(id, key)
+    key = key or ns.CharacterKey()
+    local perso = ns.db.perso[key]
+    local localState = perso and perso.etapes and perso.etapes[id]
+    local synced = syncedFor(key) and ns.sync.etapes and ns.sync.etapes[id] or nil
     if localState and synced then
         return (localState.at or 0) >= (synced.at or 0) and localState or synced
     end
@@ -221,19 +337,91 @@ function ns.ManualState(id)
 end
 
 function ns.SetManual(id, done)
-    ns.db.etapes[id] = { done = done and true or false, at = time() }
+    ns.Perso().etapes[id] = { done = done and true or false, at = time() }
     ns.Fire("STATE_CHANGED")
 end
 
-function ns.StepStatus(step)
+-- Profils ------------------------------------------------------------------------------
+-- « Qui » : le perso connecté (API du jeu) ou un autre perso du compte (son dernier instantané).
+-- Toute la route se calcule pour un « qui » : c'est ce qui permet de voir où en sont les rerolls.
+
+ns.PROFILS = {
+    route = "Route : la feuille de route complète",
+    mule = "Mule : pas de route, juste les sacs, l'or et les métiers",
+}
+
+function ns.Me()
+    local key = ns.CharacterKey()
+    local perso = ns.Perso(key)
+    return {
+        key = key,
+        current = true,
+        name = UnitName("player"),
+        level = UnitLevel("player"),
+        class = ns.Safe("classe", function() return select(2, UnitClass("player")) end),
+        faction = UnitFactionGroup and ns.Safe("faction", function() return (UnitFactionGroup("player")) end) or nil,
+        profil = perso.profil or "route",
+        done = ns.QuestDone,
+        inLog = ns.QuestInLog,
+        manual = function(id) return ns.ManualState(id, key) end,
+    }
+end
+
+function ns.Other(key)
+    if key == ns.CharacterKey() then return ns.Me() end
+    local char = ns.db.chars[key]
+    if type(char) ~= "table" then return nil end
+    local done, inLog = {}, {}
+    for _, questID in ipairs(char.completed or {}) do done[questID] = true end
+    for _, quest in ipairs(char.quests or {}) do
+        if quest.id then inLog[quest.id] = true end
+    end
+    local perso = ns.db.perso[key] or {}
+    return {
+        key = key,
+        name = char.name,
+        level = char.level or 1,
+        class = char.class,
+        faction = char.faction,
+        profil = perso.profil or "route",
+        done = function(questID) return done[questID] or false end,
+        inLog = function(questID) return inLog[questID] or false end,
+        manual = function(id) return ns.ManualState(id, key) end,
+    }
+end
+
+-- Une phase, un objectif ou un palier marqué `classe` (ex. "PALADIN") ne vaut que pour cette classe.
+function ns.ForWho(item, who)
+    if item.classe and who.class and item.classe ~= who.class then return false end
+    if item.faction and who.faction and item.faction ~= who.faction then return false end
+    return true
+end
+
+-- Où en est une phase par rapport à ton niveau. C'est ce qui rend la route vivante :
+--   "tot"      : il te manque des niveaux, ses quêtes sont orange ou rouges ;
+--   "depassee" : tu l'as dépassée, ses quêtes ne rapportent presque plus d'XP ; la route passe à la suite ;
+--   "ok"       : elle est à ta mesure.
+-- Le second résultat est l'écart en niveaux. En Classic, une quête donne toute son XP
+-- jusqu'à 5 niveaux sous toi, puis 80 %, 60 %, 40 %…
+ns.FIT = { early = 2, late = 4 }
+function ns.PhaseFit(phase, level)
+    local range = phase.range
+    if type(range) ~= "table" or not level then return "ok", 0 end
+    if level < range[1] - ns.FIT.early then return "tot", range[1] - level end
+    if level > range[2] + ns.FIT.late then return "depassee", level - range[2] end
+    return "ok", 0
+end
+
+function ns.StepStatus(step, who)
+    who = who or ns.Me()
     local quests = step.quests or {}
     local allDone, touched = #quests > 0, false
     for _, questID in ipairs(quests) do
-        local done = ns.QuestDone(questID)
+        local done = who.done(questID)
         allDone = allDone and done
-        touched = touched or done or ns.QuestInLog(questID)
+        touched = touched or done or who.inLog(questID)
     end
-    local manual = ns.ManualState(step.id)
+    local manual = who.manual(step.id)
     return {
         auto = allDone,
         progress = touched and not allDone,
@@ -242,10 +430,11 @@ function ns.StepStatus(step)
 end
 
 -- Les étapes facultatives (option = true : élites, donjons) ne comptent pas dans l'avancement.
-function ns.PhaseStatus(phase)
+function ns.PhaseStatus(phase, who)
+    who = who or ns.Me()
     local doneCount, total, statuses = 0, 0, {}
     for index, step in ipairs(phase.steps) do
-        statuses[index] = ns.StepStatus(step)
+        statuses[index] = ns.StepStatus(step, who)
         if not step.option then
             total = total + 1
             if statuses[index].done then doneCount = doneCount + 1 end
@@ -254,13 +443,24 @@ function ns.PhaseStatus(phase)
     return { statuses = statuses, doneCount = doneCount, total = total, allDone = doneCount == total }
 end
 
--- La route est linéaire : la prochaine étape est la première étape obligatoire non faite du trajet.
--- Les phases « à côté » (cote = "groupe" ou "classe") n'en font jamais partie.
-function ns.NextStep()
-    for _, phase in ipairs(ns.plan.phases) do
-        if not phase.cote then
+-- Les phases du trajet pour ce perso : pas celles d'une autre classe, ni celles « à côté ».
+function ns.Legs(who)
+    local legs = {}
+    for _, phase in ipairs(ns.plan.phases or {}) do
+        if not phase.cote and ns.ForWho(phase, who) then table.insert(legs, phase) end
+    end
+    return legs
+end
+
+-- La route est linéaire : la prochaine étape est la première étape obligatoire non faite du trajet,
+-- en sautant les phases que ton niveau a dépassées. Une mule n'a pas de route.
+function ns.NextStep(who)
+    who = who or ns.Me()
+    if who.profil == "mule" then return nil end
+    for _, phase in ipairs(ns.Legs(who)) do
+        if ns.PhaseFit(phase, who.level) ~= "depassee" then
             for _, step in ipairs(phase.steps) do
-                if not step.option and not ns.StepStatus(step).done then
+                if not step.option and not ns.StepStatus(step, who).done then
                     return phase, step
                 end
             end
@@ -268,10 +468,30 @@ function ns.NextStep()
     end
 end
 
+-- L'ordre des talents du plan est écrit pour une classe (talentClasse).
 function ns.NextTalent()
+    local talentClass = ns.plan.talentClasse
+    if talentClass and talentClass ~= ns.Me().class then return nil end
     local level = UnitLevel("player")
     local name = ns.plan.talentOrder and ns.plan.talentOrder[tostring(level + 1)]
     return name and level + 1, name
+end
+
+-- Les objectifs de ce perso : ceux de sa classe, et un métier seulement s'il l'a appris.
+-- Le second résultat liste les métiers du plan qu'il n'a pas (pour le dire, sans les détailler).
+function ns.Objectifs()
+    local me = ns.Me()
+    local shown, notLearned = {}, {}
+    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+        if ns.ForWho(objectif, me) then
+            if objectif.skill and not ns.Skill(objectif.skill) then
+                table.insert(notLearned, objectif)
+            else
+                table.insert(shown, objectif)
+            end
+        end
+    end
+    return shown, notLearned
 end
 
 -- Cap sur 60 : métiers, monture, or ----------------------------------------------------
@@ -305,8 +525,9 @@ function ns.PalierStatus(objectif, palier)
     local money = ns.Safe("or", GetMoney, 0) or 0
     -- Jalon d'or : validé par ce qu'on a en poche, et seulement si on l'a déjà eu une fois (on peut dépenser ensuite).
     if palier.po then
-        ns.db.richest = math.max(ns.db.richest or 0, money)
-        if ns.db.richest >= palier.po * 10000 then auto = true end
+        local perso = ns.Perso()
+        perso.richest = math.max(perso.richest or 0, money)
+        if perso.richest >= palier.po * 10000 then auto = true end
     end
     local ready = (not palier.level or level >= palier.level) and (not palier.gold or money >= palier.gold * 10000)
         and (not palier.requis or (skill ~= nil and rank >= palier.requis))
@@ -651,12 +872,13 @@ end
 -- Les quêtes du journal que la route ne cite pas, rangées sur l'étape du trajet (à partir d'ici)
 -- qui passe là où elles se rendent (finies) ou se jouent (en cours). Le reste : `elsewhere`.
 function ns.JournalOnRoute()
-    local here = ns.NextStep()
+    local me = ns.Me()
+    local here = ns.NextStep(me)
     local legs, passed = {}, here == nil
-    for _, phase in ipairs(ns.plan.phases or {}) do
-        if not phase.cote then
-            if phase == here then passed = true end
-            if passed and not ns.PhaseStatus(phase).allDone then table.insert(legs, phase) end
+    for _, phase in ipairs(ns.Legs(me)) do
+        if phase == here then passed = true end
+        if passed and ns.PhaseFit(phase, me.level) ~= "depassee" and not ns.PhaseStatus(phase, me).allDone then
+            table.insert(legs, phase)
         end
     end
     local cited = {}
@@ -703,13 +925,11 @@ function ns.ThingsHere(map)
             table.insert(things, { kind = "rendre", label = quest.title, who = quest.finisher, place = { npc = quest.finisherId, map = map } })
         end
     end
-    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+    -- Un métier que ce perso n'a pas appris ne mérite pas de rappel : ns.Objectifs l'écarte.
+    for _, objectif in ipairs((ns.Objectifs())) do
         local items, focus = ns.RouteState(objectif)
         local item = focus and items[focus]
-        -- Un métier facultatif que tu n'as pas pris ne mérite pas de rappel.
-        local optional = objectif.facultatif or (objectif.titre or ""):find("facultatif", 1, true) ~= nil
-        local skipped = optional and objectif.skill ~= nil and ns.Skill(objectif.skill) == nil
-        if item and item.status.now and not skipped then
+        if item and item.status.now then
             for _, place in ipairs(item.palier.ou or {}) do
                 if ns.ResolvePlace(place) == map then
                     local who = place.nom
@@ -848,16 +1068,15 @@ end
 
 -- Cartes de l'étape en cours et des deux suivantes : miner là-bas ne coûte pas de détour.
 local function routeMaps()
-    local maps, here, count = {}, ns.NextStep(), 0
+    local me = ns.Me()
+    local maps, here, count = {}, ns.NextStep(me), 0
     if not here then return maps end
     local started = false
-    for _, phase in ipairs(ns.plan.phases or {}) do
-        if not phase.cote then
-            if phase == here then started = true end
-            if started and count < 3 then
-                count = count + 1
-                for _, map in ipairs(phase.maps or {}) do maps[map] = true end
-            end
+    for _, phase in ipairs(ns.Legs(me)) do
+        if phase == here then started = true end
+        if started and count < 3 then
+            count = count + 1
+            for _, map in ipairs(phase.maps or {}) do maps[map] = true end
         end
     end
     return maps
@@ -974,22 +1193,44 @@ local function kept(fresh, old)
     return fresh
 end
 
-function ns.Snapshot()
+-- XP et or vus en jouant. À la déconnexion, Forever répond 0 à UnitXPMax et GetMoney :
+-- on garde alors la dernière valeur lue pendant la partie.
+ns.live = {}
+function ns.ReadLive()
+    local Safe = ns.Safe
+    local xpMax = Safe("xpMax", function() return UnitXPMax("player") end)
+    if type(xpMax) == "number" and xpMax > 0 then
+        ns.live.xp = Safe("xp", function() return UnitXP("player") end) or 0
+        ns.live.xpMax = xpMax
+        ns.live.rested = Safe("repos", function() return GetXPExhaustion() or 0 end, 0)
+    end
+    local money = Safe("or", GetMoney)
+    if type(money) == "number" then ns.live.money = money end
+    return ns.live
+end
+
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "PLAYER_XP_UPDATE", "PLAYER_LEVEL_UP", "PLAYER_MONEY", "UPDATE_EXHAUSTION" }) do
+    ns.On(event, function() ns.Safe("xp et or", ns.ReadLive) end)
+end
+
+function ns.Snapshot(atLogout)
     pending = false
     if not ns.db then return end
     local key = ns.CharacterKey()
     local previous = ns.db.chars[key] or {}
     local Safe = ns.Safe
+    local live = atLogout and ns.live or ns.ReadLive()
     ns.db.chars[key] = {
         name = UnitName("player"),
         class = Safe("classe", function() return select(2, UnitClass("player")) end),
+        faction = UnitFactionGroup and Safe("faction", function() return (UnitFactionGroup("player")) end) or previous.faction,
         level = UnitLevel("player"),
-        xp = Safe("xp", function() return UnitXP("player") end),
-        xpMax = Safe("xpMax", function() return UnitXPMax("player") end),
-        rested = Safe("repos", function() return GetXPExhaustion() or 0 end, 0),
+        xp = live.xp or previous.xp,
+        xpMax = live.xpMax or previous.xpMax,
+        rested = live.rested or previous.rested or 0,
         zone = ns.Zone(),
         subzone = ns.CleanZone(Safe("sous-zone", GetSubZoneText)),
-        money = Safe("or", GetMoney),
+        money = live.money or previous.money,
         talentPointsUnspent = talentPoints(),
         -- En cas d'échec on garde la dernière valeur connue plutôt qu'une liste vide.
         quests = Safe("journal de quêtes", ns.QuestLog, previous.quests or {}),
@@ -1024,5 +1265,5 @@ end
 
 ns.On("PLAYER_LOGOUT", function()
     if ns.Questie then ns.Safe("quêtes disponibles", ns.Questie.RefreshAvailable) end
-    ns.Safe("instantané", ns.Snapshot)
+    ns.Safe("instantané", function() ns.Snapshot(true) end)
 end)

@@ -10,4 +10,5 @@ Plan.lua
 Core.lua
 QuestieBridge.lua
 Journal.lua
+Profil.lua
 UI.lua

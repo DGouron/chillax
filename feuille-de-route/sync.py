@@ -276,15 +276,23 @@ def main():
         ],
     }
 
-    game_steps = {k: v for k, v in (addon_db.get("etapes") or {}).items() if isinstance(v, dict)}
+    # Cases cochées en jeu : celles du perso lu (format profils), sinon l'ancien format commun au compte.
+    game_steps = {}
+    char_name = char_key.split("-")[0] if char_key else None
+    sources = [v.get("etapes") for k, v in (addon_db.get("perso") or {}).items()
+               if isinstance(v, dict) and k.split("-")[0] == char_name] or [addon_db.get("etapes")]
+    for source in sources:
+        for step_id, state in (source or {}).items():
+            if isinstance(state, dict) and epoch(state.get("at")) >= epoch((game_steps.get(step_id) or {}).get("at")):
+                game_steps[step_id] = state
     merged, to_page = merge_steps(game_steps, page_steps())
 
-    lua_plan = {k: plan.get(k) for k in ("phases", "decouvertes", "talentOrder", "objectifs", "peche", "concours", "or", "gisements")}
+    lua_plan = {k: plan.get(k) for k in ("phases", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements")}
     lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
     (ADDON_DIR / "Plan.lua").write_text(
         "-- Généré par sync.py : ne pas modifier à la main.\n"
         f"Chillax_Plan = {to_lua(lua_plan)}\n\n"
-        f"Chillax_Sync = {to_lua({'at': int(time.time()), 'etapes': merged})}\n",
+        f"Chillax_Sync = {to_lua({'at': int(time.time()), 'name': char_name, 'etapes': merged})}\n",
         encoding="utf-8",
     )
     (HERE / "perso.json").write_text(json.dumps(perso, ensure_ascii=False, indent=1))

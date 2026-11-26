@@ -84,6 +84,7 @@ function GetRealZoneText() return "Bois de la Pénombre (Duskwood)" end
 function GetSubZoneText() return "Sombre-Comté" end
 function GetMoney() return 37222 end
 function UnitClass() return "Paladin", "PALADIN" end
+function UnitFactionGroup() return "Alliance", "Alliance" end
 function UnitCharacterPoints() return 0 end
 function InCombatLockdown() return false end
 local skillLines = {
@@ -201,7 +202,7 @@ local function runTimers()
 end
 
 local ns = {}
-for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "UI" }) do
+for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "UI" }) do
     local chunk = assert(loadfile(ADDON_DIR .. "/" .. file .. ".lua"))
     chunk("Chillax", ns)
 end
@@ -247,7 +248,7 @@ end
 
 SlashCmdList.CHILLAX("")
 check(panel:IsShown(), "panneau ouvert")
-for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "quetes", "stats", "cap60", "disponibles" }) do
+for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "quetes", "stats", "persos", "cap60", "disponibles" }) do
     ns.db.ui.tab = tab
     texts = {}
     ns.Render()
@@ -499,6 +500,134 @@ ns.db.ui.tab = "quetes"; ns.db.ui.questMode = "autour"; texts = {}; ns.Render()
 print("Autour de toi :", #texts, "textes")
 ns.db.ui.questMode = "journal"
 
+-- Profils : clé de perso, doublons, cases par perso, classes, route qui suit le niveau, XP et or en direct.
+if MODE ~= "real" then
+    -- Royaume vide juste après la connexion : GetRealmName, puis le dernier royaume connu.
+    local savedNorm, savedRealm = GetNormalizedRealmName, GetRealmName
+    GetNormalizedRealmName = function() return "" end
+    check(ns.CharacterKey() == "Gros-Royaume", "clé : royaume normalisé vide → GetRealmName (" .. ns.CharacterKey() .. ")")
+    GetRealmName = function() return "" end
+    check(ns.CharacterKey() == "Gros-Royaume", "clé : les deux vides → dernier royaume connu")
+    GetNormalizedRealmName, GetRealmName = savedNorm, savedRealm
+
+    -- Doublons « Gros- » / « Gros-Royaume » : la fiche récente gagne sans perdre ses quêtes ; reroll rattaché.
+    local db = {
+        chars = {
+            ["Gros-Royaume"] = { name = "Gros", level = 26, updatedAt = 10, completed = { 1, 2, 3 }, skills = { { name = "Minage" } } },
+            ["Gros-"] = { name = "Gros", level = 28, updatedAt = 20, completed = {}, skills = {} },
+            ["Docteur-"] = { name = "Docteur", level = 6, updatedAt = 5, completed = { 47 } },
+        },
+        journal = { ["Gros-Royaume"] = { { level = 25 } }, ["Gros-"] = { { level = 25 }, { level = 26 } } },
+        perso = {},
+        etapes = { ta1 = { done = true, at = 3 } },
+        richest = 50000,
+    }
+    ns.MergeBlankRealms(db)
+    ns.MigratePerso(db)
+    local merged = db.chars["Gros-Royaume"]
+    check(db.chars["Gros-"] == nil and merged.level == 28 and #merged.completed == 3 and #merged.skills == 1,
+        "doublon de royaume : fiche récente (niv. 28) sans perdre quêtes ni métiers")
+    check(db.chars["Docteur-Royaume"] ~= nil and db.chars["Docteur-"] == nil, "reroll sans royaume rattaché au royaume connu")
+    check(#db.journal["Gros-Royaume"] == 2 and db.journal["Gros-"] == nil, "journal de niveaux : le plus long gardé")
+    check(db.etapes == nil and db.richest == nil and db.perso["Gros-Royaume"].etapes.ta1 ~= nil
+        and db.perso["Gros-Royaume"].richest == 50000, "cases et or max du compte migrés vers le perso principal")
+    check(db.main == "Gros-Royaume", "perso principal = celui qui a le plus de quêtes")
+
+    -- Place d'une phase par rapport au niveau.
+    check(ns.PhaseFit({ range = { 10, 15 } }, 24) == "depassee", "niveau 24 : phase 10-15 dépassée")
+    local fit, gap = ns.PhaseFit({ range = { 28, 30 } }, 24)
+    check(fit == "tot" and gap == 4, "niveau 24 : phase 28-30 trop tôt de 4 niveaux")
+    check(ns.PhaseFit({ range = { 20, 30 } }, 24) == "ok", "niveau 24 : phase 20-30 à ta mesure")
+
+    local savedPhases = ns.plan.phases
+    ns.plan.phases = {
+        { id = "p1", title = "Comté-du-Nord", range = { 1, 6 }, steps = {
+            { id = "s1", label = "Les loups", quests = { 47 } }, { id = "s1b", label = "Les kobolds", quests = { 60 } } } },
+        { id = "p2", title = "Elwynn", range = { 20, 26 }, steps = { { id = "s2", label = "Comté-de-l'Or" } } },
+        { id = "p3", title = "La Pénombre", range = { 28, 30 }, steps = { { id = "s3", label = "Sombre-Comté" } } },
+        { id = "pp", title = "Robe du prêtre", cote = "classe", classe = "PRIEST", range = { 5, 12 }, steps = { { id = "sp", label = "Robe" } } },
+        { id = "pd", title = "Test de droiture", cote = "classe", classe = "PALADIN", steps = { { id = "sd", label = "Test" } } },
+    }
+    local phase = ns.NextStep()
+    check(phase and phase.id == "p2", "niveau 24 : Comté-du-Nord dépassée, la route passe à Elwynn (" .. tostring(phase and phase.id) .. ")")
+
+    -- Un reroll : sa route d'après son instantané, ses propres cases.
+    ns.db.chars["Docteur-Royaume"] = { name = "Docteur", class = "PRIEST", level = 6, completed = { 47 },
+        quests = { { id = 60, title = "Les kobolds" } }, money = 1234, zone = "Forêt d'Elwynn", updatedAt = now - 3600 }
+    local doc = ns.Other("Docteur-Royaume")
+    local docPhase, docStep = ns.NextStep(doc)
+    check(docPhase and docPhase.id == "p1" and docStep.id == "s1b", "reroll prêtre niv. 6 : sa propre étape (" .. tostring(docStep and docStep.id) .. ")")
+    check(ns.StepStatus(ns.plan.phases[1].steps[2], doc).progress, "reroll : la quête de son journal compte « en cours »")
+    ns.SetManual("s2", true)
+    check(ns.StepStatus(ns.plan.phases[2].steps[1]).done and not ns.StepStatus(ns.plan.phases[2].steps[1], doc).done,
+        "cases par perso : cochée pour Gros, pas pour le reroll")
+
+    -- La route du paladin : sa quête de classe, pas celle du prêtre ; l'étape en cours manque de niveaux.
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = nil; texts = {}; ns.Render()
+    local joined = joinTexts()
+    check(joined:find("Test de droiture", 1, true) ~= nil and joined:find("Robe du prêtre", 1, true) == nil,
+        "route : quête de classe du paladin seulement")
+    check(joined:find("Tu es ici, il te manque 4 niveaux", 1, true) ~= nil, "route : étape en cours trop haute de 4 niveaux")
+    check(joined:find("Il te manque 4 niveaux pour cette étape", 1, true) ~= nil, "route : carte de rattrapage")
+    check(joined:find("Dépassée", 1, true) ~= nil, "route : phase dépassée signalée")
+    check(joined:find("45 % vers le niveau 25", 1, true) ~= nil, "route : XP en direct")
+
+    -- Annonces : rien la première fois, puis phase dépassée et étape suivante quand le niveau monte.
+    ns.Perso().lastStep, ns.Perso().lastLevel = nil, nil
+    check(#ns.RouteNews() == 0, "annonces : rien à la première lecture")
+    local savedLevel = UnitLevel
+    UnitLevel = function() return 35 end
+    local news = ns.RouteNews()
+    UnitLevel = savedLevel
+    check(#news == 2 and news[1]:find("« La Pénombre » est derrière toi", 1, true) ~= nil and news[2]:find("route terminée", 1, true) ~= nil,
+        "annonces au niveau 35 : phase dépassée puis fin de route (" .. table.concat(news, " / ") .. ")")
+    ns.Perso().lastStep, ns.Perso().lastLevel = nil, nil
+
+    -- Profil mule : pas de route.
+    ns.SetProfil("mule")
+    check(ns.NextStep() == nil, "profil mule : pas d'étape")
+    texts = {}; ns.Render()
+    check(joinTexts():find("Profil mule", 1, true) ~= nil, "profil mule : l'onglet Route le dit")
+    SlashCmdList.CHILLAX("profil route")
+    check(ns.Perso().profil == "route", "/chill profil route rend la route")
+
+    -- Onglet Persos : le perso connecté puis le reroll, avec son étape.
+    ns.db.ui.tab = "persos"; texts = {}; ns.Render()
+    joined = joinTexts()
+    check(joined:find("Prêtre niveau 6", 1, true) ~= nil and joined:find("Les kobolds", 1, true) ~= nil
+        and joined:find("vu il y a 1 h 00", 1, true) ~= nil, "persos : reroll, son étape et sa dernière visite")
+    check(joined:find("Paladin niveau 24", 1, true) ~= nil and joined:find("connecté", 1, true) ~= nil, "persos : le perso connecté")
+    ns.SetProfil("mule", "Docteur-Royaume")
+    check(ns.Other("Docteur-Royaume").profil == "mule" and ns.Perso().profil == "route", "persos : profil d'un autre perso réglable")
+    ns.db.perso["Docteur-Royaume"] = nil
+    ns.db.chars["Docteur-Royaume"] = nil
+    ns.plan.phases = savedPhases
+
+    -- Métiers et talents du perso : ni ceux d'une autre classe, ni ceux qu'il n'a pas appris.
+    table.insert(ns.plan.objectifs, { id = "priere", titre = "Prière", classe = "PRIEST", paliers = {} })
+    local shown, notLearned = ns.Objectifs()
+    local ids = {}
+    for _, objectif in ipairs(shown) do ids[objectif.id] = true end
+    check(not ids.priere and ids.minage and ids.monture, "objectifs : pas ceux d'une autre classe")
+    check(#notLearned == 1 and notLearned[1].id == "secourisme", "objectifs : Secourisme pas appris, mis de côté")
+    table.remove(ns.plan.objectifs)
+    local savedTalentClass = ns.plan.talentClasse
+    ns.plan.talentClasse = "PRIEST"
+    check(ns.NextTalent() == nil, "talents : l'ordre d'une autre classe ne s'affiche pas")
+    ns.plan.talentClasse = savedTalentClass
+
+    -- XP à rendre (API du jeu) et prochain cap d'or.
+    GetQuestLogRewardXP = function(id) return id == 19 and 1450 or 800 end
+    local xpState = ns.XPState()
+    check(xpState.ready == 1450 and xpState.readyCount == 1 and xpState.pending == 800, "XP : 1450 à rendre, 800 en cours")
+    GetQuestLogRewardXP = nil
+    table.insert(ns.plan.objectifs, { id = "bourse", titre = "Bourse", cibleOr = 150, paliers = {
+        { id = "bourse-1", type = "or", label = "1 po", po = 1 }, { id = "bourse-10", type = "or", label = "10 po", po = 10 } } })
+    local gold = ns.GoldState()
+    check(gold.goal and gold.goal.label == "10 po" and gold.session == 0, "or : prochain cap 10 po (1 po déjà eu)")
+    table.remove(ns.plan.objectifs)
+end
+
 -- Redimensionnement puis déconnexion.
 panel:SetSize(1200, 800)
 runTimers()
@@ -518,6 +647,14 @@ if MODE ~= "real" then
     check(knownDone > 0 and #after.completed == knownDone, "instantané : quêtes terminées vides → on garde les " .. knownDone .. " connues")
     skillLines = savedLines
     C_QuestLog.GetAllCompletedQuestIDs = C_QuestLog.savedAll
+    -- À la déconnexion, Forever répond 0 pour l'XP max et l'or : on garde les valeurs vues en jouant.
+    local savedMax, savedMoney = UnitXPMax, GetMoney
+    UnitXPMax, GetMoney = function() return 0 end, function() return 0 end
+    fire("PLAYER_LOGOUT")
+    local out = ns.db.chars["Gros-Royaume"]
+    check(out.xpMax == 20000 and out.xp == 9000 and out.money == 37222,
+        "déconnexion : XP et or gardés (" .. tostring(out.xp) .. "/" .. tostring(out.xpMax) .. ", " .. tostring(out.money) .. ")")
+    UnitXPMax, GetMoney = savedMax, savedMoney
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

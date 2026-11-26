@@ -168,6 +168,12 @@ def quest_names(ids):
 
 # --- Cases cochées ------------------------------------------------------------------
 
+CLASS_FR = {
+    "PALADIN": "Paladin", "PRIEST": "Prêtre", "WARRIOR": "Guerrier", "MAGE": "Mage", "ROGUE": "Voleur",
+    "HUNTER": "Chasseur", "WARLOCK": "Démoniste", "DRUID": "Druide", "SHAMAN": "Chaman",
+}
+
+
 def merge_steps(game_steps, page_steps):
     """La case la plus récente gagne. Renvoie l'état fusionné et ce qu'il faut écrire dans la page."""
     merged, to_page = {}, {}
@@ -207,6 +213,7 @@ def main():
     candidates = [k for k, v in chars.items() if isinstance(v, dict) and (v.get("name") in names or k.split("-")[0] in names)]
     char_key = max(candidates, key=lambda k: (bool(as_list(chars[k].get("skills"))), chars[k].get("updatedAt", 0)), default=None)
     addon = chars.get(char_key) if char_key else None
+    class_id = addon.get("class") if addon else None
     journal_played = as_list((addon_db.get("journal") or {}).get(char_key)) if char_key else []
 
     # Événements Questie : quêtes acceptées/rendues et montées de niveau (heure réelle).
@@ -247,7 +254,7 @@ def main():
     played = addon.get("played") if addon else None
     updated = addon["updatedAt"] if addon else max((int(e["Timestamp"]) for e in journey), default=int(time.time()))
     perso = {
-        "name": who, "classe": "Paladin", "spe": "Protection",
+        "name": who, "classe": CLASS_FR.get(class_id, "Paladin"), "spe": "Protection" if class_id in (None, "PALADIN") else None,
         "source": "addon" if addon else "questie",
         "updatedAt": iso(updated),
         "level": addon["level"] if addon else (levels[-1]["level"] if levels else None),
@@ -276,19 +283,32 @@ def main():
         ],
     }
 
-    game_steps = {k: v for k, v in (addon_db.get("etapes") or {}).items() if isinstance(v, dict)}
+    # Cases cochées en jeu : celles du perso lu (format profils), sinon l'ancien format commun au compte.
+    game_steps = {}
+    char_name = char_key.split("-")[0] if char_key else None
+    sources = [v.get("etapes") for k, v in (addon_db.get("perso") or {}).items()
+               if isinstance(v, dict) and k.split("-")[0] == char_name] or [addon_db.get("etapes")]
+    for source in sources:
+        for step_id, state in (source or {}).items():
+            if isinstance(state, dict) and epoch(state.get("at")) >= epoch((game_steps.get(step_id) or {}).get("at")):
+                game_steps[step_id] = state
     merged, to_page = merge_steps(game_steps, page_steps())
 
-    lua_plan = {k: plan.get(k) for k in ("phases", "decouvertes", "talentOrder", "objectifs", "peche", "concours", "or", "gisements")}
+    lua_plan = {k: plan.get(k) for k in ("phases", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements")}
     lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
     (ADDON_DIR / "Plan.lua").write_text(
         "-- Généré par sync.py : ne pas modifier à la main.\n"
         f"Chillax_Plan = {to_lua(lua_plan)}\n\n"
-        f"Chillax_Sync = {to_lua({'at': int(time.time()), 'etapes': merged})}\n",
+        f"Chillax_Sync = {to_lua({'at': int(time.time()), 'name': char_name, 'etapes': merged})}\n",
         encoding="utf-8",
     )
     (HERE / "perso.json").write_text(json.dumps(perso, ensure_ascii=False, indent=1))
-    (HERE / "plan-db.json").write_text(json.dumps({**plan, "updatedAt": iso(time.time())}, ensure_ascii=False, indent=1))
+    # La page suit un seul perso : on retire les phases et objectifs écrits pour une autre classe.
+    page_plan = dict(plan)
+    if class_id:
+        for key in ("phases", "objectifs"):
+            page_plan[key] = [item for item in plan.get(key, []) if item.get("classe") in (None, class_id)]
+    (HERE / "plan-db.json").write_text(json.dumps({**page_plan, "updatedAt": iso(time.time())}, ensure_ascii=False, indent=1))
     (HERE / "etapes-vers-page.json").write_text(json.dumps(to_page, ensure_ascii=False, indent=1))
 
     print(f"{who} : niveau {perso['level']}, {len(quests)} quêtes en cours, {len(completed)} terminées "

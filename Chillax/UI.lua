@@ -913,7 +913,8 @@ end
 local function routeContext()
     local me = ns.Me()
     local here = ns.NextStep(me)
-    local ctx = { me = me, level = me.level, here = here, legs = {}, sides = {}, number = {}, fit = {}, gap = {} }
+    local ctx = { me = me, level = me.level, here = here, legs = {}, sides = {}, number = {}, fit = {}, gap = {}, behind = {} }
+    local _, states = ns.LegStates(me)
     local passedHere = here == nil
     for _, phase in ipairs(ns.plan.phases or {}) do
         if ns.ForWho(phase, me) then
@@ -921,10 +922,11 @@ local function routeContext()
             if phase.cote then
                 table.insert(ctx.sides, phase)
             else
+                local state = states[phase]
+                ctx.behind[phase] = state.behind
                 table.insert(ctx.legs, phase)
                 ctx.number[phase] = #ctx.legs
-                if passedHere and not ctx.upNext and phase ~= here and ctx.fit[phase] ~= "depassee"
-                    and not ns.PhaseStatus(phase, me).allDone then
+                if passedHere and not ctx.upNext and phase ~= here and not state.skipped and not state.status.allDone then
                     ctx.upNext = phase
                 end
                 if phase == here then passedHere = true end
@@ -948,6 +950,7 @@ local function phaseLook(phase, status, ctx)
         return "Tu es ici", C.gold
     end
     if fit == "depassee" then return "Dépassée", C.muted end
+    if ctx.behind[phase] then return "Laissée", C.muted end
     if phase == ctx.upNext then return "Ensuite", C.ink end
     return "Plus tard", C.muted
 end
@@ -1016,7 +1019,13 @@ local function renderPhaseDetail(phase, ctx)
     cur.y = barTop + 16
     if phase.why then addText(phase.why, F.body, C.muted, 0, 6) end
     local fit, gap = ctx.fit[phase], ctx.gap[phase] or 0
-    if not status.allDone and fit == "depassee" then
+    if not status.allDone and fit ~= "depassee" and ctx.behind[phase] then
+        addSpace(4)
+        local top = beginCard()
+        addText("Laissée derrière toi : tu as déjà bouclé la suite du trajet, la route n'y revient pas. "
+            .. "Ses étapes restent là si l'envie te prend.", F.small, C.muted, 16, 2, cur.width - 32)
+        endCard(top, C.hairline)
+    elseif not status.allDone and fit == "depassee" then
         addSpace(4)
         local top = beginCard()
         addText("Dépassée de " .. plural(gap, "niveau", "niveaux") .. " : ses quêtes ne te rapportent presque plus d'XP, "
@@ -1130,7 +1139,7 @@ local function phaseNode(phase, ctx, selected)
         number = ctx.number[phase] and tostring(ctx.number[phase]) or nil,
         done = status.allDone,
         here = ctx.here == phase,
-        dim = statusText == "Plus tard" or statusText == "Dépassée",
+        dim = statusText == "Plus tard" or statusText == "Dépassée" or statusText == "Laissée",
         selected = selected == phase.id,
         onClick = function() choose("route", phase.id) end,
     }
@@ -1220,7 +1229,8 @@ local function renderRoute()
         local top = beginCard()
         addText("Tu es à " .. (ns.MapName(map) or ns.Zone() or "?") .. ", hors de l'étape en cours.", F.small, C.ink, 16, 4, cur.width - 32)
         for _, leg in ipairs(ctx.legs) do
-            if leg ~= ctx.here and ctx.fit[leg] ~= "depassee" and ns.PhaseHasMap(leg, map) and not ns.PhaseStatus(leg).allDone then
+            if leg ~= ctx.here and ctx.fit[leg] ~= "depassee" and not ctx.behind[leg] and ns.PhaseHasMap(leg, map)
+                and not ns.PhaseStatus(leg).allDone then
                 addText("Ta route y repasse à l'étape " .. ctx.number[leg] .. " : " .. leg.title .. ".", F.small, C.muted, 16, 4, cur.width - 32)
                 break
             end

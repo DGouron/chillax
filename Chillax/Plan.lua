@@ -2,6 +2,572 @@
 Chillax_Plan = {
   ["phases"] = {
     {
+      ["id"] = "comte-nord",
+      ["title"] = "La vallée de Comté-du-Nord",
+      ["when"] = "Niveau 1 à 5",
+      ["range"] = {
+        1,
+        5,
+      },
+      ["zone"] = "Vallée de Comté-du-Nord · abbaye de Comté-du-Nord",
+      ["maps"] = {
+        1429,
+      },
+      ["icon"] = "INV_Misc_Book_09",
+      ["why"] = "Tout part de l'abbaye : le maréchal McBride, l'adjoint Willem et, propre à Forever, le frère Paxton, dont les kobolds ont volé les livres. La vallée est petite : prends tout ce qu'on te propose avant d'en sortir.",
+      ["steps"] = {
+        {
+          ["id"] = "nord-echos",
+          ["label"] = "La bataille de la Crête aux échos",
+          ["detail"] = "Le maréchal McBride, devant l'abbaye : les kobolds du camp, puis ceux de la mine, au nord.",
+          ["quests"] = {
+            7,
+            21,
+          },
+        },
+        {
+          ["id"] = "nord-livres",
+          ["label"] = "Les livres du frère Paxton",
+          ["detail"] = "Propre à Forever : des livres volés par les kobolds, Kelsey Fond devant la mine de la Crête aux échos, puis Tordrin Durelame, près de l'écurie, derrière l'abbaye.",
+          ["quests"] = {
+            91743,
+            91752,
+            91758,
+          },
+        },
+        {
+          ["id"] = "nord-voleurs",
+          ["label"] = "La confrérie des voleurs",
+          ["detail"] = "L'adjoint Willem : des masques rouges sur les défias, à l'est de l'abbaye, puis la prime pour Garrick Padfoot.",
+          ["quests"] = {
+            18,
+            6,
+          },
+        },
+        {
+          ["id"] = "nord-vendanges",
+          ["label"] = "Les vendanges de Milly",
+          ["detail"] = "Milly Osworth, près de l'abbaye ; le manifeste se rend au frère Neals, à l'intérieur.",
+          ["quests"] = {
+            3904,
+            3905,
+          },
+        },
+        {
+          ["id"] = "nord-loups",
+          ["label"] = "Les loups derrière la frontière",
+          ["detail"] = "Eagan Peltskinner, à côté de l'abbaye.",
+          ["quests"] = {
+            33,
+          },
+        },
+      },
+    },
+    {
+      ["id"] = "comte-or",
+      ["title"] = "Comté-de-l'Or",
+      ["when"] = "Niveau 5 à 8",
+      ["range"] = {
+        5,
+        8,
+      },
+      ["zone"] = "Forêt d'Elwynn · Comté-de-l'Or",
+      ["maps"] = {
+        1429,
+      },
+      ["icon"] = "INV_Misc_Candle_01",
+      ["why"] = "Le village est le carrefour de la forêt : auberge, maîtres de classe, premiers métiers. Le maréchal Dughan donne le gros des quêtes, et les kobolds des mines voisines en occupent une bonne part.",
+      ["steps"] = {
+        {
+          ["id"] = "or-dughan",
+          ["label"] = "La piste des kobolds, pour le maréchal Dughan",
+          ["detail"] = "Propre à Forever : la suite de l'histoire des livres volés.",
+          ["quests"] = {
+            91772,
+            91775,
+          },
+        },
+        {
+          ["id"] = "or-camp",
+          ["label"] = "Les grands espaces sauvages",
+          ["detail"] = "Propre à Forever : Sam Salsepareille, près du village, t'apprend à camper, puis t'envoie vers un premier métier.",
+          ["quests"] = {
+            95998,
+          },
+        },
+        {
+          ["id"] = "or-mines",
+          ["label"] = "Les mines de Fargodeep et Veine-de-jaspe",
+          ["detail"] = "Le maréchal Dughan t'envoie les explorer ; William Pestle veut des bougies et Remy « Deux fois » de la poussière d'or, sur les mêmes kobolds.",
+          ["quests"] = {
+            62,
+            76,
+            60,
+            47,
+          },
+        },
+        {
+          ["id"] = "or-murlocs",
+          ["label"] = "Les murlocs du lac de Cristal",
+          ["detail"] = "Propre à Forever : Jason Mathers, au village, a des soucis de pêche ; Remy « Deux fois » a une idée d'appât.",
+          ["quests"] = {
+            99128,
+            99131,
+          },
+        },
+        {
+          ["id"] = "or-fermes",
+          ["label"] = "Les fermes Stonefield et Maclure",
+          ["detail"] = "Au sud du village : un collier perdu, une tourte et deux amoureux séparés, de ferme en ferme.",
+          ["quests"] = {
+            87,
+            114,
+          },
+        },
+      },
+    },
+    {
+      ["id"] = "val-est",
+      ["title"] = "L'est d'Elwynn : la tour d'Azora et le val d'Est",
+      ["when"] = "Niveau 8 à 10",
+      ["range"] = {
+        8,
+        10,
+      },
+      ["zone"] = "Forêt d'Elwynn · tour d'Azora, camp de bûcherons du val d'Est",
+      ["maps"] = {
+        1429,
+      },
+      ["icon"] = "INV_Axe_10",
+      ["why"] = "Forever peuple l'est de la forêt : les mages de la tour d'Azora et les bûcherons du val d'Est ont chacun leurs soucis. Le garde Thomas tient le pont, sur la route de l'est.",
+      ["steps"] = {
+        {
+          ["id"] = "est-jaspe",
+          ["label"] = "Des instruments délicats et de l'acier de qualité",
+          ["detail"] = "Hamish Bergwort, à la tour d'Azora, et Hagar Lowe, au camp de bûcherons, visent tous deux la mine Veine-de-jaspe.",
+          ["quests"] = {
+            91723,
+            91732,
+          },
+        },
+        {
+          ["id"] = "est-cairn",
+          ["label"] = "Le lac du Cairn",
+          ["detail"] = "Hamish Bergwort, contre des sorciers défias ; Blixie Fitznicte, près de la tour, a perdu ses fournitures chez les gnolls.",
+          ["quests"] = {
+            91724,
+            91725,
+          },
+        },
+        {
+          ["id"] = "est-bucherons",
+          ["label"] = "Le camp de bûcherons du val d'Est",
+          ["detail"] = "Ormin Pelford cherche des outils emportés par la rivière ; Raelen veut des fagots.",
+          ["quests"] = {
+            91733,
+            5545,
+          },
+        },
+        {
+          ["id"] = "est-thomas",
+          ["label"] = "Le garde Thomas, au pont est",
+          ["detail"] = "Ses gardes ont disparu le long de la rivière ; il veut aussi voir tomber les rôdeurs et les jeunes ours.",
+          ["quests"] = {
+            71,
+            52,
+          },
+        },
+        {
+          ["id"] = "est-elites",
+          ["label"] = "Coassie et Ormepatte, élites",
+          ["detail"] = "Propre à Forever : deux bêtes élites de l'est lâchent leur tête ; Merell Ross, à la tour de la Crête, et Helene Peltskinner, près de Comté-de-l'Or, les attendent. En groupe.",
+          ["quests"] = {
+            91740,
+            91746,
+          },
+          ["option"] = true,
+        },
+      },
+    },
+    {
+      ["id"] = "ruisseau-ouest",
+      ["title"] = "La garnison du ruisseau de l'ouest",
+      ["when"] = "Niveau 10 à 11",
+      ["range"] = {
+        10,
+        11,
+      },
+      ["zone"] = "Forêt d'Elwynn · garnison du ruisseau de l'ouest",
+      ["maps"] = {
+        1429,
+      },
+      ["icon"] = "INV_Misc_Head_Gnoll_01",
+      ["why"] = "À l'ouest de la forêt, la garnison tient la frontière face aux gnolls Rivepatte. Lardeur, leur chef, est élite : ne le tente pas seul.",
+      ["steps"] = {
+        {
+          ["id"] = "ruisseau-gnolls",
+          ["label"] = "Les gnolls Rivepatte",
+          ["detail"] = "L'adjoint Rainer, à la garnison, paie leurs brassards.",
+          ["quests"] = {
+            239,
+            11,
+          },
+        },
+        {
+          ["id"] = "ruisseau-pomme",
+          ["label"] = "Y a de la pomme",
+          ["detail"] = "Propre à Forever : le sergent De Vries, à la garnison, rêve de calva du tonnerre ; l'alambic à calva est un peu au nord.",
+          ["quests"] = {
+            91738,
+          },
+        },
+        {
+          ["id"] = "ruisseau-lardeur",
+          ["label"] = "On recherche : « Lardeur »",
+          ["detail"] = "Élite de niveau 11, au sud de la garnison ; l'affiche est à la garnison, la prime chez le maréchal Dughan. En groupe.",
+          ["quests"] = {
+            176,
+          },
+          ["option"] = true,
+        },
+      },
+    },
+    {
+      ["id"] = "sentinelles",
+      ["title"] = "La Marche de l'Ouest : la Colline des sentinelles",
+      ["when"] = "Niveau 11 à 15",
+      ["range"] = {
+        11,
+        15,
+      },
+      ["zone"] = "Marche de l'Ouest · Colline des sentinelles",
+      ["maps"] = {
+        1436,
+      },
+      ["icon"] = "INV_Gizmo_02",
+      ["why"] = "Les fermes abandonnées sont aux mains des défias et de leurs golems moissonneurs. Gryan Stoutmantle lève une milice à la Colline des sentinelles ; Forever y ajoute Alba Lunepâle, qui enquête sur ce que les défias préparent à Ruisselune.",
+      ["steps"] = {
+        {
+          ["id"] = "colline-fermes",
+          ["label"] = "Les fermes du nord",
+          ["detail"] = "Verna Froncebouille et Salma Saldean : un ragoût, une tourte et de l'avoine pour la vieille Blanchy.",
+          ["quests"] = {
+            38,
+            22,
+            151,
+          },
+        },
+        {
+          ["id"] = "colline-alba",
+          ["label"] = "Alba Lunepâle : puits, murlocs et mines",
+          ["detail"] = "Propre à Forever : elle attend au sud-ouest de la Colline. Les puits des fermes Jansen et Molsen, les murlocs de la côte, puis la mine Veine-de-Jango et la carrière de la côte de l'Or.",
+          ["quests"] = {
+            92742,
+            92744,
+            92745,
+          },
+        },
+        {
+          ["id"] = "colline-ruisselune",
+          ["label"] = "Espionnage de Ruisselune",
+          ["detail"] = "Propre à Forever : des fournitures d'ingénierie suspectes, chez les défias de Ruisselune.",
+          ["quests"] = {
+            92747,
+          },
+        },
+        {
+          ["id"] = "colline-moissonneurs",
+          ["label"] = "Les gardiens des moissons",
+          ["detail"] = "Le fermier Saldean veut les voir tomber ; Ozwin Pignondefer, propre à Forever, récupère leurs pièces à la ferme des Saldean. Sa seconde demande passe par l'ingénierie ou l'hôtel des ventes.",
+          ["quests"] = {
+            9,
+            92909,
+          },
+        },
+        {
+          ["id"] = "colline-milice",
+          ["label"] = "La milice du peuple",
+          ["detail"] = "Gryan Stoutmantle, à la Colline ; dès le niveau 14, il te confie aussi La Confrérie défias.",
+          ["quests"] = {
+            12,
+            13,
+          },
+        },
+      },
+    },
+    {
+      ["id"] = "hurlevent-nains",
+      ["title"] = "Hurlevent : le quartier des Nains",
+      ["when"] = "Niveau 15 à 16",
+      ["range"] = {
+        15,
+        16,
+      },
+      ["zone"] = "Hurlevent · quartier des Nains",
+      ["maps"] = {
+        1453,
+      },
+      ["icon"] = "INV_Misc_Bomb_04",
+      ["why"] = "L'enquête d'Alba Lunepâle passe par une ingénieure du quartier des Nains et par le SI:7. En ville, Forever ajoute aussi deux petites quêtes de livraison ; passe chez ton maître de classe.",
+      ["steps"] = {
+        {
+          ["id"] = "nains-fee",
+          ["label"] = "Consultation explosive",
+          ["detail"] = "Fée Dérailleur, au quartier des Nains.",
+          ["quests"] = {
+            92748,
+          },
+        },
+        {
+          ["id"] = "nains-dynamite",
+          ["label"] = "Un plan explosif",
+          ["detail"] = "Dix bâtons de dynamite basique : à fabriquer en ingénierie, à échanger ou à l'hôtel des ventes.",
+          ["quests"] = {
+            92749,
+          },
+        },
+        {
+          ["id"] = "nains-detonateur",
+          ["label"] = "Détonation à distance",
+          ["detail"] = "Le détonateur vient du SI:7, dans la vieille ville : Jasper Fel.",
+          ["quests"] = {
+            92750,
+            92751,
+          },
+        },
+        {
+          ["id"] = "nains-trias",
+          ["label"] = "La faveur de Philmor",
+          ["detail"] = "Propre à Forever : une cargaison à monter chez les Fromages de Trias, dans le quartier commerçant.",
+          ["quests"] = {
+            97220,
+            97222,
+          },
+        },
+        {
+          ["id"] = "nains-lecture",
+          ["label"] = "Salle de lecture",
+          ["detail"] = "Propre à Forever : Roy Lewells, au parc, a des livres à rendre à la bibliothèque du donjon, puis t'en fait chercher d'autres.",
+          ["quests"] = {
+            97234,
+            97237,
+          },
+        },
+      },
+    },
+    {
+      ["id"] = "comte-lac",
+      ["title"] = "Les Carmines : Comté-du-Lac",
+      ["when"] = "Niveau 16 à 19",
+      ["range"] = {
+        16,
+        19,
+      },
+      ["zone"] = "Les Carmines · Comté-du-Lac",
+      ["maps"] = {
+        1433,
+      },
+      ["icon"] = "INV_Misc_Fish_06",
+      ["why"] = "Comté-du-Lac vit entre les gnolls des collines et les orcs Rochenoires qui descendent des montagnes. Wiley le noir t'y attend pour la Confrérie défias ; prends le point de vol en arrivant.",
+      ["steps"] = {
+        {
+          ["id"] = "lac-wiley",
+          ["label"] = "La Confrérie défias : Wiley le noir",
+          ["detail"] = "À Comté-du-Lac ; il te remet une note pour Gryan Stoutmantle.",
+          ["quests"] = {
+            65,
+          },
+        },
+        {
+          ["id"] = "lac-feldon",
+          ["label"] = "L'adjoint Feldon",
+          ["detail"] = "Le garde Parker, qui patrouille au sud-ouest, t'envoie vers lui ; Forever ajoute une démonstration de force contre les vandales des Carmines.",
+          ["quests"] = {
+            246,
+            98407,
+          },
+        },
+        {
+          ["id"] = "lac-oslow",
+          ["label"] = "Le contremaître Oslow",
+          ["detail"] = "Ses outils au fond du lac Placide, le pont, puis les tarentules de la scierie d'Alther, propres à Forever.",
+          ["quests"] = {
+            89,
+            98386,
+          },
+        },
+        {
+          ["id"] = "lac-verner",
+          ["label"] = "Verner Osgood",
+          ["detail"] = "Ses fers à cheval passent par le forgeron de Comté-de-l'Or ; ensuite, les dragonnets et les gnolls des collines.",
+          ["quests"] = {
+            122,
+            124,
+          },
+        },
+        {
+          ["id"] = "lac-marris",
+          ["label"] = "La menace des Rochenoires",
+          ["detail"] = "Le maréchal Marris ; Forever ajoute une barricade d'armes et de fournitures volées.",
+          ["quests"] = {
+            20,
+            98387,
+          },
+        },
+      },
+    },
+    {
+      ["id"] = "littoral",
+      ["title"] = "Retour à la Colline des sentinelles",
+      ["when"] = "Niveau 19 à 21",
+      ["range"] = {
+        19,
+        21,
+      },
+      ["zone"] = "Marche de l'Ouest · Colline des sentinelles, phare de l'Ouest",
+      ["maps"] = {
+        1436,
+      },
+      ["icon"] = "INV_Misc_Spyglass_02",
+      ["why"] = "Gryan Stoutmantle attend la note de Wiley, Alba Lunepâle sa dynamite. Au sud-ouest, le capitaine Grayson garde le phare contre les murlocs de la côte.",
+      ["steps"] = {
+        {
+          ["id"] = "littoral-gryan",
+          ["label"] = "La Confrérie défias : la note de Wiley",
+          ["detail"] = "À Gryan Stoutmantle, qui te confie la suite.",
+          ["quests"] = {
+            132,
+          },
+        },
+        {
+          ["id"] = "littoral-alba",
+          ["label"] = "Consultation explosive : retour chez Alba",
+          ["detail"] = "Propre à Forever : la suite se joue dans les Mortemines, en groupe.",
+          ["quests"] = {
+            92752,
+          },
+        },
+        {
+          ["id"] = "littoral-milice",
+          ["label"] = "La milice du peuple, dernier volet",
+          ["detail"] = "Malandrins, éclaireurs et truands défias.",
+          ["quests"] = {
+            14,
+          },
+        },
+        {
+          ["id"] = "littoral-phare",
+          ["label"] = "Le phare de l'Ouest",
+          ["detail"] = "Le capitaine Grayson : de l'huile pour la lanterne, les murlocs de la côte, puis le Vieux Troubloeil.",
+          ["quests"] = {
+            103,
+            152,
+            104,
+          },
+        },
+      },
+    },
+    {
+      ["id"] = "sombre-comte",
+      ["title"] = "Le Bois de la Pénombre : arrivée à Sombre-Comté",
+      ["when"] = "Niveau 21 à 23",
+      ["range"] = {
+        21,
+        23,
+      },
+      ["zone"] = "Bois de la Pénombre · Sombre-Comté",
+      ["maps"] = {
+        1431,
+      },
+      ["icon"] = "INV_Misc_Lantern_01",
+      ["why"] = "La route de l'est passe par le camp de Sven, à la frontière, puis traverse le bois jusqu'à Sombre-Comté. Les bêtes du bois frappent plus fort que celles de la Marche : reste sur la route entre deux quêtes.",
+      ["steps"] = {
+        {
+          ["id"] = "bois-sven",
+          ["label"] = "Le camp de Sven",
+          ["detail"] = "À la frontière ouest du bois : Lars veut des loups, Sven veut savoir ce qu'on a enterré dans sa ferme.",
+          ["quests"] = {
+            226,
+            230,
+          },
+        },
+        {
+          ["id"] = "bois-tremblotte",
+          ["label"] = "La Tremblotte et le chef Grual",
+          ["detail"] = "Elaine Carevin, à Sombre-Comté, t'envoie à la Colline-aux-Corbeaux ; la Tremblotte a faim de gâteaux au crabe.",
+          ["quests"] = {
+            240,
+          },
+        },
+        {
+          ["id"] = "bois-valor",
+          ["label"] = "La famille Valor",
+          ["detail"] = "Propre à Forever : Sirra Von'Indi, à Sombre-Comté, cherche un tome à la Colline-aux-Corbeaux.",
+          ["quests"] = {
+            96139,
+          },
+        },
+        {
+          ["id"] = "bois-veilleurs",
+          ["label"] = "Les Veilleurs et les araignées",
+          ["detail"] = "Le commandant Althea Ebonlocke contre les squelettes ; le gardien Dodds, au sud, contre les araignées.",
+          ["quests"] = {
+            56,
+            245,
+          },
+        },
+        {
+          ["id"] = "bois-eva",
+          ["label"] = "Madame Eva et l'ermite",
+          ["detail"] = "Un peigne, une mèche de cheveux et un ermite, Abercrombie, au nord du cimetière de Colline-aux-Corbeaux.",
+          ["quests"] = {
+            158,
+          },
+        },
+      },
+    },
+    {
+      ["id"] = "hurlevent-si7",
+      ["title"] = "Hurlevent : le SI:7",
+      ["when"] = "Niveau 23 à 24",
+      ["range"] = {
+        23,
+        24,
+      },
+      ["zone"] = "Hurlevent · vieille ville",
+      ["maps"] = {
+        1453,
+      },
+      ["icon"] = "INV_Misc_Note_02",
+      ["why"] = "La note de Wiley finit chez Mathias Shaw, le maître du SI:7, dans la vieille ville. Le frère Kristoff, lui, cherche un livre ; c'est aussi le moment de passer chez ton maître de classe.",
+      ["steps"] = {
+        {
+          ["id"] = "si7-shaw",
+          ["label"] = "La Confrérie défias : Mathias Shaw",
+          ["detail"] = "Au SI:7, dans la vieille ville.",
+          ["quests"] = {
+            135,
+          },
+        },
+        {
+          ["id"] = "si7-kristoff",
+          ["label"] = "En parlant de fermeté",
+          ["detail"] = "Le frère Kristoff veut un livre de Milton Sheaf, à la Bibliothèque royale du donjon.",
+          ["quests"] = {
+            343,
+          },
+        },
+        {
+          ["id"] = "si7-rapport",
+          ["label"] = "Le rapport de Shaw",
+          ["detail"] = "Shaw te confie un rapport pour Gryan Stoutmantle : l'étape se coche quand tu le lui remets.",
+          ["quests"] = {
+            141,
+          },
+        },
+      },
+    },
+    {
       ["id"] = "ouest",
       ["title"] = "Marche de l'Ouest : boucler la chaîne",
       ["when"] = "Niveau 24",
@@ -76,7 +642,7 @@ Chillax_Plan = {
         26,
       },
       ["icon"] = "Spell_Shadow_Twilight",
-      ["why"] = "Tu es déjà dans le bois : on boucle ce qui s'y fait à ton niveau avant de partir. À Sombre-Comté, Matt Johnson t'apprend aussi Expert en minage (onglet Métiers).",
+      ["why"] = "Retour au bois : on boucle ce qui s'y fait à ton niveau avant de partir. À Sombre-Comté, Matt Johnson t'apprend aussi Expert en minage (onglet Métiers).",
       ["steps"] = {
         {
           ["id"] = "sombre-rendre",
@@ -90,7 +656,7 @@ Chillax_Plan = {
           ["id"] = "sombre-message",
           ["label"] = "Sombre-Comté : rendre le message",
           ["quests"] = {
-            146,
+            145,
           },
           ["detail"] = "Le message se rend à Sombre-Comté, à l'est du bois, en suivant la route depuis la Rive silencieuse.",
         },
@@ -234,10 +800,11 @@ Chillax_Plan = {
       ["steps"] = {
         {
           ["id"] = "chemin-encre",
-          ["label"] = "Hurlevent : rendre Provisions d'encre",
+          ["label"] = "Comté-du-Lac : rendre Provisions d'encre",
           ["quests"] = {
             345,
           },
+          ["detail"] = "Au contremaître Oslow, avant de prendre la route de l'ouest.",
         },
         {
           ["id"] = "chemin-tram",
@@ -1246,6 +1813,15 @@ Chillax_Plan = {
             166,
           },
         },
+        {
+          ["id"] = "defias-alba",
+          ["label"] = "Alba Lunepâle : destruction dans les Mortemines",
+          ["detail"] = "Propre à Forever : la suite de Consultation explosive, à faire pendant la même sortie.",
+          ["quests"] = {
+            92753,
+            92819,
+          },
+        },
       },
       ["icon"] = "INV_Misc_Bandana_03",
       ["cote"] = "groupe",
@@ -1814,6 +2390,324 @@ Chillax_Plan = {
       ["icon"] = "Spell_Nature_Swiftness",
       ["cote"] = "classe",
       ["classe"] = "PALADIN",
+    },
+    {
+      ["id"] = "pretre-lumiere",
+      ["title"] = "Quêtes de classe : prêtre, de l'abbaye à la cathédrale",
+      ["when"] = "Niveau 1 à 20",
+      ["range"] = {
+        1,
+        20,
+      },
+      ["zone"] = "Comté-du-Nord · Comté-de-l'Or · Hurlevent",
+      ["maps"] = {
+        1429,
+        1453,
+      },
+      ["icon"] = "Spell_Holy_WordFortitude",
+      ["why"] = "Pas une étape du trajet : ce que ta classe te réserve en chemin. Une quête de soins vers le niveau 5, puis deux sorts à la cathédrale de la Lumière, au niveau 10 et au niveau 20.",
+      ["steps"] = {
+        {
+          ["id"] = "pretre-lettre",
+          ["label"] = "Lettre bénie",
+          ["detail"] = "Le maréchal McBride te la remet ; la prêtresse Anetta est dans l'abbaye.",
+          ["quests"] = {
+            3103,
+          },
+        },
+        {
+          ["id"] = "pretre-vetements",
+          ["label"] = "Vêtements de la Lumière",
+          ["detail"] = "La prêtresse Josetta, à Comté-de-l'Or : soigne le garde Roberts avec Soins inférieurs (rang 2), puis accorde-lui Mot de pouvoir : Robustesse.",
+          ["quests"] = {
+            5624,
+          },
+        },
+        {
+          ["id"] = "pretre-grace",
+          ["label"] = "Grâce divine",
+          ["detail"] = "Au niveau 10, la prêtresse Josetta t'envoie chez la grande prêtresse Laurena, à la cathédrale de la Lumière. Un sort propre aux humains.",
+          ["quests"] = {
+            94774,
+          },
+        },
+        {
+          ["id"] = "pretre-arcane",
+          ["label"] = "Retour d'information de l'Arcane",
+          ["detail"] = "Au niveau 20, chez la grande prêtresse Laurena.",
+          ["quests"] = {
+            5676,
+          },
+        },
+      },
+      ["cote"] = "classe",
+      ["classe"] = "PRIEST",
+    },
+    {
+      ["id"] = "pretre-cercle",
+      ["title"] = "Quêtes de classe : prêtre, aider le Cercle",
+      ["when"] = "Niveau 50 à 52",
+      ["range"] = {
+        50,
+        52,
+      },
+      ["zone"] = "Hurlevent · Azshara · Gangrebois",
+      ["maps"] = {
+        1453,
+        1447,
+        1435,
+        1448,
+      },
+      ["icon"] = "Spell_Nature_Regenerate",
+      ["why"] = "Pas une étape du trajet : au niveau 50, le frère Joshua, à la cathédrale de la Lumière, t'envoie aider le Cercle cénarien en Azshara. La dernière quête se fait au temple englouti d'Atal'Hakkar, en groupe.",
+      ["steps"] = {
+        {
+          ["id"] = "cercle-ogtinc",
+          ["label"] = "Aider le Cercle",
+          ["detail"] = "Ogtinc, en Azshara, au sommet des falaises au nord-est des ruines d'Eldarath.",
+          ["quests"] = {
+            8254,
+          },
+        },
+        {
+          ["id"] = "cercle-coursiers",
+          ["label"] = "Courser les coursiers",
+          ["detail"] = "Ogtinc veut quatre glandes de coursier en bonne santé.",
+          ["quests"] = {
+            8255,
+          },
+        },
+        {
+          ["id"] = "cercle-ichor",
+          ["label"] = "L'ichor de non-mort",
+          ["detail"] = "Une dose, pour Ogtinc.",
+          ["quests"] = {
+            8256,
+          },
+        },
+        {
+          ["id"] = "cercle-morphaz",
+          ["label"] = "Le sang de Morphaz",
+          ["detail"] = "Dans le temple englouti d'Atal'Hakkar, au marais des Chagrins ; le sang se rend à Greta Mosshoof, en Gangrebois. En groupe.",
+          ["quests"] = {
+            8257,
+          },
+          ["option"] = true,
+        },
+      },
+      ["cote"] = "classe",
+      ["classe"] = "PRIEST",
+    },
+    {
+      ["id"] = "guerrier-posture",
+      ["title"] = "Quêtes de classe : guerrier, la posture défensive",
+      ["when"] = "Niveau 1 à 12",
+      ["range"] = {
+        1,
+        12,
+      },
+      ["zone"] = "Comté-du-Nord · Hurlevent · val d'Est",
+      ["maps"] = {
+        1429,
+        1453,
+      },
+      ["icon"] = "Ability_Warrior_DefensiveStance",
+      ["why"] = "Pas une étape du trajet : au niveau 10, la tasse de Bartleby t'apprend la posture défensive, Fracasser armure et Provocation. Le maréchal Haggard, au val d'Est, conclut la chaîne.",
+      ["steps"] = {
+        {
+          ["id"] = "guerrier-lettre",
+          ["label"] = "Lettre simple",
+          ["detail"] = "Le maréchal McBride te la remet ; Llane Beshere est dans l'abbaye.",
+          ["quests"] = {
+            3100,
+          },
+        },
+        {
+          ["id"] = "guerrier-bartleby",
+          ["label"] = "Bartleby le poivrot",
+          ["detail"] = "Au niveau 10, Lyria Du Lac, à Comté-de-l'Or, ou Ilsa Corbin, à Hurlevent, t'envoie chez Harry Burlguard, à Hurlevent.",
+          ["quests"] = {
+            1639,
+          },
+        },
+        {
+          ["id"] = "guerrier-tasse",
+          ["label"] = "Battre Bartleby",
+          ["detail"] = "Bats-le, puis rapporte sa tasse à Harry Burlguard.",
+          ["quests"] = {
+            1640,
+            1665,
+          },
+        },
+        {
+          ["id"] = "guerrier-haggard",
+          ["label"] = "Le maréchal Haggard et Jack Dent-Morte",
+          ["detail"] = "Au camp de bûcherons du val d'Est ; le camp de Jack Dent-Morte est plus au sud-est.",
+          ["quests"] = {
+            1666,
+            1667,
+          },
+        },
+      },
+      ["cote"] = "classe",
+      ["classe"] = "WARRIOR",
+    },
+    {
+      ["id"] = "guerrier-furen",
+      ["title"] = "Quêtes de classe : guerrier, l'armure de Furen",
+      ["when"] = "Niveau 20 à 30",
+      ["range"] = {
+        20,
+        30,
+      },
+      ["zone"] = "Les Carmines · Hurlevent",
+      ["maps"] = {
+        1433,
+        1453,
+      },
+      ["icon"] = "INV_Chest_Chain_05",
+      ["why"] = "Pas une étape du trajet : au niveau 20, Wu Shen, à Hurlevent, t'envoie chez Yorus Barleybrew, à Comté-du-Lac. La chaîne finit chez Furen Longbeard, au quartier des Nains, par une cotte de mailles.",
+      ["steps"] = {
+        {
+          ["id"] = "furen-rethban",
+          ["label"] = "Le défi de Rethban",
+          ["detail"] = "Yorus Barleybrew, à Comté-du-Lac : jusqu'à la première fourche des cavernes de Rethban et retour, dans le temps imparti et sans mourir.",
+          ["quests"] = {
+            1699,
+          },
+        },
+        {
+          ["id"] = "furen-scalder",
+          ["label"] = "Fabricant de bouclier",
+          ["detail"] = "Le tonneau de Scalder, pour Furen Longbeard, au quartier des Nains.",
+          ["quests"] = {
+            1702,
+          },
+        },
+        {
+          ["id"] = "furen-cotte",
+          ["label"] = "Une cotte de mailles en acier trempé",
+          ["detail"] = "Niveau 28 : cinquante crocs d'araignée brûlés, douze cornes carbonisées, une corne galvanisée et une fiole de phlogiston.",
+          ["quests"] = {
+            1701,
+          },
+        },
+        {
+          ["id"] = "furen-armure",
+          ["label"] = "L'armure de Furen",
+          ["quests"] = {
+            1782,
+          },
+        },
+        {
+          ["id"] = "furen-forgerons",
+          ["label"] = "Une pièce de plus, au choix",
+          ["detail"] = "Furen t'envoie chez Grimand Elmore, au quartier des Nains ; Klockmort Spannerspan, à Forgefer, et Mathiel, à Darnassus, ont aussi une pièce pour toi.",
+          ["option"] = true,
+        },
+      },
+      ["cote"] = "classe",
+      ["classe"] = "WARRIOR",
+    },
+    {
+      ["id"] = "guerrier-berserker",
+      ["title"] = "Quêtes de classe : guerrier, la posture berserker",
+      ["when"] = "Niveau 30 à 40",
+      ["range"] = {
+        30,
+        40,
+      },
+      ["zone"] = "Tarides · île de la Dispute · Alterac",
+      ["maps"] = {
+        1453,
+        1413,
+        1416,
+      },
+      ["icon"] = "Ability_Racial_Avatar",
+      ["why"] = "Pas une étape du trajet : au niveau 30, Wu Shen, à Hurlevent, t'envoie sur l'île de la Dispute, aux Tarides. La Dispute t'apprend la posture berserker et Interception ; la suite, chez Bath'rah la Vigie des vents, mène à une arme au niveau 40.",
+      ["steps"] = {
+        {
+          ["id"] = "berserker-dispute",
+          ["label"] = "La Dispute",
+          ["detail"] = "Klannoc Macleod, sur l'île de la Dispute : vaincs le Grand Will.",
+          ["quests"] = {
+            1719,
+          },
+        },
+        {
+          ["id"] = "berserker-bathrah",
+          ["label"] = "La Vigie des vents",
+          ["detail"] = "Bath'rah la Vigie des vents, à Alterac.",
+          ["quests"] = {
+            1791,
+          },
+        },
+        {
+          ["id"] = "berserker-cyclonien",
+          ["label"] = "Cyclonien",
+          ["detail"] = "Niveau 40 : les objets du parchemin de Bath'rah.",
+          ["quests"] = {
+            1712,
+          },
+        },
+        {
+          ["id"] = "berserker-arme",
+          ["label"] = "L'invocation et l'Arme Tourbillon",
+          ["detail"] = "Le Cœur de tourbillon, puis l'arme de ton choix.",
+          ["quests"] = {
+            1713,
+            1792,
+          },
+        },
+      },
+      ["cote"] = "classe",
+      ["classe"] = "WARRIOR",
+    },
+    {
+      ["id"] = "guerrier-heros",
+      ["title"] = "Quêtes de classe : guerrier, le Héros déchu",
+      ["when"] = "Niveau 50 à 52",
+      ["range"] = {
+        50,
+        52,
+      },
+      ["zone"] = "Marais des Chagrins · Terres foudroyées",
+      ["maps"] = {
+        1453,
+        1435,
+        1419,
+      },
+      ["icon"] = "INV_Feather_04",
+      ["why"] = "Pas une étape du trajet : au niveau 50, Wu Shen, à Hurlevent, t'envoie vers le Héros déchu de la Horde, à l'entrée des Terres foudroyées. La dernière quête se fait au temple englouti d'Atal'Hakkar, en groupe.",
+      ["steps"] = {
+        {
+          ["id"] = "heros-fraternite",
+          ["label"] = "Fraternité entre guerriers",
+          ["detail"] = "Sept sangliers infernaux, dans les Terres foudroyées.",
+          ["quests"] = {
+            8423,
+          },
+        },
+        {
+          ["id"] = "heros-liges",
+          ["label"] = "La guerre contre les liges d'ombre",
+          ["detail"] = "Adeptes, sectateurs et nervis liges d'ombre, dans les Terres foudroyées.",
+          ["quests"] = {
+            8424,
+          },
+        },
+        {
+          ["id"] = "heros-plumes",
+          ["label"] = "Plumes vaudou",
+          ["detail"] = "Sur les six trolls gardiens du temple englouti d'Atal'Hakkar. En groupe.",
+          ["quests"] = {
+            8425,
+          },
+          ["option"] = true,
+        },
+      },
+      ["cote"] = "classe",
+      ["classe"] = "WARRIOR",
     },
   },
   ["decouvertes"] = {
@@ -7869,16 +8763,36 @@ Chillax_Plan = {
 }
 
 Chillax_Sync = {
-  ["at"] = 1795679468,
+  ["at"] = 1795680496,
   ["name"] = "Gros",
   ["etapes"] = {
-    ["carmines-caisse"] = {
+    ["paluns-vol"] = {
       ["done"] = true,
-      ["at"] = 1795074150,
+      ["at"] = 1795282031,
     },
-    ["dec-tram-nessy"] = {
+    ["penombre-fer"] = {
       ["done"] = true,
-      ["at"] = 1795072381,
+      ["at"] = 1795074135,
+    },
+    ["defias-messager"] = {
+      ["done"] = false,
+      ["at"] = 1794950501,
+    },
+    ["defias-escorte"] = {
+      ["done"] = true,
+      ["at"] = 1794951768,
+    },
+    ["sombre-rendre"] = {
+      ["done"] = true,
+      ["at"] = 1794952051,
+    },
+    ["obj-minage-expert"] = {
+      ["done"] = false,
+      ["at"] = 1794924474,
+    },
+    ["dec-penombre-torche-guetteur"] = {
+      ["done"] = true,
+      ["at"] = 1795036727,
     },
     ["droiture-bailor"] = {
       ["done"] = true,
@@ -7888,37 +8802,17 @@ Chillax_Sync = {
       ["done"] = true,
       ["at"] = 1795179178,
     },
-    ["paluns-vol"] = {
+    ["carmines-caisse"] = {
       ["done"] = true,
-      ["at"] = 1795282031,
+      ["at"] = 1795074150,
     },
-    ["penombre-fer"] = {
+    ["dec-tram-nessy"] = {
       ["done"] = true,
-      ["at"] = 1795074135,
-    },
-    ["defias-escorte"] = {
-      ["done"] = true,
-      ["at"] = 1794951768,
-    },
-    ["obj-minage-expert"] = {
-      ["done"] = false,
-      ["at"] = 1794924474,
-    },
-    ["sombre-rendre"] = {
-      ["done"] = true,
-      ["at"] = 1794952051,
+      ["at"] = 1795072381,
     },
     ["dec-tram-chasse-aux-rats"] = {
       ["done"] = true,
       ["at"] = 1794938677,
-    },
-    ["defias-messager"] = {
-      ["done"] = false,
-      ["at"] = 1794950501,
-    },
-    ["dec-penombre-torche-guetteur"] = {
-      ["done"] = true,
-      ["at"] = 1795036727,
     },
   },
 }

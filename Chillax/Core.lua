@@ -452,15 +452,37 @@ function ns.Legs(who)
     return legs
 end
 
+-- L'état de chaque phase du trajet pour ce perso : avancement, place par rapport au niveau, et
+-- `behind` quand une phase plus loin est déjà bouclée : la route ne te renvoie jamais en arrière
+-- (une étape bloquante sautée, comme dix dynamites à trouver, ne fige pas tout le trajet).
+function ns.LegStates(who)
+    local legs, states, lastDone = ns.Legs(who), {}, 0
+    for index, phase in ipairs(legs) do
+        local fit, gap = ns.PhaseFit(phase, who.level)
+        local status = ns.PhaseStatus(phase, who)
+        states[phase] = { status = status, fit = fit, gap = gap }
+        if status.allDone then lastDone = index end
+    end
+    for index, phase in ipairs(legs) do
+        local state = states[phase]
+        state.behind = index < lastDone and not state.status.allDone
+        state.skipped = state.behind or (state.fit == "depassee" and not state.status.allDone)
+    end
+    return legs, states
+end
+
 -- La route est linéaire : la prochaine étape est la première étape obligatoire non faite du trajet,
--- en sautant les phases que ton niveau a dépassées. Une mule n'a pas de route.
+-- en sautant les phases que ton niveau a dépassées ou que tu as laissées derrière toi.
+-- Une mule n'a pas de route.
 function ns.NextStep(who)
     who = who or ns.Me()
     if who.profil == "mule" then return nil end
-    for _, phase in ipairs(ns.Legs(who)) do
-        if ns.PhaseFit(phase, who.level) ~= "depassee" then
-            for _, step in ipairs(phase.steps) do
-                if not step.option and not ns.StepStatus(step, who).done then
+    local legs, states = ns.LegStates(who)
+    for _, phase in ipairs(legs) do
+        local state = states[phase]
+        if not state.skipped then
+            for index, step in ipairs(phase.steps) do
+                if not step.option and not state.status.statuses[index].done then
                     return phase, step
                 end
             end
@@ -874,10 +896,11 @@ end
 function ns.JournalOnRoute()
     local me = ns.Me()
     local here = ns.NextStep(me)
+    local all, states = ns.LegStates(me)
     local legs, passed = {}, here == nil
-    for _, phase in ipairs(ns.Legs(me)) do
+    for _, phase in ipairs(all) do
         if phase == here then passed = true end
-        if passed and ns.PhaseFit(phase, me.level) ~= "depassee" and not ns.PhaseStatus(phase, me).allDone then
+        if passed and not states[phase].skipped and not states[phase].status.allDone then
             table.insert(legs, phase)
         end
     end

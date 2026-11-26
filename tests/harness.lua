@@ -599,6 +599,20 @@ if MODE ~= "real" then
     check(joined:find("Paladin niveau 24", 1, true) ~= nil and joined:find("connecté", 1, true) ~= nil, "persos : le perso connecté")
     ns.SetProfil("mule", "Docteur-Royaume")
     check(ns.Other("Docteur-Royaume").profil == "mule" and ns.Perso().profil == "route", "persos : profil d'un autre perso réglable")
+    -- Une phase sautée avant une phase bouclée est laissée : la route ne revient pas en arrière.
+    ns.plan.phases = {
+        { id = "b1", title = "Bloquée", range = { 20, 30 }, steps = { { id = "bs1", label = "Dix dynamites" } } },
+        { id = "b2", title = "Bouclée", range = { 20, 30 }, steps = { { id = "bs2", label = "Faite" } } },
+        { id = "b3", title = "Suite", range = { 20, 30 }, steps = { { id = "bs3", label = "À faire" } } },
+    }
+    ns.SetManual("bs2", true)
+    local behindPhase = ns.NextStep()
+    local _, behindStates = ns.LegStates(ns.Me())
+    check(behindPhase and behindPhase.id == "b3" and behindStates[ns.plan.phases[1]].behind,
+        "phase sautée avant une phase bouclée : laissée, la route continue (" .. tostring(behindPhase and behindPhase.id) .. ")")
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = "b1"; texts = {}; ns.Render()
+    check(joinTexts():find("Laissée derrière toi", 1, true) ~= nil, "route : phase laissée expliquée")
+    ns.db.ui.sel.route = nil
     ns.db.perso["Docteur-Royaume"] = nil
     ns.db.chars["Docteur-Royaume"] = nil
     ns.plan.phases = savedPhases

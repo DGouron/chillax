@@ -527,26 +527,56 @@ code { font-family: var(--font-data); font-size: 0.9em; background: var(--surfac
     const doneCount = required.filter((s) => s.done).length;
     return { statuses, doneCount, total: required.length, allDone: doneCount === required.length };
   }
-  // Route linéaire : première étape obligatoire non faite du trajet. Les phases « à côté »
-  // (cote : groupe ou classe) n'en font jamais partie.
-  function nextStep() {
-    for (const phase of PHASES) {
-      if (phase.cote) continue;
+  // Place d'une phase par rapport au niveau, mêmes seuils qu'en jeu (ns.FIT) :
+  // « tot » s'il manque plus de 2 niveaux, « depassee » au-delà de 4 niveaux au-dessus.
+  const FIT = { early: 2, late: 4 };
+  function phaseFit(phase, level) {
+    const r = phase.range;
+    if (!Array.isArray(r) || !level) return ["ok", 0];
+    if (level < r[0] - FIT.early) return ["tot", r[0] - level];
+    if (level > r[1] + FIT.late) return ["depassee", level - r[1]];
+    return ["ok", 0];
+  }
+  // État de chaque phase du trajet : une phase non finie avant une phase bouclée est « laissée ».
+  function legStates() {
+    const legs = PHASES.filter((p) => !p.cote), states = new Map();
+    let lastDone = -1;
+    legs.forEach((phase, i) => {
       const info = phaseInfo(phase);
-      const i = phase.steps.findIndex((s, k) => !s.option && !info.statuses[k].done);
+      const [fit, gap] = phaseFit(phase, state.perso?.level);
+      states.set(phase, { info, fit, gap });
+      if (info.allDone) lastDone = i;
+    });
+    legs.forEach((phase, i) => {
+      const s = states.get(phase);
+      s.behind = i < lastDone && !s.info.allDone;
+      s.skipped = s.behind || (s.fit === "depassee" && !s.info.allDone);
+    });
+    return { legs, states };
+  }
+  // Route linéaire : première étape obligatoire non faite du trajet, en sautant les phases dépassées
+  // ou laissées derrière. Les phases « à côté » (cote : groupe ou classe) n'en font jamais partie.
+  function nextStep() {
+    const { legs, states } = legStates();
+    for (const phase of legs) {
+      const s = states.get(phase);
+      if (s.skipped) continue;
+      const i = phase.steps.findIndex((step, k) => !step.option && !s.info.statuses[k].done);
       if (i >= 0) return { phase, step: phase.steps[i] };
     }
     return null;
   }
   function routeContext() {
     const here = nextStep()?.phase ?? null;
-    const legs = PHASES.filter((p) => !p.cote), sides = PHASES.filter((p) => p.cote);
+    const { legs, states } = legStates();
+    const sides = PHASES.filter((p) => p.cote);
     let passed = here === null, upNext = null;
     for (const phase of legs) {
-      if (passed && !upNext && phase !== here && !phaseInfo(phase).allDone) upNext = phase;
+      const s = states.get(phase);
+      if (passed && !upNext && phase !== here && !s.skipped && !s.info.allDone) upNext = phase;
       if (phase === here) passed = true;
     }
-    return { here, upNext, legs, sides };
+    return { here, upNext, legs, sides, states };
   }
 
   // ---------- Rendu ----------
@@ -606,10 +636,20 @@ code { font-family: var(--font-data); font-size: 0.9em; background: var(--surfac
 
   // Couleur et libellé d'un jalon, mêmes règles qu'en jeu.
   function phaseLook(phase, info, ctx) {
+    const [fit, gap] = phaseFit(phase, state.perso?.level);
     if (info.allDone) return ["Terminée", "var(--done)", "done"];
-    if (phase.cote === "groupe") return ["En groupe, à l'occasion", "var(--azure)", ""];
+    if (phase.cote === "groupe") {
+      if (fit === "depassee") return ["Dépassée", "var(--muted)", "later"];
+      if (fit === "tot") return ["En groupe, plus tard", "var(--muted)", "later"];
+      return ["En groupe, à l'occasion", "var(--azure)", ""];
+    }
     if (phase.cote) return ["Quête de classe", "var(--azure)", ""];
-    if (phase === ctx.here) return ["Tu es ici", "var(--gold)", "is-here"];
+    if (phase === ctx.here) {
+      if (fit === "tot") return [`Tu es ici, il te manque ${gap} niveau${gap > 1 ? "x" : ""}`, "var(--late, var(--gold))", "is-here"];
+      return ["Tu es ici", "var(--gold)", "is-here"];
+    }
+    if (fit === "depassee") return ["Dépassée", "var(--muted)", "later"];
+    if (ctx.states?.get(phase)?.behind) return ["Laissée", "var(--muted)", "later"];
     if (phase === ctx.upNext) return ["Ensuite", "var(--ink)", ""];
     return ["Plus tard", "var(--muted)", "later"];
   }
@@ -665,7 +705,7 @@ code { font-family: var(--font-data); font-size: 0.9em; background: var(--surfac
     };
     const miles = ctx.legs.map((phase, index) => mile(phase, index, false)).join("");
     const sides = ctx.sides.length ? `<div class="section-head side-head"><h3>À côté de la route</h3>
-        <p>Pas des étapes du trajet : des sorties en groupe et ta quête paladin, quand l'occasion vient.</p></div>
+        <p>Pas des étapes du trajet : des sorties en groupe et tes quêtes de classe, quand l'occasion vient.</p></div>
       <div class="roadmap side">${ctx.sides.map((phase, index) => mile(phase, index, true)).join("")}</div>` : "";
     const lastSide = ctx.legs.length % 2 === 0 ? "a" : "b";
     const finale = `<article class="mile" style="--pin:var(--gold)">

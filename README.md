@@ -19,6 +19,26 @@ des découvertes en indices (pas en itinéraire) et une bourse qui ne vole rien 
 3. `tests/run-all.sh` (première fois : `npm install` dans `tests/`).
 4. En jeu : `/reload` (un nouveau fichier ou un `.toc` modifié demande un redémarrage complet du client).
 
+## Zones au choix
+
+`plan.json` → `alternatives` : des phases complètes (même format que `phases`) avec `remplace` = l'id de la phase
+du trajet dont elles peuvent prendre la place, ou une liste d'ids, et `court` pour le libellé du bouton.
+Avec une liste, l'alternative prend la place de la première phase et les autres sortent de la route
+(Sombrivage remplace d'un coup le quartier des Nains, Comté-du-Lac, le retour à la Colline, le SI:7 et la fin de la
+Marche de l'Ouest). `retire` liste ce qui devient impossible ailleurs sans les phases remplacées : des ids d'étape
+(la suite défias aux Carmines) ou des ids de quête (une quête seule sort de son étape).
+En jeu, le détail de la phase affiche un bouton par zone possible ; sur une zone qui en remplace plusieurs,
+« Route du plan » les rend toutes. Le choix vaut pour un seul perso (`ChillaxDB.perso[clé].zones`), donc un reroll
+peut voir autre chose que le main.
+
+## Étapes de métier, de classe et donjons
+
+- `metier` sur une étape (`"Minage"`, `"Couture"`…) : affichée seulement si le perso a appris ce métier, sinon
+  masquée et non comptée. `classe` sur une étape : idem pour une classe.
+- Les donjons (`cote: "groupe"`) restent hors du trajet. Chillax indique leur moment idéal : l'étape encore à faire
+  qui couvre le milieu de leur tranche, de préférence sur une carte commune (les Mortemines pendant la Marche de
+  l'Ouest). La route le note sur l'étape (« donjon : … ») et sur le donjon (« idéal à l'étape N »).
+
 ## Repères Forever
 
 - Interface 16001. QuestieDB Forever est déjà dans le cadre de cartes Forever ; quatre cartes diffèrent de Classic

@@ -364,6 +364,7 @@ function ns.Me()
         done = ns.QuestDone,
         inLog = ns.QuestInLog,
         manual = function(id) return ns.ManualState(id, key) end,
+        skill = ns.Skill,
     }
 end
 
@@ -377,6 +378,7 @@ function ns.Other(key)
         if quest.id then inLog[quest.id] = true end
     end
     local perso = ns.db.perso[key] or {}
+    local known = char.skills or {}
     return {
         key = key,
         name = char.name,
@@ -387,6 +389,11 @@ function ns.Other(key)
         done = function(questID) return done[questID] or false end,
         inLog = function(questID) return inLog[questID] or false end,
         manual = function(id) return ns.ManualState(id, key) end,
+        skill = function(name)
+            for _, skill in ipairs(known) do
+                if skill.name == name then return skill end
+            end
+        end,
     }
 end
 
@@ -412,9 +419,19 @@ function ns.PhaseFit(phase, level)
     return "ok", 0
 end
 
-function ns.StepStatus(step, who)
+-- Les quêtes d'une étape, sans celles qu'une zone choisie retire (un id de quête dans `retire`).
+function ns.StepQuests(step, who, retired)
+    retired = retired or ns.RetiredSteps(who or ns.Me())
+    local quests = {}
+    for _, questID in ipairs(step.quests or {}) do
+        if not retired[questID] then table.insert(quests, questID) end
+    end
+    return quests
+end
+
+function ns.StepStatus(step, who, retired)
     who = who or ns.Me()
-    local quests = step.quests or {}
+    local quests = ns.StepQuests(step, who, retired)
     local allDone, touched = #quests > 0, false
     for _, questID in ipairs(quests) do
         local done = who.done(questID)
@@ -429,13 +446,28 @@ function ns.StepStatus(step, who)
     }
 end
 
--- Les étapes facultatives (option = true : élites, donjons) ne comptent pas dans l'avancement.
+-- Une étape ne vaut pas pour tout le monde : `metier` (ex. "Minage") demande ce métier, `classe` cette
+-- classe, et une zone choisie peut retirer des étapes qui dépendaient des phases qu'elle remplace.
+function ns.StepFor(step, who, retired)
+    if not ns.ForWho(step, who) then return false end
+    if (retired or ns.RetiredSteps(who))[step.id] then return false end
+    if not step.metier then return true end
+    return who.skill ~= nil and who.skill(step.metier) ~= nil
+end
+
+-- Les étapes facultatives (option = true : élites, donjons) ne comptent pas dans l'avancement ;
+-- celles d'un métier que ce perso n'a pas sont masquées (hidden) et comptées comme faites.
 function ns.PhaseStatus(phase, who)
     who = who or ns.Me()
     local doneCount, total, statuses = 0, 0, {}
+    local retired = ns.RetiredSteps(who)
     for index, step in ipairs(phase.steps) do
-        statuses[index] = ns.StepStatus(step, who)
-        if not step.option then
+        if not ns.StepFor(step, who, retired) then
+            statuses[index] = { hidden = true, done = true }
+        else
+            statuses[index] = ns.StepStatus(step, who, retired)
+        end
+        if not step.option and not statuses[index].hidden then
             total = total + 1
             if statuses[index].done then doneCount = doneCount + 1 end
         end
@@ -443,10 +475,132 @@ function ns.PhaseStatus(phase, who)
     return { statuses = statuses, doneCount = doneCount, total = total, allDone = doneCount == total }
 end
 
+-- Zones au choix ------------------------------------------------------------------------
+-- Une alternative (plan.alternatives) prend la place d'une ou plusieurs phases du trajet
+-- (`remplace` = un id ou une liste d'ids) : même tranche de niveaux, une autre zone. Elle s'insère à la
+-- place de la première phase remplacée ; les autres sortent du trajet. Utile quand un reroll repasse là
+-- où le main est déjà allé (trois passages dans la Marche de l'Ouest, par exemple).
+-- Le choix est gardé par perso : ChillaxDB.perso[clé].zones[premier id remplacé] = id de l'alternative.
+
+local function alternativeById(id)
+    if not id then return nil end
+    for _, alt in ipairs(ns.plan.alternatives or {}) do
+        if alt.id == id then return alt end
+    end
+end
+
+-- Les ids des phases qu'une alternative remplace (aucune pour une phase du plan).
+function ns.Replaced(phase)
+    local replaced = phase and phase.remplace
+    if type(replaced) == "table" then return replaced end
+    return replaced and { replaced } or {}
+end
+
+-- Une phase « couvre » un id : le sien, ou celui d'une phase qu'elle remplace.
+function ns.Covers(phase, id)
+    if not phase or not id then return false end
+    if phase.id == id then return true end
+    for _, replaced in ipairs(ns.Replaced(phase)) do
+        if replaced == id then return true end
+    end
+    return false
+end
+
+-- Le créneau d'une phase ou d'une alternative : l'id de la (première) phase d'origine.
+function ns.SlotOf(id)
+    local alt = alternativeById(id)
+    return alt and ns.Replaced(alt)[1] or id
+end
+
+-- Les alternatives choisies par ce perso, rangées par id de phase remplacée.
+local function chosenByPhase(who)
+    local perso = who.key and ns.db.perso[who.key]
+    local chosen = {}
+    for slot, id in pairs(perso and perso.zones or {}) do
+        local alt = alternativeById(id)
+        if alt and ns.Replaced(alt)[1] == slot and ns.ForWho(alt, who) then
+            for _, replaced in ipairs(ns.Replaced(alt)) do chosen[replaced] = alt end
+        end
+    end
+    return chosen
+end
+
+-- L'alternative choisie par ce perso à la place de cette phase, si elle existe encore et vaut pour lui.
+function ns.ZoneChoice(phaseId, who)
+    return chosenByPhase(who or ns.Me())[phaseId]
+end
+
+-- Ce que les zones choisies retirent ailleurs (`retire`) : des ids d'étape et des ids de quête, dont
+-- les quêtes demandaient une phase remplacée (la suite défias aux Carmines, par exemple) et ne seraient
+-- jamais disponibles.
+function ns.RetiredSteps(who)
+    local retired, seen = {}, {}
+    for _, alt in pairs(chosenByPhase(who or ns.Me())) do
+        if not seen[alt] then
+            seen[alt] = true
+            for _, id in ipairs(alt.retire or {}) do retired[id] = true end
+        end
+    end
+    return retired
+end
+
+-- Les zones possibles à la place d'une phase : celle du plan d'abord, puis les alternatives qui la
+-- remplacent. Une seule zone : pas de choix à proposer.
+function ns.ZoneOptions(phase, who)
+    who = who or ns.Me()
+    local slot = ns.SlotOf(phase.id)
+    local options = {}
+    for _, candidate in ipairs(ns.plan.phases or {}) do
+        if candidate.id == slot then table.insert(options, candidate) break end
+    end
+    for _, alt in ipairs(ns.plan.alternatives or {}) do
+        if ns.Covers(alt, slot) and alt.id ~= slot and ns.ForWho(alt, who) then table.insert(options, alt) end
+    end
+    return options
+end
+
+-- Choisit la zone à la place d'une phase pour un perso (par défaut celui connecté). Un id de phase du plan
+-- rend le plan. Un seul choix par phase : un choix qui touche les mêmes phases qu'un ancien le remplace.
+function ns.SetZone(slot, id, key)
+    local perso = ns.Perso(key)
+    perso.zones = perso.zones or {}
+    local alt = alternativeById(id)
+    if alt and not ns.Covers(alt, slot) then alt = nil end
+    local touched = {}
+    for _, replaced in ipairs(alt and ns.Replaced(alt) or { slot }) do touched[replaced] = true end
+    for kept, otherId in pairs(perso.zones) do
+        local other = alternativeById(otherId)
+        local overlaps = other == nil
+        for _, replaced in ipairs(ns.Replaced(other)) do
+            if touched[replaced] then overlaps = true end
+        end
+        if overlaps then perso.zones[kept] = nil end
+    end
+    if alt then perso.zones[ns.Replaced(alt)[1]] = id end
+    ns.Fire("STATE_CHANGED")
+end
+
+-- Toutes les phases du plan, avec les zones que ce perso a choisies : chaque alternative à la place de
+-- la première phase qu'elle remplace, les autres phases remplacées retirées.
+function ns.RoutePhases(who)
+    who = who or ns.Me()
+    local chosen, placed, phases = chosenByPhase(who), {}, {}
+    for _, phase in ipairs(ns.plan.phases or {}) do
+        local alt = chosen[phase.id]
+        if not alt then
+            table.insert(phases, phase)
+        elseif not placed[alt] then
+            placed[alt] = true
+            table.insert(phases, alt)
+        end
+    end
+    return phases
+end
+
 -- Les phases du trajet pour ce perso : pas celles d'une autre classe, ni celles « à côté ».
 function ns.Legs(who)
     local legs = {}
-    for _, phase in ipairs(ns.plan.phases or {}) do
+    for _, phase in ipairs(ns.RoutePhases(who)) do
         if not phase.cote and ns.ForWho(phase, who) then table.insert(legs, phase) end
     end
     return legs
@@ -488,6 +642,32 @@ function ns.NextStep(who)
             end
         end
     end
+end
+
+-- Donjons : le moment idéal. Une sortie en groupe (cote = "groupe") n'entre pas dans le trajet ; on dit
+-- seulement quelle étape du trajet tombe au bon moment : celle qui couvre le milieu de sa tranche de
+-- niveaux, de préférence sur une carte commune (les Mortemines pendant la Marche de l'Ouest).
+-- Une carte commune vaut un niveau et demi d'écart. Renvoie l'étape et le niveau visé.
+function ns.DungeonMoment(side, legs)
+    local range = side.range
+    if type(range) ~= "table" then return nil end
+    local target = math.floor((range[1] + range[2]) / 2)
+    local best, bestScore
+    for index, leg in ipairs(legs) do
+        local legRange = leg.range
+        if type(legRange) == "table" then
+            local distance = 0
+            if target < legRange[1] then distance = legRange[1] - target end
+            if target > legRange[2] then distance = target - legRange[2] end
+            local shared = false
+            for _, map in ipairs(side.maps or {}) do
+                if ns.PhaseHasMap(leg, map) then shared = true break end
+            end
+            local score = distance * 10 + (shared and 0 or 15) + index * 0.01
+            if not bestScore or score < bestScore then best, bestScore = leg, score end
+        end
+    end
+    return best, target
 end
 
 -- L'ordre des talents du plan est écrit pour une classe (talentClasse).
@@ -905,7 +1085,7 @@ function ns.JournalOnRoute()
         end
     end
     local cited = {}
-    for _, phase in ipairs(ns.plan.phases or {}) do
+    for _, phase in ipairs(ns.RoutePhases(me)) do
         for _, step in ipairs(phase.steps or {}) do
             for _, questID in ipairs(step.quests or {}) do cited[questID] = true end
         end

@@ -31,6 +31,19 @@ En jeu, le détail de la phase affiche un bouton par zone possible ; sur une zon
 « Route du plan » les rend toutes. Le choix vaut pour un seul perso (`ChillaxDB.perso[clé].zones`), donc un reroll
 peut voir autre chose que le main.
 
+## Routes de métier et sac
+
+- `plan.json` → `objectifs` : une route par métier (Minage, Forge, Pêche, Couture, Enchantement…), affichée
+  seulement pour un perso qui a appris le métier. Paliers `formation` (`max`, `requis`, `level`), `artisanat`
+  (tranche `de`/`a` + `recette`) et `objet` (coché à la main : plans, bâtonnets runiques).
+- Les composants d'une recette se comptent par nom (normalisé) : sacs, compteurs « 3 / 5 » et onglet Sac.
+  Un brut compte pour ce qu'il donne : minerai → barre (1 pour 1), étoffe → rouleau (lin 2, laine 3, soie 4,
+  tisse-mage et runique 5). `recette.stock` (rouleaux cousus d'avance) ne s'ajoute pas aux besoins, que les étapes
+  suivantes réclament déjà.
+- Onglet Sac : la forge garde le minerai, la couture le tissu, l'enchantement les verts (« À désenchanter » tant que
+  l'Enchantement n'est pas à 300 et que le rang suffit pour le niveau d'objet, seuils de Classic).
+- Recettes Couture/Enchantement : noms et composants tirés des tooltips Wowhead Forever FR (correctifs compris).
+
 ## Étapes de métier, de classe et donjons
 
 - `metier` sur une étape (`"Minage"`, `"Couture"`…) : affichée seulement si le perso a appris ce métier, sinon

@@ -377,6 +377,51 @@ if MODE ~= "real" then
     check(select(1, ns.BagCount("Barre de bronze")) == 20, "BAG_UPDATE relit les sacs")
     table.remove(bagContents[0])
     fire("BAG_UPDATE", 0)
+
+    -- Couturier-enchanteur : le tissu se garde pour les rouleaux, les verts se désenchantent.
+    local savedObjectifs, savedLines = ns.plan.objectifs, skillLines
+    skillLines = {
+        { name = "Métiers", isHeader = true },
+        { name = "Couture", isHeader = false, rank = 90, maxRank = 150 },
+        { name = "Enchantement", isHeader = false, rank = 60, maxRank = 75 },
+    }
+    ns.plan.objectifs = {
+        { id = "couture", titre = "Couture 300", skill = "Couture", cible = 300, paliers = {
+            { id = "c-laine", type = "artisanat", label = "Rouleaux de laine", de = 75, a = 81,
+                recette = { nom = "Rouleau d'étoffe de laine", fois = 12, stock = true, compos = { { nom = "Etoffe de laine", qte = 3 } } } },
+            { id = "c-cape", type = "artisanat", label = "Capes en laine", de = 81, a = 100,
+                recette = { nom = "Cape en laine", fois = 27, compos = { { nom = "Rouleau d'étoffe de laine", qte = 1 } } } },
+            { id = "c-soie", type = "artisanat", label = "Rouleaux de soie", de = 100, a = 110,
+                recette = { nom = "Rouleau d'étoffe de soie", fois = 10, stock = true, compos = { { nom = "Etoffe de soie", qte = 4 } } } },
+        } },
+        { id = "enchantement", titre = "Enchantement 300", skill = "Enchantement", cible = 300, paliers = {} },
+    }
+    fire("BAG_UPDATE", 0)
+    local needs = ns.Needs()
+    check(needs["rouleau d'etoffe de laine"] == 27 and needs["etoffe de soie"] == nil,
+        "couture : 27 rouleaux réclamés, les rouleaux cousus d'avance (stock) ne comptent pas")
+    sorted = ns.SortBags()
+    local wool = find("garder", "Étoffe de laine")
+    check(wool and wool.count == 12 and wool.need == 81, "couture : la laine se garde, 81 étoffes pour 27 rouleaux")
+    local woolHave, woolRaw, woolKind = ns.BagCount("Rouleau d'étoffe de laine")
+    check(woolHave == 0 and woolRaw == 4 and woolKind == "tissu", "compteur : 12 étoffes = 4 rouleaux")
+    check(find("desenchanter", "Épée courte en bronze") ~= nil and not find("hv", "Épée courte en bronze"),
+        "enchanteur : le vert part au désenchantement, pas à l'HV")
+    check(find("hv", "Minerai de cuivre") ~= nil, "sans Forge : le minerai se vend")
+    ns.db.ui.tab = "sac"; texts = {}; ns.Render()
+    joined = joinTexts()
+    check(joined:find("À désenchanter", 1, true) ~= nil and joined:find("La couture ton tissu", 1, true) ~= nil
+        and joined:find("l'enchantement tes verts", 1, true) ~= nil, "onglet Sac : désenchantement et règle des métiers du perso")
+    ns.db.ui.tab = "metiers"; ns.db.ui.sel.metiers = "couture"; ns.db.ui.sel["metier-couture"] = "c-cape"; texts = {}; ns.Render()
+    check(joinTexts():find("+4 avec ton tissu", 1, true) ~= nil, "recette : rouleaux à venir avec ton tissu")
+    skillLines[3].rank = 300
+    check(not ns.CanDisenchant({ quality = 2, classID = 2, itemLevel = 20 }), "enchantement fini : plus de désenchantement proposé")
+    skillLines[3].rank = 40
+    check(not ns.CanDisenchant({ quality = 2, classID = 4, itemLevel = 28 }) and ns.CanDisenchant({ quality = 2, classID = 4, itemLevel = 24 }),
+        "désenchantement : niveau d'objet 28 demande 50, 24 en demande 25")
+    skillLines, ns.plan.objectifs = savedLines, savedObjectifs
+    ns.db.ui.sel.metiers = nil
+    fire("BAG_UPDATE", 0)
 end
 
 -- Journal → route : quêtes hors route rangées sur l'étape qui passe là où elles se rendent ou se jouent.
@@ -860,6 +905,40 @@ if MODE == "real" then
     end
     local moment = ns.DungeonMoment(phaseIds.defias, ns.Legs(ns.Me()))
     print("DONJON defias : " .. tostring(moment and moment.id))
+    -- Le prêtre : Couture 75/150 et Enchantement 47/75. Tranches contiguës, et la bonne étape en avant.
+    local savedSkillLines = skillLines
+    skillLines = {
+        { name = "Métiers", isHeader = true },
+        { name = "Couture", isHeader = false, rank = 75, maxRank = 150 },
+        { name = "Enchantement", isHeader = false, rank = 47, maxRank = 75 },
+    }
+    local focusOf = {}
+    for _, id in ipairs({ "couture", "enchantement" }) do
+        local objectif
+        for _, o in ipairs(ns.plan.objectifs) do if o.id == id then objectif = o end end
+        -- Un bâtonnet runique (palier objet avec recette) entre deux tranches donne le point qui manque.
+        local last, holes, bridge = nil, {}, false
+        for _, palier in ipairs(objectif and objectif.paliers or {}) do
+            if palier.de then
+                local ok = (last == nil and palier.de <= 2) or palier.de == last or (bridge and palier.de == last + 1)
+                if not ok then table.insert(holes, tostring(last) .. "→" .. palier.de) end
+                last, bridge = palier.a, false
+            elseif palier.type == "objet" and palier.recette then
+                bridge = true
+            end
+        end
+        check(objectif ~= nil and last == 300 and #holes == 0,
+            "plan réel : " .. id .. " monte jusqu'à 300 sans trou (" .. table.concat(holes, ", ") .. ")")
+        local items, chosen = ns.RouteState(objectif)
+        focusOf[id] = chosen and items[chosen].palier.id
+    end
+    print("PRÊTRE couture → " .. tostring(focusOf.couture) .. " · enchantement → " .. tostring(focusOf.enchantement))
+    check(focusOf.couture == "couture-laine", "prêtre : la couture reprend aux rouleaux de laine")
+    check(focusOf.enchantement == "ench-plastron-mediocre", "prêtre : l'enchantement en est au plastron (Endurance médiocre)")
+    skillLines[3].rank = 50
+    local items, chosen = ns.RouteState((function() for _, o in ipairs(ns.plan.objectifs) do if o.id == "enchantement" then return o end end end)())
+    check(chosen and items[chosen].palier.id == "ench-compagnon", "prêtre : à 50, apprendre Compagnon passe devant")
+    skillLines = savedSkillLines
     check(moment ~= nil and moment.cote == nil, "plan réel : les Mortemines ont un moment sur le trajet")
     ns.Perso().zones = savedZones
     ns.db.ui.sel.route = nil

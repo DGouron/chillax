@@ -5716,6 +5716,1341 @@
       ]
     },
     {
+      "id": "couture",
+      "titre": "Couture 300",
+      "type": "metier",
+      "skill": "Couture",
+      "cible": 300,
+      "pourquoi": "La couture habille le prêtre avec le tissu qu'il ramasse en quêtant : Chaperon azur, Robe de sorcier inférieur, gilets en tisse-mage, puis l'étoffe runique. Rien à acheter hors fils et teintures. Le tissu se garde : il devient des rouleaux, et chaque tranche dit combien il en faut.",
+      "paliers": [
+        {
+          "id": "couture-lin",
+          "type": "artisanat",
+          "label": "Rouleaux d'étoffe en lin (1-43)",
+          "detail": "Le lin tombe sur les humanoïdes des premières zones. Ces 54 rouleaux servent jusqu'à 75 : couds-les tous d'abord.",
+          "de": 1,
+          "a": 43,
+          "recette": {
+            "nom": "Rouleau d'étoffe en lin",
+            "compos": [
+              {
+                "nom": "Etoffe de lin",
+                "qte": 2
+              }
+            ],
+            "fois": 54,
+            "stock": true
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-ceinture-lin",
+          "type": "artisanat",
+          "label": "Ceintures en lin (43-70)",
+          "detail": "Deux Gilets marron en lin pour passer de 43 à 45, puis les ceintures. La Bobine de fil grossier se trouve chez tous les marchands de fournitures.",
+          "de": 43,
+          "a": 70,
+          "recette": {
+            "nom": "Ceinture en lin",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe en lin",
+                "qte": 1
+              },
+              {
+                "nom": "Bobine de fil grossier",
+                "qte": 1
+              }
+            ],
+            "fois": 33
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-compagnon",
+          "type": "formation",
+          "label": "Apprendre Compagnon (150)",
+          "detail": "Sellandus à Hurlevent ou Jormund Stonebrow à Forgefer, dès Couture 50 et le niveau 10 : 5 pa.",
+          "max": 150,
+          "requis": 50,
+          "level": 10,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 52.2,
+              "y": 83.1,
+              "npc": 5567,
+              "note": "Sellandus : forme Compagnon"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 43.1,
+              "y": 29.4,
+              "npc": 5153,
+              "note": "Jormund Stonebrow : forme Compagnon"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-cape-lin",
+          "type": "artisanat",
+          "label": "Capes en lin renforcé (70-75)",
+          "detail": "Les derniers rouleaux de lin.",
+          "de": 70,
+          "a": 75,
+          "recette": {
+            "nom": "Cape en lin renforcé",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe en lin",
+                "qte": 2
+              },
+              {
+                "nom": "Bobine de fil grossier",
+                "qte": 3
+              }
+            ],
+            "fois": 7
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-mivin",
+          "type": "objet",
+          "label": "Patrons de Mivin (Faveur marchande)",
+          "detail": "Mivin Shadowweave, au camp des Trois-Chemins, vend des patrons propres à Forever contre de la Faveur marchande : 30 pour les bottes (60), gants (75), écharpes (85), cercles (100), robes (110) et jambières (125) ; 60 pour les mitaines (165) jusqu'aux cordelettes (215) et les sacs de composants ; 90 pour les sandales (235). La Faveur vient des Caisses égarées livrées à Marcy, juste à côté.",
+          "requis": 60,
+          "ou": [
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 10.1,
+              "y": 72.8,
+              "npc": 256735,
+              "note": "Mivin Shadowweave, camp des Trois-Chemins : patrons contre Faveur marchande"
+            },
+            {
+              "zone": "Les Carmines",
+              "map": 1433,
+              "x": 9.7,
+              "y": 70.9,
+              "npc": 256390,
+              "note": "Marcy Fournier : rends les Caisses égarées remplies (Faveur marchande)"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "couture-laine",
+          "type": "artisanat",
+          "label": "Rouleaux d'étoffe de laine (75-81)",
+          "detail": "Il en faudra 84 jusqu'à 125 (capes et épaulières), soit 252 étoffes de laine : garde toute la laine que tu ramasses.",
+          "de": 75,
+          "a": 81,
+          "recette": {
+            "nom": "Rouleau d'étoffe de laine",
+            "compos": [
+              {
+                "nom": "Etoffe de laine",
+                "qte": 3
+              }
+            ],
+            "fois": 12,
+            "stock": true
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-cape-laine",
+          "type": "artisanat",
+          "label": "Capes en laine (81-100)",
+          "detail": "La Bobine de fil raffiné s'achète chez les fournisseurs de couture.",
+          "de": 81,
+          "a": 100,
+          "recette": {
+            "nom": "Cape en laine",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe de laine",
+                "qte": 1
+              },
+              {
+                "nom": "Bobine de fil raffiné",
+                "qte": 1
+              }
+            ],
+            "fois": 27
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.1,
+              "y": 81.8,
+              "npc": 1347,
+              "note": "Alexandra Bolero : fils, teintures, Décolorant"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 75.9,
+              "y": 45.6,
+              "npc": 2668,
+              "note": "Danielle Zipstitch, Sombre-Comté : fils et teintures"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-soie",
+          "type": "artisanat",
+          "label": "Rouleaux d'étoffe de soie (100-110)",
+          "detail": "La soie tombe vers les niveaux 25 à 40. Il en faudra environ 90 rouleaux jusqu'à 170 : garde-la.",
+          "de": 100,
+          "a": 110,
+          "recette": {
+            "nom": "Rouleau d'étoffe de soie",
+            "compos": [
+              {
+                "nom": "Etoffe de soie",
+                "qte": 4
+              }
+            ],
+            "fois": 10,
+            "stock": true
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-epaulieres",
+          "type": "artisanat",
+          "label": "Épaulières à double couture en laine (110-125)",
+          "detail": "Le gros de ta laine part ici.",
+          "de": 110,
+          "a": 125,
+          "recette": {
+            "nom": "Épaulières à double couture en laine",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe de laine",
+                "qte": 3
+              },
+              {
+                "nom": "Bobine de fil raffiné",
+                "qte": 2
+              }
+            ],
+            "fois": 19
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-expert",
+          "type": "formation",
+          "label": "Apprendre Expert (225)",
+          "detail": "Georgio Bolero à Hurlevent, dès Couture 125 et le niveau 20 : 50 pa. Forever ajoute Charles Worth, dans les montagnes d'Alterac.",
+          "max": 225,
+          "requis": 125,
+          "level": 20,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.1,
+              "y": 81.3,
+              "npc": 1346,
+              "note": "Georgio Bolero : forme Expert"
+            },
+            {
+              "zone": "Montagnes d'Alterac",
+              "map": 1416,
+              "x": 17.7,
+              "y": 60.3,
+              "npc": 251972,
+              "note": "Charles Worth : forme Expert (propre à Forever)"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-chaperon",
+          "type": "artisanat",
+          "label": "Chaperons azur en soie (125-132)",
+          "detail": "Un bon chapeau de prêtre en chemin. Teinture bleue chez les fournisseurs de couture.",
+          "de": 125,
+          "a": 132,
+          "recette": {
+            "nom": "Chaperon azur en soie",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe de soie",
+                "qte": 2
+              },
+              {
+                "nom": "Teinture bleue",
+                "qte": 2
+              },
+              {
+                "nom": "Bobine de fil raffiné",
+                "qte": 1
+              }
+            ],
+            "fois": 7
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.1,
+              "y": 81.8,
+              "npc": 1347,
+              "note": "Alexandra Bolero : fils, teintures, Décolorant"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 75.9,
+              "y": 45.6,
+              "npc": 2668,
+              "note": "Danielle Zipstitch, Sombre-Comté : fils et teintures"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-robe",
+          "type": "artisanat",
+          "label": "Robes de sorcier inférieur (132-140)",
+          "detail": "La Soie d'araignée tombe sur les araignées de niveau 20 à 30 ou s'achète à l'HV. Une Chemise blanche habillée (3 rouleaux de soie, 2 Décolorants, 1 fil raffiné) donne le point de 139 à 140.",
+          "de": 132,
+          "a": 140,
+          "recette": {
+            "nom": "Robe de sorcier inférieur",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe de soie",
+                "qte": 2
+              },
+              {
+                "nom": "Bobine de fil raffiné",
+                "qte": 2
+              },
+              {
+                "nom": "Soie d'araignée",
+                "qte": 2
+              }
+            ],
+            "fois": 8
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-rouet",
+          "type": "objet",
+          "label": "Plan : rouet (campement, 140)",
+          "detail": "Propre à Forever : butin rare (7 %) des Sentinelles instables. Le rouet se pose près d'un feu de camp, fabrique certains composants de couture et donne les avantages d'une bannière de faction.",
+          "requis": 140,
+          "forever": true
+        },
+        {
+          "id": "couture-tisse-mage",
+          "type": "artisanat",
+          "label": "Rouleaux de tisse-mage (140-149)",
+          "detail": "Le tisse-mage tombe vers les niveaux 35 à 50. Il en faudra 65 rouleaux jusqu'à 205, soit 325 étoffes.",
+          "de": 140,
+          "a": 149,
+          "recette": {
+            "nom": "Rouleau de tisse-mage",
+            "compos": [
+              {
+                "nom": "Etoffe de tisse-mage",
+                "qte": 5
+              }
+            ],
+            "fois": 11,
+            "stock": true
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-gilet-terrestre",
+          "type": "artisanat",
+          "label": "Gilets terrestres (149-160)",
+          "detail": "La Terre élémentaire tombe sur les élémentaires de terre ou s'achète à l'HV.",
+          "de": 149,
+          "a": 160,
+          "recette": {
+            "nom": "Gilet terrestre",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe de soie",
+                "qte": 3
+              },
+              {
+                "nom": "Terre élémentaire",
+                "qte": 1
+              },
+              {
+                "nom": "Bobine de fil raffiné",
+                "qte": 2
+              }
+            ],
+            "fois": 11
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-gilet-cramoisi",
+          "type": "artisanat",
+          "label": "Gilets cramoisis en soie (160-170)",
+          "detail": "À la place de la Robe de puissance du guide Wowhead (20 de chaque élément), le gilet monte avec ta soie et une teinture du marchand.",
+          "de": 160,
+          "a": 170,
+          "recette": {
+            "nom": "Gilet cramoisi en soie",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe de soie",
+                "qte": 4
+              },
+              {
+                "nom": "Teinture rouge",
+                "qte": 2
+              },
+              {
+                "nom": "Bobine de fil raffiné",
+                "qte": 2
+              }
+            ],
+            "fois": 12
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.1,
+              "y": 81.8,
+              "npc": 1347,
+              "note": "Alexandra Bolero : fils, teintures, Décolorant"
+            },
+            {
+              "zone": "Bois de la Pénombre",
+              "map": 1431,
+              "x": 75.9,
+              "y": 45.6,
+              "npc": 2668,
+              "note": "Danielle Zipstitch, Sombre-Comté : fils et teintures"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-gilet-noir",
+          "type": "artisanat",
+          "label": "Gilets noirs en tisse-mage (170-180)",
+          "detail": "La Bobine de soie s'achète chez les fournisseurs de couture.",
+          "de": 170,
+          "a": 180,
+          "recette": {
+            "nom": "Gilet noir en tisse-mage",
+            "compos": [
+              {
+                "nom": "Rouleau de tisse-mage",
+                "qte": 2
+              },
+              {
+                "nom": "Bobine de soie",
+                "qte": 3
+              }
+            ],
+            "fois": 10
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-chemise-orange",
+          "type": "artisanat",
+          "label": "Chemises orange en tisse-mage (180-190)",
+          "detail": "Teinture orange et Bobine de soie lourde chez les fournisseurs de couture.",
+          "de": 180,
+          "a": 190,
+          "recette": {
+            "nom": "Chemise orange en tisse-mage",
+            "compos": [
+              {
+                "nom": "Rouleau de tisse-mage",
+                "qte": 1
+              },
+              {
+                "nom": "Teinture orange",
+                "qte": 1
+              },
+              {
+                "nom": "Bobine de soie lourde",
+                "qte": 1
+              }
+            ],
+            "fois": 11
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 53.1,
+              "y": 81.8,
+              "npc": 1347,
+              "note": "Alexandra Bolero : fils, teintures, Décolorant"
+            },
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 66.4,
+              "y": 51.5,
+              "npc": 4897,
+              "note": "Helenia Olden, Theramore : fournitures"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-gants-noirs",
+          "type": "artisanat",
+          "label": "Gants noirs en tisse-mage (190-205)",
+          "detail": "Passe à Theramore avant 200 : l'Artisan s'y apprend.",
+          "de": 190,
+          "a": 205,
+          "recette": {
+            "nom": "Gants noirs en tisse-mage",
+            "compos": [
+              {
+                "nom": "Rouleau de tisse-mage",
+                "qte": 2
+              },
+              {
+                "nom": "Bobine de soie lourde",
+                "qte": 2
+              }
+            ],
+            "fois": 17
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-artisan",
+          "type": "formation",
+          "label": "Apprendre Artisan (300)",
+          "detail": "Timothy Worthington, à Theramore, dès Couture 200 et le niveau 35 : 5 po. Ta route passe par Theramore vers le niveau 34.",
+          "max": 300,
+          "requis": 200,
+          "level": 35,
+          "ou": [
+            {
+              "zone": "Marécage d'Âprefange",
+              "map": 1445,
+              "x": 66.2,
+              "y": 51.8,
+              "npc": 11052,
+              "note": "Timothy Worthington, Theramore : forme Artisan"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-runique",
+          "type": "artisanat",
+          "label": "Rouleaux d'étoffe runique (205-214)",
+          "detail": "L'étoffe runique tombe à partir du niveau 50. La suite jusqu'à 300 réclame environ 450 rouleaux, soit 2 250 étoffes : garde-la toute.",
+          "de": 205,
+          "a": 214,
+          "recette": {
+            "nom": "Rouleau d'étoffe runique",
+            "compos": [
+              {
+                "nom": "Etoffe runique",
+                "qte": 5
+              }
+            ],
+            "fois": 11,
+            "stock": true
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-ceinture-runique",
+          "type": "artisanat",
+          "label": "Ceintures en étoffe runique (214-234)",
+          "detail": "Fil runique chez les fournisseurs de couture.",
+          "de": 214,
+          "a": 234,
+          "recette": {
+            "nom": "Ceinture en étoffe runique",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe runique",
+                "qte": 3
+              },
+              {
+                "nom": "Fil runique",
+                "qte": 1
+              }
+            ],
+            "fois": 21
+          },
+          "forever": false
+        },
+        {
+          "id": "couture-cape-runique",
+          "type": "artisanat",
+          "label": "Capes en étoffe runique (234-250)",
+          "detail": "Patron chez Darnall, à Reflet-de-Lune (Couture 220). La Soie d'araignée toilacier tombe sur les araignées de niveau 50 et plus.",
+          "de": 234,
+          "a": 250,
+          "recette": {
+            "nom": "Cape en étoffe runique",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe runique",
+                "qte": 4
+              },
+              {
+                "nom": "Soie d'araignée toilacier",
+                "qte": 1
+              },
+              {
+                "nom": "Fil runique",
+                "qte": 1
+              }
+            ],
+            "fois": 18
+          },
+          "ou": [
+            {
+              "zone": "Reflet-de-Lune",
+              "map": 1450,
+              "x": 51.5,
+              "y": 33.2,
+              "npc": 7940,
+              "note": "Darnall : patrons en étoffe runique"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-bottes-runiques",
+          "type": "artisanat",
+          "label": "Bottes en étoffe runique (250-260)",
+          "detail": "Patron chez Darnall aussi (Couture 235). Le Cuir robuste vient des dépeceurs ou de l'HV.",
+          "de": 250,
+          "a": 260,
+          "recette": {
+            "nom": "Bottes en étoffe runique",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe runique",
+                "qte": 4
+              },
+              {
+                "nom": "Soie d'araignée toilacier",
+                "qte": 2
+              },
+              {
+                "nom": "Cuir robuste",
+                "qte": 4
+              },
+              {
+                "nom": "Fil runique",
+                "qte": 1
+              }
+            ],
+            "fois": 12
+          },
+          "ou": [
+            {
+              "zone": "Reflet-de-Lune",
+              "map": 1450,
+              "x": 51.5,
+              "y": 33.2,
+              "npc": 7940,
+              "note": "Darnall : patrons en étoffe runique"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "couture-crispins",
+          "type": "artisanat",
+          "label": "Crispins en étoffe runique (260-285)",
+          "detail": "Propre à Forever : patron chez Pexmit, au mont Hyjal (Couture 250).",
+          "de": 260,
+          "a": 285,
+          "recette": {
+            "nom": "Crispins en étoffe runique",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe runique",
+                "qte": 5
+              },
+              {
+                "nom": "Soie d'araignée toilacier",
+                "qte": 1
+              },
+              {
+                "nom": "Fil runique",
+                "qte": 1
+              }
+            ],
+            "fois": 33
+          },
+          "ou": [
+            {
+              "zone": "Mont Hyjal",
+              "map": 2482,
+              "x": 56.3,
+              "y": 44.0,
+              "npc": 266901,
+              "note": "Pexmit : patron des crispins (propre à Forever)"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "couture-crache-venin",
+          "type": "artisanat",
+          "label": "Gants de crache-venin (285-292)",
+          "detail": "Propre à Forever : patrons chez Mishta, au Fort Cénarien, avec le Cercle cénarien Amical (quêtes de Silithus). Sans cette réputation : Sagesse des Grumegueules (Meilosh, Gangrebois, Grumegueules Honoré) ou Robe en étoffe lunaire (Hache-tripes, beaucoup d'Étoffe lunaire).",
+          "de": 285,
+          "a": 292,
+          "recette": {
+            "nom": "Gants de crache-venin",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe runique",
+                "qte": 4
+              },
+              {
+                "nom": "Petit éclat brillant",
+                "qte": 1
+              },
+              {
+                "nom": "Essence d'air",
+                "qte": 3
+              },
+              {
+                "nom": "Fil runique",
+                "qte": 6
+              }
+            ],
+            "fois": 7
+          },
+          "ou": [
+            {
+              "zone": "Silithus",
+              "map": 1451,
+              "x": 49.9,
+              "y": 36.3,
+              "npc": 15179,
+              "note": "Mishta, Fort Cénarien : patrons de crache-venin (Cercle cénarien Amical)"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "couture-300",
+          "type": "artisanat",
+          "label": "Corde et souliers de crache-venin (292-300)",
+          "detail": "Neuf cordes jusqu'à 299, puis quatre Souliers de crache-venin (5 rouleaux, 1 éclat, 3 essences, 6 fils) pour le dernier point.",
+          "de": 292,
+          "a": 300,
+          "recette": {
+            "nom": "Corde de crache-venin",
+            "compos": [
+              {
+                "nom": "Rouleau d'étoffe runique",
+                "qte": 6
+              },
+              {
+                "nom": "Petit éclat brillant",
+                "qte": 1
+              },
+              {
+                "nom": "Essence d'air",
+                "qte": 3
+              },
+              {
+                "nom": "Fil runique",
+                "qte": 6
+              }
+            ],
+            "fois": 9
+          },
+          "ou": [
+            {
+              "zone": "Silithus",
+              "map": 1451,
+              "x": 49.9,
+              "y": 36.3,
+              "npc": 15179,
+              "note": "Mishta, Fort Cénarien : patrons de crache-venin (Cercle cénarien Amical)"
+            }
+          ],
+          "forever": true
+        }
+      ]
+    },
+    {
+      "id": "enchantement",
+      "titre": "Enchantement 300",
+      "type": "metier",
+      "skill": "Enchantement",
+      "cible": 300,
+      "pourquoi": "L'enchantement se nourrit des verts que tu ramasses : désenchante ce que tu ne portes pas plutôt que de le vendre, l'onglet Sac te le propose. Poussières et essences montent avec ton niveau, et les bâtonnets runiques se font à partir de bâtonnets qu'un forgeron fabrique : ton paladin peut s'en charger.",
+      "paliers": [
+        {
+          "id": "ench-cuivre",
+          "type": "objet",
+          "label": "Bâtonnet runique en cuivre",
+          "detail": "Le premier outil : sans lui, pas d'enchantement. Le Bâtonnet en cuivre s'achète chez les fournisseurs d'enchantement ; le Granule de magie est propre à Forever.",
+          "requis": 1,
+          "recette": {
+            "nom": "Bâtonnet runique en cuivre",
+            "compos": [
+              {
+                "nom": "Bâtonnet en cuivre",
+                "qte": 1
+              },
+              {
+                "nom": "Granule de magie",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 52.8,
+              "y": 74.3,
+              "npc": 1318,
+              "note": "Jessara Cordell : Bâtonnet en cuivre, fournitures d'enchantement"
+            }
+          ],
+          "forever": true
+        },
+        {
+          "id": "ench-brassards-mediocre",
+          "type": "artisanat",
+          "label": "Brassards : Endurance médiocre (2-20)",
+          "detail": "Propre à Forever : la Vie mineure de Classic devient l'Endurance médiocre, contre un Granule de magie (une Poussière étrange en donne trois). Elle grise vers 25. Désenchanter tes verts donne aussi des points jusque vers 20.",
+          "de": 2,
+          "a": 20,
+          "recette": {
+            "nom": "Enchantement de brassards (Endurance médiocre)",
+            "compos": [
+              {
+                "nom": "Granule de magie",
+                "qte": 1
+              }
+            ],
+            "fois": 18
+          },
+          "forever": true
+        },
+        {
+          "id": "ench-plastron-mediocre",
+          "type": "artisanat",
+          "label": "Plastron : Endurance médiocre (20-70)",
+          "detail": "Propre à Forever : une seule Poussière étrange par enchantement. La poussière sort des verts de niveau 5 à 25.",
+          "de": 20,
+          "a": 70,
+          "recette": {
+            "nom": "Enchantement de plastron (Endurance médiocre)",
+            "compos": [
+              {
+                "nom": "Poussière étrange",
+                "qte": 1
+              }
+            ],
+            "fois": 50
+          },
+          "forever": true
+        },
+        {
+          "id": "ench-compagnon",
+          "type": "formation",
+          "label": "Apprendre Compagnon (150)",
+          "detail": "Lucan Cordell à Hurlevent ou Gimble Thistlefuzz à Forgefer, dès Enchantement 50 et le niveau 10 : 5 pa. Sans lui, tu bloques à 75.",
+          "max": 150,
+          "requis": 50,
+          "level": 10,
+          "ou": [
+            {
+              "zone": "Hurlevent",
+              "map": 1453,
+              "x": 52.9,
+              "y": 74.5,
+              "npc": 1317,
+              "note": "Lucan Cordell : forme Compagnon"
+            },
+            {
+              "zone": "Forgefer",
+              "map": 1455,
+              "x": 59.8,
+              "y": 45.5,
+              "npc": 5157,
+              "note": "Gimble Thistlefuzz : forme Compagnon"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "ench-bracelets-mineure",
+          "type": "artisanat",
+          "label": "Bracelets : Endurance mineure (70-100)",
+          "detail": "Deux Poussières étranges par enchantement.",
+          "de": 70,
+          "a": 100,
+          "recette": {
+            "nom": "Ench. de bracelets (Endurance mineure)",
+            "compos": [
+              {
+                "nom": "Poussière étrange",
+                "qte": 2
+              }
+            ],
+            "fois": 30
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-cape-protection",
+          "type": "artisanat",
+          "label": "Cape : Protection mineure (100-129)",
+          "detail": "La plus grosse tranche en poussière étrange : environ 72.",
+          "de": 100,
+          "a": 129,
+          "recette": {
+            "nom": "Ench. de cape (Protection mineure)",
+            "compos": [
+              {
+                "nom": "Poussière étrange",
+                "qte": 2
+              }
+            ],
+            "fois": 36
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-expert",
+          "type": "formation",
+          "label": "Apprendre Expert (225)",
+          "detail": "Kitta Firewind, à la tour d'Azora dans la forêt d'Elwynn, dès Enchantement 125 et le niveau 20 : 50 pa. Forever ajoute Vanessa Sellers, dans les montagnes d'Alterac.",
+          "max": 225,
+          "requis": 125,
+          "level": 20,
+          "ou": [
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 64.9,
+              "y": 70.7,
+              "npc": 11072,
+              "note": "Kitta Firewind, tour d'Azora : forme Expert"
+            },
+            {
+              "zone": "Montagnes d'Alterac",
+              "map": 1416,
+              "x": 16.8,
+              "y": 62.3,
+              "npc": 251978,
+              "note": "Vanessa Sellers : forme Expert (propre à Forever)"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "ench-argent",
+          "type": "objet",
+          "label": "Bâtonnet runique en argent (129-130)",
+          "detail": "Le prochain outil, à faire vers 129. Le Bâtonnet en argent vient d'un forgeron, l'Oeil ténébreux des filons d'argent ou de l'HV.",
+          "requis": 100,
+          "recette": {
+            "nom": "Bâtonnet runique en argent",
+            "compos": [
+              {
+                "nom": "Bâtonnet en argent",
+                "qte": 1
+              },
+              {
+                "nom": "Poussière étrange",
+                "qte": 3
+              },
+              {
+                "nom": "Essence de magie inférieure",
+                "qte": 4
+              },
+              {
+                "nom": "Oeil ténébreux",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-bracelets-inferieure",
+          "type": "artisanat",
+          "label": "Bracelets : Endurance inférieure (130-159)",
+          "detail": "La Poussière d'âme sort des verts de niveau 26 à 35.",
+          "de": 130,
+          "a": 159,
+          "recette": {
+            "nom": "Ench. de bracelets (Endurance inférieure)",
+            "compos": [
+              {
+                "nom": "Poussière d'âme",
+                "qte": 1
+              }
+            ],
+            "fois": 30
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-or",
+          "type": "objet",
+          "label": "Bâtonnet runique en or (159-160)",
+          "detail": "Le Bâtonnet doré vient d'un forgeron, la Perle iridescente des palourdes. Propre à Forever : depuis le correctif du 10 novembre, le Récupérateur arcanique de campement (Enchantement 140, bonus de désenchantement) se fabrique avec ce bâtonnet.",
+          "requis": 150,
+          "recette": {
+            "nom": "Bâtonnet runique en or",
+            "compos": [
+              {
+                "nom": "Bâtonnet doré",
+                "qte": 1
+              },
+              {
+                "nom": "Perle iridescente",
+                "qte": 1
+              },
+              {
+                "nom": "Essence astrale supérieure",
+                "qte": 1
+              },
+              {
+                "nom": "Poussière d'âme",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-bottes-agilite",
+          "type": "artisanat",
+          "label": "Bottes : Agilité inférieure (160-180)",
+          "detail": "Encore de la Poussière d'âme.",
+          "de": 160,
+          "a": 180,
+          "recette": {
+            "nom": "Ench. de bottes (Agilité inférieure)",
+            "compos": [
+              {
+                "nom": "Poussière d'âme",
+                "qte": 1
+              }
+            ],
+            "fois": 20
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-force",
+          "type": "artisanat",
+          "label": "Bracelets : Force (180-205)",
+          "detail": "La Poussière de vision sort des verts de niveau 36 à 45. À 200, fabrique le bâtonnet en vrai-argent et va apprendre l'Artisan.",
+          "de": 180,
+          "a": 205,
+          "recette": {
+            "nom": "Ench. de bracelets (Force)",
+            "compos": [
+              {
+                "nom": "Poussière de vision",
+                "qte": 1
+              }
+            ],
+            "fois": 25
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-vrai-argent",
+          "type": "objet",
+          "label": "Bâtonnet runique en vrai-argent (200)",
+          "detail": "Le Bâtonnet en vrai-argent vient d'un forgeron, la Perle noire des palourdes ou de l'HV.",
+          "requis": 200,
+          "recette": {
+            "nom": "Bâtonnet runique en vrai-argent",
+            "compos": [
+              {
+                "nom": "Bâtonnet en vrai-argent",
+                "qte": 1
+              },
+              {
+                "nom": "Perle noire",
+                "qte": 1
+              },
+              {
+                "nom": "Essence mystique supérieure",
+                "qte": 1
+              },
+              {
+                "nom": "Poussière de vision",
+                "qte": 1
+              }
+            ],
+            "fois": 1
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-artisan",
+          "type": "formation",
+          "label": "Apprendre Artisan (300)",
+          "detail": "Annora, à l'intérieur d'Uldaman (Terres ingrates), dès Enchantement 200 et le niveau 35 : 5 po. Il faut traverser le début du donjon : vas-y en groupe, ou pendant ta sortie à Uldaman.",
+          "max": 300,
+          "requis": 200,
+          "level": 35,
+          "forever": false
+        },
+        {
+          "id": "ench-cape-defense",
+          "type": "artisanat",
+          "label": "Cape : Défense supérieure (205-225)",
+          "detail": "Une Poussière de vision par cape.",
+          "de": 205,
+          "a": 225,
+          "recette": {
+            "nom": "Ench. de cape (Défense supérieure)",
+            "compos": [
+              {
+                "nom": "Poussière de vision",
+                "qte": 1
+              }
+            ],
+            "fois": 20
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-gants-agilite",
+          "type": "artisanat",
+          "label": "Gants : Agilité (225-230)",
+          "detail": "Cinq enchantements suffisent.",
+          "de": 225,
+          "a": 230,
+          "recette": {
+            "nom": "Ench. de gants (Agilité)",
+            "compos": [
+              {
+                "nom": "Poussière de vision",
+                "qte": 1
+              }
+            ],
+            "fois": 5
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-bottes-endurance",
+          "type": "artisanat",
+          "label": "Bottes : Endurance (230-235)",
+          "detail": "Deux Poussières de vision chacun.",
+          "de": 230,
+          "a": 235,
+          "recette": {
+            "nom": "Ench. de bottes (Endurance)",
+            "compos": [
+              {
+                "nom": "Poussière de vision",
+                "qte": 2
+              }
+            ],
+            "fois": 5
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-plastron-excellente",
+          "type": "artisanat",
+          "label": "Plastron : Endurance excellente (235-250)",
+          "detail": "Trois Poussières de vision chacun : environ 51.",
+          "de": 235,
+          "a": 250,
+          "recette": {
+            "nom": "Enchantement de plastron (Endurance excellente)",
+            "compos": [
+              {
+                "nom": "Poussière de vision",
+                "qte": 3
+              }
+            ],
+            "fois": 17
+          },
+          "forever": false
+        },
+        {
+          "id": "ench-huile",
+          "type": "artisanat",
+          "label": "Huile de mana inférieure (250-265)",
+          "detail": "Formule chez Kania, au Fort Cénarien, ou chez Lokhtos Darkbargainer, aux Profondeurs de Rochenoire (Enchantement 250). La Poussière de rêve sort des verts de niveau 46 à 55 ; l'huile se garde pour toi ou se vend.",
+          "de": 250,
+          "a": 265,
+          "recette": {
+            "nom": "Huile de mana inférieure",
+            "compos": [
+              {
+                "nom": "Poussière de rêve",
+                "qte": 1
+              },
+              {
+                "nom": "Lotus pourpre",
+                "qte": 1
+              },
+              {
+                "nom": "Fiole de cristal",
+                "qte": 1
+              }
+            ],
+            "fois": 16
+          },
+          "ou": [
+            {
+              "zone": "Silithus",
+              "map": 1451,
+              "x": 52.0,
+              "y": 39.7,
+              "npc": 15419,
+              "note": "Kania, Fort Cénarien : formule de l'Huile de mana inférieure"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "ench-bouclier",
+          "type": "artisanat",
+          "label": "Bouclier : Endurance supérieure (265-294)",
+          "detail": "Formule chez Mythrin'dir, à Darnassus (Enchantement 265). Six Poussières de rêve chacun : environ 186 au total, le plus gros achat de la route.",
+          "de": 265,
+          "a": 294,
+          "recette": {
+            "nom": "Ench. de bouclier (Endurance supérieure)",
+            "compos": [
+              {
+                "nom": "Poussière de rêve",
+                "qte": 6
+              }
+            ],
+            "fois": 31
+          },
+          "ou": [
+            {
+              "zone": "Darnassus",
+              "map": 1457,
+              "x": 61.0,
+              "y": 17.7,
+              "npc": 4229,
+              "note": "Mythrin'dir : formule du bouclier (Endurance supérieure)"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "ench-arcanite",
+          "type": "objet",
+          "label": "Bâtonnet runique en arcanite (294)",
+          "detail": "Formule chez Lorelae Wintersong, à Reflet-de-Lune (Enchantement 290). Le Bâtonnet en arcanite vient d'un forgeron.",
+          "requis": 290,
+          "recette": {
+            "nom": "Bâtonnet runique en arcanite",
+            "compos": [
+              {
+                "nom": "Bâtonnet en arcanite",
+                "qte": 1
+              },
+              {
+                "nom": "Perle dorée",
+                "qte": 1
+              },
+              {
+                "nom": "Poudre d'illusion",
+                "qte": 10
+              },
+              {
+                "nom": "Essence éternelle supérieure",
+                "qte": 4
+              },
+              {
+                "nom": "Petit éclat brillant",
+                "qte": 4
+              },
+              {
+                "nom": "Grand éclat brillant",
+                "qte": 2
+              }
+            ],
+            "fois": 1
+          },
+          "ou": [
+            {
+              "zone": "Reflet-de-Lune",
+              "map": 1450,
+              "x": 48.2,
+              "y": 40.1,
+              "npc": 12022,
+              "note": "Lorelae Wintersong : formules du bâtonnet en arcanite et de la cape (Défense excellente)"
+            }
+          ],
+          "forever": false
+        },
+        {
+          "id": "ench-300",
+          "type": "artisanat",
+          "label": "Cape : Défense excellente (295-300)",
+          "detail": "Formule chez Lorelae Wintersong aussi (Enchantement 285). La Poudre d'illusion sort des verts de niveau 56 et plus.",
+          "de": 295,
+          "a": 300,
+          "recette": {
+            "nom": "Ench. de cape (Défense excellente)",
+            "compos": [
+              {
+                "nom": "Poudre d'illusion",
+                "qte": 8
+              }
+            ],
+            "fois": 5
+          },
+          "ou": [
+            {
+              "zone": "Reflet-de-Lune",
+              "map": 1450,
+              "x": 48.2,
+              "y": 40.1,
+              "npc": 12022,
+              "note": "Lorelae Wintersong : formules du bâtonnet en arcanite et de la cape (Défense excellente)"
+            }
+          ],
+          "forever": false
+        }
+      ]
+    },
+    {
       "id": "bourse",
       "titre": "Bourse : 150 po pour le niveau 40",
       "court": "Bourse",

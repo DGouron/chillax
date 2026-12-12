@@ -832,10 +832,21 @@ function ns.Normalize(name)
     return (plain:lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
 end
 
--- Un minerai compte pour la barre qu'il donne : « minerai d'argent » → « barre d'argent ».
-local function barFor(key)
+-- Ce qu'un objet brut donne : un minerai sa barre (« minerai d'argent » → « barre d'argent », un pour un),
+-- une étoffe son rouleau (deux étoffes de lin, trois de laine, quatre de soie, cinq de tisse-mage ou runique).
+local BOLTS = {
+    ["etoffe de lin"] = { "rouleau d'etoffe en lin", 2 },
+    ["etoffe de laine"] = { "rouleau d'etoffe de laine", 3 },
+    ["etoffe de soie"] = { "rouleau d'etoffe de soie", 4 },
+    ["etoffe de tisse-mage"] = { "rouleau de tisse-mage", 5 },
+    ["etoffe runique"] = { "rouleau d'etoffe runique", 5 },
+}
+
+local function madeInto(key)
     local metal = key:match("^minerai (d.*)$")
-    return metal and ("barre " .. metal) or nil
+    if metal then return "barre " .. metal, 1, "minerai" end
+    local bolt = BOLTS[key]
+    if bolt then return bolt[1], bolt[2], "tissu" end
 end
 
 local function bagSlots(bag)
@@ -858,8 +869,8 @@ end
 local function itemInfo(id)
     local get = (C_Item and C_Item.GetItemInfo) or GetItemInfo
     if not get then return nil end
-    local name, _, quality, _, _, _, _, _, _, texture, sellPrice, classID, subClassID, bindType = get(id)
-    return name, quality, texture, sellPrice, classID, subClassID, bindType
+    local name, _, quality, itemLevel, _, _, _, _, _, texture, sellPrice, classID, subClassID, bindType = get(id)
+    return name, quality, texture, sellPrice, classID, subClassID, bindType, itemLevel
 end
 
 -- Contenu des sacs regroupé par objet. Mis en cache jusqu'au prochain BAG_UPDATE.
@@ -877,13 +888,14 @@ function ns.Bags()
                 used = used + 1
                 local entry = byId[item.id]
                 if not entry then
-                    local name, quality, texture, sellPrice, classID, subClassID, bindType = itemInfo(item.id)
+                    local name, quality, texture, sellPrice, classID, subClassID, bindType, itemLevel = itemInfo(item.id)
                     if not name then partial = true end
                     entry = {
                         id = item.id, count = 0, link = item.link, texture = texture,
                         name = name or (item.link and item.link:match("%[(.-)%]")) or ("objet " .. item.id),
                         quality = item.quality or quality, sellPrice = sellPrice or 0,
                         classID = classID, subClassID = subClassID, bound = item.bound or bindType == 1,
+                        itemLevel = itemLevel,
                     }
                     entry.key = ns.Normalize(entry.name)
                     byId[item.id] = entry
@@ -897,28 +909,34 @@ function ns.Bags()
     return bagCache
 end
 
--- Combien d'exemplaires d'un objet du plan dans tes sacs, plus les minerais qui en donneront.
+-- Combien d'exemplaires d'un objet du plan dans tes sacs, plus ceux que tes minerais ou ton tissu donneront
+-- (en exemplaires de l'objet) et la nature de ce brut : "minerai" ou "tissu".
 function ns.BagCount(name)
-    local key, have, ore = ns.Normalize(name), 0, 0
+    local key, have, raw, kind = ns.Normalize(name), 0, 0, nil
     for _, entry in ipairs(ns.Bags().items) do
         if entry.key == key then
             have = have + entry.count
-        elseif barFor(entry.key) == key then
-            ore = ore + entry.count
+        else
+            local into, ratio, rawKind = madeInto(entry.key)
+            if into == key then
+                raw = raw + math.floor(entry.count / ratio)
+                kind = rawKind
+            end
         end
     end
-    return have, ore
+    return have, raw, kind
 end
 
 -- Ce que tes métiers vont encore manger : compos des étapes restantes, métiers appris seulement
--- (sans Secourisme, le tissu n'est réclamé par personne : il part à la vente).
+-- (sans Couture ni Secourisme, le tissu n'est réclamé par personne : il part à la vente). Une recette
+-- `stock` (les rouleaux cousus d'avance) ne compte pas : les étapes suivantes réclament déjà ces rouleaux.
 function ns.Needs()
     local needs = {}
     for _, objectif in ipairs(ns.plan.objectifs or {}) do
         if objectif.skill and ns.Skill(objectif.skill) then
             for _, item in ipairs(ns.RouteState(objectif)) do
                 local recette = item.palier.recette
-                if recette and not item.status.done then
+                if recette and not recette.stock and not item.status.done then
                     for _, compo in ipairs(recette.compos or {}) do
                         local key = ns.Normalize(compo.nom)
                         needs[key] = (needs[key] or 0) + (compo.qte or 1) * (recette.fois or 1)
@@ -941,24 +959,47 @@ local function hasAny(key, words)
     return false
 end
 
--- Le destin d'un objet : "caisse", "garder" (tes métiers), "hv" (hôtel des ventes), "marchand", ou nil.
--- `left` = besoin restant par nom, partagé entre barres et minerais : ce qui dépasse part à la vente.
--- C'est ici que se règle la règle de la bourse : la forge mange ce que tu mines, le reste paie.
+-- Un vert d'arme ou d'armure se désenchante tant que la route d'enchantement n'est pas finie, si ton rang
+-- suffit pour son niveau d'objet (seuils de Classic : 1 jusqu'au niveau d'objet 20, puis 25 de plus tous
+-- les 5 niveaux).
+function ns.CanDisenchant(entry)
+    if entry.quality ~= 2 or not (entry.classID == 2 or entry.classID == 4) then return false end
+    local skill = ns.Skill("Enchantement")
+    local rank = skill and skill.rank or 0
+    if not skill or rank >= 300 then return false end
+    local itemLevel = entry.itemLevel or 0
+    local needed = itemLevel <= 20 and 1 or 25 * math.ceil((itemLevel - 20) / 5)
+    return rank >= needed
+end
+
+-- Le destin d'un objet : "caisse", "garder" (tes métiers), "desenchanter", "hv" (hôtel des ventes),
+-- "marchand", ou nil. `left` = besoin restant par nom, partagé entre l'objet et le brut qui le donne
+-- (barres et minerais, rouleaux et étoffes) : ce qui dépasse part à la vente. Renvoie aussi, pour un brut,
+-- combien il en faut par exemplaire de l'objet réclamé.
+-- C'est ici que se règle la règle de la bourse : tes métiers mangent ce que tu ramasses, le reste paie.
 function ns.ItemFate(entry, left)
     local key = entry.key
     if key:find("caisse", 1, true) then return "caisse" end
     if entry.quality == 0 then return "marchand" end
-    local needKey = (left[key] and key) or (barFor(key) and left[barFor(key)] and barFor(key))
-    if needKey then
-        local keep = math.min(entry.count, left[needKey])
-        left[needKey] = left[needKey] - keep
-        return "garder", keep, needKey
+    if left[key] then
+        local keep = math.min(entry.count, left[key])
+        left[key] = left[key] - keep
+        return "garder", keep, key, 1
+    end
+    local into, ratio = madeInto(key)
+    if into and left[into] then
+        local keep = math.min(entry.count, left[into] * ratio)
+        left[into] = left[into] - math.ceil(keep / ratio)
+        return "garder", keep, into, ratio
     end
     local gem = (entry.classID == nil or entry.classID == 7 or entry.classID == 3) and hasAny(key, GEMS)
     if gem then return "hv" end
-    if entry.classID == 7 and entry.subClassID == 7 then return "garder" end -- métal et pierre : la forge
-    if entry.classID == 7 and entry.subClassID == 5 then return "hv" end     -- tissu
+    if entry.classID == 7 and entry.subClassID == 7 then                  -- métal et pierre : la forge
+        return ns.Skill("Forge") and "garder" or "hv"
+    end
+    if entry.classID == 7 and entry.subClassID == 5 then return "hv" end -- tissu
     if hasAny(key, ALCHEMY_FISH) then return "hv" end
+    if ns.CanDisenchant(entry) then return "desenchanter" end
     if (entry.classID == 2 or entry.classID == 4) and (entry.quality or 0) >= 2 then
         return entry.bound and "marchand" or "hv"
     end
@@ -987,11 +1028,11 @@ function ns.SortBags()
     local ordered = {}
     for _, entry in ipairs(bags.items) do table.insert(ordered, entry) end
     table.sort(ordered, function(a, b)
-        local oreA, oreB = barFor(a.key) ~= nil, barFor(b.key) ~= nil
+        local oreA, oreB = madeInto(a.key) ~= nil, madeInto(b.key) ~= nil
         if oreA ~= oreB then return oreB end
         return a.key < b.key
     end)
-    local groups = { caisse = {}, garder = {}, hv = {}, marchand = {} }
+    local groups = { caisse = {}, garder = {}, desenchanter = {}, hv = {}, marchand = {} }
     local totals = { hv = 0, marchand = 0, unknown = 0 }
     local function add(group, entry, count, need, surplus)
         if count <= 0 then return end
@@ -1002,10 +1043,11 @@ function ns.SortBags()
         if group == "hv" and not known then totals.unknown = totals.unknown + 1 end
     end
     for _, entry in ipairs(ordered) do
-        local fate, keep, needKey = ns.ItemFate(entry, left)
+        local fate, keep, needKey, ratio = ns.ItemFate(entry, left)
         if fate == "garder" and keep then
-            add("garder", entry, keep, needs[needKey])
-            add("hv", entry, entry.count - keep, needs[needKey], true)
+            local need = needs[needKey] and needs[needKey] * (ratio or 1)
+            add("garder", entry, keep, need)
+            add("hv", entry, entry.count - keep, need, true)
         elseif fate then
             add(fate, entry, entry.count)
         end

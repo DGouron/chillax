@@ -1705,9 +1705,12 @@ local function renderStepDetail(objectif, items, index)
                 local need = (compo.qte or 1) * (recette.fois or 1)
                 local counts = ns.Safe("sacs", function() return { ns.BagCount(compo.nom) } end)
                 if counts then
-                    local have, ore = counts[1], counts[2]
+                    local have, raw, kind = counts[1], counts[2], counts[3]
                     counter = hex(have >= need and C.done or C.muted) .. "  ·  " .. have .. " / " .. need .. "|r"
-                    if ore > 0 and have < need then counter = counter .. hex(C.muted) .. " (+" .. ore .. " en minerai)|r" end
+                    if raw > 0 and have < need then
+                        local source = kind == "tissu" and " avec ton tissu" or " en minerai"
+                        counter = counter .. hex(C.muted) .. " (+" .. raw .. source .. ")|r"
+                    end
                 end
             end
             addText((compo.qte or 1) .. " × " .. compo.nom .. counter, F.body, C.muted, 16, 2, cur.width - 32)
@@ -2344,6 +2347,7 @@ local function renderSac()
     sacSummaryLine("Hôtel des ventes", money(totals.hv))
     sacSummaryLine("Marchand", money(totals.marchand))
     sacSummaryLine("Gardé pour tes métiers", #groups.garder .. " objet" .. (#groups.garder > 1 and "s" or ""), C.done)
+    if #groups.desenchanter > 0 then sacSummaryLine("À désenchanter", tostring(#groups.desenchanter), C.azure) end
     if #groups.caisse > 0 then sacSummaryLine("Caisses", tostring(#groups.caisse), C.gold) end
     addSpace(6)
     if totals.unknown > 0 then
@@ -2353,9 +2357,16 @@ local function renderSac()
             or "Auctionator absent : prix du marchand à la place des prix HV.",
             F.small, C.late, 0, 8)
     end
-    addText("La forge mange ce que tu mines : minerais, barres, pierres et tout ce que tes recettes réclament encore. "
-        .. "Le reste paie : tissu, verts, gemmes en trop, poissons d'alchimie. Sacs seulement, pas la banque.",
-        F.small, C.muted, 0, 8)
+    -- La règle dite selon les métiers du perso : la forge mange le minerai, la couture le tissu,
+    -- l'enchantement les verts.
+    local eats = {}
+    if ns.Skill("Forge") then table.insert(eats, "la forge mange ce que tu mines") end
+    if ns.Skill("Couture") then table.insert(eats, "la couture ton tissu") end
+    if ns.Skill("Enchantement") then table.insert(eats, "l'enchantement tes verts") end
+    local rule = #eats > 0 and (table.concat(eats, ", ") .. ", avec tout ce que tes recettes réclament encore. ")
+        or "Tout ce que tes recettes réclament encore se garde. "
+    addText(rule:gsub("^%l", string.upper) .. "Le reste paie : tissu en trop, verts, gemmes, poissons d'alchimie. "
+        .. "Sacs seulement, pas la banque.", F.small, C.muted, 0, 8)
     for _, objectif in ipairs((ns.Objectifs())) do
         if objectif.cibleOr then
             for _, palier in ipairs(objectif.paliers or {}) do
@@ -2379,6 +2390,14 @@ local function renderSac()
         placeRow(MARCY)
     end
 
+    if #groups.desenchanter > 0 then
+        section("À désenchanter")
+        for _, row in ipairs(groups.desenchanter) do
+            itemRow(row, nil, row.entry.itemLevel and ("niveau d'objet " .. row.entry.itemLevel) or nil,
+                "Poussières et essences pour ta route d'enchantement : mieux que la vente.")
+        end
+    end
+
     section("À l'hôtel des ventes  ·  " .. money(totals.hv))
     if #groups.hv == 0 then addText("Rien à mettre en vente.", F.small, C.muted, 0, 6) end
     for _, row in ipairs(groups.hv) do
@@ -2399,10 +2418,10 @@ local function renderSac()
     end
 
     section("Pour tes métiers")
-    if #groups.garder == 0 then addText("Rien pour la forge pour l'instant.", F.small, C.muted, 0, 6) end
+    if #groups.garder == 0 then addText("Rien pour tes métiers pour l'instant.", F.small, C.muted, 0, 6) end
     for _, row in ipairs(groups.garder) do
         local note = row.need and ("tes recettes en réclament encore " .. row.need) or "minerai, barre ou pierre : la forge"
-        itemRow(row, row.need and (row.count .. " / " .. row.need) or nil, note, "Ne le vends pas : ta forge en a besoin.")
+        itemRow(row, row.need and (row.count .. " / " .. row.need) or nil, note, "Ne le vends pas : tes métiers en ont besoin.")
     end
 end
 

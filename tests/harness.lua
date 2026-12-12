@@ -613,6 +613,59 @@ if MODE ~= "real" then
     ns.db.ui.tab = "route"; ns.db.ui.sel.route = "b1"; texts = {}; ns.Render()
     check(joinTexts():find("Laissée derrière toi", 1, true) ~= nil, "route : phase laissée expliquée")
     ns.db.ui.sel.route = nil
+
+    -- Zone au choix : une alternative prend la place d'une phase, pour un seul perso.
+    local savedAlternatives = ns.plan.alternatives
+    ns.plan.phases = {
+        { id = "z1", title = "Elwynn", range = { 20, 30 }, steps = { { id = "zs1", label = "Faite" } } },
+        { id = "zp", title = "Les Paluns", court = "Les Paluns", range = { 20, 30 }, maps = { 1437 }, steps = { { id = "zsp", label = "Menethil", quests = { 900 } } } },
+        { id = "z3", title = "Suite", range = { 20, 30 }, steps = { { id = "zs3", label = "Après" } } },
+    }
+    ns.plan.alternatives = {
+        { id = "za", remplace = "zp", court = "Ashenvale", title = "Ashenvale : Astranaar", why = "La forêt elfe.", range = { 20, 30 },
+            maps = { 1440 }, steps = { { id = "zsa", label = "Astranaar", quests = { 901 } } } },
+        { id = "zg", remplace = "zp", title = "Réservée aux guerriers", classe = "WARRIOR", range = { 20, 30 }, steps = { { id = "zsg", label = "g" } } },
+    }
+    ns.SetManual("zs1", true)
+    check(#ns.ZoneOptions(ns.plan.phases[2]) == 2, "zone au choix : la zone du plan et une alternative (pas celle d'une autre classe)")
+    check(#ns.ZoneOptions(ns.plan.phases[1]) == 1, "zone au choix : pas de choix sans alternative")
+    local zPhase = ns.NextStep()
+    check(zPhase and zPhase.id == "zp", "zone au choix : la route passe par les Paluns par défaut")
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = "zp"; texts = {}; ns.Render()
+    joined = joinTexts()
+    check(joined:find("Zone au choix", 1, true) ~= nil and joined:find("Ashenvale", 1, true) ~= nil
+        and joined:find("zone au choix", 1, true) ~= nil and joined:find("Réservée aux guerriers", 1, true) == nil,
+        "zone au choix : boutons dans le détail et mention sur la route")
+    local clicked = false
+    for _, f in ipairs(frames) do
+        if f.kind == "Button" and f.shown and f.text and f.text.text == "Ashenvale" and f.scripts.OnClick then
+            f.scripts.OnClick(f); clicked = true; break
+        end
+    end
+    check(clicked, "zone au choix : bouton Ashenvale cliquable")
+    zPhase = ns.NextStep()
+    check(zPhase and zPhase.id == "za" and ns.Perso().zones.zp == "za", "zone au choix : Ashenvale remplace les Paluns sur la route")
+    check(ns.Legs(ns.Me())[2].id == "za" and #ns.Legs(ns.Me()) == 3, "zone au choix : même place sur le trajet")
+    texts = {}; ns.Render()
+    joined = joinTexts()
+    check(joined:find("Ashenvale : Astranaar", 1, true) ~= nil and joined:find("Sur ta route", 1, true) ~= nil,
+        "zone au choix : le détail suit la zone choisie")
+    ns.db.ui.sel.route = "zp"; texts = {}; ns.Render()
+    check(joinTexts():find("Ashenvale : Astranaar", 1, true) ~= nil, "zone au choix : la sélection suit le créneau")
+    ns.db.chars["Docteur-Royaume"] = ns.db.chars["Docteur-Royaume"] or { name = "Docteur", class = "PRIEST", level = 24, completed = {}, quests = {} }
+    local docLeg = ns.Legs(ns.Other("Docteur-Royaume"))[2]
+    check(docLeg and docLeg.id == "zp", "zone au choix : le reroll garde sa propre route (" .. tostring(docLeg and docLeg.id) .. ")")
+    ns.SetZone("zp", "zg")
+    check(ns.NextStep().id == "zp", "zone au choix : une alternative d'une autre classe est ignorée")
+    ns.SetZone("zp", "za")
+    ns.SetZone("zp", "zp")
+    check(ns.Perso().zones.zp == nil and ns.NextStep().id == "zp", "zone au choix : retour à la zone du plan")
+    ns.Perso().zones = { zp = "disparue" }
+    check(ns.NextStep().id == "zp", "zone au choix : une alternative retirée du plan rend la zone d'origine")
+    ns.Perso().zones = nil
+    ns.db.ui.sel.route = nil
+    ns.plan.alternatives = savedAlternatives
+
     ns.db.perso["Docteur-Royaume"] = nil
     ns.db.chars["Docteur-Royaume"] = nil
     ns.plan.phases = savedPhases
@@ -669,6 +722,34 @@ if MODE ~= "real" then
     check(out.xpMax == 20000 and out.xp == 9000 and out.money == 37222,
         "déconnexion : XP et or gardés (" .. tostring(out.xp) .. "/" .. tostring(out.xpMax) .. ", " .. tostring(out.money) .. ")")
     UnitXPMax, GetMoney = savedMax, savedMoney
+end
+-- Plan réel : chaque alternative remplace une phase qui existe, sans réutiliser un id d'étape.
+if MODE == "real" then
+    local phaseIds, stepIds, duplicates = {}, {}, {}
+    local function addSteps(phase)
+        for _, step in ipairs(phase.steps or {}) do
+            if stepIds[step.id] then table.insert(duplicates, step.id) end
+            stepIds[step.id] = true
+        end
+    end
+    for _, phase in ipairs(ns.plan.phases) do phaseIds[phase.id] = phase; addSteps(phase) end
+    local orphans = {}
+    for _, alt in ipairs(ns.plan.alternatives or {}) do
+        if not phaseIds[alt.remplace] then table.insert(orphans, alt.id) end
+        addSteps(alt)
+    end
+    check(#orphans == 0, "plan réel : chaque alternative remplace une phase du plan (" .. table.concat(orphans, ", ") .. ")")
+    check(#duplicates == 0, "plan réel : ids d'étapes uniques (" .. table.concat(duplicates, ", ") .. ")")
+    local names = {}
+    for _, option in ipairs(ns.ZoneOptions(phaseIds.paluns)) do table.insert(names, option.court or option.title) end
+    print("ZONES paluns : " .. table.concat(names, " | "))
+    check(#names == 3, "plan réel : trois zones au choix pour les Paluns")
+    local savedZones = ns.Perso().zones
+    ns.SetZone("paluns", "orneval")
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = "paluns"; texts = {}; ns.Render()
+    check(joinTexts():find("Orneval : Astranaar et la forêt", 1, true) ~= nil, "plan réel : le détail montre Orneval une fois choisie")
+    ns.Perso().zones = savedZones
+    ns.db.ui.sel.route = nil
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

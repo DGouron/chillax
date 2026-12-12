@@ -19,6 +19,13 @@ des découvertes en indices (pas en itinéraire) et une bourse qui ne vole rien 
 3. `tests/run-all.sh` (première fois : `npm install` dans `tests/`).
 4. En jeu : `/reload` (un nouveau fichier ou un `.toc` modifié demande un redémarrage complet du client).
 
+## Zones au choix
+
+`plan.json` → `alternatives` : des phases complètes (même format que `phases`) avec `remplace` = l'id de la phase
+du trajet dont elles peuvent prendre la place, sur le même créneau de niveaux, et `court` pour le libellé du bouton.
+En jeu, le détail de la phase affiche un bouton par zone possible. Le choix vaut pour un seul perso
+(`ChillaxDB.perso[clé].zones`), donc un reroll peut voir autre chose que le main.
+
 ## Repères Forever
 
 - Interface 16001. QuestieDB Forever est déjà dans le cadre de cartes Forever ; quatre cartes diffèrent de Classic

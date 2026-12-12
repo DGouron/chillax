@@ -916,7 +916,8 @@ local function routeContext()
     local ctx = { me = me, level = me.level, here = here, legs = {}, sides = {}, number = {}, fit = {}, gap = {}, behind = {} }
     local _, states = ns.LegStates(me)
     local passedHere = here == nil
-    for _, phase in ipairs(ns.plan.phases or {}) do
+    ctx.phases = ns.RoutePhases(me)
+    for _, phase in ipairs(ctx.phases) do
         if ns.ForWho(phase, me) then
             ctx.fit[phase], ctx.gap[phase] = ns.PhaseFit(phase, me.level)
             if phase.cote then
@@ -1006,6 +1007,37 @@ local function questPlaces(step)
     return places
 end
 
+-- Zone au choix : la zone du plan et ses alternatives du même créneau, un bouton par zone.
+-- Le choix ne vaut que pour ce perso : un reroll peut voir autre chose que le main.
+local function renderZoneChoice(phase, ctx)
+    if phase.cote then return end
+    local options = ns.ZoneOptions(phase, ctx.me)
+    if #options < 2 then return end
+    local slot = phase.remplace or phase.id
+    section("Zone au choix")
+    addText("Déjà vue avec un autre perso, ou envie d'ailleurs : une autre zone du même niveau prend cette place sur ta route.",
+        F.small, C.muted, 0, 8)
+    local buttonW = math.min(190, math.floor(cur.width * 0.5))
+    for _, option in ipairs(options) do
+        local active = option == phase
+        local top = cur.y
+        putButton(option.court or option.title, function()
+            ns.SetZone(slot, option.id)
+            choose("route", option.id)
+        end, 0, top, {
+            active = active,
+            color = active and C.gold or C.ink,
+            width = buttonW,
+            tooltip = { option.title, option.why },
+        })
+        local note = (option.when or "") .. (option.zone and ("  ·  " .. option.zone) or "")
+        if active then note = hex(C.gold) .. "Sur ta route|r" .. hex(C.muted) .. "  ·  " .. note .. "|r" end
+        putText(note, F.small, C.muted, buttonW + 10, top + 5, cur.width - buttonW - 10)
+        cur.y = top + 28
+    end
+    addSpace(2)
+end
+
 local function renderPhaseDetail(phase, ctx)
     local status = ns.PhaseStatus(phase)
     local statusText, color = phaseLook(phase, status, ctx)
@@ -1035,6 +1067,7 @@ local function renderPhaseDetail(phase, ctx)
         addSpace(4)
         renderCatchUp(phase, gap, ctx)
     end
+    renderZoneChoice(phase, ctx)
     section("Étapes")
     local detailShown = false
     for stepIndex, step in ipairs(phase.steps) do
@@ -1131,16 +1164,18 @@ local function phaseNode(phase, ctx, selected)
     local statusText, color = phaseLook(phase, status, ctx)
     local extra = ctx.journal and ctx.journal.byPhase[phase.id]
     local journalTag = (extra and #extra > 0) and (" · " .. #extra .. " du journal") or ""
+    local choiceTag = (not phase.cote and #ns.ZoneOptions(phase, ctx.me) > 1) and " · zone au choix" or ""
     return {
         title = phase.title,
-        meta = hex(color) .. statusText .. "|r · " .. (phase.when or "") .. journalTag,
+        meta = hex(color) .. statusText .. "|r · " .. (phase.when or "") .. journalTag .. choiceTag,
         icon = phase.icon and (ICON .. phase.icon),
         color = color,
         number = ctx.number[phase] and tostring(ctx.number[phase]) or nil,
         done = status.allDone,
         here = ctx.here == phase,
         dim = statusText == "Plus tard" or statusText == "Dépassée" or statusText == "Laissée",
-        selected = selected == phase.id,
+        -- La sélection suit le créneau : changer de zone garde la phase ouverte.
+        selected = selected ~= nil and ns.SlotOf(selected) == (phase.remplace or phase.id),
         onClick = function() choose("route", phase.id) end,
     }
 end
@@ -1211,7 +1246,6 @@ local function renderRoute()
     end
     ctx.journal = ns.Safe("journal → route", ns.JournalOnRoute)
     local level = UnitLevel("player")
-    local phases = ns.plan.phases or {}
     local map = ns.CurrentMap()
     local offRoute = ctx.here ~= nil and map ~= nil and ctx.here.maps ~= nil and not ns.PhaseHasMap(ctx.here, map)
     local selected = selection("route")
@@ -1281,8 +1315,9 @@ local function renderRoute()
         renderHere(map)
         return
     end
-    for _, phase in ipairs(phases) do
-        if phase.id == selected then
+    local selectedSlot = ns.SlotOf(selected)
+    for _, phase in ipairs(ctx.phases) do
+        if (phase.remplace or phase.id) == selectedSlot and ns.ForWho(phase, ctx.me) then
             renderPhaseDetail(phase, ctx)
             return
         end

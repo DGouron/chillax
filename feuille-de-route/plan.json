@@ -2710,6 +2710,205 @@
       "classe": "WARRIOR"
     }
   ],
+  "alternatives": [
+    {
+      "id": "orneval",
+      "remplace": "paluns",
+      "court": "Orneval",
+      "title": "Orneval : Astranaar et la forêt",
+      "when": "Niveau 24 à 30",
+      "range": [
+        24,
+        29
+      ],
+      "zone": "Orneval · Astranaar",
+      "maps": [
+        1437,
+        1439,
+        1440
+      ],
+      "icon": "Spell_Nature_StarFall",
+      "why": "La grande forêt elfe, de l'autre côté de la mer : lacs, ruines sous les arbres et, tout à l'est, une histoire ajoutée par Forever. Plus de filons qu'aux Paluns (étain, argent, fer) pour ta forge.",
+      "steps": [
+        {
+          "id": "orneval-bateau",
+          "label": "Bateau de Menethil pour Auberdine, puis la route d'Astranaar",
+          "detail": "Le bateau part du quai de Menethil : traverse les Paluns à pied si tu n'as pas encore le vol. D'Auberdine, à Sombrivage, la route file vers le sud et entre dans la forêt. Prends le point de vol d'Astranaar en arrivant."
+        },
+        {
+          "id": "orneval-larme",
+          "label": "La Larme d'Elune : des Cheveux de Bathran aux ruines de Chimétoile",
+          "quests": [
+            1010,
+            1020,
+            1033,
+            1034
+          ],
+          "detail": "La chaîne part d'Orendil Broadleaf, au nord-ouest d'Astranaar, puis passe chez Pelturas Whitemoon, à Astranaar. Les ruines de Chimétoile sont au sud de la ville. Elle se termine au lac Tombeciel, vers le niveau 30."
+        },
+        {
+          "id": "orneval-raene",
+          "label": "Astranaar : le nettoyage selon Raene",
+          "quests": [
+            991,
+            1023,
+            1025,
+            1054
+          ],
+          "detail": "Raene Wolfrunner, à Astranaar. La première quête t'envoie à l'ouest retrouver Teronis ; Une défense agressive et Diminution de la menace suivent. La chaîne court ensuite à travers toute la forêt, jusqu'au niveau 30."
+        },
+        {
+          "id": "orneval-refuge",
+          "label": "Refuge de Vent-argent : bracelets d'élémentaire et mage invocateur",
+          "quests": [
+            1016,
+            1017
+          ],
+          "detail": "Au sud-est d'Astranaar, chez la Sentinelle Velene Starstrike. Shandrina, sur place, propose Ralentir les Orcs (un ajout de Forever) dès le niveau 25."
+        },
+        {
+          "id": "orneval-chant",
+          "label": "Chant des forêts : la piste de la vengeance",
+          "quests": [
+            98417,
+            98418
+          ],
+          "detail": "Tout à l'est, près d'Azshara. Maseara Lune-d'Automne cherche son époux Kurothel parmi les satyres de Satyrnaar : une histoire ajoutée par Forever. Kayneth Stillwind, sur place, a aussi Les maladies des Réprouvés."
+        },
+        {
+          "id": "orneval-zoram",
+          "label": "La grève de Zoram : la statuette de Talen et Ruuzel",
+          "quests": [
+            1007,
+            1009
+          ],
+          "option": true,
+          "detail": "Sur la côte ouest, au camp de Talen. L'entrée des Profondeurs de Brassenoire est sur cette grève."
+        },
+        {
+          "id": "orneval-filons",
+          "label": "Miner dans les collines",
+          "detail": "Étain et argent au nord d'Astranaar ; argent, fer et or vers le sud-est. L'onglet Métiers te dit où le temps passé paie le mieux.",
+          "ou": [
+            {
+              "zone": "Orneval",
+              "map": 1440,
+              "x": 40.0,
+              "y": 35.1,
+              "nom": "Étain et argent",
+              "note": "16 filons"
+            },
+            {
+              "zone": "Orneval",
+              "map": 1440,
+              "x": 69.2,
+              "y": 59.1,
+              "nom": "Argent, or et fer",
+              "note": "11 filons"
+            },
+            {
+              "zone": "Orneval",
+              "map": 1440,
+              "x": 85.1,
+              "y": 75.1,
+              "nom": "Fer, or et argent",
+              "note": "17 filons, tout au sud-est"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "serres-rocheuses",
+      "remplace": "paluns",
+      "court": "Les Serres-Rocheuses",
+      "title": "Les Serres-Rocheuses",
+      "when": "Niveau 22 à 27",
+      "range": [
+        22,
+        27
+      ],
+      "zone": "Les Serres-Rocheuses · Orneval",
+      "maps": [
+        1437,
+        1439,
+        1440,
+        1442
+      ],
+      "icon": "Spell_Nature_EarthBind",
+      "why": "Des falaises, une forêt que la KapitalRisk rase à la scie et le Val calciné, peuplé d'élémentaires de feu. Plus sauvage et plus vide qu'Orneval, avec moins de quêtes pour l'Alliance, mais du minerai jusqu'au mithril sur les hauteurs.",
+      "steps": [
+        {
+          "id": "serres-route",
+          "label": "Menethil, Auberdine, Astranaar, puis la combe des Cisailles",
+          "quests": [
+            1070,
+            1085
+          ],
+          "detail": "Bateau du quai de Menethil pour Auberdine, puis la route du sud jusqu'à Astranaar. Là, la Sentinelle Thenysil t'envoie retrouver Kaela Shadowspear, qui surveille la vallée à l'entrée de la combe des Cisailles."
+        },
+        {
+          "id": "serres-kapitalrisk",
+          "label": "La combe des Cisailles : la KapitalRisk",
+          "quests": [
+            1071,
+            1093,
+            1090,
+            1092
+          ],
+          "detail": "Gaxim Rustfizzle veut voir les bûcherons de la KapitalRisk ralentir, Ziz Fizziks veut les plans du Super-Découpeur 6000, Piznik a les ordres de Gerenzo. Les quêtes suivantes de Gaxim et de Ziz partent vers Forgefer, Hurlevent ou Cabestan : laisse-les si tu restes ici."
+        },
+        {
+          "id": "serres-pic",
+          "label": "Le pic des Serres-Rocheuses : reconquérir le Val calciné",
+          "quests": [
+            1056,
+            1057
+          ],
+          "detail": "Voyage au pic des Serres-Rocheuses se prend à Astranaar. Le gardien Albagorm, tout au nord, t'envoie chasser les harpies rougefuries du Val calciné."
+        },
+        {
+          "id": "serres-ravitaillement",
+          "label": "Ravitaillement des Serres-Rocheuses",
+          "quests": [
+            86574
+          ],
+          "detail": "Un ajout de Forever : le coursier elfe, au centre de la zone, cherche ses paquets sur les wyvernes aile-fières. Ils se rendent à l'aubergiste Faralia."
+        },
+        {
+          "id": "serres-filons",
+          "label": "Miner sur les hauteurs",
+          "detail": "Étain et argent au cœur de la zone ; au sud-ouest, or, mithril et vrai-argent pour plus tard. L'onglet Métiers te dit où le temps passé paie le mieux.",
+          "ou": [
+            {
+              "zone": "Les Serres-Rocheuses",
+              "map": 1442,
+              "x": 51.4,
+              "y": 37.5,
+              "nom": "Étain et argent",
+              "note": "16 filons"
+            },
+            {
+              "zone": "Les Serres-Rocheuses",
+              "map": 1442,
+              "x": 72.1,
+              "y": 59.2,
+              "nom": "Étain et argent",
+              "note": "13 filons, près de la combe des Cisailles"
+            },
+            {
+              "zone": "Les Serres-Rocheuses",
+              "map": 1442,
+              "x": 29.9,
+              "y": 65.6,
+              "nom": "Or, mithril et vrai-argent",
+              "note": "15 filons, pour plus tard"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "chains": [
     {
       "title": "La Confrérie défias",

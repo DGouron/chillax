@@ -294,7 +294,7 @@ def main():
                 game_steps[step_id] = state
     merged, to_page = merge_steps(game_steps, page_steps())
 
-    lua_plan = {k: plan.get(k) for k in ("phases", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements")}
+    lua_plan = {k: plan.get(k) for k in ("phases", "alternatives", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements")}
     lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
     (ADDON_DIR / "Plan.lua").write_text(
         "-- Généré par sync.py : ne pas modifier à la main.\n"
@@ -306,7 +306,7 @@ def main():
     # La page suit un seul perso : on retire les phases et objectifs écrits pour une autre classe.
     page_plan = dict(plan)
     if class_id:
-        for key in ("phases", "objectifs"):
+        for key in ("phases", "alternatives", "objectifs"):
             page_plan[key] = [item for item in plan.get(key, []) if item.get("classe") in (None, class_id)]
     (HERE / "plan-db.json").write_text(json.dumps({**page_plan, "updatedAt": iso(time.time())}, ensure_ascii=False, indent=1))
     (HERE / "etapes-vers-page.json").write_text(json.dumps(to_page, ensure_ascii=False, indent=1))

@@ -443,10 +443,71 @@ function ns.PhaseStatus(phase, who)
     return { statuses = statuses, doneCount = doneCount, total = total, allDone = doneCount == total }
 end
 
+-- Zones au choix ------------------------------------------------------------------------
+-- Une alternative (plan.alternatives) prend la place d'une phase du trajet (`remplace` = son id) :
+-- même créneau de niveaux, une autre zone. Utile quand un reroll repasse là où le main est déjà allé.
+-- Le choix est gardé par perso : ChillaxDB.perso[clé].zones[id de la phase d'origine] = id de l'alternative.
+
+local function alternativeById(id)
+    if not id then return nil end
+    for _, alt in ipairs(ns.plan.alternatives or {}) do
+        if alt.id == id then return alt end
+    end
+end
+
+-- Le créneau d'une phase ou d'une alternative : l'id de la phase d'origine.
+function ns.SlotOf(id)
+    local alt = alternativeById(id)
+    return alt and alt.remplace or id
+end
+
+-- L'alternative choisie par ce perso pour ce créneau, si elle existe encore et vaut pour lui.
+function ns.ZoneChoice(slot, who)
+    who = who or ns.Me()
+    local perso = who.key and ns.db.perso[who.key]
+    local alt = alternativeById(perso and perso.zones and perso.zones[slot])
+    if alt and alt.remplace == slot and ns.ForWho(alt, who) then return alt end
+    return nil
+end
+
+-- Les zones possibles pour le créneau d'une phase : celle du plan d'abord, puis ses alternatives.
+-- Une seule zone : pas de choix à proposer.
+function ns.ZoneOptions(phase, who)
+    who = who or ns.Me()
+    local slot = phase.remplace or phase.id
+    local options = {}
+    for _, candidate in ipairs(ns.plan.phases or {}) do
+        if candidate.id == slot then table.insert(options, candidate) break end
+    end
+    for _, alt in ipairs(ns.plan.alternatives or {}) do
+        if alt.remplace == slot and ns.ForWho(alt, who) then table.insert(options, alt) end
+    end
+    return options
+end
+
+-- Choisit la zone d'un créneau pour un perso (par défaut celui connecté) ; l'id d'origine revient au plan.
+function ns.SetZone(slot, id, key)
+    local perso = ns.Perso(key)
+    perso.zones = perso.zones or {}
+    local alt = alternativeById(id)
+    perso.zones[slot] = (alt and alt.remplace == slot) and id or nil
+    ns.Fire("STATE_CHANGED")
+end
+
+-- Toutes les phases du plan, chaque créneau rempli par la zone que ce perso a choisie.
+function ns.RoutePhases(who)
+    who = who or ns.Me()
+    local phases = {}
+    for _, phase in ipairs(ns.plan.phases or {}) do
+        table.insert(phases, ns.ZoneChoice(phase.id, who) or phase)
+    end
+    return phases
+end
+
 -- Les phases du trajet pour ce perso : pas celles d'une autre classe, ni celles « à côté ».
 function ns.Legs(who)
     local legs = {}
-    for _, phase in ipairs(ns.plan.phases or {}) do
+    for _, phase in ipairs(ns.RoutePhases(who)) do
         if not phase.cote and ns.ForWho(phase, who) then table.insert(legs, phase) end
     end
     return legs
@@ -905,7 +966,7 @@ function ns.JournalOnRoute()
         end
     end
     local cited = {}
-    for _, phase in ipairs(ns.plan.phases or {}) do
+    for _, phase in ipairs(ns.RoutePhases(me)) do
         for _, step in ipairs(phase.steps or {}) do
             for _, questID in ipairs(step.quests or {}) do cited[questID] = true end
         end

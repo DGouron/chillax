@@ -847,6 +847,95 @@ if MODE ~= "real" then
         "déconnexion : XP et or gardés (" .. tostring(out.xp) .. "/" .. tostring(out.xpMax) .. ", " .. tostring(out.money) .. ")")
     UnitXPMax, GetMoney = savedMax, savedMoney
 end
+-- Ultra fast : une seconde route, réglée par perso, qui rend la main à la route normale à sa cible.
+if MODE ~= "real" then
+    local savedPhases, savedRapide, savedLevel = ns.plan.phases, ns.plan.rapide, UnitLevel
+    local savedFlag, savedSel = C_QuestLog.IsQuestFlaggedCompleted, ns.db.ui.sel.route
+    local done = {}
+    C_QuestLog.IsQuestFlaggedCompleted = function(id) return done[id] == true end
+    local level = 24
+    UnitLevel = function() return level end
+    ns.plan.phases = {
+        { id = "n1", title = "Normale un", range = { 20, 24 }, steps = { { id = "ns1", label = "Normale un" } } },
+        { id = "n2", title = "Normale deux", range = { 24, 27 }, steps = { { id = "ns2", label = "Normale deux" } } },
+        { id = "n3", title = "Normale trois", range = { 27, 30 }, steps = { { id = "ns3", label = "Normale trois" } } },
+        { id = "nc", cote = "classe", classe = "PALADIN", title = "Quête de classe", steps = { { id = "nsc", label = "Classe" } } },
+    }
+    ns.plan.rapide = {
+        { id = "r1", rapide = true, title = "Rapide un", range = { 20, 24 }, trajet = "Bateau du port pour Auberdine.", steps = {
+            { id = "rs1", label = "Hub : 5 quêtes", quests = { 801, 802, 803, 804, 805 }, marge = 1 } } },
+        { id = "r2", rapide = true, title = "Rapide deux", range = { 24, 30 }, steps = { { id = "rs2", label = "Hub deux" } } },
+    }
+    ns.Perso().rapide = nil
+    local function legIds(who)
+        local ids = {}
+        for _, leg in ipairs(ns.Legs(who or ns.Me())) do table.insert(ids, leg.id) end
+        return table.concat(ids, ",")
+    end
+    check(not ns.FastActive() and legIds() == "n1,n2,n3" and ns.FastHandoff() == nil, "ultra fast : décoché, la route normale")
+    ns.SetFast(true)
+    check(ns.FastActive() and legIds() == "r1,r2", "ultra fast : coché, la route rapide prend le trajet (" .. legIds() .. ")")
+    local sides = 0
+    for _, phase in ipairs(ns.RoutePhases()) do if phase.cote then sides = sides + 1 end end
+    check(sides == 1, "ultra fast : les quêtes de classe restent à côté")
+    check(ns.NextStep().id == "r1", "ultra fast : la prochaine étape est sur la route rapide")
+    -- Marge : quatre quêtes sur cinq valident le hub, trois non.
+    done = { [801] = true, [802] = true, [803] = true }
+    check(not ns.StepStatus(ns.plan.rapide[1].steps[1]).done, "ultra fast : 3 quêtes sur 5, le hub reste à faire")
+    done[804] = true
+    local hub = ns.StepStatus(ns.plan.rapide[1].steps[1])
+    check(hub.done and hub.auto and ns.NextStep().id == "r2", "ultra fast : 4 sur 5 suffisent (marge 1), la route avance")
+    done = {}
+    -- Tranches : la route rapide quitte une zone deux niveaux après sa tranche, la normale quatre.
+    check(ns.PhaseFit(ns.plan.rapide[1], 27) == "depassee" and ns.PhaseFit(ns.plan.phases[1], 27) == "ok",
+        "ultra fast : une zone rapide est dépassée plus tôt")
+    -- Rendu : la case, le trajet de la zone, le sous-titre.
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = "n2"; texts = {}; ns.Render()
+    local joined = joinTexts()
+    check(joined:find("Ultra fast", 1, true) ~= nil and joined:find("Jusqu'au niveau 60", 1, true) ~= nil,
+        "ultra fast : la case et sa cible dans la route")
+    check(joined:find("Pour y aller", 1, true) ~= nil and joined:find("Bateau du port pour Auberdine", 1, true) ~= nil,
+        "ultra fast : une sélection de l'autre route retombe sur l'étape en cours, avec son trajet")
+    -- Cible : au niveau 25, le mode s'arrête et la route normale reprend là, sans revenir en arrière.
+    ns.SetFastTarget(25)
+    check(ns.FastActive() and ns.FastSettings().cible == 25, "ultra fast : cible au niveau 25")
+    level = 25
+    check(not ns.FastActive() and ns.FastHandoff() == 25 and legIds() == "n1,n2,n3", "ultra fast : cible atteinte, route normale")
+    local _, states = ns.LegStates(ns.Me())
+    check(states[ns.plan.phases[1]].relayed and not states[ns.plan.phases[2]].relayed and ns.NextStep().id == "n2",
+        "ultra fast : les phases sous la cible sont passées, la route reprend à la suivante")
+    ns.Perso().lastStep, ns.Perso().lastLevel = "r1/rs1", 24
+    local news = ns.RouteNews()
+    local announced = false
+    for _, line in ipairs(news) do if line:find("fin de l'Ultra fast", 1, true) then announced = true end end
+    check(announced, "ultra fast : la fin est annoncée dans le chat")
+    announced = false
+    for _, line in ipairs(ns.RouteNews()) do if line:find("fin de l'Ultra fast", 1, true) then announced = true end end
+    check(not announced, "ultra fast : annoncée une seule fois")
+    ns.db.ui.sel.route = "n1"; texts = {}; ns.Render()
+    check(joinTexts():find("Passée en Ultra fast", 1, true) ~= nil, "ultra fast : la phase sautée le dit")
+    -- Décocher en route : la route normale reprend au niveau où tu l'as quitté.
+    ns.SetFastTarget(nil)
+    check(ns.FastActive(), "ultra fast : sans cible, le mode reprend")
+    level = 28
+    ns.SetFast(false)
+    check(not ns.FastActive() and ns.FastHandoff() == 28 and ns.NextStep().id == "n3", "ultra fast : décoché au niveau 28, reprise à la phase 27-30")
+    -- Commande et autre perso.
+    SlashCmdList.CHILLAX("rapide 30")
+    check(ns.FastActive() and ns.FastSettings().cible == 30, "/chill rapide 30 : coché jusqu'au niveau 30")
+    SlashCmdList.CHILLAX("rapide off")
+    check(not ns.FastActive(), "/chill rapide off : route normale")
+    ns.db.chars["Docteur-Royaume"] = { name = "Docteur", class = "PRIEST", level = 12, completed = {}, quests = {} }
+    ns.SetFast(true, "Docteur-Royaume")
+    local doc = ns.Other("Docteur-Royaume")
+    check(ns.FastActive(doc) and not ns.FastActive() and legIds(doc) == "r1,r2", "ultra fast : réglé pour le reroll seulement")
+    ns.db.ui.tab = "persos"; texts = {}; ns.Render()
+    check(joinTexts():find("jusqu'à 60", 1, true) ~= nil, "ultra fast : l'onglet Persos le montre")
+    ns.db.chars["Docteur-Royaume"], ns.db.perso["Docteur-Royaume"] = nil, nil
+    ns.Perso().rapide, ns.Perso().lastStep, ns.Perso().lastLevel = nil, nil, nil
+    ns.plan.phases, ns.plan.rapide, UnitLevel = savedPhases, savedRapide, savedLevel
+    C_QuestLog.IsQuestFlaggedCompleted, ns.db.ui.sel.route, ns.db.ui.tab = savedFlag, savedSel, "route"
+end
 -- Plan réel : chaque alternative remplace une phase qui existe, sans réutiliser un id d'étape.
 if MODE == "real" then
     local phaseIds, stepIds, duplicates = {}, {}, {}
@@ -879,6 +968,23 @@ if MODE == "real" then
         addSteps(alt)
     end
     check(#orphans == 0, "plan réel : chaque alternative remplace et retire ce qui existe (" .. table.concat(orphans, ", ") .. ")")
+    -- Route Ultra fast : des phases rapides, chaque étape cochée par ses quêtes, tranches de 1 à 60.
+    local fastBad, fastQuests, top = {}, 0, 0
+    for _, phase in ipairs(ns.plan.rapide or {}) do
+        if phaseIds[phase.id] then table.insert(fastBad, "id " .. phase.id) end
+        phaseIds[phase.id] = phase; addSteps(phase)
+        if not phase.rapide or type(phase.range) ~= "table" or not phase.trajet and phase.id ~= "r-nord" then
+            table.insert(fastBad, phase.id)
+        end
+        top = math.max(top, phase.range and phase.range[2] or 0)
+        for _, step in ipairs(phase.steps or {}) do
+            if #(step.quests or {}) == 0 then table.insert(fastBad, step.id .. " sans quête") end
+            fastQuests = fastQuests + #(step.quests or {})
+        end
+    end
+    print("ULTRA FAST : " .. #(ns.plan.rapide or {}) .. " zones, " .. fastQuests .. " quêtes, jusqu'au niveau " .. top)
+    check(#(ns.plan.rapide or {}) >= 20 and #fastBad == 0 and top == 60 and ns.plan.rapide[1].range[1] == 1,
+        "plan réel : route Ultra fast complète de 1 à 60 (" .. table.concat(fastBad, ", ") .. ")")
     local lakeNames = {}
     for _, option in ipairs(ns.ZoneOptions(phaseIds["comte-lac"])) do table.insert(lakeNames, option.court or option.title) end
     print("ZONES comte-lac : " .. table.concat(lakeNames, " | "))
@@ -940,6 +1046,23 @@ if MODE == "real" then
     check(chosen and items[chosen].palier.id == "ench-compagnon", "prêtre : à 50, apprendre Compagnon passe devant")
     skillLines = savedSkillLines
     check(moment ~= nil and moment.cote == nil, "plan réel : les Mortemines ont un moment sur le trajet")
+    -- Un reroll de niveau 1 en Ultra fast commence à Comté-du-Nord ; au niveau 24, une zone à sa mesure.
+    local savedLevel = UnitLevel
+    UnitLevel = function() return 1 end
+    ns.SetFast(true)
+    local fastPhase = ns.NextStep()
+    check(fastPhase and fastPhase.id == "r-nord", "plan réel : Ultra fast au niveau 1, Comté-du-Nord")
+    UnitLevel = savedLevel
+    fastPhase = ns.NextStep()
+    print("ULTRA FAST niveau 24 : " .. tostring(fastPhase and fastPhase.id))
+    check(fastPhase and fastPhase.rapide and ns.PhaseFit(fastPhase, 24) == "ok", "plan réel : Ultra fast au niveau 24, une zone à sa mesure")
+    ns.SetFastTarget(40)
+    UnitLevel = function() return 40 end
+    local normal = ns.NextStep()
+    print("APRÈS ULTRA FAST (40) : " .. tostring(normal and normal.id))
+    check(normal and not normal.rapide and normal.range[2] >= 40, "plan réel : à la cible, la route normale reprend à ton niveau")
+    UnitLevel = savedLevel
+    ns.Perso().rapide = nil
     ns.Perso().zones = savedZones
     ns.db.ui.sel.route = nil
 end

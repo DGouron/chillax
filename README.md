@@ -31,6 +31,33 @@ En jeu, le détail de la phase affiche un bouton par zone possible ; sur une zon
 « Route du plan » les rend toutes. Le choix vaut pour un seul perso (`ChillaxDB.perso[clé].zones`), donc un reroll
 peut voir autre chose que le main.
 
+## Ultra fast
+
+Une seconde route pour monter vite, pensée pour les rerolls : `plan.json` → `rapide`, des phases au même
+format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Humain, de Comté-du-Nord au niveau 60,
+23 zones et environ 800 quêtes solo.
+
+- Choix des zones et des quêtes : l'XP de quête réelle de Forever (QuestieDB `support/Forever/QuestXP/xpDB-traces.lua`,
+  mesurée en jeu), sans élites, donjons, métiers ni objectifs sur une autre carte, chaînes complétées par leurs
+  prérequis, détours connus retirés (trésor du capitaine Sander, escortes lointaines). Les étapes sont des hubs :
+  les quêtes prises au même endroit, rangées par niveau.
+- Tranches : le niveau des quêtes de chaque zone (quartiles), pas une estimation de vitesse. La simulation
+  donne 58 à 60 en fin de route selon la part d'XP des monstres.
+- `marge` sur une étape : nombre de quêtes qui peuvent rester de côté sans bloquer le hub (une sur cinq).
+- Une zone rapide est dépassée deux niveaux après sa tranche (`ns.FAST`), contre quatre sur la route normale.
+- Réglage par perso, `ChillaxDB.perso[clé].rapide = { on, cible, relais }` : case « Ultra fast » dans l'onglet
+  Route (niveau cible avec - / + / « Jusqu'à 60 »), bouton dans l'onglet Persos, `/chill rapide [niveau|off]`.
+  À la cible ou décoché, la route normale reprend à ce niveau : les phases en dessous sont « passées en Ultra fast ».
+- Quêtes de classe et donjons restent « à côté de la route » dans les deux modes.
+- Régénérer après une mise à jour de QuestieDB (ordre des zones, fenêtres de niveau et quêtes écartées dans
+  `feuille-de-route/rapide/squelette.json`, noms de lieux et trajets dans `build_rapide.py`) :
+
+  ```sh
+  python3 -I feuille-de-route/rapide/build_rapide.py feuille-de-route/rapide/squelette.json /tmp/rapide.json
+  python3 -I feuille-de-route/rapide/merge_rapide.py . /tmp/rapide.json
+  python3 -I feuille-de-route/sync.py
+  ```
+
 ## Routes de métier et sac
 
 - `plan.json` → `objectifs` : une route par métier (Minage, Forge, Pêche, Couture, Enchantement…), affichée

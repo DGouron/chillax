@@ -3,7 +3,8 @@
 
 local _, ns = ...
 
--- Le profil d'un perso (par défaut celui connecté) : "route" ou "mule".
+-- Le profil d'un perso (par défaut celui connecté) : "route" ou "mule". L'Ultra fast, réglage de la
+-- route, est dans Core.lua (ns.SetFast, ns.SetFastTarget).
 function ns.SetProfil(profil, key)
     if not ns.PROFILS[profil] then return false end
     ns.Perso(key).profil = profil
@@ -85,6 +86,12 @@ function ns.RouteNews()
     local phase, step = ns.NextStep(me)
     local key = stepKey(phase, step)
     local lines = {}
+    -- L'Ultra fast s'arrête de lui-même à sa cible : une fois, on le dit.
+    local fast = perso.rapide
+    if fast and fast.on and fast.cible and me.level >= fast.cible and fast.annonce ~= fast.cible then
+        fast.annonce = fast.cible
+        table.insert(lines, string.format("niveau %d : fin de l'Ultra fast, la route normale reprend à ton niveau.", me.level))
+    end
     if perso.lastLevel and perso.lastLevel < me.level then
         for _, leg in ipairs(ns.Legs(me)) do
             if ns.PhaseFit(leg, me.level) == "depassee" and ns.PhaseFit(leg, perso.lastLevel) ~= "depassee"

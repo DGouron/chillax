@@ -411,11 +411,14 @@ end
 -- Le second résultat est l'écart en niveaux. En Classic, une quête donne toute son XP
 -- jusqu'à 5 niveaux sous toi, puis 80 %, 60 %, 40 %…
 ns.FIT = { early = 2, late = 4 }
+-- Ultra fast : on quitte une zone dès que ses quêtes passent au vert, deux niveaux au-dessus de sa tranche.
+ns.FAST = { early = 2, late = 2 }
 function ns.PhaseFit(phase, level)
     local range = phase.range
     if type(range) ~= "table" or not level then return "ok", 0 end
-    if level < range[1] - ns.FIT.early then return "tot", range[1] - level end
-    if level > range[2] + ns.FIT.late then return "depassee", level - range[2] end
+    local rule = phase.rapide and ns.FAST or ns.FIT
+    if level < range[1] - rule.early then return "tot", range[1] - level end
+    if level > range[2] + rule.late then return "depassee", level - range[2] end
     return "ok", 0
 end
 
@@ -429,15 +432,19 @@ function ns.StepQuests(step, who, retired)
     return quests
 end
 
+-- Une étape se valide quand ses quêtes sont rendues. `marge` (route Ultra fast) en tolère quelques-unes
+-- laissées de côté : une quête introuvable ou trop longue ne bloque pas un hub de quinze quêtes.
 function ns.StepStatus(step, who, retired)
     who = who or ns.Me()
     local quests = ns.StepQuests(step, who, retired)
-    local allDone, touched = #quests > 0, false
+    local doneCount, touched = 0, false
     for _, questID in ipairs(quests) do
         local done = who.done(questID)
-        allDone = allDone and done
+        if done then doneCount = doneCount + 1 end
         touched = touched or done or who.inLog(questID)
     end
+    local needed = #quests - math.min(step.marge or 0, math.max(#quests - 1, 0))
+    local allDone = #quests > 0 and doneCount >= needed
     local manual = who.manual(step.id)
     return {
         auto = allDone,
@@ -580,10 +587,79 @@ function ns.SetZone(slot, id, key)
     ns.Fire("STATE_CHANGED")
 end
 
+-- Ultra fast ----------------------------------------------------------------------------
+-- Une seconde route faite pour monter vite (plan.rapide) : les zones qui rapportent le plus d'XP de
+-- quêtes dans Forever, sans détour ni élite. Utile pour un reroll. Réglage par perso,
+-- ChillaxDB.perso[clé].rapide :
+--   on      : le mode est coché ;
+--   cible   : le niveau où il s'arrête de lui-même (nil : jusqu'à 60) ;
+--   relais  : le niveau où tu l'as décoché, pour que la route normale reprenne là ;
+--   annonce : la cible déjà annoncée dans le chat.
+
+function ns.FastSettings(who)
+    who = who or ns.Me()
+    local perso = who.key and ns.db.perso[who.key]
+    return perso and perso.rapide or {}
+end
+
+-- Le mode joue pour ce perso : coché, une route rapide dans le plan, et la cible pas encore atteinte.
+function ns.FastActive(who)
+    who = who or ns.Me()
+    local settings = ns.FastSettings(who)
+    if not settings.on or #(ns.plan.rapide or {}) == 0 then return false end
+    return not (settings.cible and (who.level or 1) >= settings.cible)
+end
+
+-- Le niveau d'où la route normale repart après l'Ultra fast : la cible atteinte, ou le niveau où tu
+-- l'as décoché. Rien tant que le mode joue, ni pour un perso qui ne l'a jamais pris.
+function ns.FastHandoff(who)
+    who = who or ns.Me()
+    if ns.FastActive(who) then return nil end
+    local settings = ns.FastSettings(who)
+    if settings.on and settings.cible then return settings.cible end
+    return settings.relais
+end
+
+-- Coche ou décoche l'Ultra fast pour un perso (par défaut celui connecté).
+function ns.SetFast(on, key)
+    local who = key and ns.Other(key) or ns.Me()
+    local perso = ns.Perso(key)
+    local settings = perso.rapide or {}
+    if on then
+        settings.relais, settings.annonce = nil, nil
+        -- Une cible déjà dépassée ne voudrait rien dire : le mode repart jusqu'à 60.
+        if settings.cible and who and (who.level or 1) >= settings.cible then settings.cible = nil end
+    elseif who then
+        settings.relais = ns.FastActive(who) and who.level or ns.FastHandoff(who)
+    end
+    settings.on = on and true or false
+    perso.rapide = settings
+    ns.Fire("STATE_CHANGED")
+end
+
+-- Le niveau où l'Ultra fast s'arrête (nil ou 60 : jamais avant 60).
+function ns.SetFastTarget(level, key)
+    local perso = ns.Perso(key)
+    perso.rapide = perso.rapide or {}
+    perso.rapide.cible = (level and level < 60) and level or nil
+    perso.rapide.annonce = nil
+    ns.Fire("STATE_CHANGED")
+end
+
 -- Toutes les phases du plan, avec les zones que ce perso a choisies : chaque alternative à la place de
 -- la première phase qu'elle remplace, les autres phases remplacées retirées.
+-- En Ultra fast, la route rapide prend toute la place ; les sorties à côté (quêtes de classe, donjons)
+-- restent, elles ne dépendent pas du trajet.
 function ns.RoutePhases(who)
     who = who or ns.Me()
+    if ns.FastActive(who) then
+        local phases = {}
+        for _, phase in ipairs(ns.plan.rapide) do table.insert(phases, phase) end
+        for _, phase in ipairs(ns.plan.phases or {}) do
+            if phase.cote then table.insert(phases, phase) end
+        end
+        return phases
+    end
     local chosen, placed, phases = chosenByPhase(who), {}, {}
     for _, phase in ipairs(ns.plan.phases or {}) do
         local alt = chosen[phase.id]
@@ -609,7 +685,11 @@ end
 -- L'état de chaque phase du trajet pour ce perso : avancement, place par rapport au niveau, et
 -- `behind` quand une phase plus loin est déjà bouclée : la route ne te renvoie jamais en arrière
 -- (une étape bloquante sautée, comme dix dynamites à trouver, ne fige pas tout le trajet).
+-- `relayed` : après l'Ultra fast, les phases sous le niveau de sortie sont passées, la route normale
+-- reprend là où le mode t'a laissé.
 function ns.LegStates(who)
+    who = who or ns.Me()
+    local handoff = ns.FastHandoff(who)
     local legs, states, lastDone = ns.Legs(who), {}, 0
     for index, phase in ipairs(legs) do
         local fit, gap = ns.PhaseFit(phase, who.level)
@@ -620,7 +700,9 @@ function ns.LegStates(who)
     for index, phase in ipairs(legs) do
         local state = states[phase]
         state.behind = index < lastDone and not state.status.allDone
-        state.skipped = state.behind or (state.fit == "depassee" and not state.status.allDone)
+        state.relayed = handoff ~= nil and not phase.rapide and not state.status.allDone
+            and type(phase.range) == "table" and phase.range[2] < handoff
+        state.skipped = state.behind or state.relayed or (state.fit == "depassee" and not state.status.allDone)
     end
     return legs, states
 end

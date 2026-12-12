@@ -672,6 +672,7 @@
         },
         {
           "id": "penombre-fer",
+          "metier": "Minage",
           "label": "Miner le fer : est de Sombre-Comté et crêtes du sud",
           "detail": "Le fer partage ses emplacements avec l'étain et l'argent : un filon d'étain ou une place vide, c'est normal. Le petit chapelet à l'est du Bosquet ne compte que cinq points ; les collines à l'est de Sombre-Comté (manoir Mistmantle, puis vers le Défilé de Deuillevent) et les crêtes du sud-ouest en ont trois fois plus. Méfie-toi de Stalvan autour du manoir.",
           "ou": [
@@ -813,6 +814,7 @@
         },
         {
           "id": "droiture-bailor",
+          "classe": "PALADIN",
           "label": "Thelsamar : cargaison de minerai de Bailor",
           "detail": "Bailor Stonehand, à Thelsamar, sur la route entre Forgefer et les Paluns. Les ogres Mo'grosh ont la cargaison. C'est un morceau de ta quête paladin, Le test de droiture.",
           "quests": [
@@ -854,11 +856,13 @@
         },
         {
           "id": "paluns-thelgen",
+          "metier": "Minage",
           "label": "Miner au Roc de Thelgen",
           "detail": "Étain et incendicite."
         },
         {
           "id": "paluns-peche",
+          "metier": "Pêche",
           "label": "Pêcher sur les quais de Menethil",
           "detail": "Lis Expert pêcheur - Vous et la perche dès Pêche 125 : la limite passe à 225."
         }
@@ -2712,8 +2716,172 @@
   ],
   "alternatives": [
     {
+      "id": "sombrivage",
+      "remplace": [
+        "hurlevent-nains",
+        "comte-lac",
+        "littoral",
+        "hurlevent-si7",
+        "ouest"
+      ],
+      "retire": [
+        "carmines-solo",
+        "carmines-tharil",
+        "chemin-encre",
+        "defias-vancleef",
+        "defias-alba",
+        214
+      ],
+      "court": "Sombrivage",
+      "title": "Sombrivage : Auberdine et la côte",
+      "when": "Niveau 15 à 21",
+      "range": [
+        15,
+        20
+      ],
+      "zone": "Sombrivage · Auberdine",
+      "maps": [
+        1453,
+        1439
+      ],
+      "icon": "Spell_Nature_Tranquility",
+      "why": "Une côte elfe sous la brume : Auberdine, la Bondissante, les furbolgs Noirbois rongés par la corruption et la chaîne d'Onu au bosquet des Anciens. Rien de commun avec la Marche de l'Ouest, et Forever y ajoute quelques quêtes. La Confrérie défias et les quêtes de Comté-du-Lac sortent de ta route.",
+      "steps": [
+        {
+          "id": "sombrivage-hurlevent",
+          "label": "Hurlevent : maître de classe et deux livraisons",
+          "quests": [
+            97220,
+            97222,
+            97234,
+            97237
+          ],
+          "detail": "Avant d'embarquer, passe chez ton maître de classe. Forever ajoute deux petites quêtes en ville : la cargaison de Philmor pour les Fromages de Trias, et les livres de Roy Lewells, au parc, à rendre à la bibliothèque du donjon. La seconde demande le niveau 13."
+        },
+        {
+          "id": "sombrivage-bateau",
+          "label": "Port de Hurlevent : bateau pour Auberdine",
+          "detail": "Nouveau dans Forever : un bateau va droit du port de Hurlevent à Auberdine. Prends le point de vol d'Auberdine en arrivant.",
+          "ou": [
+            {
+              "zone": "Sombrivage",
+              "map": 1439,
+              "x": 36.4,
+              "y": 45.6,
+              "nom": "Point de vol d'Auberdine"
+            }
+          ]
+        },
+        {
+          "id": "sombrivage-auberdine",
+          "label": "Auberdine : premières quêtes",
+          "quests": [
+            984,
+            3524,
+            4811,
+            2118
+          ],
+          "detail": "Terenthis, Gwennyth Bly'Leggonde, la Sentinelle Glynda Nal'Shea et Tharnariun Treetender, tous à Auberdine. Vite faites, elles ouvrent la suite de la zone."
+        },
+        {
+          "id": "sombrivage-noirbois",
+          "label": "La Bondissante et la corruption des Noirbois",
+          "quests": [
+            4761,
+            4762,
+            4763,
+            2138,
+            2139
+          ],
+          "detail": "Thundris Windweaver, à Auberdine, t'envoie remonter la Bondissante puis enquêter sur les furbolgs Noirbois. Tharnariun Treetender veut soigner les bêtes malades de la forêt."
+        },
+        {
+          "id": "sombrivage-onu",
+          "label": "Le bosquet des Anciens : Onu et le Marteau du crépuscule",
+          "quests": [
+            947,
+            948,
+            944,
+            949,
+            950,
+            951,
+            98013
+          ],
+          "detail": "Barithras Moonshade, à Auberdine, t'envoie à la caverne aux champignons puis chez Onu, au sud. Arbal, près d'Onu, propose Forces croissantes, un ajout de Forever."
+        },
+        {
+          "id": "sombrivage-althalaxx",
+          "label": "La tour d'Althalaxx",
+          "quests": [
+            965,
+            966,
+            967
+          ],
+          "detail": "La Sentinelle Elissa Starbreeze, à Auberdine, t'envoie à la tour, au nord-est. La chaîne continue en Orneval, chez Delgren le Purificateur."
+        },
+        {
+          "id": "sombrivage-volcor",
+          "label": "Un maître perdu",
+          "quests": [
+            986,
+            993
+          ],
+          "detail": "Terenthis cherche Volcor, perdu au sud. Pour le ramener, deux quêtes au choix : Évasion par la ruse ou Évasion par la force."
+        },
+        {
+          "id": "sombrivage-prospecteur",
+          "label": "Les absences du Prospecteur, en escorte",
+          "quests": [
+            729,
+            731
+          ],
+          "option": true,
+          "detail": "L'archéologue Hollee, à Auberdine, cherche le prospecteur Remtravel, au sud de la côte. Il faut ensuite l'escorter."
+        },
+        {
+          "id": "sombrivage-laine",
+          "metier": "Couture",
+          "label": "Couture : garder le lin et la laine",
+          "detail": "Les furbolgs Noirbois et les fidèles du Marteau du crépuscule lâchent de l'étoffe : garde-la pour tes rouleaux plutôt que de la vendre."
+        },
+        {
+          "id": "sombrivage-desenchanter",
+          "metier": "Enchantement",
+          "label": "Enchantement : désenchanter les verts",
+          "detail": "Les récompenses vertes de la zone que tu ne portes pas valent plus désenchantées que vendues : de quoi monter l'enchantement sans rien acheter."
+        },
+        {
+          "id": "sombrivage-filons",
+          "metier": "Minage",
+          "label": "Miner le long de la côte",
+          "detail": "Surtout du cuivre ; étain et argent vers le nord-est.",
+          "ou": [
+            {
+              "zone": "Sombrivage",
+              "map": 1439,
+              "x": 52.6,
+              "y": 33.2,
+              "nom": "Cuivre, étain et argent",
+              "note": "22 filons"
+            },
+            {
+              "zone": "Sombrivage",
+              "map": 1439,
+              "x": 59.3,
+              "y": 19.7,
+              "nom": "Cuivre, étain et argent",
+              "note": "20 filons, au nord-est"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "orneval",
-      "remplace": "paluns",
+      "remplace": [
+        "chemin",
+        "paluns"
+      ],
       "court": "Orneval",
       "title": "Orneval : Astranaar et la forêt",
       "when": "Niveau 24 à 30",
@@ -2723,17 +2891,17 @@
       ],
       "zone": "Orneval · Astranaar",
       "maps": [
-        1437,
+        1453,
         1439,
         1440
       ],
       "icon": "Spell_Nature_StarFall",
-      "why": "La grande forêt elfe, de l'autre côté de la mer : lacs, ruines sous les arbres et, tout à l'est, une histoire ajoutée par Forever. Plus de filons qu'aux Paluns (étain, argent, fer) pour ta forge.",
+      "why": "La grande forêt elfe, de l'autre côté de la mer : lacs, ruines sous les arbres et, tout à l'est, une histoire ajoutée par Forever. Plus de filons qu'aux Paluns (étain, argent, fer) si tu mines.",
       "steps": [
         {
           "id": "orneval-bateau",
-          "label": "Bateau de Menethil pour Auberdine, puis la route d'Astranaar",
-          "detail": "Le bateau part du quai de Menethil : traverse les Paluns à pied si tu n'as pas encore le vol. D'Auberdine, à Sombrivage, la route file vers le sud et entre dans la forêt. Prends le point de vol d'Astranaar en arrivant."
+          "label": "Port de Hurlevent : bateau pour Auberdine, puis la route d'Astranaar",
+          "detail": "Nouveau dans Forever : un bateau va droit du port de Hurlevent à Auberdine. D'Auberdine, à Sombrivage, la route file vers le sud et entre dans la forêt. Prends le point de vol d'Astranaar en arrivant."
         },
         {
           "id": "orneval-larme",
@@ -2814,13 +2982,17 @@
               "nom": "Fer, or et argent",
               "note": "17 filons, tout au sud-est"
             }
-          ]
+          ],
+          "metier": "Minage"
         }
       ]
     },
     {
       "id": "serres-rocheuses",
-      "remplace": "paluns",
+      "remplace": [
+        "chemin",
+        "paluns"
+      ],
       "court": "Les Serres-Rocheuses",
       "title": "Les Serres-Rocheuses",
       "when": "Niveau 22 à 27",
@@ -2830,7 +3002,7 @@
       ],
       "zone": "Les Serres-Rocheuses · Orneval",
       "maps": [
-        1437,
+        1453,
         1439,
         1440,
         1442
@@ -2840,12 +3012,12 @@
       "steps": [
         {
           "id": "serres-route",
-          "label": "Menethil, Auberdine, Astranaar, puis la combe des Cisailles",
+          "label": "Hurlevent, Auberdine, Astranaar, puis la combe des Cisailles",
           "quests": [
             1070,
             1085
           ],
-          "detail": "Bateau du quai de Menethil pour Auberdine, puis la route du sud jusqu'à Astranaar. Là, la Sentinelle Thenysil t'envoie retrouver Kaela Shadowspear, qui surveille la vallée à l'entrée de la combe des Cisailles."
+          "detail": "Bateau du port de Hurlevent pour Auberdine, puis la route du sud jusqu'à Astranaar. Là, la Sentinelle Thenysil t'envoie retrouver Kaela Shadowspear, qui surveille la vallée à l'entrée de la combe des Cisailles."
         },
         {
           "id": "serres-kapitalrisk",
@@ -2904,7 +3076,8 @@
               "nom": "Or, mithril et vrai-argent",
               "note": "15 filons, pour plus tard"
             }
-          ]
+          ],
+          "metier": "Minage"
         }
       ]
     }

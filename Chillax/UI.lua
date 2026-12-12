@@ -934,7 +934,30 @@ local function routeContext()
             end
         end
     end
+    -- Le moment idéal de chaque donjon à venir : une étape du trajet, sans l'y intercaler. Seules
+    -- comptent les étapes encore à faire : un moment déjà passé glisse sur la prochaine.
+    ctx.moment, ctx.dungeonsAt = {}, {}
+    local open = {}
+    for _, leg in ipairs(ctx.legs) do
+        local state = states[leg]
+        if not (state.skipped or state.behind or state.status.allDone) then table.insert(open, leg) end
+    end
+    for _, side in ipairs(ctx.sides) do
+        if side.cote == "groupe" and ctx.fit[side] ~= "depassee" and not ns.PhaseStatus(side, me).allDone then
+            local leg, target = ns.DungeonMoment(side, open)
+            if leg then
+                ctx.moment[side] = { leg = leg, level = target }
+                ctx.dungeonsAt[leg] = ctx.dungeonsAt[leg] or {}
+                table.insert(ctx.dungeonsAt[leg], side)
+            end
+        end
+    end
     return ctx
+end
+
+-- « Les Mortemines en groupe » → « Les Mortemines ».
+local function dungeonName(side)
+    return side.court or (side.title or "?"):gsub(" en groupe$", "")
 end
 
 local function phaseLook(phase, status, ctx)
@@ -986,7 +1009,7 @@ end
 local function questPlaces(step)
     local places = {}
     if not (ns.Questie and ns.Questie.QuestInfo) then return places end
-    for _, questID in ipairs(step.quests or {}) do
+    for _, questID in ipairs(ns.StepQuests(step)) do
         if not ns.QuestDone(questID) then
             local info = ns.Safe("quête Questie", function() return ns.Questie.QuestInfo(questID) end)
             if info then
@@ -1007,30 +1030,90 @@ local function questPlaces(step)
     return places
 end
 
+-- Donjons : sur un donjon, l'étape du trajet où il tombe bien ; sur une étape, les donjons de ce moment-là.
+local function renderDungeonMoment(phase, ctx)
+    local moment = ctx.moment and ctx.moment[phase]
+    if moment then
+        addSpace(4)
+        local top = beginCard()
+        local leg = moment.leg
+        local when = leg == ctx.here and "pendant ton étape actuelle"
+            or ("pendant l'étape " .. (ctx.number[leg] or "?") .. " de ta route")
+        addText("Moment idéal : vers le niveau " .. moment.level .. ", " .. when .. ".", F.small, C.azure, 16, 3, cur.width - 32)
+        addText(leg.title .. hex(C.muted) .. "  ·  " .. (leg.when or "") .. "|r", F.body, C.ink, 16, 4, cur.width - 32)
+        putButton("Voir l'étape", function() choose("route", leg.id) end, 16, cur.y)
+        cur.y = cur.y + 26
+        endCard(top, C.azure)
+        return
+    end
+    local dungeons = ctx.dungeonsAt and ctx.dungeonsAt[phase]
+    if not dungeons then return end
+    addSpace(4)
+    local top = beginCard()
+    addText("Bon moment pour un donjon, si un groupe se monte :", F.small, C.azure, 16, 4, cur.width - 32)
+    for _, side in ipairs(dungeons) do
+        local rowTop = cur.y
+        local range = side.range and ("niveaux " .. side.range[1] .. " à " .. side.range[2]) or ""
+        putText(dungeonName(side) .. hex(C.muted) .. "  ·  " .. range .. "|r", F.body, C.ink, 16, rowTop + 4, cur.width - 110)
+        putButton("Voir", function() choose("route", side.id) end, cur.width - 80, rowTop, { width = 64 })
+        cur.y = rowTop + 26
+    end
+    endCard(top, C.azure)
+end
+
+-- Titres des phases du plan qu'une alternative remplace.
+local function replacedTitles(alt)
+    local titles = {}
+    for _, id in ipairs(ns.Replaced(alt)) do
+        for _, phase in ipairs(ns.plan.phases or {}) do
+            if phase.id == id then table.insert(titles, phase.title) break end
+        end
+    end
+    return titles
+end
+
 -- Zone au choix : la zone du plan et ses alternatives du même créneau, un bouton par zone.
 -- Le choix ne vaut que pour ce perso : un reroll peut voir autre chose que le main.
 local function renderZoneChoice(phase, ctx)
     if phase.cote then return end
     local options = ns.ZoneOptions(phase, ctx.me)
     if #options < 2 then return end
-    local slot = phase.remplace or phase.id
+    local slot = ns.SlotOf(phase.id)
     section("Zone au choix")
     addText("Déjà vue avec un autre perso, ou envie d'ailleurs : une autre zone du même niveau prend cette place sur ta route.",
         F.small, C.muted, 0, 8)
+    local instead = replacedTitles(phase)
+    if #instead > 1 then
+        addText(hex(C.gold) .. "Sur ta route à la place de :|r " .. table.concat(instead, ", ") .. ".", F.small, C.ink, 0, 8)
+    end
     local buttonW = math.min(190, math.floor(cur.width * 0.5))
     for _, option in ipairs(options) do
         local active = option == phase
         local top = cur.y
-        putButton(option.court or option.title, function()
+        local instead = replacedTitles(option)
+        local label, title, why = option.court or option.title, option.title, option.why
+        local note = (option.when or "") .. (option.zone and ("  ·  " .. option.zone) or "")
+        if #instead > 1 then
+            why = (why and (why .. "\n\n") or "") .. "À la place de : " .. table.concat(instead, ", ") .. "."
+            note = note .. "  ·  à la place de " .. #instead .. " étapes"
+        end
+        -- Sur une zone qui remplace plusieurs étapes, revenir en arrière rend toutes ces étapes, pas
+        -- seulement la première : le bouton le dit.
+        local planSteps = #instead == 0 and replacedTitles(phase) or {}
+        if #planSteps > 1 then
+            label, title = "Route du plan", "Route du plan"
+            why = "Reprendre les étapes du plan : " .. table.concat(planSteps, ", ") .. "."
+            note = "reprend " .. #planSteps .. " étapes du plan"
+        end
+        putButton(label, function()
             ns.SetZone(slot, option.id)
             choose("route", option.id)
         end, 0, top, {
             active = active,
             color = active and C.gold or C.ink,
             width = buttonW,
-            tooltip = { option.title, option.why },
+            tooltip = { title, why },
         })
-        local note = (option.when or "") .. (option.zone and ("  ·  " .. option.zone) or "")
         if active then note = hex(C.gold) .. "Sur ta route|r" .. hex(C.muted) .. "  ·  " .. note .. "|r" end
         putText(note, F.small, C.muted, buttonW + 10, top + 5, cur.width - buttonW - 10)
         cur.y = top + 28
@@ -1067,36 +1150,39 @@ local function renderPhaseDetail(phase, ctx)
         addSpace(4)
         renderCatchUp(phase, gap, ctx)
     end
+    renderDungeonMoment(phase, ctx)
     renderZoneChoice(phase, ctx)
     section("Étapes")
     local detailShown = false
     for stepIndex, step in ipairs(phase.steps) do
         local s = status.statuses[stepIndex]
-        local label = step.label
-        if s.auto then
-            label = label .. hex(C.done) .. "  validée par tes quêtes|r"
-        elseif s.progress then
-            label = label .. hex(C.azure) .. "  dans ton journal|r"
-        elseif step.option and not s.done then
-            label = label .. hex(C.muted) .. "  facultatif|r"
-        end
-        addCheck(label, s.done, not s.auto, function(checked)
-            ns.SetManual(step.id, checked)
-        end, nil, 0)
-        -- Seul le détail de la prochaine étape obligatoire s'affiche ; une étape facultative garde le sien.
-        if not s.done and (step.option or not detailShown) then
-            if step.detail then addText(step.detail, F.body, C.muted, 26, 6, cur.width - 26) end
-            for _, place in ipairs(step.ou or {}) do
-                cur.y = cur.y + 2
-                placeRow(place, step.label)
+        if not s.hidden then
+            local label = step.label
+            if s.auto then
+                label = label .. hex(C.done) .. "  validée par tes quêtes|r"
+            elseif s.progress then
+                label = label .. hex(C.azure) .. "  dans ton journal|r"
+            elseif step.option and not s.done then
+                label = label .. hex(C.muted) .. "  facultatif|r"
             end
-            -- Les PNJ des quêtes de l'étape, d'après Questie : qui la donne, ou à qui la rendre.
-            for _, place in ipairs(questPlaces(step)) do
-                cur.y = cur.y + 2
-                placeRow(place, step.label)
+            addCheck(label, s.done, not s.auto, function(checked)
+                ns.SetManual(step.id, checked)
+            end, nil, 0)
+            -- Seul le détail de la prochaine étape obligatoire s'affiche ; une étape facultative garde le sien.
+            if not s.done and (step.option or not detailShown) then
+                if step.detail then addText(step.detail, F.body, C.muted, 26, 6, cur.width - 26) end
+                for _, place in ipairs(step.ou or {}) do
+                    cur.y = cur.y + 2
+                    placeRow(place, step.label)
+                end
+                -- Les PNJ des quêtes de l'étape, d'après Questie : qui la donne, ou à qui la rendre.
+                for _, place in ipairs(questPlaces(step)) do
+                    cur.y = cur.y + 2
+                    placeRow(place, step.label)
+                end
+                if not step.option then detailShown = true end
+                addSpace(4)
             end
-            if not step.option then detailShown = true end
-            addSpace(4)
         end
     end
     -- Les quêtes du journal que la route ne cite pas mais qui se rendent ou se jouent ici.
@@ -1164,10 +1250,23 @@ local function phaseNode(phase, ctx, selected)
     local statusText, color = phaseLook(phase, status, ctx)
     local extra = ctx.journal and ctx.journal.byPhase[phase.id]
     local journalTag = (extra and #extra > 0) and (" · " .. #extra .. " du journal") or ""
-    local choiceTag = (not phase.cote and #ns.ZoneOptions(phase, ctx.me) > 1) and " · zone au choix" or ""
+    -- Le choix de zone ne se signale que sur une phase encore devant soi.
+    local ahead = not status.allDone and statusText ~= "Dépassée" and statusText ~= "Laissée"
+    local choiceTag = (ahead and not phase.cote and #ns.ZoneOptions(phase, ctx.me) > 1) and " · zone au choix" or ""
+    local dungeonTag = ""
+    local moment = ctx.moment and ctx.moment[phase]
+    if moment and ctx.number[moment.leg] then
+        dungeonTag = " · idéal à l'étape " .. ctx.number[moment.leg]
+    end
+    local dungeons = ctx.dungeonsAt and ctx.dungeonsAt[phase]
+    if dungeons then
+        local names = {}
+        for _, side in ipairs(dungeons) do table.insert(names, dungeonName(side)) end
+        dungeonTag = hex(C.azure) .. " · donjon : " .. table.concat(names, ", ") .. "|r"
+    end
     return {
         title = phase.title,
-        meta = hex(color) .. statusText .. "|r · " .. (phase.when or "") .. journalTag .. choiceTag,
+        meta = hex(color) .. statusText .. "|r · " .. (phase.when or "") .. journalTag .. choiceTag .. dungeonTag,
         icon = phase.icon and (ICON .. phase.icon),
         color = color,
         number = ctx.number[phase] and tostring(ctx.number[phase]) or nil,
@@ -1175,7 +1274,7 @@ local function phaseNode(phase, ctx, selected)
         here = ctx.here == phase,
         dim = statusText == "Plus tard" or statusText == "Dépassée" or statusText == "Laissée",
         -- La sélection suit le créneau : changer de zone garde la phase ouverte.
-        selected = selected ~= nil and ns.SlotOf(selected) == (phase.remplace or phase.id),
+        selected = ns.Covers(phase, selected) or ns.Covers(phase, ns.SlotOf(selected)),
         onClick = function() choose("route", phase.id) end,
     }
 end
@@ -1317,7 +1416,7 @@ local function renderRoute()
     end
     local selectedSlot = ns.SlotOf(selected)
     for _, phase in ipairs(ctx.phases) do
-        if (phase.remplace or phase.id) == selectedSlot and ns.ForWho(phase, ctx.me) then
+        if (ns.Covers(phase, selected) or ns.Covers(phase, selectedSlot)) and ns.ForWho(phase, ctx.me) then
             renderPhaseDetail(phase, ctx)
             return
         end

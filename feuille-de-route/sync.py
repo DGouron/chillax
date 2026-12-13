@@ -294,7 +294,7 @@ def main():
                 game_steps[step_id] = state
     merged, to_page = merge_steps(game_steps, page_steps())
 
-    lua_plan = {k: plan.get(k) for k in ("phases", "alternatives", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements")}
+    lua_plan = {k: plan.get(k) for k in ("phases", "alternatives", "rapide", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements")}
     lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
     (ADDON_DIR / "Plan.lua").write_text(
         "-- Généré par sync.py : ne pas modifier à la main.\n"

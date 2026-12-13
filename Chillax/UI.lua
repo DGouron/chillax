@@ -913,7 +913,8 @@ end
 local function routeContext()
     local me = ns.Me()
     local here = ns.NextStep(me)
-    local ctx = { me = me, level = me.level, here = here, legs = {}, sides = {}, number = {}, fit = {}, gap = {}, behind = {} }
+    local ctx = { me = me, level = me.level, here = here, legs = {}, sides = {}, number = {}, fit = {}, gap = {}, behind = {},
+        relayed = {}, fast = ns.FastActive(me) }
     local _, states = ns.LegStates(me)
     local passedHere = here == nil
     ctx.phases = ns.RoutePhases(me)
@@ -925,6 +926,7 @@ local function routeContext()
             else
                 local state = states[phase]
                 ctx.behind[phase] = state.behind
+                ctx.relayed[phase] = state.relayed
                 table.insert(ctx.legs, phase)
                 ctx.number[phase] = #ctx.legs
                 if passedHere and not ctx.upNext and phase ~= here and not state.skipped and not state.status.allDone then
@@ -973,6 +975,7 @@ local function phaseLook(phase, status, ctx)
         if fit == "tot" then return "Tu es ici, il te manque " .. plural(gap, "niveau", "niveaux"), C.late end
         return "Tu es ici", C.gold
     end
+    if ctx.relayed[phase] then return "Passée en Ultra fast", C.muted end
     if fit == "depassee" then return "Dépassée", C.muted end
     if ctx.behind[phase] then return "Laissée", C.muted end
     if phase == ctx.upNext then return "Ensuite", C.ink end
@@ -1134,7 +1137,13 @@ local function renderPhaseDetail(phase, ctx)
     cur.y = barTop + 16
     if phase.why then addText(phase.why, F.body, C.muted, 0, 6) end
     local fit, gap = ctx.fit[phase], ctx.gap[phase] or 0
-    if not status.allDone and fit ~= "depassee" and ctx.behind[phase] then
+    if not status.allDone and ctx.relayed[phase] then
+        addSpace(4)
+        local top = beginCard()
+        addText("Passée en Ultra fast : tu as monté ces niveaux sur la route rapide, la route normale reprend à ton niveau. "
+            .. "Ses étapes restent là si l'envie te prend.", F.small, C.muted, 16, 2, cur.width - 32)
+        endCard(top, C.hairline)
+    elseif not status.allDone and fit ~= "depassee" and ctx.behind[phase] then
         addSpace(4)
         local top = beginCard()
         addText("Laissée derrière toi : tu as déjà bouclé la suite du trajet, la route n'y revient pas. "
@@ -1149,6 +1158,14 @@ local function renderPhaseDetail(phase, ctx)
     elseif ctx.here == phase and fit == "tot" then
         addSpace(4)
         renderCatchUp(phase, gap, ctx)
+    end
+    -- Route rapide : comment rejoindre la zone, tant qu'aucune quête n'y est rendue.
+    if phase.trajet and status.doneCount == 0 and not status.allDone then
+        addSpace(4)
+        local top = beginCard()
+        addText(hex(C.gold) .. "Pour y aller|r", F.small, C.ink, 16, 3, cur.width - 32)
+        addText(phase.trajet, F.small, C.ink, 16, 2, cur.width - 32)
+        endCard(top, C.gold)
     end
     renderDungeonMoment(phase, ctx)
     renderZoneChoice(phase, ctx)
@@ -1330,6 +1347,42 @@ local function renderLive(ctx)
     endCard(top, C.hairline)
 end
 
+-- Ultra fast : une case pour passer sur la route rapide, et le niveau où elle rend la main à la route
+-- normale. Le réglage vaut pour ce perso seulement.
+local function renderFastToggle(ctx)
+    if #(ns.plan.rapide or {}) == 0 then return end
+    local settings = ns.FastSettings(ctx.me)
+    local width = cur.width - 32
+    local top = beginCard()
+    addCheck("Ultra fast", settings.on, true, function(checked) ns.SetFast(checked) end,
+        ctx.fast and C.gold or C.ink, 12, width)
+    if not settings.on then
+        addText("Une route pour monter vite : les zones qui paient le plus d'XP de quêtes dans Forever, sans détour "
+            .. "ni élite. Pratique pour un reroll ; décoche quand tu veux.", F.small, C.muted, 16, 4, width)
+    else
+        local target = settings.cible
+        local line
+        if ctx.fast then
+            line = target and ("S'arrête au niveau " .. target .. ", puis la route normale reprend.")
+                or "Jusqu'au niveau 60."
+        else
+            line = "Fini au niveau " .. target .. " : la route normale a repris à ton niveau."
+        end
+        addText(line, F.small, ctx.fast and C.ink or C.muted, 16, 4, width)
+        local rowTop = cur.y + 2
+        local lowest = math.min(ctx.level + 1, 59)
+        local x = 16
+        x = x + putButton("-", function() ns.SetFastTarget(math.max(lowest, (target or 60) - 1)) end, x, rowTop,
+            { width = 28, tooltip = { "Niveau cible", "Un niveau de moins avant de repasser en route normale." } }) + 6
+        x = x + putButton("+", function() ns.SetFastTarget(target and target + 1 or nil) end, x, rowTop,
+            { width = 28, tooltip = { "Niveau cible", "Un niveau de plus." } }) + 6
+        putButton("Jusqu'à 60", function() ns.SetFastTarget(nil) end, x, rowTop,
+            { active = target == nil, color = target == nil and C.gold or C.ink })
+        cur.y = rowTop + 30
+    end
+    endCard(top, ctx.fast and C.gold or C.hairline)
+end
+
 local function renderRoute()
     local ctx = routeContext()
     if ctx.me.profil == "mule" then
@@ -1348,13 +1401,19 @@ local function renderRoute()
     local map = ns.CurrentMap()
     local offRoute = ctx.here ~= nil and map ~= nil and ctx.here.maps ~= nil and not ns.PhaseHasMap(ctx.here, map)
     local selected = selection("route")
-    if not selected or (selected == "ici" and not offRoute) then
+    -- Une phase choisie sur l'autre route (Ultra fast coché ou décoché depuis) n'est plus là.
+    local known = selected == "cap60" or selected == "ici"
+    for _, phase in ipairs(ctx.phases) do
+        if selected and (ns.Covers(phase, selected) or ns.Covers(phase, ns.SlotOf(selected))) then known = true break end
+    end
+    if not selected or not known or (selected == "ici" and not offRoute) then
         selected = ctx.here and ctx.here.id or "cap60"
     end
 
     use(left)
-    eyebrow("Ta route")
+    eyebrow(ctx.fast and "Ta route · Ultra fast" or "Ta route")
     addText("Niveau " .. level .. " · " .. (ns.Zone() or "?"), F.small, C.muted, 0, 10)
+    renderFastToggle(ctx)
     renderLive(ctx)
     -- Hors de l'étape en cours : la route ne t'oublie pas, elle dit ce qu'il y a ici.
     if offRoute then
@@ -2274,8 +2333,20 @@ local function renderPersos()
                 addText("Route terminée.", F.small, C.done, 16, 4, width)
             end
         end
+        local fast = who and who.profil ~= "mule" and #(ns.plan.rapide or {}) > 0
+        if fast and ns.FastActive(who) then
+            local target = ns.FastSettings(who).cible
+            addText(hex(C.gold) .. "Ultra fast|r" .. hex(C.muted) .. "  ·  " .. (target and ("jusqu'au niveau " .. target) or "jusqu'à 60") .. "|r",
+                F.small, C.ink, 16, 4, width)
+        end
         local other = (who and who.profil == "mule") and "route" or "mule"
-        putButton(other == "mule" and "Passer en mule" or "Lui donner une route", function() ns.SetProfil(other, key) end, 16, cur.y + 2)
+        local buttonTop = cur.y + 2
+        local x = 16 + putButton(other == "mule" and "Passer en mule" or "Lui donner une route", function() ns.SetProfil(other, key) end, 16, buttonTop) + 8
+        if fast then
+            local on = ns.FastSettings(who).on
+            putButton(on and "Couper l'Ultra fast" or "Ultra fast", function() ns.SetFast(not on, key) end, x, buttonTop,
+                { tooltip = { "Ultra fast", "La route rapide pour ce perso : les zones qui paient le plus d'XP, sans détour." } })
+        end
         cur.y = cur.y + 30
         endCard(top, isMe and C.gold or C.hairline)
     end
@@ -2493,6 +2564,10 @@ render = function()
         button.underline:SetShown(button.active)
     end
     local profil = ns.Perso().profil == "mule" and " · mule" or ""
+    if profil == "" and ns.FastActive() then
+        local target = ns.FastSettings().cible
+        profil = " · ultra fast" .. (target and (" jusqu'à " .. target) or "")
+    end
     subtitle:SetText((UnitName("player") or "") .. " · niveau " .. UnitLevel("player") .. profil .. " · " .. (ns.Zone() or ""))
     local ok, err = pcall(RENDERERS[tab])
     if not ok then
@@ -2668,6 +2743,32 @@ SlashCmdList.CHILLAX = function(message)
             print("|cffe2b657Chillax|r : profil « " .. profil .. " » pour ce perso.")
         else
             print("|cffe2b657Chillax|r : profil actuel « " .. (ns.Perso().profil or "route") .. " ». /chill profil route ou /chill profil mule.")
+        end
+        return
+    end
+    -- /chill rapide : bascule ; /chill rapide 40 : jusqu'au niveau 40 ; /chill rapide 60 : sans arrêt ;
+    -- /chill rapide off : retour à la route normale.
+    local fast = message:match("^rapide%s*(%w*)$") or message:match("^ultra%s*(%w*)$")
+    if fast then
+        local level = tonumber(fast)
+        local settings = ns.FastSettings()
+        if fast == "off" or fast == "non" then
+            ns.SetFast(false)
+        elseif level then
+            ns.SetFastTarget(level)
+            ns.SetFast(true)
+        elseif fast == "" then
+            ns.SetFast(not settings.on)
+        else
+            print("|cffe2b657Chillax|r : /chill rapide, /chill rapide 40 (s'arrête au niveau 40), /chill rapide off.")
+            return
+        end
+        settings = ns.FastSettings()
+        if ns.FastActive() then
+            print("|cffe2b657Chillax|r : Ultra fast " .. (settings.cible and ("jusqu'au niveau " .. settings.cible) or "jusqu'à 60")
+                .. ". /chill rapide off pour revenir à la route normale.")
+        else
+            print("|cffe2b657Chillax|r : route normale.")
         end
         return
     end

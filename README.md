@@ -54,6 +54,13 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
   écartées). Règle de vitesse `ns.GUIDE_ORDER` : prendre puis rendre ce qui est à portée (`ns.GUIDE.proche`, en % de
   la hauteur de la carte), puis l'objectif le plus proche, puis rendre et prendre le reste. Le geste se recalcule
   chaque seconde depuis ta position.
+  - Objectifs : la flèche vise le camp le plus proche (une apparition avec au moins `ns.GUIDE.voisins` autres à
+    moins de `ns.GUIDE.camp`), une apparition isolée seulement à défaut. Le cadre écrit l'objectif que vise la
+    flèche (« Truand défias tué : 0/5 »), pas forcément le premier de la quête.
+  - Grottes et mines : la carte est plate, alors Chillax apprend les entrées en te regardant jouer, avec n'importe
+    quel perso. Passer de dehors à dedans (`IsIndoors`) dans un sous-lieu nommé enregistre l'entrée, marcher
+    dedans enregistre l'étendue (`ChillaxDB.entrees[carte]`, réglages `ns.CAVE`). Un objectif dans un intérieur
+    appris fait passer la flèche par l'entrée (« par l'entrée : Mine de Jango ») tant que tu es dehors.
   - Cadre « ChillaxGuide » : flèche qui tourne avec toi (`Media/fleche.tga`), distance, lieu, avancement du hub et
     quêtes en cours du hub. Clic : épingle sur la carte (et TomTom) ; clic droit : onglet Route ; glisser : déplacer.
   - Il remplace le suivi de Questie : `Questie_BaseFrame` est caché tant que le guidage tourne (jamais en combat),

@@ -4434,12 +4434,11 @@
         },
         {
           "id": "r-ingrates-2",
-          "label": "L'ouest de la zone (26, 45) : 10 quêtes",
+          "label": "L'ouest de la zone (26, 45) : 9 quêtes",
           "quests": [
             710,
             713,
             714,
-            715,
             711,
             712,
             716,
@@ -4447,8 +4446,8 @@
             777,
             778
           ],
-          "detail": "Niveau 37 à 45, environ 24 500 XP de quêtes.",
-          "marge": 2,
+          "detail": "Niveau 37 à 45, environ 22 400 XP de quêtes.",
+          "marge": 1,
           "ou": [
             {
               "zone": "Terres ingrates",

@@ -57,7 +57,7 @@ def load():
     if CACHE.exists():
         return pickle.loads(CACHE.read_bytes())
     raw = {}
-    pat = re.compile(r"^## X-(Quest|Npc|Object|Item)-(\d+)-(\w+): (.*)$")
+    pat = re.compile(r"^## X-(Quest|Npc|Object|Item)-(\d+)-([\w-]+): (.*)$")
     for line in TOC.open(encoding="utf-8"):
         m = pat.match(line.rstrip("\n"))
         if m:
@@ -81,7 +81,7 @@ def load():
                     continue
                 if re.fullmatch(r"~\d+~", v):
                     n = int(v.strip("~"))
-                    parts = [fields.get(f"{f}_{k}") for k in range(1, n + 1)]
+                    parts = [fields.get(f"{f}-{k}") for k in range(1, n + 1)]
                     if None in parts:
                         rec[int(f)] = ("CHUNK?", v, sorted(fields))
                         continue

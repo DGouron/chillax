@@ -1048,6 +1048,54 @@ if MODE ~= "real" then
     local walking = joinTexts()
     check(walking:find("FAIRE", 1, true) ~= nil and walking:find("Quête 902", 1, true) ~= nil,
         "guidage : le geste se recalcule depuis ta position (" .. walking:sub(1, 60) .. ")")
+    check(walking:find("Loup tué : 3/8", 1, true) ~= nil, "guidage : le cadre dit quel objectif la flèche vise")
+    -- Milice du peuple : 15 malandrins, 5 éclaireurs, 5 truands. La flèche vise un truand : le texte aussi.
+    local militia = { kind = "faire", note = "Malandrin défias tué : 0/15",
+        texts = { [1] = "Malandrin défias tué : 0/15", [2] = "Eclaireur défias tué : 0/5", [3] = "Truand défias tué : 0/5" } }
+    check(ns.GestureWhere(militia, { objective = 3 }) == "Truand défias tué : 0/5"
+        and ns.GestureWhere(militia, nil) == "Malandrin défias tué : 0/15", "guidage : le texte suit l'objectif visé, pas le premier")
+    -- Un monstre égaré tout près, un camp un peu plus loin : la flèche va au camp.
+    militia.points = {
+        { map = 1431, x = 62, y = 52, crowd = 0, objective = 1 },
+        { map = 1431, x = 70, y = 52, crowd = 3, objective = 3 },
+    }
+    local _, campPoint = ns.PickGesture({ militia }, { map = 1431, x = 60, y = 52 })
+    check(campPoint and campPoint.x == 70, "guidage : un camp plutôt qu'une apparition isolée")
+    -- Grottes : Chillax apprend l'entrée quand tu passes de dehors à dedans, et l'intérieur en y marchant.
+    local indoors, subzone = false, ""
+    local savedIndoors, savedSub = IsIndoors, GetSubZoneText
+    IsIndoors = function() return indoors end
+    GetSubZoneText = function() return subzone end
+    ns.db.entrees = nil
+    local function at(x, y, isIn, name) spot.x, spot.y, indoors, subzone = x, y, isIn, name or ""; ns.LearnCaves() end
+    at(50, 50, false)
+    at(52, 52, true, "Mine de Jango")
+    at(55, 55, true, "Mine de Jango")
+    at(57, 57, true, "Mine de Jango")
+    at(50, 50, false)
+    at(52, 52, true, "Mine de Jango")
+    at(50, 50, false)
+    at(30, 30, false)
+    at(31, 30, true, "Ferme des Molsen")
+    at(30, 30, false)
+    local learned = ns.db.entrees and ns.db.entrees[1431] or {}
+    local mine = learned[1] or {}
+    check(#learned == 2 and mine.nom == "Mine de Jango" and mine.x == 51 and mine.y == 51 and mine.minX == 52 and mine.maxX == 57,
+        "grottes : entrée apprise une fois, intérieur noté, une maison à part (" .. #learned .. " lieux)")
+    local deep = ns.ThroughEntrance({ map = 1431, x = 56, y = 56 }, { map = 1431, x = 60, y = 52 })
+    local open = ns.ThroughEntrance({ map = 1431, x = 70, y = 20 }, { map = 1431, x = 60, y = 52 })
+    check(deep.entree == "Mine de Jango" and deep.x == 51 and open.x == 70 and not open.entree,
+        "grottes : un objectif dans la mine fait passer par l'entrée, pas un objectif dehors")
+    indoors, subzone = true, "Mine de Jango"
+    check(ns.ThroughEntrance({ map = 1431, x = 56, y = 56 }).x == 56, "grottes : une fois dedans, la flèche va droit à l'objectif")
+    -- Le cadre : les loups sont au fond de la mine, la flèche passe par l'entrée et le dit.
+    indoors, subzone = false, ""
+    spot.x, spot.y = 60, 52
+    texts = {}
+    ns.GuidePick()
+    check(joinTexts():find("par l'entrée : Mine de Jango", 1, true) ~= nil, "grottes : le cadre dit de passer par l'entrée")
+    IsIndoors, GetSubZoneText, ns.db.entrees = savedIndoors, savedSub, nil
+    ns.LearnCaves()
     spot.x, spot.y = 50, 50
     -- Couper la flèche : le cadre part, Questie revient.
     SlashCmdList.CHILLAX("guide off")

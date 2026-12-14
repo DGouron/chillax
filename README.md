@@ -49,6 +49,17 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
   Route (niveau cible avec - / + / « Jusqu'à 60 »), bouton dans l'onglet Persos, `/chill rapide [niveau|off]`.
   À la cible ou décoché, la route normale reprend à ce niveau : les phases en dessous sont « passées en Ultra fast ».
 - Quêtes de classe et donjons restent « à côté de la route » dans les deux modes.
+- Guidage (`Guide.lua`) : le hub en cours devient une suite de gestes, prendre / faire / rendre, tirés de Questie
+  (donneur, PNJ et objets des objectifs encore à remplir, butins compris, PNJ de rendu ; quêtes pas encore prenables
+  écartées). Règle de vitesse `ns.GUIDE_ORDER` : prendre puis rendre ce qui est à portée (`ns.GUIDE.proche`, en % de
+  la hauteur de la carte), puis l'objectif le plus proche, puis rendre et prendre le reste. Le geste se recalcule
+  chaque seconde depuis ta position.
+  - Cadre « ChillaxGuide » : flèche qui tourne avec toi (`Media/fleche.tga`), distance, lieu, avancement du hub et
+    quêtes en cours du hub. Clic : épingle sur la carte (et TomTom) ; clic droit : onglet Route ; glisser : déplacer.
+  - Il remplace le suivi de Questie : `Questie_BaseFrame` est caché tant que le guidage tourne (jamais en combat),
+    sans toucher aux réglages de Questie, qui le remontre à l'arrêt. Ses icônes de carte restent.
+  - Onglet Route : carte « Dans l'ordre », la tournée du hub (`ns.GestureTour`), et deux cases. Réglage par perso
+    (`rapide.guide`, `rapide.questie`, actifs par défaut), `/chill guide [on|off]`, `/chill guide questie`.
 - Régénérer après une mise à jour de QuestieDB (ordre des zones, fenêtres de niveau et quêtes écartées dans
   `feuille-de-route/rapide/squelette.json`, noms de lieux et trajets dans `build_rapide.py`) :
 

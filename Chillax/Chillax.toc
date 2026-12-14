@@ -2,7 +2,7 @@
 ## Title: Chillax
 ## Notes: Feuille de route tranquille : étapes, découvertes, métiers, quêtes enrichies par Questie et temps de jeu.
 ## Author: Damien
-## Version: 2.2.0
+## Version: 2.3.0
 ## OptionalDeps: Questie
 ## SavedVariables: ChillaxDB
 
@@ -12,3 +12,4 @@ QuestieBridge.lua
 Journal.lua
 Profil.lua
 UI.lua
+Guide.lua

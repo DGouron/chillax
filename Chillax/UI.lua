@@ -115,6 +115,8 @@ local F = {
     small = font("ChillaxFontSmall", GameFontHighlightSmall, 11),
     tiny = font("ChillaxFontTiny", GameFontHighlightSmall, 10),
 }
+-- Le cadre de guidage (Guide.lua) reprend la même palette et les mêmes polices.
+ns.C, ns.F = C, F
 
 -- Panneau ------------------------------------------------------------------------------
 
@@ -1379,8 +1381,44 @@ local function renderFastToggle(ctx)
         putButton("Jusqu'à 60", function() ns.SetFastTarget(nil) end, x, rowTop,
             { active = target == nil, color = target == nil and C.gold or C.ink })
         cur.y = rowTop + 30
+        if ctx.fast then
+            local guide = settings.guide ~= false
+            addCheck("Flèche de guidage", guide, true, function(checked) ns.SetGuideOption("guide", checked) end,
+                guide and C.ink or C.muted, 12, width)
+            addCheck("Cacher le suivi Questie (il revient à l'arrêt)", settings.questie ~= false, guide,
+                function(checked) ns.SetGuideOption("questie", checked) end, C.muted, 12, width)
+        end
     end
     endCard(top, ctx.fast and C.gold or C.hairline)
+end
+
+-- Ultra fast : la tournée du hub en cours, geste par geste, dans l'ordre le plus court.
+local function renderGestureTour(ctx)
+    if not ctx.fast or not ns.HubGestures then return end
+    local hub = ns.Safe("guidage", ns.HubGestures)
+    if not hub then return end
+    local width = cur.width - 32
+    local top = beginCard()
+    addText(hex(C.gold) .. "Dans l'ordre|r · " .. (hub.step.label or "hub"), F.heading, C.ink, 16, 6, width)
+    local tour = ns.GestureTour(hub, ns.PlayerSpot())
+    if #tour == 0 then
+        addText("Rien de prenable pour l'instant : un niveau ou la quête d'avant manque.", F.small, C.muted, 16, 4, width)
+    end
+    for index, item in ipairs(tour) do
+        local gesture = item.gesture
+        local look = ns.GESTURE_LOOK[gesture.kind]
+        local where = gesture.npc or gesture.note
+        addText(string.format("%s%d. %s|r  %s%s", hex(C[look[2]]), index, look[1], gesture.name,
+            where and (hex(C.muted) .. " · " .. where .. "|r") or ""), F.small, index == 1 and C.ink or C.muted, 16, 3, width)
+    end
+    local first = tour[1]
+    if first and first.point and first.point.map then
+        cur.y = cur.y + 4
+        putButton("Carte", function() ns.ShowOnMap(first.point, first.gesture.name) end, 16, cur.y,
+            { icon = MAP_ICON, width = 74, tooltip = { "Premier geste", "Épingle sur ta carte" .. (_G.TomTom and " et flèche TomTom." or ".") } })
+        cur.y = cur.y + 28
+    end
+    endCard(top, C.azure)
 end
 
 local function renderRoute()
@@ -1414,6 +1452,7 @@ local function renderRoute()
     eyebrow(ctx.fast and "Ta route · Ultra fast" or "Ta route")
     addText("Niveau " .. level .. " · " .. (ns.Zone() or "?"), F.small, C.muted, 0, 10)
     renderFastToggle(ctx)
+    renderGestureTour(ctx)
     renderLive(ctx)
     -- Hors de l'étape en cours : la route ne t'oublie pas, elle dit ce qu'il y a ici.
     if offRoute then
@@ -2604,6 +2643,13 @@ function ns.TogglePanel()
     if panel:IsShown() then panel:Hide() else panel:Show() end
 end
 
+-- Ouvre l'onglet Route sur l'étape en cours (clic droit sur le cadre de guidage).
+function ns.OpenRoute()
+    ns.db.ui.sel.route = nil
+    panel:Show()
+    ns.GoTab("route")
+end
+
 -- Rafraîchit le panneau ouvert, au plus une fois par seconde.
 local refreshQueued = false
 local function queueRefresh()
@@ -2770,6 +2816,26 @@ SlashCmdList.CHILLAX = function(message)
         else
             print("|cffe2b657Chillax|r : route normale.")
         end
+        return
+    end
+    -- /chill guide : flèche de l'Ultra fast oui / non ; /chill guide questie : suivi Questie caché ou non.
+    local guide = message:match("^guide%s*(%a*)$")
+    if guide then
+        local settings = ns.FastSettings()
+        if guide == "questie" then
+            ns.SetGuideOption("questie", settings.questie == false)
+        elseif guide == "on" or guide == "off" or guide == "" then
+            local on = guide == "on" or (guide == "" and settings.guide == false)
+            ns.SetGuideOption("guide", on)
+        else
+            print("|cffe2b657Chillax|r : /chill guide (flèche oui / non), /chill guide questie (suivi Questie caché ou non).")
+            return
+        end
+        settings = ns.FastSettings()
+        local state = settings.guide ~= false and "flèche de guidage activée" or "flèche de guidage coupée"
+        local questie = (settings.guide ~= false and settings.questie ~= false) and "suivi Questie caché" or "suivi Questie visible"
+        local hint = ns.FastActive() and "" or " (elle ne joue qu'en Ultra fast : /chill rapide)"
+        print("|cffe2b657Chillax|r : " .. state .. ", " .. questie .. hint .. ".")
         return
     end
     if message == "rappels" then

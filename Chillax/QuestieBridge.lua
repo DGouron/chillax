@@ -97,6 +97,84 @@ function Bridge.NpcName(npcId)
     return QuestieDB and npcName(QuestieDB, npcId) or nil
 end
 
+-- Apparitions Questie {[zone] = {{x, y}, ...}} gardées pour une seule carte.
+local function spawnsOn(spawns, map, ZoneDB, out)
+    if type(spawns) ~= "table" then return end
+    for areaId, list in pairs(spawns) do
+        local okMap, uiMapId = pcall(ZoneDB.GetUiMapIdByAreaId, ZoneDB, areaId)
+        if okMap and uiMapId == map and type(list) == "table" then
+            for _, point in ipairs(list) do
+                if type(point) == "table" and type(point[1]) == "number" and point[1] >= 0 then
+                    out[#out + 1] = { x = point[1], y = point[2] }
+                end
+            end
+        end
+    end
+end
+
+-- Où se fait ce qui reste d'une quête sur une carte : les PNJ à tuer, les objets à cliquer, les PNJ et
+-- objets qui lâchent ce qu'elle demande. Les objectifs déjà remplis ne comptent plus : Questie range
+-- ObjectiveData dans l'ordre des objectifs du jeu.
+function Bridge.ObjectivePoints(questID, map)
+    local QuestieDB, ZoneDB = module("QuestieDB"), module("ZoneDB")
+    if not map or not QuestieDB or not QuestieDB.GetQuest or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return {} end
+    local ok, quest = pcall(QuestieDB.GetQuest, questID)
+    if not ok or type(quest) ~= "table" or type(quest.ObjectiveData) ~= "table" then return {} end
+    local finished = {}
+    if C_QuestLog and C_QuestLog.GetQuestObjectives then
+        local okList, list = pcall(C_QuestLog.GetQuestObjectives, questID)
+        if okList and type(list) == "table" then
+            for index, objective in ipairs(list) do finished[index] = objective.finished end
+        end
+    end
+    local points = {}
+    local function npc(id)
+        if not QuestieDB.QueryNPCSingle then return end
+        local okSpawns, spawns = pcall(QuestieDB.QueryNPCSingle, id, "spawns")
+        if okSpawns then spawnsOn(spawns, map, ZoneDB, points) end
+    end
+    local function object(id)
+        if not QuestieDB.QueryObjectSingle then return end
+        local okSpawns, spawns = pcall(QuestieDB.QueryObjectSingle, id, "spawns")
+        if okSpawns then spawnsOn(spawns, map, ZoneDB, points) end
+    end
+    local function each(list, fn)
+        if type(list) ~= "table" then return end
+        for _, id in ipairs(list) do if type(id) == "number" then fn(id) end end
+    end
+    for index, data in ipairs(quest.ObjectiveData) do
+        if not finished[index] and type(data) == "table" then
+            if data.Type == "monster" then
+                npc(data.Id)
+            elseif data.Type == "object" then
+                object(data.Id)
+            elseif data.Type == "killcredit" then
+                each(data.IdList, npc)
+            elseif data.Type == "item" and QuestieDB.QueryItemSingle then
+                local okNpc, drops = pcall(QuestieDB.QueryItemSingle, data.Id, "npcDrops")
+                if okNpc then each(drops, npc) end
+                local okObj, objects = pcall(QuestieDB.QueryItemSingle, data.Id, "objectDrops")
+                if okObj then each(objects, object) end
+            end
+        end
+    end
+    return points
+end
+
+-- Le suivi de quêtes de Questie se redessine (et se remontre s'il est activé dans ses options).
+function Bridge.RefreshTracker()
+    local tracker = module("QuestieTracker")
+    if tracker and tracker.Update then pcall(tracker.Update, tracker) end
+end
+
+-- Questie sait si une quête est prenable maintenant (prérequis, niveau, classe). Sans Questie : nil.
+function Bridge.IsAvailable(questID)
+    local AvailableQuests = module("AvailableQuests")
+    local pool = AvailableQuests and AvailableQuests.__availableQuests
+    if type(pool) ~= "table" then return nil end
+    return pool[questID] == true
+end
+
 -- Questie garde les quêtes disponibles dans un tableau interne (questID -> true).
 function Bridge.RefreshAvailable()
     local AvailableQuests = module("AvailableQuests")

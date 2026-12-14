@@ -202,7 +202,7 @@ local function runTimers()
 end
 
 local ns = {}
-for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "UI" }) do
+for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "UI", "Guide" }) do
     local chunk = assert(loadfile(ADDON_DIR .. "/" .. file .. ".lua"))
     chunk("Chillax", ns)
 end
@@ -936,6 +936,143 @@ if MODE ~= "real" then
     ns.plan.phases, ns.plan.rapide, UnitLevel = savedPhases, savedRapide, savedLevel
     C_QuestLog.IsQuestFlaggedCompleted, ns.db.ui.sel.route, ns.db.ui.tab = savedFlag, savedSel, "route"
 end
+-- Guidage Ultra fast : prendre / faire / rendre dans l'ordre le plus court, flèche, suivi Questie caché.
+if MODE ~= "real" then
+    local saved = {
+        phases = ns.plan.phases, rapide = ns.plan.rapide, level = UnitLevel, sel = ns.db.ui.sel.route,
+        getQuest = fakeDB.GetQuest, npc = fakeDB.QueryNPCSingle, import = QuestieLoader.ImportModule,
+        flag = C_QuestLog.IsQuestFlaggedCompleted, num = C_QuestLog.GetNumQuestLogEntries, info = C_QuestLog.GetInfo,
+        objectives = C_QuestLog.GetQuestObjectives, complete = C_QuestLog.IsComplete, index = C_QuestLog.GetLogIndexForQuestID,
+        position = C_Map.GetPlayerMapPosition, size = C_Map.GetMapWorldSize, facing = GetPlayerFacing,
+    }
+    UnitLevel = function() return 24 end
+    C_QuestLog.IsQuestFlaggedCompleted = function() return false end
+    -- Le hub : 901 finie (à rendre), 902 en cours (loups), 903 à prendre, 904 pas encore prenable.
+    local QUESTS = {
+        [901] = { npc = 9001, objectives = {} },
+        [902] = { npc = 9001, objectives = { { Type = "monster", Id = 9100 } } },
+        [903] = { npc = 9002, objectives = { { Type = "item", Id = 9300 } } },
+        [904] = { npc = 9002, objectives = {} },
+    }
+    fakeDB.GetQuest = function(id)
+        local q = QUESTS[id]
+        if not q then return saved.getQuest(id) end
+        return { name = "Quête " .. id, questLevel = 22, requiredLevel = 20, zoneOrSort = 10,
+            Starts = { NPC = { q.npc } }, Finisher = { NPC = { q.npc } }, ObjectiveData = q.objectives }
+    end
+    local SPAWNS = {
+        [9001] = { [10] = { { 51, 50 } } }, [9002] = { [10] = { { 49, 51 } } },
+        [9100] = { [10] = { { 70, 20 }, { 55, 55 } } }, [9400] = { [10] = { { 30, 80 } } },
+    }
+    fakeDB.QueryNPCSingle = function(id, field)
+        if not SPAWNS[id] then return saved.npc(id, field) end
+        return field == "spawns" and SPAWNS[id] or ("PNJ " .. id)
+    end
+    fakeDB.QueryItemSingle = function(id, field) if id == 9300 and field == "npcDrops" then return { 9400 } end end
+    fakeDB.QueryObjectSingle = function() return nil end
+    local questieFrame = CreateFrame("Frame", "Questie_BaseFrame")
+    local trackerUpdates = 0
+    QuestieLoader.ImportModule = function(self, name)
+        if name == "AvailableQuests" then return { __availableQuests = { [903] = true } } end
+        if name == "QuestieTracker" then
+            return { Update = function() trackerUpdates = trackerUpdates + 1; questieFrame:Show() end }
+        end
+        return saved.import(self, name)
+    end
+    local fastLog = {
+        { title = "Bois", isHeader = true },
+        { title = "Quête 901", questID = 901, level = 22 },
+        { title = "Quête 902", questID = 902, level = 22 },
+    }
+    local wolvesDone = false
+    C_QuestLog.GetNumQuestLogEntries = function() return #fastLog end
+    C_QuestLog.GetInfo = function(i) return fastLog[i] end
+    C_QuestLog.GetQuestObjectives = function(id)
+        if id == 902 then return { { text = "Loup tué : 3/8", finished = wolvesDone } } end
+        return {}
+    end
+    C_QuestLog.IsComplete = function(id) return id == 901 end
+    C_QuestLog.GetLogIndexForQuestID = function(id) return (id == 901 or id == 902) and 1 or nil end
+    -- Tu es au camp (50, 50), face au nord, sur une carte de 3000 x 2000 mètres.
+    local spot = { x = 50, y = 50 }
+    C_Map.GetPlayerMapPosition = function() return { GetXY = function() return spot.x / 100, spot.y / 100 end } end
+    C_Map.GetMapWorldSize = function() return 3000, 2000 end
+    GetPlayerFacing = function() return 0 end
+    ns.plan.phases = { { id = "n1", title = "Normale", range = { 20, 30 }, steps = { { id = "ns1", label = "Normale" } } } }
+    ns.plan.rapide = { { id = "g1", rapide = true, title = "Guidage", range = { 20, 30 }, maps = { 1431 }, steps = {
+        { id = "gs1", label = "Camp : 4 quêtes", quests = { 901, 902, 903, 904 },
+            ou = { { zone = "Bois", map = 1431, x = 50, y = 50, nom = "Camp" } } } } } }
+    ns.Perso().rapide = nil
+    ns.SetFast(true)
+
+    local hub = ns.HubGestures()
+    local kinds = {}
+    for _, gesture in ipairs(hub and hub.gestures or {}) do table.insert(kinds, gesture.kind .. gesture.quest) end
+    check(hub and #hub.gestures == 3 and #hub.current == 2,
+        "guidage : rendre 901, faire 902, prendre 903 ; 904 pas encore prenable (" .. table.concat(kinds, ",") .. ")")
+    local first = ns.PickGesture(hub.gestures, ns.PlayerSpot())
+    check(first and first.kind == "prendre" and first.quest == 903, "guidage : on prend d'abord ce qui est à portée")
+    local order = {}
+    for _, item in ipairs(ns.GestureTour(hub, ns.PlayerSpot())) do table.insert(order, item.gesture.kind .. item.gesture.quest) end
+    local tour = table.concat(order, ",")
+    check(tour == "prendre903,rendre901,faire902,rendre902,faire903,rendre903",
+        "guidage : prendre, rendre au camp, objectif le plus proche, retour, puis le plus loin (" .. tour .. ")")
+    check(#ns.Questie.ObjectivePoints(903, 1431) == 1, "guidage : un objet à ramasser pointe vers le PNJ qui le lâche")
+    wolvesDone = true
+    check(#ns.Questie.ObjectivePoints(902, 1431) == 0, "guidage : un objectif rempli ne pointe plus")
+    wolvesDone = false
+    -- Flèche : face au nord, une cible à l'est est à droite (-pi/2) ; face à l'ouest, le nord aussi.
+    check(math.abs(ns.ArrowAngle(15, 0, 0) + math.pi / 2) < 1e-6 and math.abs(ns.ArrowAngle(0, -10, math.pi / 2) + math.pi / 2) < 1e-6
+        and math.abs(ns.ArrowAngle(0, -10, 0)) < 1e-6, "guidage : la flèche tourne avec toi")
+    -- Le cadre : le geste, la distance en mètres, le hub ; le suivi Questie disparaît.
+    texts = {}
+    ns.GuideRefresh()
+    local guideJoined = joinTexts()
+    check(_G.ChillaxGuide and _G.ChillaxGuide:IsShown() and guideJoined:find("PRENDRE", 1, true) ~= nil
+        and guideJoined:find("Quête 903", 1, true) ~= nil and guideJoined:find("35 m", 1, true) ~= nil
+        and guideJoined:find("hub 0/4", 1, true) ~= nil, "guidage : le cadre dit quoi, où et à combien")
+    check(guideJoined:find("à rendre", 1, true) ~= nil and guideJoined:find("3/8", 1, true) ~= nil,
+        "guidage : les quêtes en cours du hub, comme un suivi")
+    check(not questieFrame:IsShown() and ns.QuestieHidden(), "guidage : le suivi Questie est caché")
+    questieFrame:Show()
+    check(not questieFrame:IsShown(), "guidage : Questie qui se remontre est recaché")
+    -- Onglet Route : la tournée et les réglages.
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = nil; texts = {}; ns.Render()
+    local routeJoined = joinTexts()
+    check(routeJoined:find("Dans l'ordre", 1, true) ~= nil and routeJoined:find("1. Prendre", 1, true) ~= nil
+        and routeJoined:find("Flèche de guidage", 1, true) ~= nil, "guidage : la tournée et ses réglages dans l'onglet Route")
+    -- Parti du camp vers les loups : plus rien à portée à prendre ou rendre, la flèche suit l'objectif proche.
+    spot.x, spot.y = 60, 52
+    texts = {}
+    ns.GuidePick()
+    local walking = joinTexts()
+    check(walking:find("FAIRE", 1, true) ~= nil and walking:find("Quête 902", 1, true) ~= nil,
+        "guidage : le geste se recalcule depuis ta position (" .. walking:sub(1, 60) .. ")")
+    spot.x, spot.y = 50, 50
+    -- Couper la flèche : le cadre part, Questie revient.
+    SlashCmdList.CHILLAX("guide off")
+    ns.GuideRefresh()
+    check(not _G.ChillaxGuide:IsShown() and questieFrame:IsShown() and trackerUpdates > 0 and not ns.QuestieHidden(),
+        "/chill guide off : plus de cadre, le suivi Questie revient")
+    SlashCmdList.CHILLAX("guide")
+    ns.SetGuideOption("questie", false)
+    ns.GuideRefresh()
+    check(_G.ChillaxGuide:IsShown() and questieFrame:IsShown(), "guidage : flèche avec le suivi Questie gardé")
+    ns.SetGuideOption("questie", true)
+    ns.GuideRefresh()
+    ns.SetFast(false)
+    ns.GuideRefresh()
+    check(not _G.ChillaxGuide:IsShown() and questieFrame:IsShown(), "guidage : Ultra fast décoché, tout redevient normal")
+
+    ns.Perso().rapide = nil
+    ns.plan.phases, ns.plan.rapide, UnitLevel, ns.db.ui.sel.route = saved.phases, saved.rapide, saved.level, saved.sel
+    fakeDB.GetQuest, fakeDB.QueryNPCSingle, QuestieLoader.ImportModule = saved.getQuest, saved.npc, saved.import
+    fakeDB.QueryItemSingle, fakeDB.QueryObjectSingle = nil, nil
+    C_QuestLog.IsQuestFlaggedCompleted, C_QuestLog.GetNumQuestLogEntries, C_QuestLog.GetInfo = saved.flag, saved.num, saved.info
+    C_QuestLog.GetQuestObjectives, C_QuestLog.IsComplete, C_QuestLog.GetLogIndexForQuestID = saved.objectives, saved.complete, saved.index
+    C_Map.GetPlayerMapPosition, C_Map.GetMapWorldSize, GetPlayerFacing = saved.position, saved.size, saved.facing
+    _G.Questie_BaseFrame = nil
+end
 -- Plan réel : chaque alternative remplace une phase qui existe, sans réutiliser un id d'étape.
 if MODE == "real" then
     local phaseIds, stepIds, duplicates = {}, {}, {}
@@ -1056,6 +1193,21 @@ if MODE == "real" then
     fastPhase = ns.NextStep()
     print("ULTRA FAST niveau 24 : " .. tostring(fastPhase and fastPhase.id))
     check(fastPhase and fastPhase.rapide and ns.PhaseFit(fastPhase, 24) == "ok", "plan réel : Ultra fast au niveau 24, une zone à sa mesure")
+    -- Guidage sur le plan réel : le hub en cours donne des gestes et une tournée, sans erreur.
+    -- Les quêtes prenables du banc sont factices : Questie « ne sait pas », le guidage les propose.
+    local savedImport = QuestieLoader.ImportModule
+    QuestieLoader.ImportModule = function(self, name)
+        if name == "AvailableQuests" then return nil end
+        return savedImport(self, name)
+    end
+    local realHub = ns.HubGestures()
+    local realTour = realHub and ns.GestureTour(realHub, ns.PlayerSpot()) or {}
+    print("GUIDAGE niveau 24 : " .. tostring(realHub and realHub.step.id) .. ", " .. #(realHub and realHub.gestures or {})
+        .. " gestes, tournée de " .. #realTour)
+    check(realHub and #realHub.gestures > 0 and #realTour > 0, "plan réel : le guidage trouve le hub en cours et sa tournée")
+    ns.GuideRefresh()
+    check(_G.ChillaxGuide and _G.ChillaxGuide:IsShown(), "plan réel : le cadre de guidage s'affiche en Ultra fast")
+    QuestieLoader.ImportModule = savedImport
     ns.SetFastTarget(40)
     UnitLevel = function() return 40 end
     local normal = ns.NextStep()

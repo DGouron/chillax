@@ -48,6 +48,12 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
 - `bonus` sur une étape : quêtes lancées par un objet (butin, livre, bouteille), qu'aucun PNJ ne donne au hub.
   Elles ne comptent que si tu les as prises ou rendues, le guidage ne propose jamais d'aller les prendre, et un
   hub qui n'a plus que des bonus en attente est fait (ex. l'acte de propriété des Froncebouille).
+- Niveau réel (`niveaux`, `requis` sur chaque étape, `ns.QuestBand`) : une quête grise pour toi (seuil gris de
+  Classic : presque plus d'XP, et ses monstres n'en donnent plus) ou trop haute (rouge, `ns.ROUGE` niveaux
+  au-dessus, ou niveau requis pas atteint : une suite qui monte trop vite) ne compte pas pour le hub. Le guidage ne
+  la propose pas ; prise, il ne la fait pas faire, il la fait rendre si elle est finie. Un hub qui n'a plus que des
+  quêtes trop hautes attend ton niveau (ni fait, ni passé). La route rapide ne revient pas en arrière : le hub
+  quitté est coché en partant (`rapide.hub`), décochable dans l'onglet Route.
 - Hub vide : en Ultra fast, un hub où il ne reste rien à prendre ni rien dans le journal pendant `ns.GUIDE.vide`
   secondes (Questie prêt) est coché tout seul, avec un message dans le chat ; décochable dans l'onglet Route.
 - Une zone rapide est dépassée deux niveaux après sa tranche (`ns.FAST`), contre quatre sur la route normale.

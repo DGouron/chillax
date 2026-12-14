@@ -1119,6 +1119,39 @@ if MODE ~= "real" then
     for _, gesture in ipairs(noDeed.gestures) do if gesture.kind == "prendre" then pickUps = pickUps + 1 end end
     check(pickUps == 0, "bonus : le cadre ne dit pas d'aller prendre une quête lancée par un objet")
     ns.plan.rapide[1].steps[1].bonus = nil
+    -- Niveau réel : une quête grise (presque plus d'XP, monstres à 0) ou trop haute (rouge, niveau requis
+    -- pas atteint : une suite qui monte trop vite) ne bloque pas le hub. Ici au niveau 17 (gris jusqu'à 11).
+    local levelDone, levelLog = { [972] = true }, {}
+    local at17 = {
+        level = 17,
+        done = function(id) return levelDone[id] == true end,
+        inLog = function(id) return levelLog[id] == true end,
+        manual = function() return nil end,
+    }
+    local mixed = { id = "niveaux-hub", quests = { 971, 972, 973, 974, 975 }, niveaux = { 10, 17, 25, 18, 20 },
+        requis = { 5, 14, 20, 19, 13 } }
+    check(ns.QuestBand(10, 5, at17) == "grise" and ns.QuestBand(25, 20, at17) == "haute"
+        and ns.QuestBand(18, 19, at17) == "haute" and ns.QuestBand(20, 13, at17) == nil,
+        "niveau réel : grise sous le seuil gris, haute si rouge ou niveau requis pas atteint")
+    check(not ns.StepStatus(mixed, at17, {}).done, "niveau réel : le hub attend ses quêtes à ton niveau")
+    levelDone[975], levelLog[971] = true, true
+    check(ns.StepStatus(mixed, at17, {}).done, "niveau réel : la grise (même prise) et les trop hautes ne bloquent pas")
+    check(ns.StepStatus({ id = "tout-gris", quests = { 977 }, niveaux = { 8 }, requis = { 4 } }, at17, {}).done,
+        "niveau réel : un hub tout gris est passé")
+    check(not ns.StepStatus({ id = "trop-haut", quests = { 978 }, niveaux = { 30 }, requis = { 28 } }, at17, {}).done,
+        "niveau réel : un hub tout trop haut attend ton niveau (pas fait)")
+    -- Le cadre : ni prendre une grise, ni faire une grise déjà prise ; la rendre si elle est finie.
+    local plainStep = ns.plan.rapide[1].steps[1]
+    local levelled = {}
+    for key, value in pairs(plainStep) do levelled[key] = value end
+    levelled.niveaux, levelled.requis = { 22, 15, 15, 22 }, { 20, 10, 10, 20 }
+    ns.plan.rapide[1].steps[1] = levelled
+    fastLog[3].level = 15
+    local greyKinds = {}
+    for _, item in ipairs(ns.HubGestures().gestures) do greyKinds[item.kind .. (item.quest or "")] = true end
+    check(greyKinds.rendre901 and not greyKinds.faire902 and not greyKinds.prendre903,
+        "niveau réel : le cadre ne propose ni de prendre ni de faire une quête grise")
+    ns.plan.rapide[1].steps[1], fastLog[3].level = plainStep, 22
     -- Hub vide : rien de prenable, rien dans le journal. Passé tout seul après 10 s, Questie prêt.
     local clock = 100
     local savedGetTime, savedLog = GetTime, fastLog
@@ -1264,6 +1297,19 @@ if MODE ~= "real" then
     SPAWNS[9500], SPAWNS[9501], SPAWNS[9504] = nil, nil, nil
     currentMap, spot.x, spot.y = 1431, 50, 50
     ns.GuideRefresh()
+    -- La route rapide ne revient pas en arrière : le hub quitté est coché en passant au suivant.
+    local onlyStep = ns.plan.rapide[1].steps[1]
+    ns.plan.rapide[1].steps[2] = { id = "gs2", label = "Suite : 1 quête", quests = { 906 } }
+    ns.GuideRefresh()
+    local savedFlag = C_QuestLog.IsQuestFlaggedCompleted
+    C_QuestLog.IsQuestFlaggedCompleted = function(id) return id >= 901 and id <= 904 end
+    ns.GuideRefresh()
+    check(ns.Perso().rapide.hub == "gs2" and (ns.ManualState("gs1") or {}).done == true,
+        "niveau réel : le hub quitté reste passé, même si une suite y redevient faisable")
+    C_QuestLog.IsQuestFlaggedCompleted = savedFlag
+    ns.plan.rapide[1].steps[2], ns.Perso().etapes.gs1, ns.Perso().rapide.hub = nil, nil, nil
+    check(ns.plan.rapide[1].steps[1] == onlyStep, "niveau réel : banc remis en état")
+    ns.GuideRefresh()
     -- Couper la flèche : le cadre part, Questie revient.
     SlashCmdList.CHILLAX("guide off")
     ns.GuideRefresh()
@@ -1384,6 +1430,25 @@ if MODE == "real" then
         end
         if lastMove and not ns.PhaseHasMap(phase, lastMove) then table.insert(legBad, phase.id .. " arrivée") end
     end
+    -- Niveau réel : chaque étape rapide connaît le niveau et le niveau requis de ses quêtes ; à 17, les
+    -- quêtes grises de Thelsamar (rats, boudins) ne comptent plus.
+    local levelBad = {}
+    for _, phase in ipairs(ns.plan.rapide or {}) do
+        for _, step in ipairs(phase.steps) do
+            if #(step.niveaux or {}) ~= #step.quests or #(step.requis or {}) ~= #step.quests then
+                table.insert(levelBad, step.id)
+            end
+        end
+    end
+    local thelsamar = ns.plan.rapide[4].steps[1]
+    local nobody = { done = function() return false end, inLog = function() return false end, manual = function() return nil end }
+    nobody.level = 16
+    local _, _, needed16 = ns.StepCounts(thelsamar, nobody, {})
+    nobody.level = 17
+    local _, _, needed17 = ns.StepCounts(thelsamar, nobody, {})
+    check(#levelBad == 0 and thelsamar.id == "r-loch-1" and needed17 < needed16,
+        "plan réel : niveaux connus, Thelsamar demande moins à 17 qu'à 16 (" .. tostring(needed16) .. " → "
+        .. tostring(needed17) .. ", " .. table.concat(levelBad, ", ") .. ")")
     check(legCount > 40 and #legBad == 0, "plan réel : " .. legCount .. " étapes de trajet, vols vers des points déjà pris ("
         .. table.concat(legBad, ", ") .. ")")
     local lakeNames = {}

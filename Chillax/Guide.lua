@@ -299,16 +299,28 @@ function ns.HubGestures(who)
     local seen = {}
     local bonus = {}
     for _, questID in ipairs(step.bonus or {}) do bonus[questID] = true end
+    -- Grises ou trop hautes pour ton niveau réel (ns.QuestBand) : on ne les propose pas ; prises, on ne
+    -- les fait pas maintenant, on les rend seulement si elles sont finies.
+    local levels, required = {}, {}
+    for _, other in ipairs(phase.steps or {}) do
+        local known = ns.StepLevels(other)
+        for questID, level in pairs(known.level) do levels[questID] = level end
+        for questID, level in pairs(known.required) do required[questID] = level end
+    end
+    local function offLevel(questID, entry)
+        return ns.QuestBand((entry and entry.level) or levels[questID], required[questID], who) ~= nil
+    end
     local function add(questID, mayPickUp)
         if seen[questID] then return end
         seen[questID] = true
         if who.done(questID) then return end
         local entry = log[questID]
+        if entry and offLevel(questID, entry) and not entry.complete then return end
         if entry then
             local gesture = entry.complete and makeTurnIn(hub, questID, entry) or makeObjectives(hub, questID, entry)
             table.insert(hub.gestures, gesture)
             table.insert(hub.current, { quest = questID, name = gesture.name, complete = entry.complete, note = gesture.note })
-        elseif mayPickUp and not bonus[questID] then
+        elseif mayPickUp and not bonus[questID] and not offLevel(questID) then
             -- Questie sait si elle est prenable (niveau, quête d'avant) ; sans Questie, on la propose.
             local available = ns.Questie and ns.Questie.IsAvailable and ns.Safe("disponible", function()
                 return ns.Questie.IsAvailable(questID)
@@ -1010,7 +1022,9 @@ local function questGestures(found)
 end
 
 local function skipEmptyHub(found)
-    if not found or questGestures(found) > 0 then
+    -- Un hub qui n'a plus que des quêtes trop hautes pour toi attend ton niveau : on ne le passe pas.
+    local ahead = found and select(5, ns.StepCounts(found.step)) or 0
+    if not found or questGestures(found) > 0 or ahead > 0 then
         emptyStep = nil
         return false
     end
@@ -1035,12 +1049,43 @@ local function skipEmptyHub(found)
     return true
 end
 
+-- La route rapide ne revient pas en arrière. Un hub passé est coché en partant (comme à la main,
+-- décochable dans l'onglet Route) : en montant de niveau, une suite de quête qui était trop haute
+-- redevient faisable, mais elle ne te renvoie pas au hub d'avant.
+local function stepOrder()
+    local order, count = {}, 0
+    for _, phase in ipairs(ns.RoutePhases()) do
+        if phase.rapide then
+            for _, step in ipairs(phase.steps or {}) do
+                count = count + 1
+                order[step.id] = count
+            end
+        end
+    end
+    return order
+end
+
+local function keepForward(found)
+    local fast = found and ns.Perso().rapide
+    if not fast then return end
+    local previous, current = fast.hub, found.step.id
+    if previous == current then return end
+    fast.hub = current
+    if not previous then return end
+    local order = stepOrder()
+    if not order[previous] or not order[current] or order[previous] > order[current] then return end
+    local state = ns.ManualState(previous)
+    if state then return end -- déjà coché, ou décoché exprès pour y revenir
+    ns.SetManual(previous, true)
+end
+
 -- Recalcule tout : appelé sur les événements de quête, de zone et de réglage.
 function ns.GuideRefresh()
     local me = ns.Me()
     local on = ns.GuideOn(me)
     setQuestie(on and ns.FastSettings(me).questie ~= false)
     local found = ns.FastActive(me) and ns.Safe("guidage", ns.HubGestures) or nil
+    keepForward(found)
     -- Hub passé : SetManual relance le calcul (STATE_CHANGED) sur le hub suivant.
     if skipEmptyHub(found) then return end
     hub = on and found or nil

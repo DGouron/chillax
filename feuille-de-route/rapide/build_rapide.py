@@ -238,6 +238,9 @@ def build_phase(skel, res, data):
             "id": f"{skel['id']}-{index}",
             "label": f"{name} : {n} quête{'s' if n > 1 else ''}",
             "quests": [q["id"] for q in qs],
+            # Une quête grise ou trop haute pour le niveau réel du perso ne bloque pas le hub.
+            "niveaux": [q["lvl"] for q in qs],
+            "requis": [q.get("req") or 0 for q in qs],
             "detail": detail,
         }
         bonus = [q["id"] for q in qs if item_started(data, q["id"])]

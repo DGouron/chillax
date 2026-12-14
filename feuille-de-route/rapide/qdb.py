@@ -3,7 +3,7 @@ import base64, re, struct, pickle
 from pathlib import Path
 
 TOC = Path("/home/damien/Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/QuestieDB/QuestieDB_Forever.toc")
-CACHE = Path(__file__).with_name("qdb2.pickle")
+CACHE = Path(__file__).with_name("qdb3.pickle")  # v3 : champs découpés (7-1, 7-2) lus
 
 
 def cbor(data, i=0):

@@ -168,6 +168,13 @@ function Bridge.RefreshTracker()
     if tracker and tracker.Update then pcall(tracker.Update, tracker) end
 end
 
+-- Questie a fini de calculer les quêtes prenables (quelques secondes après la connexion).
+function Bridge.AvailableReady()
+    local AvailableQuests = module("AvailableQuests")
+    local pool = AvailableQuests and AvailableQuests.__availableQuests
+    return type(pool) == "table" and next(pool) ~= nil
+end
+
 -- Questie sait si une quête est prenable maintenant (prérequis, niveau, classe). Sans Questie : nil.
 function Bridge.IsAvailable(questID)
     local AvailableQuests = module("AvailableQuests")

@@ -1097,6 +1097,62 @@ if MODE ~= "real" then
     IsIndoors, GetSubZoneText, ns.db.entrees = savedIndoors, savedSub, nil
     ns.LearnCaves()
     spot.x, spot.y = 50, 50
+    -- Quêtes lancées par un objet (bonus) : elles ne bloquent pas le hub et ne se « prennent » pas.
+    local bonusDone, bonusLog = { [961] = true }, {}
+    local someone = {
+        done = function(id) return bonusDone[id] == true end,
+        inLog = function(id) return bonusLog[id] == true end,
+        manual = function() return nil end,
+    }
+    local deedHub = { id = "bonus-hub", quests = { 961, 962, 963 }, bonus = { 963 } }
+    check(not ns.StepStatus(deedHub, someone, {}).done, "bonus : le hub attend ses quêtes normales")
+    bonusDone[962] = true
+    check(ns.StepStatus(deedHub, someone, {}).done, "bonus : l'acte de propriété jamais tombé ne bloque pas le hub")
+    bonusDone[962], bonusLog[963] = nil, true
+    bonusDone[962] = true
+    check(not ns.StepStatus(deedHub, someone, {}).done, "bonus : un bonus pris compte, il faut le rendre")
+    check(ns.StepStatus({ id = "only-bonus", quests = { 964 }, bonus = { 964 } }, someone, {}).done,
+        "bonus : un hub fait seulement de bonus non tombés est fait")
+    ns.plan.rapide[1].steps[1].bonus = { 903 }
+    local noDeed = ns.HubGestures()
+    local pickUps = 0
+    for _, gesture in ipairs(noDeed.gestures) do if gesture.kind == "prendre" then pickUps = pickUps + 1 end end
+    check(pickUps == 0, "bonus : le cadre ne dit pas d'aller prendre une quête lancée par un objet")
+    ns.plan.rapide[1].steps[1].bonus = nil
+    -- Hub vide : rien de prenable, rien dans le journal. Passé tout seul après 10 s, Questie prêt.
+    local clock = 100
+    local savedGetTime, savedLog = GetTime, fastLog
+    GetTime = function() return clock end
+    QuestieLoader.ImportModule = function(self, name)
+        if name == "AvailableQuests" then return { __availableQuests = { [999] = true } } end
+        return saved.import(self, name)
+    end
+    fastLog = { { title = "Bois", isHeader = true } }
+    C_QuestLog.GetLogIndexForQuestID = function() return nil end
+    local said = {}
+    local savedPrint = print
+    print = function(line) table.insert(said, tostring(line)); savedPrint(line) end
+    ns.GuideRefresh()
+    clock = 105
+    ns.GuideRefresh()
+    check(not (ns.ManualState("gs1") or {}).done, "hub vide : pas passé avant 10 s (une suite de quête peut arriver)")
+    clock = 111
+    ns.GuideRefresh()
+    print = savedPrint
+    local skipped = false
+    for _, line in ipairs(said) do if line:find("passé, rien à y prendre", 1, true) then skipped = true end end
+    check((ns.ManualState("gs1") or {}).done and skipped, "hub vide : passé après 10 s, et le chat le dit")
+    ns.Perso().etapes.gs1 = nil
+    GetTime, fastLog = savedGetTime, savedLog
+    C_QuestLog.GetLogIndexForQuestID = function(id) return (id == 901 or id == 902) and 1 or nil end
+    QuestieLoader.ImportModule = function(self, name)
+        if name == "AvailableQuests" then return { __availableQuests = { [903] = true } } end
+        if name == "QuestieTracker" then
+            return { Update = function() trackerUpdates = trackerUpdates + 1; questieFrame:Show() end }
+        end
+        return saved.import(self, name)
+    end
+    ns.GuideRefresh()
     -- Couper la flèche : le cadre part, Questie revient.
     SlashCmdList.CHILLAX("guide off")
     ns.GuideRefresh()
@@ -1170,6 +1226,29 @@ if MODE == "real" then
     print("ULTRA FAST : " .. #(ns.plan.rapide or {}) .. " zones, " .. fastQuests .. " quêtes, jusqu'au niveau " .. top)
     check(#(ns.plan.rapide or {}) >= 20 and #fastBad == 0 and top == 60 and ns.plan.rapide[1].range[1] == 1,
         "plan réel : route Ultra fast complète de 1 à 60 (" .. table.concat(fastBad, ", ") .. ")")
+    -- Hubs bloqués : les quêtes lancées par un objet sont en bonus, dans leur hub. Le cas de Docteur :
+    -- ferme des Froncebouille, 36, 64 et 151 rendues, l'acte de propriété (184) jamais tombé.
+    local bonusBad, bonusCount = {}, 0
+    for _, phase in ipairs(ns.plan.rapide or {}) do
+        for _, step in ipairs(phase.steps) do
+            for _, questID in ipairs(step.bonus or {}) do
+                bonusCount = bonusCount + 1
+                local inStep = false
+                for _, other in ipairs(step.quests) do if other == questID then inStep = true end end
+                if not inStep then table.insert(bonusBad, step.id .. ":" .. questID) end
+            end
+        end
+    end
+    check(bonusCount > 0 and #bonusBad == 0, "plan réel : " .. bonusCount .. " quêtes lancées par un objet, en bonus dans leur hub")
+    local furlbrow
+    for _, step in ipairs((ns.plan.rapide[3] or {}).steps or {}) do
+        for _, questID in ipairs(step.quests) do if questID == 184 then furlbrow = step end end
+    end
+    local docteurDone = { [36] = true, [64] = true, [151] = true }
+    local docteur = { done = function(id) return docteurDone[id] == true end, inLog = function() return false end,
+        manual = function() return nil end }
+    check(furlbrow and ns.StepStatus(furlbrow, docteur, {}).done,
+        "plan réel : ferme des Froncebouille faite sans l'acte de propriété (le blocage de Docteur)")
     local lakeNames = {}
     for _, option in ipairs(ns.ZoneOptions(phaseIds["comte-lac"])) do table.insert(lakeNames, option.court or option.title) end
     print("ZONES comte-lac : " .. table.concat(lakeNames, " | "))

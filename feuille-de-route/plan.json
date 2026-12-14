@@ -3170,6 +3170,10 @@
             91740
           ],
           "detail": "Niveau 6 à 11, environ 9 700 XP de quêtes. Dont 2 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            123,
+            91740
+          ],
           "marge": 3,
           "ou": [
             {
@@ -3348,6 +3352,9 @@
             151
           ],
           "detail": "Niveau 9 à 14, environ 3 100 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            184
+          ],
           "ou": [
             {
               "zone": "Marche de l'Ouest",
@@ -3442,6 +3449,9 @@
             86614
           ],
           "detail": "Niveau 10 à 20, environ 7 900 XP de quêtes. Dont 2 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            86613
+          ],
           "marge": 1,
           "ou": [
             {
@@ -3574,7 +3584,11 @@
             98028
           ],
           "detail": "Niveau 12 à 21, environ 31 900 XP de quêtes. Dont 2 un peu à l'écart, à prendre en chemin.",
-          "marge": 6,
+          "bonus": [
+            968,
+            98028
+          ],
+          "marge": 5,
           "ou": [
             {
               "zone": "Sombrivage",
@@ -4060,7 +4074,13 @@
             96138
           ],
           "detail": "Niveau 20 à 30, environ 14 000 XP de quêtes. Dont 7 un peu à l'écart, à prendre en chemin.",
-          "marge": 1,
+          "bonus": [
+            337,
+            79362,
+            96137,
+            79363,
+            96138
+          ],
           "ou": [
             {
               "zone": "Bois de la Pénombre",
@@ -4282,6 +4302,10 @@
             554
           ],
           "detail": "Niveau 27 à 40, environ 32 200 XP de quêtes. Dont 5 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            95534,
+            551
+          ],
           "marge": 3,
           "ou": [
             {
@@ -4351,6 +4375,10 @@
             79624
           ],
           "detail": "Niveau 31 à 40, environ 20 500 XP de quêtes. Dont 4 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            635,
+            79624
+          ],
           "marge": 1,
           "ou": [
             {
@@ -4421,7 +4449,12 @@
             706
           ],
           "detail": "Niveau 35 à 45, environ 33 900 XP de quêtes. Dont 7 un peu à l'écart, à prendre en chemin.",
-          "marge": 2,
+          "bonus": [
+            708,
+            78823,
+            2198
+          ],
+          "marge": 1,
           "ou": [
             {
               "zone": "Terres ingrates",
@@ -4525,7 +4558,10 @@
             94893
           ],
           "detail": "Niveau 37 à 47, environ 58 600 XP de quêtes. Dont 2 un peu à l'écart, à prendre en chemin.",
-          "marge": 5,
+          "bonus": [
+            94885
+          ],
+          "marge": 4,
           "ou": [
             {
               "zone": "Rives Claires",
@@ -4776,7 +4812,12 @@
             594
           ],
           "detail": "Niveau 40 à 45, environ 26 300 XP de quêtes. Dont 5 un peu à l'écart, à prendre en chemin.",
-          "marge": 1,
+          "bonus": [
+            95384,
+            624,
+            95385,
+            594
+          ],
           "ou": [
             {
               "zone": "Strangleronce",
@@ -4850,6 +4891,10 @@
             3362
           ],
           "detail": "Niveau 43 à 50, environ 64 700 XP de quêtes. Dont 3 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            2876,
+            351
+          ],
           "marge": 3,
           "ou": [
             {
@@ -4936,6 +4981,11 @@
             3445
           ],
           "detail": "Niveau 42 à 51, environ 67 700 XP de quêtes. Dont 9 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            4281,
+            2766,
+            7735
+          ],
           "marge": 4,
           "ou": [
             {
@@ -5011,7 +5061,11 @@
             87494
           ],
           "detail": "Niveau 50 à 55, environ 71 500 XP de quêtes. Dont 2 un peu à l'écart, à prendre en chemin.",
-          "marge": 3,
+          "bonus": [
+            3884,
+            87494
+          ],
+          "marge": 2,
           "ou": [
             {
               "zone": "Cratère d'Un'Goro",
@@ -5227,7 +5281,12 @@
             5204
           ],
           "detail": "Niveau 48 à 57, environ 85 200 XP de quêtes. Dont 3 un peu à l'écart, à prendre en chemin.",
-          "marge": 3,
+          "bonus": [
+            939,
+            5202,
+            8470
+          ],
+          "marge": 2,
           "ou": [
             {
               "zone": "Gangrebois",
@@ -5312,6 +5371,10 @@
             92859
           ],
           "detail": "Niveau 52 à 60, environ 54 400 XP de quêtes. Dont 5 un peu à l'écart, à prendre en chemin.",
+          "bonus": [
+            5083,
+            8471
+          ],
           "marge": 2,
           "ou": [
             {

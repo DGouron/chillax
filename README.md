@@ -43,7 +43,13 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
   les quêtes prises au même endroit, rangées par niveau.
 - Tranches : le niveau des quêtes de chaque zone (quartiles), pas une estimation de vitesse. La simulation
   donne 58 à 60 en fin de route selon la part d'XP des monstres.
-- `marge` sur une étape : nombre de quêtes qui peuvent rester de côté sans bloquer le hub (une sur cinq).
+- `marge` sur une étape : nombre de quêtes qui peuvent rester de côté sans bloquer le hub (une sur cinq, comptée
+  hors bonus).
+- `bonus` sur une étape : quêtes lancées par un objet (butin, livre, bouteille), qu'aucun PNJ ne donne au hub.
+  Elles ne comptent que si tu les as prises ou rendues, le guidage ne propose jamais d'aller les prendre, et un
+  hub qui n'a plus que des bonus en attente est fait (ex. l'acte de propriété des Froncebouille).
+- Hub vide : en Ultra fast, un hub où il ne reste rien à prendre ni rien dans le journal pendant `ns.GUIDE.vide`
+  secondes (Questie prêt) est coché tout seul, avec un message dans le chat ; décochable dans l'onglet Route.
 - Une zone rapide est dépassée deux niveaux après sa tranche (`ns.FAST`), contre quatre sur la route normale.
 - Réglage par perso, `ChillaxDB.perso[clé].rapide = { on, cible, relais }` : case « Ultra fast » dans l'onglet
   Route (niveau cible avec - / + / « Jusqu'à 60 »), bouton dans l'onglet Persos, `/chill rapide [niveau|off]`.
@@ -72,7 +78,7 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
 
   ```sh
   python3 -I feuille-de-route/rapide/build_rapide.py feuille-de-route/rapide/squelette.json /tmp/rapide.json
-  python3 -I feuille-de-route/rapide/merge_rapide.py . /tmp/rapide.json
+  python3 -I feuille-de-route/rapide/merge_rapide.py . /tmp/rapide.json   # cache QuestieDB : rapide/qdb3.pickle
   python3 -I feuille-de-route/sync.py
   ```
 

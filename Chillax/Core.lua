@@ -434,17 +434,31 @@ end
 
 -- Une étape se valide quand ses quêtes sont rendues. `marge` (route Ultra fast) en tolère quelques-unes
 -- laissées de côté : une quête introuvable ou trop longue ne bloque pas un hub de quinze quêtes.
+-- `bonus` : quêtes lancées par un objet (butin, livre) ; elles ne se prennent pas au hub, alors elles ne
+-- comptent que si tu les as prises ou rendues. Un hub qui n'a plus que des bonus en attente est fait.
+function ns.StepCounts(step, who, retired)
+    who = who or ns.Me()
+    local bonus = {}
+    for _, questID in ipairs(step.bonus or {}) do bonus[questID] = true end
+    local counted, doneCount, touched = 0, 0, false
+    for _, questID in ipairs(ns.StepQuests(step, who, retired)) do
+        local done = who.done(questID)
+        local inLog = who.inLog(questID)
+        if done or inLog or not bonus[questID] then
+            counted = counted + 1
+            if done then doneCount = doneCount + 1 end
+        end
+        touched = touched or done or inLog
+    end
+    local needed = counted - math.min(step.marge or 0, math.max(counted - 1, 0))
+    return counted, doneCount, needed, touched
+end
+
 function ns.StepStatus(step, who, retired)
     who = who or ns.Me()
     local quests = ns.StepQuests(step, who, retired)
-    local doneCount, touched = 0, false
-    for _, questID in ipairs(quests) do
-        local done = who.done(questID)
-        if done then doneCount = doneCount + 1 end
-        touched = touched or done or who.inLog(questID)
-    end
-    local needed = #quests - math.min(step.marge or 0, math.max(#quests - 1, 0))
-    local allDone = #quests > 0 and doneCount >= needed
+    local counted, doneCount, needed, touched = ns.StepCounts(step, who, retired)
+    local allDone = #quests > 0 and (counted == 0 or doneCount >= needed)
     local manual = who.manual(step.id)
     return {
         auto = allDone,

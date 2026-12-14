@@ -197,7 +197,18 @@ def merge_hubs(hubs):
     return majors
 
 
-def build_phase(skel, res):
+def item_started(data, qid):
+    """Quête lancée par un objet (butin, livre, bouteille) : aucun PNJ ni objet du décor ne la donne.
+    Elle ne se prend pas au hub ; si l'objet tombe, elle compte, sinon elle ne bloque pas l'étape."""
+    starts = data.db["Quest"].get(qid, {}).get(2) or {}
+    if isinstance(starts, dict):
+        npcs, objects, items = starts.get(1), starts.get(2), starts.get(3)
+    else:
+        npcs, objects, items = (list(starts) + [None] * 3)[:3]
+    return bool(items) and not npcs and not objects
+
+
+def build_phase(skel, res, data):
     title, zone, icon, trajet, why = META[skel["id"]]
     hubs = merge_hubs(res["hubs"])
     levels = sorted(q["lvl"] for h in hubs for q in h["quests"])
@@ -228,8 +239,12 @@ def build_phase(skel, res):
             "quests": [q["id"] for q in qs],
             "detail": detail,
         }
-        if n >= 5:
-            step["marge"] = n // 5  # une quête sur cinq peut être lâchée sans bloquer l'étape
+        bonus = [q["id"] for q in qs if item_started(data, q["id"])]
+        if bonus:
+            step["bonus"] = bonus
+        core = n - len(bonus)
+        if core >= 5:
+            step["marge"] = core // 5  # une quête sur cinq peut être lâchée sans bloquer l'étape
         if h["pos"] and h["pos"] != (0, 0):
             step["ou"] = [{"zone": ZONES.get(m, ""), "map": m, "x": h["pos"][0], "y": h["pos"][1],
                            "nom": h["name"] or direction(h["pos"])}]
@@ -253,8 +268,9 @@ def build_phase(skel, res):
 
 def main():
     skeleton = json.loads(Path(sys.argv[1]).read_text())
-    results = autoroute.Router().run(skeleton)
-    phases = [build_phase(s, r) for s, r in zip(skeleton, results)]
+    router = autoroute.Router()
+    results = router.run(skeleton)
+    phases = [build_phase(s, r, router.d) for s, r in zip(skeleton, results)]
     Path(sys.argv[2]).write_text(json.dumps(phases, ensure_ascii=False, indent=1))
     for p, r in zip(phases, results):
         print(f"{p['id']:<16} {p['when']:<16} sim {r['start']}-{r['end']}  {len(p['steps'])} étapes  "

@@ -1407,7 +1407,7 @@ local function renderGestureTour(ctx)
     for index, item in ipairs(tour) do
         local gesture = item.gesture
         local look = ns.GESTURE_LOOK[gesture.kind]
-        local where = gesture.npc or gesture.note
+        local where = ns.GestureWhere(gesture, item.point)
         addText(string.format("%s%d. %s|r  %s%s", hex(C[look[2]]), index, look[1], gesture.name,
             where and (hex(C.muted) .. " · " .. where .. "|r") or ""), F.small, index == 1 and C.ink or C.muted, 16, 3, width)
     end

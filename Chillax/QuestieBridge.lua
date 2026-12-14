@@ -97,15 +97,15 @@ function Bridge.NpcName(npcId)
     return QuestieDB and npcName(QuestieDB, npcId) or nil
 end
 
--- Apparitions Questie {[zone] = {{x, y}, ...}} gardées pour une seule carte.
-local function spawnsOn(spawns, map, ZoneDB, out)
+-- Apparitions Questie {[zone] = {{x, y}, ...}} gardées pour une seule carte, avec l'objectif qu'elles servent.
+local function spawnsOn(spawns, map, ZoneDB, out, objective)
     if type(spawns) ~= "table" then return end
     for areaId, list in pairs(spawns) do
         local okMap, uiMapId = pcall(ZoneDB.GetUiMapIdByAreaId, ZoneDB, areaId)
         if okMap and uiMapId == map and type(list) == "table" then
             for _, point in ipairs(list) do
                 if type(point) == "table" and type(point[1]) == "number" and point[1] >= 0 then
-                    out[#out + 1] = { x = point[1], y = point[2] }
+                    out[#out + 1] = { x = point[1], y = point[2], objective = objective }
                 end
             end
         end
@@ -114,7 +114,7 @@ end
 
 -- Où se fait ce qui reste d'une quête sur une carte : les PNJ à tuer, les objets à cliquer, les PNJ et
 -- objets qui lâchent ce qu'elle demande. Les objectifs déjà remplis ne comptent plus : Questie range
--- ObjectiveData dans l'ordre des objectifs du jeu.
+-- ObjectiveData dans l'ordre des objectifs du jeu. Chaque point dit son objectif (`objective` = rang).
 function Bridge.ObjectivePoints(questID, map)
     local QuestieDB, ZoneDB = module("QuestieDB"), module("ZoneDB")
     if not map or not QuestieDB or not QuestieDB.GetQuest or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return {} end
@@ -127,16 +127,16 @@ function Bridge.ObjectivePoints(questID, map)
             for index, objective in ipairs(list) do finished[index] = objective.finished end
         end
     end
-    local points = {}
+    local points, current = {}, nil
     local function npc(id)
         if not QuestieDB.QueryNPCSingle then return end
         local okSpawns, spawns = pcall(QuestieDB.QueryNPCSingle, id, "spawns")
-        if okSpawns then spawnsOn(spawns, map, ZoneDB, points) end
+        if okSpawns then spawnsOn(spawns, map, ZoneDB, points, current) end
     end
     local function object(id)
         if not QuestieDB.QueryObjectSingle then return end
         local okSpawns, spawns = pcall(QuestieDB.QueryObjectSingle, id, "spawns")
-        if okSpawns then spawnsOn(spawns, map, ZoneDB, points) end
+        if okSpawns then spawnsOn(spawns, map, ZoneDB, points, current) end
     end
     local function each(list, fn)
         if type(list) ~= "table" then return end
@@ -144,6 +144,7 @@ function Bridge.ObjectivePoints(questID, map)
     end
     for index, data in ipairs(quest.ObjectiveData) do
         if not finished[index] and type(data) == "table" then
+            current = index
             if data.Type == "monster" then
                 npc(data.Id)
             elseif data.Type == "object" then

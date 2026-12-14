@@ -7,9 +7,11 @@ local _, ns = ...
 
 -- proche   : rayon (en % de la hauteur de la carte) où l'on prend et rend tout avant de partir ;
 -- arrive   : sous cette distance, tu y es ;
+-- camp     : une apparition d'objectif compte comme un camp si au moins `voisins` autres sont à moins
+--            de `camp` : la flèche préfère un camp à une apparition isolée ;
 -- liste    : quêtes en cours montrées sous le geste ;
 -- tournee  : gestes listés dans l'onglet Route.
-ns.GUIDE = { proche = 8, arrive = 1.5, liste = 5, tournee = 8 }
+ns.GUIDE = { proche = 8, arrive = 1.5, camp = 5, voisins = 2, liste = 5, tournee = 8 }
 
 local HUGE = math.huge
 local ASPECT = 1.5 -- largeur / hauteur d'une carte de zone, quand le jeu ne donne pas sa taille
@@ -93,6 +95,7 @@ end
 
 -- Où se fait ce qui reste d'une quête, sur les cartes de la zone. La clé suit l'état des objectifs :
 -- un objectif rempli retire ses points sans vider tout le cache à chaque monstre tué.
+-- Chaque point garde son objectif et compte ses voisins (`crowd`) : un camp plutôt qu'un monstre égaré.
 local function objectivePoints(questID, maps, signature)
     local key = questID .. ":" .. (signature or "")
     if points[key] then return points[key] end
@@ -100,8 +103,20 @@ local function objectivePoints(questID, maps, signature)
     if ns.Questie and ns.Questie.ObjectivePoints then
         for _, map in ipairs(maps) do
             local found = ns.Safe("objectifs", function() return ns.Questie.ObjectivePoints(questID, map) end, {}) or {}
-            for _, point in ipairs(found) do list[#list + 1] = { map = map, x = point.x, y = point.y } end
+            for _, point in ipairs(found) do
+                list[#list + 1] = { map = map, x = point.x, y = point.y, objective = point.objective }
+            end
         end
+    end
+    for _, point in ipairs(list) do
+        local crowd = 0
+        for _, other in ipairs(list) do
+            if other ~= point then
+                local gap = ns.Gap(point, other.map, other.x, other.y)
+                if gap and gap <= ns.GUIDE.camp then crowd = crowd + 1 end
+            end
+        end
+        point.crowd = crowd
     end
     points[key] = list
     return list
@@ -112,6 +127,15 @@ local function nextObjective(entry)
     for _, objective in ipairs(entry and entry.objectives or {}) do
         if not objective.done and objective.text then return objective.text end
     end
+end
+
+-- Texte de chaque objectif encore ouvert, par rang (« Truand défias tué : 0/5 »).
+local function objectiveTexts(entry)
+    local texts = {}
+    for index, objective in ipairs(entry and entry.objectives or {}) do
+        if not objective.done and objective.text then texts[index] = objective.text end
+    end
+    return texts
 end
 
 local function signature(entry)
@@ -138,7 +162,8 @@ function makeObjectives(hub, questID, entry)
     local info = questInfo(questID) or {}
     return {
         kind = "faire", quest = questID, name = (entry and entry.title) or info.name or ("Quête " .. questID),
-        note = nextObjective(entry), points = objectivePoints(questID, hub.maps, entry and signature(entry)),
+        note = nextObjective(entry), texts = objectiveTexts(entry),
+        points = objectivePoints(questID, hub.maps, entry and signature(entry)),
         follow = function() return makeTurnIn(hub, questID, nil) end,
     }
 end
@@ -223,18 +248,37 @@ end
 -- L'ordre ---------------------------------------------------------------------------------
 
 -- Le point d'un geste le plus proche de toi : le PNJ, ou le plus proche des points d'objectif.
+-- Pour des objectifs : le camp le plus proche (un point entouré d'autres), et une apparition isolée
+-- seulement s'il n'y a pas de camp sur la carte.
 local function reach(gesture, pos)
     if gesture.points then
-        local best, bestPoint
+        local best, bestPoint, lone, lonePoint
         for _, point in ipairs(gesture.points) do
             local gap = ns.Gap(pos, point.map, point.x, point.y)
-            if gap and (not best or gap < best) then best, bestPoint = gap, point end
+            if gap then
+                if (point.crowd or 0) >= ns.GUIDE.voisins then
+                    if not best or gap < best then best, bestPoint = gap, point end
+                elseif not lone or gap < lone then
+                    lone, lonePoint = gap, point
+                end
+            end
         end
-        return best, bestPoint or gesture.points[1]
+        if best then return best, bestPoint end
+        return lone, lonePoint or gesture.points[1]
     end
     if gesture.map then
         return ns.Gap(pos, gesture.map, gesture.x, gesture.y), gesture
     end
+end
+
+-- Ce que le cadre écrit sous le geste : le PNJ, ou l'objectif que vise la flèche (« Truand défias tué :
+-- 0/5 » quand elle pointe un truand), pas forcément le premier de la quête.
+function ns.GestureWhere(gesture, point)
+    if gesture.npc then return gesture.npc end
+    if point and point.objective and gesture.texts and gesture.texts[point.objective] then
+        return gesture.texts[point.objective]
+    end
+    return gesture.note
 end
 
 -- La règle de vitesse, dans cet ordre :
@@ -305,6 +349,90 @@ function ns.SetGuideOption(name, value, key)
     ns.Fire("STATE_CHANGED")
 end
 
+-- Grottes et mines -------------------------------------------------------------------------
+
+-- La carte est plate : un objectif au fond d'une mine se rejoint par son entrée. Chillax l'apprend en te
+-- regardant jouer, avec n'importe quel perso : quand tu passes de dehors à dedans (IsIndoors) dans un
+-- sous-lieu nommé (« Mine de Jango »), le milieu entre ta dernière position dehors et la première dedans
+-- est une entrée ; tant que tu restes dedans, il note l'étendue de l'intérieur. Une maison du village
+-- s'apprend pareil, avec son propre intérieur : sa porte ne sert qu'aux objectifs qui sont dedans.
+-- ChillaxDB.entrees[carte] = { { nom, x, y, minX, maxX, minY, maxY }, ... }
+--   ecart  : deux entrées plus proches que ça sont la même ;
+--   marge  : un objectif à moins de ça de l'intérieur appris compte comme dedans ;
+--   max    : lieux gardés par carte.
+ns.CAVE = { ecart = 3, marge = 1, max = 40 }
+
+local outside, indoorsBefore, inside
+
+local function round1(value) return math.floor(value * 10 + 0.5) / 10 end
+
+local function cavesOn(map)
+    ns.db.entrees = ns.db.entrees or {}
+    ns.db.entrees[map] = ns.db.entrees[map] or {}
+    return ns.db.entrees[map]
+end
+
+-- Un pas d'apprentissage, une fois par seconde.
+function ns.LearnCaves()
+    if not ns.db then return end
+    local pos = ns.PlayerSpot()
+    if not pos then outside, indoorsBefore, inside = nil, nil, nil return end
+    local indoors = IsIndoors and IsIndoors() or false
+    if not indoors then
+        outside, indoorsBefore, inside = pos, false, nil
+        return
+    end
+    local name = GetSubZoneText and GetSubZoneText() or ""
+    if indoorsBefore == false and outside and outside.map == pos.map and name ~= "" then
+        local door = { x = round1((outside.x + pos.x) / 2), y = round1((outside.y + pos.y) / 2) }
+        local list = cavesOn(pos.map)
+        inside = nil
+        for _, cave in ipairs(list) do
+            local gap = ns.Gap({ map = pos.map, x = cave.x, y = cave.y }, pos.map, door.x, door.y)
+            if cave.nom == name and gap and gap <= ns.CAVE.ecart then inside = cave break end
+        end
+        if not inside and #list < ns.CAVE.max then
+            inside = { nom = name, x = door.x, y = door.y }
+            table.insert(list, inside)
+        end
+    end
+    if inside and inside.nom == name then
+        inside.minX = round1(math.min(inside.minX or pos.x, pos.x))
+        inside.maxX = round1(math.max(inside.maxX or pos.x, pos.x))
+        inside.minY = round1(math.min(inside.minY or pos.y, pos.y))
+        inside.maxY = round1(math.max(inside.maxY or pos.y, pos.y))
+    end
+    indoorsBefore = true
+end
+
+-- Tu es dans ce lieu : entré sous nos yeux, ou déjà dedans à la connexion (couvert, même sous-lieu).
+local function within(cave)
+    if inside and inside.nom == cave.nom then return true end
+    return (IsIndoors and IsIndoors() and GetSubZoneText and GetSubZoneText() == cave.nom) and true or false
+end
+
+-- Le point où envoyer la flèche : l'entrée apprise si la cible est dans un intérieur et toi dehors.
+function ns.ThroughEntrance(point, pos)
+    if not point or not point.map or not ns.db or not ns.db.entrees then return point end
+    local list = ns.db.entrees[point.map]
+    if not list then return point end
+    local margin = ns.CAVE.marge
+    for _, cave in ipairs(list) do
+        if cave.minX and point.x >= cave.minX - margin and point.x <= cave.maxX + margin
+            and point.y >= cave.minY - margin and point.y <= cave.maxY + margin then
+            if within(cave) then return point end
+            return { map = point.map, x = cave.x, y = cave.y, entree = cave.nom }
+        end
+    end
+    return point
+end
+
+ns.On("PLAYER_LOGIN", function()
+    if C_Timer and C_Timer.NewTicker then
+        C_Timer.NewTicker(1, function() ns.Safe("entrées", ns.LearnCaves) end)
+    end
+end)
+
 -- Le suivi de Questie -----------------------------------------------------------------------
 
 -- On cache son cadre tant que le guidage tourne ; Questie le remontre à sa prochaine mise à jour.
@@ -342,7 +470,7 @@ function ns.QuestieHidden() return questieHidden end
 -- Le cadre ---------------------------------------------------------------------------------
 
 local frame, arrow, kindText, countText, nameText, subText, line, rows
-local hub, gesture, target
+local hub, gesture, aim, target
 local ROW_H, TOP_H, WIDTH = 15, 62, 280
 
 local function color(name)
@@ -510,7 +638,8 @@ end
 function ns.GuidePick()
     if not hub or not frame then return end
     local pos = ns.PlayerSpot()
-    gesture, target = ns.PickGesture(hub.gestures, pos)
+    gesture, aim = ns.PickGesture(hub.gestures, pos)
+    target = ns.ThroughEntrance(aim, pos)
     fillGesture(pos)
 end
 
@@ -520,7 +649,10 @@ function ns.GuideArrow(pos)
     if not gesture then arrow:Hide() return end
     pos = pos or ns.PlayerSpot()
     local muted = hexColor(color("muted"))
-    local who = gesture.npc or gesture.note
+    local who = ns.GestureWhere(gesture, aim)
+    if target and target.entree then
+        who = (who and (who .. " · ") or "") .. "par l'entrée : " .. target.entree
+    end
     local gap, dx, dy
     if target then gap, dx, dy = ns.Gap(pos, target.map, target.x, target.y) end
     if not target then
@@ -557,7 +689,7 @@ function ns.GuideRefresh()
     setQuestie(on and ns.FastSettings(me).questie ~= false)
     hub = on and ns.Safe("guidage", ns.HubGestures) or nil
     if not hub then
-        gesture, target = nil, nil
+        gesture, aim, target = nil, nil, nil
         if frame then frame:Hide() end
         return
     end

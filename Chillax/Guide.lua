@@ -77,6 +77,81 @@ local function yards(map, gap)
     return gap / 100 * size.h
 end
 
+-- Coordonnées du monde d'un point de carte : { continent, north, west } en mètres (yards), ou nil
+-- (instance, carte sans repère). `keep` garde le résultat : pour les points fixes, pas pour toi.
+local worldCache = {}
+function ns.WorldPos(map, x, y, keep)
+    if not map or not x or not y or not (C_Map and C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
+    local key = keep and (map .. ":" .. x .. ":" .. y)
+    if key and worldCache[key] ~= nil then return worldCache[key] or nil end
+    local value = false
+    local ok, continent, point = pcall(C_Map.GetWorldPosFromMapPos, map, CreateVector2D(x / 100, y / 100))
+    if ok and continent and point and point.GetXY then
+        local north, west = point:GetXY()
+        if north and west then value = { continent = continent, north = north, west = west } end
+    end
+    if key then worldCache[key] = value end
+    return value or nil
+end
+
+-- Écart vers un point d'une autre carte du même continent, à vol d'oiseau : mètres, dx vers l'est,
+-- dy vers le sud (même repère que ns.Gap, pour la flèche).
+function ns.WorldGap(pos, map, x, y)
+    if not pos then return nil end
+    local from, to = ns.WorldPos(pos.map, pos.x, pos.y), ns.WorldPos(map, x, y, true)
+    if not from or not to or from.continent ~= to.continent then return nil end
+    local dx, dy = from.west - to.west, from.north - to.north
+    return math.sqrt(dx * dx + dy * dy), dx, dy
+end
+
+-- Une cible pour la flèche : mètres (nil si le jeu ne donne pas l'échelle), dx, dy, et si tu y es.
+-- Sur ta carte, l'échelle de la carte ; sur une autre du même continent, les coordonnées du monde.
+function ns.Aim(pos, target)
+    if not pos or not target or not target.map then return nil end
+    local gap, dx, dy = ns.Gap(pos, target.map, target.x, target.y)
+    if gap then return yards(target.map, gap), dx, dy, gap <= ns.GUIDE.arrive end
+    local far, wx, wy = ns.WorldGap(pos, target.map, target.x, target.y)
+    if far then return far, wx, wy, false end
+end
+
+-- Étapes de trajet faites ailleurs que sur la route : point de vol pris, pierre de foyer liée ---------
+
+-- saut : au-delà de cette distance (mètres) entre deux secondes, un changement de carte n'est pas un
+--        pas (bateau, tram, pierre de foyer, mort) : on n'en apprend pas de passage.
+ns.TRAJET = { saut = 60 }
+
+local function plain(text)
+    return (tostring(text or ""):lower():gsub("’", "'"):gsub("[%s%p]", ""))
+end
+
+-- Pierre de foyer liée à `lieu`, le nom que rend GetBindLocation (casse, espaces, ponctuation ignorés).
+local function boundAt(lieu)
+    local bind = GetBindLocation and ns.Safe("foyer", GetBindLocation)
+    return bind ~= nil and lieu ~= nil and plain(bind) == plain(lieu)
+end
+
+-- Un point de vol (pv) ou un foyer est fait d'après le jeu ; les déplacements, d'après ta carte.
+function ns.LegDone(leg)
+    if leg.type == "pv" then
+        local known = ns.db and ns.Perso().pv
+        return known ~= nil and known[leg.sur] ~= nil
+    elseif leg.type == "foyer" then
+        return boundAt(leg.lieu)
+    end
+    return false
+end
+
+-- Points de vol connus de ce perso : parler à un maître (la carte des vols s'ouvre), décoller, atterrir.
+local function knowFlightPoint(map)
+    if not map or not ns.db then return end
+    local perso = ns.Perso()
+    perso.pv = perso.pv or {}
+    if perso.pv[map] then return end
+    perso.pv[map] = time and time() or 0
+    ns.Fire("STATE_CHANGED")
+end
+ns.On("TAXIMAP_OPENED", function() knowFlightPoint(ns.CurrentMap()) end)
+
 -- Les gestes d'un hub -----------------------------------------------------------------------
 
 local points = {}
@@ -188,6 +263,15 @@ local function makePickUp(hub, questID)
     }
 end
 
+-- En arrivant : prendre le point de vol, lier sa pierre de foyer. Le maître de vol ou l'aubergiste.
+local function makeStop(leg)
+    local spot, npc = npcSpot(leg.pnj, leg.sur)
+    return {
+        kind = leg.type, name = leg.texte, npc = npc, note = leg.note, leg = leg,
+        map = spot and spot.map, x = spot and spot.x, y = spot and spot.y,
+    }
+end
+
 local function contains(list, value)
     for _, item in ipairs(list) do if item == value then return true end end
     return false
@@ -242,6 +326,14 @@ function ns.HubGestures(who)
             end
         end
     end
+    -- Point de vol et foyer de la zone, dans le hub où ils tombent (le premier de la phase par défaut).
+    local firstStep = phase.steps and phase.steps[1]
+    for _, leg in ipairs(phase.voyage or {}) do
+        if (leg.type == "pv" or leg.type == "foyer") and ns.PhaseHasMap(phase, leg.sur)
+            and (leg.etape or (firstStep and firstStep.id)) == step.id and not ns.LegDone(leg) then
+            table.insert(hub.gestures, makeStop(leg))
+        end
+    end
     local _, doneCount, needed = ns.StepCounts(step, who)
     hub.done, hub.needed = doneCount, needed
     return hub
@@ -284,16 +376,21 @@ function ns.GestureWhere(gesture, point)
 end
 
 -- La règle de vitesse, dans cet ordre :
+--   0. point de vol et foyer à portée (dix secondes, et la suite du trajet en dépend),
 --   1. prendre ce qui est à portée (on vide le hub avant de partir),
 --   2. rendre ce qui est à portée (l'XP tout de suite, et la suite de la quête se débloque),
 --   3. faire l'objectif le plus proche (les objectifs proches s'enchaînent sans retour),
---   4. rendre le reste, 5. prendre le reste.
+--   4. rendre le reste, 5. prendre le reste, 6. le point de vol et le foyer s'ils sont loin.
 ns.GUIDE_ORDER = {
+    { kind = "pv", near = true },
+    { kind = "foyer", near = true },
     { kind = "prendre", near = true },
     { kind = "rendre", near = true },
     { kind = "faire" },
     { kind = "rendre" },
     { kind = "prendre" },
+    { kind = "pv" },
+    { kind = "foyer" },
 }
 
 -- Le prochain geste depuis `pos` : le geste, son point visé ({ map, x, y } ou nil) et la distance.
@@ -336,6 +433,18 @@ ns.GESTURE_LOOK = {
     prendre = { "Prendre", "gold" },
     faire = { "Faire", "azure" },
     rendre = { "Rendre", "done" },
+    pv = { "Point de vol", "teal" },
+    foyer = { "Foyer", "violet" },
+}
+
+-- Les étapes du trajet, dans le cadre et l'onglet Route.
+ns.LEG_LOOK = {
+    vol = { "Vol", "azure" },
+    marche = { "À pied", "gold" },
+    bateau = { "Bateau", "azure" },
+    tram = { "Tram", "azure" },
+    pv = { "Point de vol", "teal" },
+    foyer = { "Foyer", "violet" },
 }
 
 -- Réglages : flèche et suivi Questie caché, par perso, actifs par défaut avec l'Ultra fast.
@@ -429,9 +538,143 @@ function ns.ThroughEntrance(point, pos)
     return point
 end
 
+-- Le trajet ---------------------------------------------------------------------------------
+
+-- Changer de zone : la phase porte ses étapes (`voyage` : vol, marche, bateau, tram, point de vol,
+-- foyer ; voir feuille-de-route/rapide/voyages.py). Tant que tu n'es sur aucune carte de la phase et
+-- qu'aucun geste du hub n'est sur ta carte, le cadre montre le trajet : l'étape où tu en es d'après la
+-- carte où tu te trouves, la liste des étapes et la flèche.
+
+-- Passages entre cartes appris en marchant, avec n'importe quel perso : le dernier point d'une carte
+-- avant d'entrer sur la suivante. ChillaxDB.passages[de][vers] = { x, y }.
+function ns.Passage(from, to)
+    local known = ns.db and ns.db.passages and ns.db.passages[from]
+    local door = known and known[to]
+    if door then return { map = from, x = door.x, y = door.y, passage = true } end
+end
+
+local lastSpot, wasOnTaxi
+
+-- Un pas d'apprentissage, une fois par seconde : passages, et points de vol au décollage et à l'atterrissage.
+function ns.LearnPassages()
+    if not ns.db then return end
+    local onTaxi = (UnitOnTaxi and UnitOnTaxi("player")) and true or false
+    local pos = ns.PlayerSpot()
+    if pos and wasOnTaxi ~= nil and onTaxi ~= wasOnTaxi then knowFlightPoint(pos.map) end
+    wasOnTaxi = onTaxi
+    if not pos or onTaxi or (UnitIsDeadOrGhost and UnitIsDeadOrGhost("player")) then
+        lastSpot = nil
+        return
+    end
+    if lastSpot and lastSpot.map ~= pos.map then
+        local from, to = ns.WorldPos(lastSpot.map, lastSpot.x, lastSpot.y), ns.WorldPos(pos.map, pos.x, pos.y)
+        if from and to and from.continent == to.continent then
+            local dx, dy = from.west - to.west, from.north - to.north
+            if math.sqrt(dx * dx + dy * dy) <= ns.TRAJET.saut then
+                ns.db.passages = ns.db.passages or {}
+                ns.db.passages[lastSpot.map] = ns.db.passages[lastSpot.map] or {}
+                ns.db.passages[lastSpot.map][pos.map] = { x = round1(lastSpot.x), y = round1(lastSpot.y) }
+            end
+        end
+    end
+    lastSpot = pos
+end
+
+-- L'étape à faire depuis `map` : après la dernière étape qui mène ici, la première pas faite qui part
+-- d'ici ou passe par ici ; à défaut, la première qui part de n'importe où (un vol), puis la première.
+function ns.TravelLegIndex(legs, map)
+    local arrived = 0
+    for index, leg in ipairs(legs) do
+        if leg.vers and leg.vers == map then arrived = index end
+    end
+    local anywhere, first
+    for index = arrived + 1, #legs do
+        local leg = legs[index]
+        if not ns.LegDone(leg) then
+            if leg.sur == map or (leg.par and contains(leg.par, map)) then return index end
+            if not leg.sur and not anywhere then anywhere = index end
+            first = first or index
+        end
+    end
+    return anywhere or first
+end
+
+local masterSpots = {}
+local function masterSpot(entry)
+    local key = entry.pnj .. ":" .. entry.map
+    if masterSpots[key] == nil then
+        local spot, npc = npcSpot(entry.pnj, entry.map)
+        masterSpots[key] = spot and spot.map == entry.map and { map = spot.map, x = spot.x, y = spot.y, npc = npc } or false
+    end
+    return masterSpots[key] or nil
+end
+
+-- Le maître de vol le plus près de toi, à vol d'oiseau sur ton continent (sur ta carte si le jeu ne
+-- donne pas les coordonnées du monde). `skip` : la carte où tu vas, d'où voler n'a pas de sens.
+function ns.NearestFlightMaster(pos, skip)
+    local best, bestGap
+    for _, entry in ipairs(ns.plan.vols or {}) do
+        local spot = entry.map ~= skip and masterSpot(entry)
+        if spot then
+            local gap = ns.WorldGap(pos, spot.map, spot.x, spot.y)
+            if not gap then
+                local mapGap = ns.Gap(pos, spot.map, spot.x, spot.y)
+                gap = mapGap and (yards(spot.map, mapGap) or mapGap)
+            end
+            if gap and (not best or gap < bestGap) then best, bestGap = spot, gap end
+        end
+    end
+    return best
+end
+
+local function npcTarget(npcId, map)
+    local spot, npc = npcSpot(npcId, map)
+    if spot then return { map = spot.map, x = spot.x, y = spot.y, npc = npc } end
+end
+
+-- Où viser pour une étape : un maître de vol, un quai, un passage obligé ou appris, l'arrivée.
+local function legTarget(leg, pos, hub)
+    if leg.type == "vol" then return ns.NearestFlightMaster(pos, leg.vers) end
+    if leg.type == "marche" then
+        if leg.x and pos.map == leg.sur then return { map = leg.sur, x = leg.x, y = leg.y } end
+        local chain = { leg.sur }
+        for _, map in ipairs(leg.par or {}) do chain[#chain + 1] = map end
+        chain[#chain + 1] = leg.vers
+        for index, map in ipairs(chain) do
+            if map == pos.map and chain[index + 1] then
+                local door = ns.Passage(map, chain[index + 1])
+                if door then return door end
+            end
+        end
+        local arrival = leg.pnj and npcTarget(leg.pnj, leg.vers)
+        if arrival then return arrival end
+        local ou = hub.step.ou and hub.step.ou[1]
+        if ou and ou.map then return { map = ou.map, x = ou.x, y = ou.y, npc = ou.nom } end
+        return nil
+    end
+    local spot = leg.pnj and npcTarget(leg.pnj, leg.sur)
+    if spot then return spot end
+    if leg.x and leg.sur then return { map = leg.sur, x = leg.x, y = leg.y } end
+    if leg.sur and leg.vers then return ns.Passage(leg.sur, leg.vers) end
+end
+
+-- Le trajet en cours, ou nil : tu es sur une carte de la phase, ou un geste du hub est sur ta carte
+-- (`gap` connu). { phase, legs, index, leg, target }.
+function ns.Travel(hub, pos, gap)
+    local legs = hub and hub.phase.voyage
+    if not legs or #legs == 0 or not pos or gap then return nil end
+    if ns.PhaseHasMap(hub.phase, pos.map) then return nil end
+    local index = ns.TravelLegIndex(legs, pos.map)
+    if not index then return nil end
+    return { phase = hub.phase, legs = legs, index = index, leg = legs[index], target = legTarget(legs[index], pos, hub) }
+end
+
 ns.On("PLAYER_LOGIN", function()
     if C_Timer and C_Timer.NewTicker then
-        C_Timer.NewTicker(1, function() ns.Safe("entrées", ns.LearnCaves) end)
+        C_Timer.NewTicker(1, function()
+            ns.Safe("entrées", ns.LearnCaves)
+            ns.Safe("passages", ns.LearnPassages)
+        end)
     end
 end)
 
@@ -472,7 +715,7 @@ function ns.QuestieHidden() return questieHidden end
 -- Le cadre ---------------------------------------------------------------------------------
 
 local frame, arrow, kindText, countText, nameText, subText, line, rows
-local hub, gesture, aim, target
+local hub, gesture, aim, target, travel
 local ROW_H, TOP_H, WIDTH = 15, 62, 280
 
 local function color(name)
@@ -564,8 +807,8 @@ local function build()
         if self.movedAt and GetTime and GetTime() - self.movedAt < 0.3 then return end
         if button == "RightButton" then
             if ns.OpenRoute then ns.OpenRoute() end
-        elseif target and gesture then
-            ns.ShowOnMap(target, gesture.name)
+        elseif target and (travel or gesture) then
+            ns.ShowOnMap(target, travel and travel.leg.texte or gesture.name)
         end
     end)
     frame:SetScript("OnEnter", function(self)
@@ -611,7 +854,49 @@ local function fillGesture(pos)
     nameText:SetTextColor(unpack(color("ink")))
     frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
     subText:SetTextColor(unpack(color("muted")))
-    ns.GuideArrow(pos)
+end
+
+-- En trajet : l'étape en cours en haut, toutes les étapes en dessous.
+local function fillTravel()
+    local leg = travel.leg
+    local look = ns.LEG_LOOK[leg.type] or { "Trajet", "azure" }
+    local tint = color(look[2])
+    kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r")
+    countText:SetText(hexColor(color("muted")) .. string.format("trajet %d/%d", travel.index, #travel.legs) .. "|r")
+    nameText:SetText(leg.texte)
+    nameText:SetTextColor(unpack(color("ink")))
+    subText:SetTextColor(unpack(color("muted")))
+    frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
+end
+
+local function setRowsHeight(shown)
+    if shown > 0 then line:Show() else line:Hide() end
+    frame:SetHeight(TOP_H + (shown > 0 and (12 + shown * ROW_H) or 0))
+end
+
+local function fillLegRows()
+    local shown = 0
+    for index, row in ipairs(rows) do
+        local leg = travel.legs[index]
+        if leg then
+            shown = index
+            local tint, state = color("muted"), ""
+            if index < travel.index then
+                local done = leg.type ~= "pv" and leg.type ~= "foyer" or ns.LegDone(leg)
+                tint, state = done and color("done") or color("muted"), done and "fait" or "passé"
+            elseif index == travel.index then
+                tint, state = color("ink"), "en cours"
+            end
+            row.left:SetText(hexColor(tint) .. index .. ". " .. leg.texte .. "|r")
+            row.right:SetText(hexColor(tint) .. state .. "|r")
+            row.left:Show()
+            row.right:Show()
+        else
+            row.left:Hide()
+            row.right:Hide()
+        end
+    end
+    setRowsHeight(shown)
 end
 
 -- Le bas : les quêtes du journal pour ce hub, comme le suivi de Questie, en plus sobre.
@@ -632,43 +917,70 @@ local function fillRows()
             row.right:Hide()
         end
     end
-    if shown > 0 then line:Show() else line:Hide() end
-    frame:SetHeight(TOP_H + (shown > 0 and (12 + shown * ROW_H) or 0))
+    setRowsHeight(shown)
 end
 
 -- Choisit le geste depuis ta position (appelé à chaque changement et toutes les secondes).
+-- Hors de la zone, sans geste sur ta carte : le trajet. Sans position (tram, instance), on garde
+-- l'étape d'avant.
 function ns.GuidePick()
     if not hub or not frame then return end
     local pos = ns.PlayerSpot()
-    gesture, aim = ns.PickGesture(hub.gestures, pos)
-    target = ns.ThroughEntrance(aim, pos)
-    fillGesture(pos)
+    local gap
+    gesture, aim, gap = ns.PickGesture(hub.gestures, pos)
+    if pos or not (travel and travel.phase == hub.phase) then travel = ns.Travel(hub, pos, gap) end
+    if travel then
+        target = travel.target
+        fillTravel()
+        fillLegRows()
+    else
+        target = ns.ThroughEntrance(aim, pos)
+        fillGesture(pos)
+        fillRows()
+    end
+    ns.GuideArrow(pos)
+end
+
+local function distanceText(distance)
+    if distance >= 1000 then return (string.format("%.1f km", distance / 1000):gsub("%.", ",")) end
+    return string.format("%d m", math.floor(distance / 5 + 0.5) * 5)
 end
 
 -- Oriente la flèche et écrit la distance.
 function ns.GuideArrow(pos)
     if not frame or not hub then return end
-    if not gesture then arrow:Hide() return end
+    if not gesture and not travel then arrow:Hide() return end
     pos = pos or ns.PlayerSpot()
     local muted = hexColor(color("muted"))
-    local who = ns.GestureWhere(gesture, aim)
-    if target and target.entree then
-        who = (who and (who .. " · ") or "") .. "par l'entrée : " .. target.entree
+    local who
+    if travel then
+        if UnitOnTaxi and UnitOnTaxi("player") then
+            arrow:Hide()
+            subText:SetText(muted .. "en vol" .. (travel.leg.lieu and (" vers " .. travel.leg.lieu) or "") .. "|r")
+            return
+        end
+        who = travel.leg.note or (target and target.npc)
+        if target and target.passage then
+            who = "passage appris" .. (who and (" · " .. who) or "")
+        end
+    else
+        who = ns.GestureWhere(gesture, aim)
+        if target and target.entree then
+            who = (who and (who .. " · ") or "") .. "par l'entrée : " .. target.entree
+        end
     end
-    local gap, dx, dy
-    if target then gap, dx, dy = ns.Gap(pos, target.map, target.x, target.y) end
     if not target then
         arrow:Hide()
         subText:SetText(muted .. (who or "Pas de position connue : lis le journal.") .. "|r")
         return
     end
-    if not gap then
+    local distance, dx, dy, here = ns.Aim(pos, target)
+    if not dx then
         arrow:Hide()
         subText:SetText(muted .. (who and (who .. " · ") or "") .. "sur " .. (ns.MapName(target.map) or "une autre carte") .. "|r")
         return
     end
     local facing = GetPlayerFacing and GetPlayerFacing()
-    local here = gap <= ns.GUIDE.arrive
     if here then
         arrow:SetRotation(0)
         arrow:SetVertexColor(unpack(color("done")))
@@ -677,9 +989,8 @@ function ns.GuideArrow(pos)
         arrow:SetVertexColor(unpack(color("gold")))
     end
     arrow:SetShown(here or facing ~= nil)
-    local distance = yards(target.map, gap)
     local where = here and (hexColor(color("done")) .. "tu y es|r")
-        or (distance and string.format("%d m", math.floor(distance / 5 + 0.5) * 5))
+        or (distance and distanceText(distance))
         or string.format("%.0f, %.0f", target.x, target.y)
     subText:SetText(muted .. (who and (who .. " · ") or "") .. "|r" .. (here and where or (muted .. where .. "|r")))
 end
@@ -692,8 +1003,14 @@ local queue
 -- Questie a calculé les quêtes prenables. Coché comme à la main : décochable dans l'onglet Route.
 local emptyStep, emptySince
 
+local function questGestures(found)
+    local count = 0
+    for _, item in ipairs(found.gestures) do if item.quest then count = count + 1 end end
+    return count
+end
+
 local function skipEmptyHub(found)
-    if not found or #found.gestures > 0 then
+    if not found or questGestures(found) > 0 then
         emptyStep = nil
         return false
     end
@@ -728,12 +1045,11 @@ function ns.GuideRefresh()
     if skipEmptyHub(found) then return end
     hub = on and found or nil
     if not hub then
-        gesture, aim, target = nil, nil, nil
+        gesture, aim, target, travel = nil, nil, nil, nil
         if frame then frame:Hide() end
         return
     end
     build()
-    fillRows()
     ns.GuidePick()
     frame:Show()
 end

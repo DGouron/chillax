@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-import autoroute  # noqa: E402
+import autoroute
+from voyages import VOYAGES  # noqa: E402
 
 # Lieux connus (repère Forever, celui de QuestieDB) : un hub à moins de 9 unités prend ce nom.
 LIEUX = {
@@ -263,6 +264,8 @@ def build_phase(skel, res, data):
     }
     if trajet:
         phase["trajet"] = trajet
+    if skel["id"] in VOYAGES:
+        phase["voyage"] = VOYAGES[skel["id"]]
     return phase
 
 

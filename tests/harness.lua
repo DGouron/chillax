@@ -1153,6 +1153,117 @@ if MODE ~= "real" then
         return saved.import(self, name)
     end
     ns.GuideRefresh()
+    -- Trajet : des cartes posées dans le monde, 3000 x 2000 m chacune ({ continent, nord du bord haut,
+    -- ouest du bord gauche }). Le hub est sur 1431 ; Dun Morogh (1426) juste au nord, Hurlevent plus haut.
+    local WORLD = {
+        [1431] = { 0, 0, 0 }, [1426] = { 0, 2000, 0 }, [1453] = { 0, 4000, 0 }, [1455] = { 0, 2000, -3000 },
+        [1436] = { 0, 0, 3000 }, [1439] = { 1, 0, 0 },
+    }
+    local travelSaved = { world = C_Map.GetWorldPosFromMapPos, vector = CreateVector2D, taxi = UnitOnTaxi,
+        bind = GetBindLocation, area = fakeZoneDB.GetUiMapIdByAreaId }
+    CreateVector2D = function(x, y) return { x = x, y = y } end
+    C_Map.GetWorldPosFromMapPos = function(map, point)
+        local place = WORLD[map]
+        if not place then return nil end
+        local north, west = place[2] - 2000 * point.y, place[3] - 3000 * point.x
+        return place[1], { GetXY = function() return north, west end }
+    end
+    fakeZoneDB.GetUiMapIdByAreaId = function(self, area)
+        if area == 40 then return 1436 end
+        return travelSaved.area(self, area)
+    end
+    SPAWNS[9500], SPAWNS[9501], SPAWNS[9504] = { [1519] = { { 70, 70 } } }, { [10] = { { 52, 48 } } }, { [40] = { { 56, 52 } } }
+    ns.plan.vols = { { map = 1453, pnj = 9500 }, { map = 1431, pnj = 9501 }, { map = 1436, pnj = 9504 } }
+    ns.plan.rapide[1].voyage = {
+        { type = "vol", vers = 1453, lieu = "Hurlevent", texte = "Vol pour Hurlevent" },
+        { type = "pv", sur = 1453, pnj = 9500, texte = "Point de vol : Hurlevent" },
+        { type = "tram", sur = 1453, vers = 1455, texte = "Tram pour Forgefer", note = "quartier des Nains" },
+        { type = "marche", sur = 1455, par = { 1426 }, vers = 1431, pnj = 9501, texte = "À pied : le camp",
+            note = "au sud par la vallée" },
+        { type = "pv", sur = 1431, pnj = 9501, texte = "Point de vol : le camp" },
+    }
+    ns.Perso().pv, ns.db.passages = nil, nil
+    check(ns.WorldGap({ map = 1431, x = 50, y = 50 }, 1439, 50, 50) == nil, "trajet : pas de flèche vers un autre continent")
+    -- Marche de l'Ouest (aucune étape n'en part) : le vol, depuis le maître le plus proche.
+    currentMap, spot.x, spot.y = 1436, 50, 50
+    texts = {}
+    ns.GuideRefresh()
+    local flying = joinTexts()
+    check(_G.ChillaxGuide:IsShown() and flying:find("VOL", 1, true) ~= nil and flying:find("trajet 1/5", 1, true) ~= nil
+        and flying:find("PNJ 9504", 1, true) ~= nil and flying:find("1. Vol pour Hurlevent", 1, true) ~= nil,
+        "trajet : hors de la zone, l'étape en cours, la liste et le maître de vol le plus proche (" .. flying:sub(1, 80) .. ")")
+    -- Hurlevent : le vol est fait, prendre le point de vol ; la carte des vols ouverte, le tram.
+    currentMap, spot.x, spot.y = 1453, 60, 60
+    texts = {}
+    ns.GuidePick()
+    local city = joinTexts()
+    check(city:find("trajet 2/5", 1, true) ~= nil and city:find("Point de vol : Hurlevent", 1, true) ~= nil
+        and city:find("fait", 1, true) ~= nil, "trajet : arrivé à Hurlevent, son point de vol (le vol coché)")
+    fire("TAXIMAP_OPENED")
+    texts = {}
+    ns.GuideRefresh()
+    local tram = joinTexts()
+    check((ns.Perso().pv or {})[1453] ~= nil and tram:find("trajet 3/5", 1, true) ~= nil
+        and tram:find("quartier des Nains", 1, true) ~= nil, "trajet : point de vol pris à la carte des vols, puis le tram (sans repère : le texte)")
+    -- Dun Morogh, carte de passage : à pied vers l'arrivée, à vol d'oiseau, au sud-est.
+    currentMap, spot.x, spot.y = 1426, 40, 50
+    texts = {}
+    ns.GuidePick()
+    local valley = joinTexts()
+    local _, eastward, southward = ns.Aim({ map = 1426, x = 40, y = 50 }, { map = 1431, x = 52, y = 48 })
+    check(valley:find("trajet 4/5", 1, true) ~= nil and valley:find("km", 1, true) ~= nil and eastward > 0 and southward > 0,
+        "trajet : sur une carte de passage, la flèche vise l'arrivée sur l'autre carte (" .. valley:sub(1, 80) .. ")")
+    -- Passages : appris en marchant d'une carte à l'autre, pas sur un saut (bateau, tram, foyer).
+    currentMap, spot.x, spot.y = 1426, 40, 99.5
+    ns.LearnPassages()
+    currentMap, spot.x, spot.y = 1431, 40, 0.5
+    ns.LearnPassages()
+    currentMap, spot.x, spot.y = 1453, 50, 50
+    ns.LearnPassages()
+    local door = ns.db.passages and ns.db.passages[1426] and ns.db.passages[1426][1431]
+    check(door ~= nil and door.x == 40 and door.y == 99.5 and not (ns.db.passages[1431] or {})[1453],
+        "trajet : un passage appris en marchant, aucun sur un saut")
+    currentMap, spot.x, spot.y = 1426, 40, 50
+    texts = {}
+    ns.GuidePick()
+    check(joinTexts():find("passage appris", 1, true) ~= nil, "trajet : la flèche passe par le passage appris")
+    -- En vol : pas de flèche ; décoller et atterrir font connaître les points de vol.
+    UnitOnTaxi = function() return true end
+    currentMap, spot.x, spot.y = 1455, 50, 50
+    ns.LearnPassages()
+    texts = {}
+    ns.GuidePick()
+    check(joinTexts():find("en vol", 1, true) ~= nil, "trajet : en vol, le cadre le dit sans flèche")
+    UnitOnTaxi = function() return false end
+    currentMap = 1426
+    ns.LearnPassages()
+    check((ns.Perso().pv or {})[1455] ~= nil and (ns.Perso().pv or {})[1426] ~= nil, "trajet : décoller et atterrir font connaître le point de vol")
+    -- Onglet Route : les étapes numérotées, le point de vol de Hurlevent coché.
+    ns.db.ui.tab = "route"; ns.db.ui.sel.route = "g1"; texts = {}; ns.Render()
+    local card = joinTexts()
+    check(card:find("Pour y aller", 1, true) ~= nil and card:find("3. Tram pour Forgefer", 1, true) ~= nil
+        and card:find("ReadyCheck%-Ready:12|t Point de vol : Hurlevent") ~= nil, "trajet : les étapes dans l'onglet Route, cochées si faites")
+    -- Arrivé : le point de vol du camp, à portée, passe avant les quêtes ; pris, le hub reprend.
+    currentMap, spot.x, spot.y = 1431, 50, 50
+    texts = {}
+    ns.GuideRefresh()
+    check(joinTexts():find("POINT DE VOL", 1, true) ~= nil, "trajet : arrivé, le point de vol à portée en premier")
+    fire("TAXIMAP_OPENED")
+    texts = {}
+    ns.GuideRefresh()
+    local resumed = joinTexts()
+    check(resumed:find("POINT DE VOL", 1, true) == nil and resumed:find("hub ", 1, true) ~= nil, "trajet : point de vol pris, le hub reprend")
+    -- Foyer : le nom que rend le jeu, apostrophe courbe ou droite.
+    GetBindLocation = function() return "Comté-de-l’Or" end
+    check(ns.LegDone({ type = "foyer", lieu = "Comté-de-l'Or" }) and not ns.LegDone({ type = "foyer", lieu = "Auberdine" }),
+        "trajet : la pierre de foyer liée au bon endroit")
+    ns.plan.rapide[1].voyage, ns.plan.vols = nil, nil
+    ns.Perso().pv, ns.db.passages = nil, nil
+    C_Map.GetWorldPosFromMapPos, CreateVector2D, UnitOnTaxi = travelSaved.world, travelSaved.vector, travelSaved.taxi
+    GetBindLocation, fakeZoneDB.GetUiMapIdByAreaId = travelSaved.bind, travelSaved.area
+    SPAWNS[9500], SPAWNS[9501], SPAWNS[9504] = nil, nil, nil
+    currentMap, spot.x, spot.y = 1431, 50, 50
+    ns.GuideRefresh()
     -- Couper la flèche : le cadre part, Questie revient.
     SlashCmdList.CHILLAX("guide off")
     ns.GuideRefresh()
@@ -1249,6 +1360,32 @@ if MODE == "real" then
         manual = function() return nil end }
     check(furlbrow and ns.StepStatus(furlbrow, docteur, {}).done,
         "plan réel : ferme des Froncebouille faite sans l'acte de propriété (le blocage de Docteur)")
+    -- Trajets : chaque zone dit comment la rejoindre ; chaque vol part vers un point de vol pris plus tôt
+    -- sur la route (sinon une note dit quoi faire) ; chaque point de vol est un vrai maître de cette carte ;
+    -- le dernier déplacement arrive sur une carte de la zone.
+    local legBad, legCount, knownFlight, masters = {}, 0, {}, {}
+    for _, entry in ipairs(ns.plan.vols or {}) do masters[entry.pnj .. ":" .. entry.map] = true end
+    for index, phase in ipairs(ns.plan.rapide or {}) do
+        local legs = phase.voyage or {}
+        if index > 1 and #legs == 0 then table.insert(legBad, phase.id .. " sans trajet") end
+        local lastMove
+        for _, leg in ipairs(legs) do
+            legCount = legCount + 1
+            if not ns.LEG_LOOK[leg.type] or not leg.texte or #leg.texte:gsub("[\128-\191]", "") > 30 then table.insert(legBad, phase.id .. " texte") end
+            if leg.type == "vol" and not knownFlight[leg.vers] and not leg.note then
+                table.insert(legBad, phase.id .. " vol " .. leg.vers .. " inconnu")
+            end
+            if leg.type == "pv" then
+                if not masters[leg.pnj .. ":" .. leg.sur] then table.insert(legBad, phase.id .. " maître " .. leg.pnj) end
+                knownFlight[leg.sur] = true
+            end
+            if leg.type == "foyer" and not leg.lieu then table.insert(legBad, phase.id .. " foyer") end
+            if leg.vers then lastMove = leg.vers end
+        end
+        if lastMove and not ns.PhaseHasMap(phase, lastMove) then table.insert(legBad, phase.id .. " arrivée") end
+    end
+    check(legCount > 40 and #legBad == 0, "plan réel : " .. legCount .. " étapes de trajet, vols vers des points déjà pris ("
+        .. table.concat(legBad, ", ") .. ")")
     local lakeNames = {}
     for _, option in ipairs(ns.ZoneOptions(phaseIds["comte-lac"])) do table.insert(lakeNames, option.court or option.title) end
     print("ZONES comte-lac : " .. table.concat(lakeNames, " | "))

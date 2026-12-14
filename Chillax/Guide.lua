@@ -11,7 +11,8 @@ local _, ns = ...
 --            de `camp` : la flèche préfère un camp à une apparition isolée ;
 -- liste    : quêtes en cours montrées sous le geste ;
 -- tournee  : gestes listés dans l'onglet Route.
-ns.GUIDE = { proche = 8, arrive = 1.5, camp = 5, voisins = 2, liste = 5, tournee = 8 }
+-- vide     : secondes sans rien à prendre ni à faire dans un hub avant de le passer.
+ns.GUIDE = { proche = 8, arrive = 1.5, camp = 5, voisins = 2, liste = 5, tournee = 8, vide = 10 }
 
 local HUGE = math.huge
 local ASPECT = 1.5 -- largeur / hauteur d'une carte de zone, quand le jeu ne donne pas sa taille
@@ -211,7 +212,9 @@ function ns.HubGestures(who)
     for _, entry in ipairs(ns.Safe("journal", ns.QuestLog, {}) or {}) do log[entry.id] = entry end
 
     local stepQuests = ns.StepQuests(step, who)
-    local seen, doneCount = {}, 0
+    local seen = {}
+    local bonus = {}
+    for _, questID in ipairs(step.bonus or {}) do bonus[questID] = true end
     local function add(questID, mayPickUp)
         if seen[questID] then return end
         seen[questID] = true
@@ -221,7 +224,7 @@ function ns.HubGestures(who)
             local gesture = entry.complete and makeTurnIn(hub, questID, entry) or makeObjectives(hub, questID, entry)
             table.insert(hub.gestures, gesture)
             table.insert(hub.current, { quest = questID, name = gesture.name, complete = entry.complete, note = gesture.note })
-        elseif mayPickUp then
+        elseif mayPickUp and not bonus[questID] then
             -- Questie sait si elle est prenable (niveau, quête d'avant) ; sans Questie, on la propose.
             local available = ns.Questie and ns.Questie.IsAvailable and ns.Safe("disponible", function()
                 return ns.Questie.IsAvailable(questID)
@@ -230,7 +233,6 @@ function ns.HubGestures(who)
         end
     end
     for _, questID in ipairs(stepQuests) do
-        if who.done(questID) then doneCount = doneCount + 1 end
         add(questID, true)
     end
     for _, other in ipairs(phase.steps or {}) do
@@ -240,8 +242,8 @@ function ns.HubGestures(who)
             end
         end
     end
-    hub.done = doneCount
-    hub.needed = #stepQuests - math.min(step.marge or 0, math.max(#stepQuests - 1, 0))
+    local _, doneCount, needed = ns.StepCounts(step, who)
+    hub.done, hub.needed = doneCount, needed
     return hub
 end
 
@@ -682,12 +684,49 @@ function ns.GuideArrow(pos)
     subText:SetText(muted .. (who and (who .. " · ") or "") .. "|r" .. (here and where or (muted .. where .. "|r")))
 end
 
+local queue
+
+-- Un hub où il ne reste rien à prendre ni rien dans ton journal (niveau trop bas, quête d'avant faite
+-- ailleurs, quête que Questie ne propose pas) ne doit pas figer la route. Il est passé tout seul après
+-- `vide` secondes, le temps que Questie montre une éventuelle suite de quête, et seulement une fois que
+-- Questie a calculé les quêtes prenables. Coché comme à la main : décochable dans l'onglet Route.
+local emptyStep, emptySince
+
+local function skipEmptyHub(found)
+    if not found or #found.gestures > 0 then
+        emptyStep = nil
+        return false
+    end
+    local ready = ns.Questie and ns.Questie.AvailableReady and ns.Safe("Questie prêt", ns.Questie.AvailableReady)
+    if not ready then return false end
+    local now = GetTime and GetTime() or 0
+    if emptyStep ~= found.step.id then
+        emptyStep, emptySince = found.step.id, now
+        C_Timer.After(ns.GUIDE.vide + 0.5, function() if queue then queue() end end)
+        return false
+    end
+    if now - emptySince < ns.GUIDE.vide then return false end
+    emptyStep = nil
+    local left = 0
+    for _, questID in ipairs(ns.StepQuests(found.step)) do
+        if not ns.QuestDone(questID) then left = left + 1 end
+    end
+    print(string.format("|cffe2b657Chillax|r : hub « %s » passé, rien à y prendre pour l'instant (%d quête%s non faite%s). "
+        .. "Décoche-le dans l'onglet Route pour y revenir.", found.step.label or found.step.id, left,
+        left > 1 and "s" or "", left > 1 and "s" or ""))
+    ns.SetManual(found.step.id, true)
+    return true
+end
+
 -- Recalcule tout : appelé sur les événements de quête, de zone et de réglage.
 function ns.GuideRefresh()
     local me = ns.Me()
     local on = ns.GuideOn(me)
     setQuestie(on and ns.FastSettings(me).questie ~= false)
-    hub = on and ns.Safe("guidage", ns.HubGestures) or nil
+    local found = ns.FastActive(me) and ns.Safe("guidage", ns.HubGestures) or nil
+    -- Hub passé : SetManual relance le calcul (STATE_CHANGED) sur le hub suivant.
+    if skipEmptyHub(found) then return end
+    hub = on and found or nil
     if not hub then
         gesture, aim, target = nil, nil, nil
         if frame then frame:Hide() end
@@ -700,7 +739,7 @@ function ns.GuideRefresh()
 end
 
 local queued = false
-local function queue()
+function queue()
     if queued then return end
     queued = true
     C_Timer.After(0.4, function()

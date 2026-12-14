@@ -3325,6 +3325,16 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Descends au sud de l'abbaye jusqu'à Comté-de-l'Or ; lie ta pierre de foyer à l'auberge.",
+      ["voyage"] = {
+        {
+          ["type"] = "foyer",
+          ["sur"] = 1429,
+          ["pnj"] = 295,
+          ["lieu"] = "Comté-de-l'Or",
+          ["texte"] = "Foyer à Comté-de-l'Or",
+          ["note"] = "l'auberge de la Fiole et du Lion",
+        },
+      },
     },
     {
       ["id"] = "r-marche",
@@ -3418,6 +3428,21 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "À l'ouest de Comté-de-l'Or par la route ; prends le point de vol de la Colline des sentinelles.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1429,
+          ["vers"] = 1436,
+          ["texte"] = "À pied : Marche de l'Ouest",
+          ["note"] = "à l'ouest de Comté-de-l'Or par la route",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1436,
+          ["pnj"] = 523,
+          ["texte"] = "Point de vol : la Colline",
+        },
+      },
     },
     {
       ["id"] = "r-loch",
@@ -3530,6 +3555,45 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Hurlevent, tram jusqu'à Forgefer, puis à l'est à travers Dun Morogh ; prends le point de vol de Thelsamar.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1453,
+          ["lieu"] = "Hurlevent",
+          ["texte"] = "Vol pour Hurlevent",
+          ["note"] = "pas encore ce vol ? à pied, au nord-est par Elwynn",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1453,
+          ["pnj"] = 352,
+          ["texte"] = "Point de vol : Hurlevent",
+        },
+        {
+          ["type"] = "tram",
+          ["sur"] = 1453,
+          ["vers"] = 1455,
+          ["texte"] = "Tram pour Forgefer",
+          ["note"] = "entrée dans le quartier des Nains",
+        },
+        {
+          ["type"] = "marche",
+          ["sur"] = 1455,
+          ["par"] = {
+            1426,
+          },
+          ["vers"] = 1432,
+          ["pnj"] = 1572,
+          ["texte"] = "À pied : Loch Modan",
+          ["note"] = "à l'est à travers Dun Morogh",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1432,
+          ["pnj"] = 1572,
+          ["texte"] = "Point de vol : Thelsamar",
+        },
+      },
     },
     {
       ["id"] = "r-sombrivage",
@@ -3716,6 +3780,44 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Du Loch Modan, au nord-ouest par Dun Algaz jusqu'au port de Menethil (prends son point de vol), puis le bateau pour Auberdine. Lie ta pierre de foyer à Auberdine.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1432,
+          ["vers"] = 1437,
+          ["pnj"] = 1571,
+          ["texte"] = "À pied : Menethil",
+          ["note"] = "au nord-ouest par Dun Algaz",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1437,
+          ["pnj"] = 1571,
+          ["texte"] = "Point de vol : Menethil",
+        },
+        {
+          ["type"] = "bateau",
+          ["sur"] = 1437,
+          ["vers"] = 1439,
+          ["pnj"] = 12657,
+          ["texte"] = "Bateau pour Auberdine",
+          ["note"] = "il passe par Austrivage : reste à bord",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1439,
+          ["pnj"] = 3841,
+          ["texte"] = "Point de vol : Auberdine",
+        },
+        {
+          ["type"] = "foyer",
+          ["sur"] = 1439,
+          ["pnj"] = 6737,
+          ["lieu"] = "Auberdine",
+          ["texte"] = "Foyer à Auberdine",
+          ["note"] = "l'auberge d'Auberdine",
+        },
+      },
     },
     {
       ["id"] = "r-orneval",
@@ -3854,6 +3956,22 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Au sud de Sombrivage par la route, jusqu'à Astranaar ; prends le point de vol.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1439,
+          ["vers"] = 1440,
+          ["pnj"] = 4267,
+          ["texte"] = "À pied : Astranaar",
+          ["note"] = "au sud de Sombrivage par la route",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1440,
+          ["pnj"] = 4267,
+          ["texte"] = "Point de vol : Astranaar",
+        },
+      },
     },
     {
       ["id"] = "r-paluns",
@@ -4000,6 +4118,22 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Auberdine, puis le bateau pour Menethil.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1439,
+          ["lieu"] = "Auberdine",
+          ["texte"] = "Vol pour Auberdine",
+        },
+        {
+          ["type"] = "bateau",
+          ["sur"] = 1439,
+          ["vers"] = 1437,
+          ["pnj"] = 12656,
+          ["texte"] = "Bateau pour Menethil",
+          ["note"] = "demande le quai au garde",
+        },
+      },
     },
     {
       ["id"] = "r-penombre",
@@ -4152,6 +4286,31 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Hurlevent, puis à l'est par Elwynn jusqu'à Sombre-Comté ; prends le point de vol.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1453,
+          ["lieu"] = "Hurlevent",
+          ["texte"] = "Vol pour Hurlevent",
+        },
+        {
+          ["type"] = "marche",
+          ["sur"] = 1453,
+          ["par"] = {
+            1429,
+          },
+          ["vers"] = 1431,
+          ["pnj"] = 2409,
+          ["texte"] = "À pied : Sombre-Comté",
+          ["note"] = "à l'est par Elwynn, puis au sud",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1431,
+          ["pnj"] = 2409,
+          ["texte"] = "Point de vol : Sombre-Comté",
+        },
+      },
     },
     {
       ["id"] = "r-strangle",
@@ -4260,6 +4419,22 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Au sud de Sombre-Comté, la route descend dans la jungle jusqu'au camp rebelle.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1431,
+          ["vers"] = 1434,
+          ["texte"] = "À pied : Strangleronce",
+          ["note"] = "au sud de Sombre-Comté, la route descend dans la jungle",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1434,
+          ["pnj"] = 2859,
+          ["texte"] = "Point de vol : Baie-du-Butin",
+          ["etape"] = "r-strangle-2",
+        },
+      },
     },
     {
       ["id"] = "r-hautebrande",
@@ -4319,6 +4494,28 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Menethil, puis le bateau de Forever pour Austrivage ; prends le point de vol.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1437,
+          ["lieu"] = "Menethil",
+          ["texte"] = "Vol pour Menethil",
+        },
+        {
+          ["type"] = "bateau",
+          ["sur"] = 1437,
+          ["vers"] = 1424,
+          ["pnj"] = 12657,
+          ["texte"] = "Bateau pour Austrivage",
+          ["note"] = "la boucle de Forever : Austrivage, puis Auberdine",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1424,
+          ["pnj"] = 2432,
+          ["texte"] = "Point de vol : Austrivage",
+        },
+      },
     },
     {
       ["id"] = "r-arathi",
@@ -4414,6 +4611,22 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "D'Austrivage, à l'est par la route jusqu'au Refuge de l'Ornière ; prends le point de vol.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1424,
+          ["vers"] = 1417,
+          ["pnj"] = 2835,
+          ["texte"] = "À pied : Refuge de l'Ornière",
+          ["note"] = "d'Austrivage, à l'est par la route",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1417,
+          ["pnj"] = 2835,
+          ["texte"] = "Point de vol : l'Ornière",
+        },
+      },
     },
     {
       ["id"] = "r-ingrates",
@@ -4510,6 +4723,21 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Thelsamar, puis au sud par la route jusqu'aux Terres ingrates.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1432,
+          ["lieu"] = "Thelsamar",
+          ["texte"] = "Vol pour Thelsamar",
+        },
+        {
+          ["type"] = "marche",
+          ["sur"] = 1432,
+          ["vers"] = 1418,
+          ["texte"] = "À pied : Terres ingrates",
+          ["note"] = "au sud par la route",
+        },
+      },
     },
     {
       ["id"] = "r-rives",
@@ -4745,6 +4973,21 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "À l'est des Terres ingrates ; prends le point de vol de Fort-Lointain, au sud.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1418,
+          ["vers"] = 2548,
+          ["texte"] = "À pied : Rives Claires",
+          ["note"] = "à l'est des Terres ingrates",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 2548,
+          ["pnj"] = 257087,
+          ["texte"] = "Point de vol : Fort-Lointain",
+        },
+      },
     },
     {
       ["id"] = "r-strangle2",
@@ -4849,6 +5092,14 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Baie-du-Butin.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1434,
+          ["lieu"] = "Baie-du-Butin",
+          ["texte"] = "Vol pour Baie-du-Butin",
+        },
+      },
     },
     {
       ["id"] = "r-tanaris",
@@ -4934,6 +5185,28 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Fort-Lointain, puis le bateau du port gobelin des Rives Claires pour Port Gentepression ; Gadgetzan est au nord-ouest.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 2548,
+          ["lieu"] = "Fort-Lointain",
+          ["texte"] = "Vol pour Fort-Lointain",
+        },
+        {
+          ["type"] = "bateau",
+          ["sur"] = 2548,
+          ["vers"] = 1446,
+          ["pnj"] = 259961,
+          ["texte"] = "Bateau pour Tanaris",
+          ["note"] = "port gobelin, vers Port Gentepression",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1446,
+          ["pnj"] = 7823,
+          ["texte"] = "Point de vol : Gadgetzan",
+        },
+      },
     },
     {
       ["id"] = "r-feralas",
@@ -5022,6 +5295,25 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "De Gadgetzan, au nord par Mille pointes puis à l'ouest jusqu'à Feralas ; le bastion est sur l'île, en face de la côte Oubliée.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1446,
+          ["par"] = {
+            1441,
+          },
+          ["vers"] = 1444,
+          ["pnj"] = 8019,
+          ["texte"] = "À pied : Feathermoon",
+          ["note"] = "au nord par Mille pointes, puis à l'ouest ; bac de la côte Oubliée",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1444,
+          ["pnj"] = 8019,
+          ["texte"] = "Point de vol : Feathermoon",
+        },
+      },
     },
     {
       ["id"] = "r-ungoro",
@@ -5122,6 +5414,28 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "À l'ouest de Tanaris, le chemin descend dans le cratère ; le refuge des Marshal est au nord.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1446,
+          ["lieu"] = "Gadgetzan",
+          ["texte"] = "Vol pour Gadgetzan",
+        },
+        {
+          ["type"] = "marche",
+          ["sur"] = 1446,
+          ["vers"] = 1449,
+          ["pnj"] = 10583,
+          ["texte"] = "À pied : Un'Goro",
+          ["note"] = "à l'ouest de Tanaris, le chemin descend dans le cratère",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1449,
+          ["pnj"] = 10583,
+          ["texte"] = "Point de vol : Marshal",
+        },
+      },
     },
     {
       ["id"] = "r-azshara",
@@ -5241,6 +5555,28 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "D'Astranaar, à l'est à travers la forêt jusqu'à Azshara ; prends le point de vol de la pointe de Talrendis.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1440,
+          ["lieu"] = "Astranaar",
+          ["texte"] = "Vol pour Astranaar",
+        },
+        {
+          ["type"] = "marche",
+          ["sur"] = 1440,
+          ["vers"] = 1447,
+          ["pnj"] = 12577,
+          ["texte"] = "À pied : Azshara",
+          ["note"] = "à l'est à travers la forêt",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1447,
+          ["pnj"] = 12577,
+          ["texte"] = "Point de vol : Talrendis",
+        },
+      },
     },
     {
       ["id"] = "r-gangrebois",
@@ -5336,6 +5672,21 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Vol pour Astranaar, puis au nord à pied jusqu'au Sanctuaire d'émeraude.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1440,
+          ["lieu"] = "Astranaar",
+          ["texte"] = "Vol pour Astranaar",
+        },
+        {
+          ["type"] = "marche",
+          ["sur"] = 1440,
+          ["vers"] = 1448,
+          ["texte"] = "À pied : Gangrebois",
+          ["note"] = "au nord jusqu'au Sanctuaire d'émeraude",
+        },
+      },
     },
     {
       ["id"] = "r-berceau",
@@ -5427,6 +5778,24 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Au nord de Gangrebois, le tunnel des Grumegueules mène à Long-guet ; prends le point de vol.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1448,
+          ["vers"] = 1452,
+          ["x"] = 65.2,
+          ["y"] = 7.9,
+          ["pnj"] = 11138,
+          ["texte"] = "À pied : Long-guet",
+          ["note"] = "par le tunnel des Grumegueules, au nord",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1452,
+          ["pnj"] = 11138,
+          ["texte"] = "Point de vol : Long-guet",
+        },
+      },
     },
     {
       ["id"] = "r-hyjal",
@@ -5736,6 +6105,15 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Au sud du Berceau-de-l'Hiver, par la gorge qui monte au mont.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1452,
+          ["vers"] = 2482,
+          ["texte"] = "À pied : mont Hyjal",
+          ["note"] = "au sud, par la gorge qui monte au mont",
+        },
+      },
     },
     {
       ["id"] = "r-maleterres-o",
@@ -5856,6 +6234,42 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "Bateau d'Auberdine pour Hurlevent, vol pour Austrivage, puis au nord jusqu'au camp du Noroît.",
+      ["voyage"] = {
+        {
+          ["type"] = "vol",
+          ["vers"] = 1439,
+          ["lieu"] = "Auberdine",
+          ["texte"] = "Vol pour Auberdine",
+        },
+        {
+          ["type"] = "bateau",
+          ["sur"] = 1439,
+          ["vers"] = 1453,
+          ["pnj"] = 12656,
+          ["texte"] = "Bateau pour Hurlevent",
+          ["note"] = "demande le quai au garde",
+        },
+        {
+          ["type"] = "vol",
+          ["vers"] = 1424,
+          ["lieu"] = "Austrivage",
+          ["texte"] = "Vol pour Austrivage",
+        },
+        {
+          ["type"] = "marche",
+          ["sur"] = 1424,
+          ["vers"] = 1422,
+          ["pnj"] = 12596,
+          ["texte"] = "À pied : camp du Noroît",
+          ["note"] = "au nord d'Austrivage",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1422,
+          ["pnj"] = 12596,
+          ["texte"] = "Point de vol : camp du Noroît",
+        },
+      },
     },
     {
       ["id"] = "r-maleterres-e",
@@ -5971,6 +6385,22 @@ Chillax_Plan = {
         },
       },
       ["trajet"] = "À l'est des Maleterres de l'Ouest jusqu'à la chapelle ; prends le point de vol.",
+      ["voyage"] = {
+        {
+          ["type"] = "marche",
+          ["sur"] = 1422,
+          ["vers"] = 1423,
+          ["pnj"] = 12617,
+          ["texte"] = "À pied : la chapelle",
+          ["note"] = "à l'est des Maleterres de l'Ouest",
+        },
+        {
+          ["type"] = "pv",
+          ["sur"] = 1423,
+          ["pnj"] = 12617,
+          ["texte"] = "Point de vol : la chapelle",
+        },
+      },
     },
   },
   ["decouvertes"] = {
@@ -13356,6 +13786,144 @@ Chillax_Plan = {
           },
         },
       },
+    },
+  },
+  ["vols"] = {
+    {
+      ["map"] = 1453,
+      ["pnj"] = 352,
+    },
+    {
+      ["map"] = 1436,
+      ["pnj"] = 523,
+    },
+    {
+      ["map"] = 1433,
+      ["pnj"] = 931,
+    },
+    {
+      ["map"] = 1437,
+      ["pnj"] = 1571,
+    },
+    {
+      ["map"] = 1432,
+      ["pnj"] = 1572,
+    },
+    {
+      ["map"] = 1455,
+      ["pnj"] = 1573,
+    },
+    {
+      ["map"] = 1428,
+      ["pnj"] = 2299,
+    },
+    {
+      ["map"] = 1431,
+      ["pnj"] = 2409,
+    },
+    {
+      ["map"] = 1424,
+      ["pnj"] = 2432,
+    },
+    {
+      ["map"] = 1417,
+      ["pnj"] = 2835,
+    },
+    {
+      ["map"] = 1434,
+      ["pnj"] = 2859,
+    },
+    {
+      ["map"] = 1427,
+      ["pnj"] = 2941,
+    },
+    {
+      ["map"] = 1438,
+      ["pnj"] = 3838,
+    },
+    {
+      ["map"] = 1439,
+      ["pnj"] = 3841,
+    },
+    {
+      ["map"] = 1440,
+      ["pnj"] = 4267,
+    },
+    {
+      ["map"] = 1444,
+      ["pnj"] = 4319,
+    },
+    {
+      ["map"] = 1445,
+      ["pnj"] = 4321,
+    },
+    {
+      ["map"] = 1442,
+      ["pnj"] = 4407,
+    },
+    {
+      ["map"] = 1443,
+      ["pnj"] = 6706,
+    },
+    {
+      ["map"] = 1446,
+      ["pnj"] = 7823,
+    },
+    {
+      ["map"] = 1425,
+      ["pnj"] = 8018,
+    },
+    {
+      ["map"] = 1444,
+      ["pnj"] = 8019,
+    },
+    {
+      ["map"] = 1419,
+      ["pnj"] = 8609,
+    },
+    {
+      ["map"] = 1449,
+      ["pnj"] = 10583,
+    },
+    {
+      ["map"] = 1450,
+      ["pnj"] = 10897,
+    },
+    {
+      ["map"] = 1452,
+      ["pnj"] = 11138,
+    },
+    {
+      ["map"] = 1447,
+      ["pnj"] = 12577,
+    },
+    {
+      ["map"] = 1448,
+      ["pnj"] = 12578,
+    },
+    {
+      ["map"] = 1422,
+      ["pnj"] = 12596,
+    },
+    {
+      ["map"] = 1423,
+      ["pnj"] = 12617,
+    },
+    {
+      ["map"] = 1451,
+      ["pnj"] = 15177,
+    },
+    {
+      ["map"] = 1413,
+      ["pnj"] = 16227,
+    },
+    {
+      ["map"] = 2482,
+      ["pnj"] = 41861,
+    },
+    {
+      ["map"] = 2548,
+      ["pnj"] = 257087,
     },
   },
 }

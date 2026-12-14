@@ -1162,11 +1162,18 @@ local function renderPhaseDetail(phase, ctx)
         renderCatchUp(phase, gap, ctx)
     end
     -- Route rapide : comment rejoindre la zone, tant qu'aucune quête n'y est rendue.
-    if phase.trajet and status.doneCount == 0 and not status.allDone then
+    -- Les étapes du trajet (`voyage`) numérotées, celles déjà faites cochées (point de vol, foyer).
+    if (phase.trajet or phase.voyage) and status.doneCount == 0 and not status.allDone then
         addSpace(4)
         local top = beginCard()
         addText(hex(C.gold) .. "Pour y aller|r", F.small, C.ink, 16, 3, cur.width - 32)
-        addText(phase.trajet, F.small, C.ink, 16, 2, cur.width - 32)
+        if phase.trajet then addText(phase.trajet, F.small, C.muted, 16, 4, cur.width - 32) end
+        for index, leg in ipairs(phase.voyage or {}) do
+            local done = ns.LegDone and ns.LegDone(leg)
+            local mark = done and ("|T" .. CHECKMARK .. ":12|t ") or (index .. ". ")
+            addText(mark .. leg.texte .. (leg.note and (hex(C.muted) .. " · " .. leg.note .. "|r") or ""),
+                F.small, done and C.muted or C.ink, 22, 2, cur.width - 38)
+        end
         endCard(top, C.gold)
     end
     renderDungeonMoment(phase, ctx)

@@ -73,12 +73,26 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
     sans toucher aux réglages de Questie, qui le remontre à l'arrêt. Ses icônes de carte restent.
   - Onglet Route : carte « Dans l'ordre », la tournée du hub (`ns.GestureTour`), et deux cases. Réglage par perso
     (`rapide.guide`, `rapide.questie`, actifs par défaut), `/chill guide [on|off]`, `/chill guide questie`.
+  - Trajet (`voyage` sur chaque zone, écrit dans `feuille-de-route/rapide/voyages.py`) : les étapes pour rejoindre
+    la zone, vol, à pied, bateau, tram, point de vol, foyer. Hors des cartes de la zone et sans geste du hub sur ta
+    carte, le cadre montre l'étape où tu en es (d'après ta carte : après la dernière étape qui y mène, la première
+    qui en part), la liste des étapes et la flèche : maître de vol le plus proche (`plan.vols`, tirés de QuestieDB),
+    PNJ du quai, passage obligé (tunnel), puis l'arrivée. Une cible sur une autre carte du même continent se vise
+    à vol d'oiseau (`C_Map.GetWorldPosFromMapPos`), distance en km. En vol, pas de flèche.
+  - Point de vol et foyer de la zone sont des gestes du hub où ils tombent (`etape`, le premier par défaut), avant
+    les quêtes s'ils sont à portée. Point de vol pris : carte des vols ouverte, décollage ou atterrissage
+    (`ChillaxDB.perso[clé].pv[carte]`) ; foyer : `GetBindLocation`.
+  - Passages appris en marchant, avec n'importe quel perso : le dernier point d'une carte avant la suivante
+    (`ChillaxDB.passages[de][vers]`, pas après un saut de plus de `ns.TRAJET.saut` mètres). La flèche d'une étape à
+    pied passe par eux. Quais de Menethil, Auberdine, Hurlevent et port gobelin : des PNJ du quai, aucun guide ne
+    donnant de coordonnées ; le tram de Hurlevent n'a pas de repère (texte seul).
 - Régénérer après une mise à jour de QuestieDB (ordre des zones, fenêtres de niveau et quêtes écartées dans
   `feuille-de-route/rapide/squelette.json`, noms de lieux et trajets dans `build_rapide.py`) :
 
   ```sh
   python3 -I feuille-de-route/rapide/build_rapide.py feuille-de-route/rapide/squelette.json /tmp/rapide.json
   python3 -I feuille-de-route/rapide/merge_rapide.py . /tmp/rapide.json   # cache QuestieDB : rapide/qdb3.pickle
+  python3 -I feuille-de-route/rapide/voyages.py .                         # trajets et maîtres de vol
   python3 -I feuille-de-route/sync.py
   ```
 

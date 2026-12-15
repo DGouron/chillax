@@ -436,29 +436,65 @@ end
 -- laissées de côté : une quête introuvable ou trop longue ne bloque pas un hub de quinze quêtes.
 -- `bonus` : quêtes lancées par un objet (butin, livre) ; elles ne se prennent pas au hub, alors elles ne
 -- comptent que si tu les as prises ou rendues. Un hub qui n'a plus que des bonus en attente est fait.
+-- Niveau et niveau requis de chaque quête d'une étape rapide (`niveaux`, `requis`, alignés sur `quests`).
+local levelCache = setmetatable({}, { __mode = "k" })
+function ns.StepLevels(step)
+    local cached = levelCache[step]
+    if cached then return cached end
+    cached = { level = {}, required = {} }
+    for index, questID in ipairs(step.quests or {}) do
+        cached.level[questID] = step.niveaux and step.niveaux[index]
+        cached.required[questID] = step.requis and step.requis[index]
+    end
+    levelCache[step] = cached
+    return cached
+end
+
+-- Une quête rouge (ROUGE niveaux au-dessus de toi) ne se fait pas en solo rapide.
+ns.ROUGE = 5
+
+-- Une quête pour ton niveau réel : "grise" (niveau au seuil gris ou dessous : presque plus d'XP, et ses
+-- monstres n'en donnent plus), "haute" (rouge, ou niveau requis pas atteint : une suite de quête qui
+-- monte trop vite), nil si elle est à faire. Nil aussi sans niveau connu.
+function ns.QuestBand(level, required, who)
+    local mine = who and who.level
+    if type(mine) ~= "number" or mine <= 0 then return nil end
+    if level and ns.GreyLevel and level <= ns.GreyLevel(mine) then return "grise" end
+    if (level and level >= mine + ns.ROUGE) or (required and required > mine) then return "haute" end
+    return nil
+end
+
+-- Une quête compte pour le hub si elle est rendue ; sinon, si elle est à ton niveau et que tu l'as prise
+-- ou qu'elle se prend au hub (un bonus lancé par un objet ne compte que pris). Grise ou trop haute, elle
+-- ne bloque pas : la route rapide suit ton niveau réel.
 function ns.StepCounts(step, who, retired)
     who = who or ns.Me()
     local bonus = {}
     for _, questID in ipairs(step.bonus or {}) do bonus[questID] = true end
-    local counted, doneCount, touched = 0, 0, false
+    local levels = ns.StepLevels(step)
+    local counted, doneCount, touched, ahead = 0, 0, false, 0
     for _, questID in ipairs(ns.StepQuests(step, who, retired)) do
         local done = who.done(questID)
         local inLog = who.inLog(questID)
-        if done or inLog or not bonus[questID] then
+        local band = ns.QuestBand(levels.level[questID], levels.required[questID], who)
+        if done or (not band and (inLog or not bonus[questID])) then
             counted = counted + 1
             if done then doneCount = doneCount + 1 end
+        elseif band == "haute" and not inLog and not bonus[questID] then
+            ahead = ahead + 1
         end
         touched = touched or done or inLog
     end
     local needed = counted - math.min(step.marge or 0, math.max(counted - 1, 0))
-    return counted, doneCount, needed, touched
+    -- ahead : quêtes trop hautes pour toi. Un hub qui n'a que ça attend ton niveau, il n'est pas fait.
+    return counted, doneCount, needed, touched, ahead
 end
 
 function ns.StepStatus(step, who, retired)
     who = who or ns.Me()
     local quests = ns.StepQuests(step, who, retired)
-    local counted, doneCount, needed, touched = ns.StepCounts(step, who, retired)
-    local allDone = #quests > 0 and (counted == 0 or doneCount >= needed)
+    local counted, doneCount, needed, touched, ahead = ns.StepCounts(step, who, retired)
+    local allDone = #quests > 0 and ((counted == 0 and ahead == 0) or (counted > 0 and doneCount >= needed))
     local manual = who.manual(step.id)
     return {
         auto = allDone,

@@ -123,6 +123,36 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
   qui couvre le milieu de leur tranche, de préférence sur une carte commune (les Mortemines pendant la Marche de
   l'Ouest). La route le note sur l'étape (« donjon : … ») et sur le donjon (« idéal à l'étape N »).
 
+## Livres de bibliothèque
+
+Forever reprend les livres de Season of Discovery pour toutes les classes : 40 livres dans le monde, chacun est une
+quête rendue au bibliothécaire de Hurlevent (Garion Wendell, quartier des Mages ; Jennea Cannon, juste à côté, pour
+les 8 livres de niveau 60). Le nombre de livres rendus débloque des paliers avec une récompense au choix : 10 (cou),
+20 (anneau, niveau 20), 25 (arc, bouclier ou main gauche, niveau 35) et 35 (bouclier ou cou, niveau 50 ; d'après les
+guides, QuestieDB ne relie pas encore ce palier).
+
+- Données : `plan.json` → `livres`, écrit par `feuille-de-route/livres/build_livres.py` depuis QuestieDB (quête de
+  chaque livre, objet du décor qui le donne et ses positions, paliers et récompenses) et les infobulles Wowhead
+  Forever FR (noms français, stats ; réponses gardées dans `wowhead-fr.json`). XP de chaque livre : la mesure
+  Forever de QuestieDB, réduite en jeu comme en Classic au-delà de 5 niveaux d'écart.
+- Onglet Livres : à gauche les paliers en jalons (★ = la récompense conseillée pour ta classe), des filtres (zone,
+  à trouver, sac, rendus) et deux réglages ; à droite les livres à rendre, le palier choisi avec ses récompenses
+  (survol : la vraie infobulle de l'objet) et le tableau livre / où / ce qu'il rapporte. Survol d'une ligne : ce que
+  le livre rapporte et le palier qu'il fait avancer ; clic : son détail ; `/chill livres` ouvre l'onglet.
+- Conseil : `ns.LIVRES_POIDS`, un poids par stat et par classe (paladin : défense, endurance, bouclier d'abord) ;
+  un bouclier ou un arc n'est conseillé qu'aux classes qui le portent.
+- Minicarte : un repère par livre à trouver, posé par HereBeDragons-Pins (fourni par Questie et TomTom). Un livre
+  de ta zone reste collé au bord quand il est loin ; un livre ailleurs n'apparaît qu'à portée. Avec un livre dans le
+  sac, le bibliothécaire devient un repère. Survol : le livre, ce qu'il rapporte et les récompenses du palier visé ;
+  clic : l'onglet sur ce livre.
+- Annonce en chat en entrant dans une zone qui a un livre à trouver (une fois par livre et par session), ou à
+  Hurlevent avec des livres à rendre. Les deux réglages valent pour le compte (`ChillaxDB.livres`).
+- Régénérer après une mise à jour de QuestieDB (rafraîchir d'abord `rapide/qdb3.pickle`), puis `sync.py` :
+
+  ```sh
+  python3 -I feuille-de-route/livres/build_livres.py
+  ```
+
 ## Repères Forever
 
 - Interface 16001. QuestieDB Forever est déjà dans le cadre de cartes Forever ; quatre cartes diffèrent de Classic

@@ -244,10 +244,20 @@ function makeObjectives(hub, questID, entry)
     }
 end
 
--- Prendre : le donneur d'après Questie, sinon le lieu du hub.
+-- Un objet du décor qui lance une quête (avis de recherche, caisse) : où il est, et son nom.
+local function objectSpot(objectId, prefer)
+    if not objectId or not ns.Questie or not ns.Questie.ObjectPosition then return nil end
+    local found = ns.Safe("position objet", function() return ns.Questie.ObjectPosition(objectId, prefer) end)
+    if not found then return nil end
+    local name = ns.Safe("nom objet", function() return ns.Questie.ObjectName(objectId) end)
+    return found, "objet : " .. (name or "à cliquer")
+end
+
+-- Prendre : le donneur d'après Questie, sinon l'objet qui la lance, sinon le lieu du hub.
 local function makePickUp(hub, questID)
     local info = questInfo(questID) or {}
     local spot, npc = npcSpot(info.starterId, hub.prefer)
+    if not spot then spot, npc = objectSpot(info.starterObjectId, hub.prefer) end
     if not spot then
         local ou = hub.step.ou and hub.step.ou[1]
         if ou and ou.map then spot, npc = { map = ou.map, x = ou.x, y = ou.y }, ou.nom end

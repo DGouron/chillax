@@ -958,7 +958,8 @@ if MODE ~= "real" then
         local q = QUESTS[id]
         if not q then return saved.getQuest(id) end
         return { name = "Quête " .. id, questLevel = 22, requiredLevel = 20, zoneOrSort = 10,
-            Starts = { NPC = { q.npc } }, Finisher = { NPC = { q.npc } }, ObjectiveData = q.objectives }
+            Starts = { NPC = q.npc and { q.npc } or nil, GameObject = q.object and { q.object } or nil },
+            Finisher = { NPC = { q.npc or 9001 } }, ObjectiveData = q.objectives }
     end
     local SPAWNS = {
         [9001] = { [10] = { { 51, 50 } } }, [9002] = { [10] = { { 49, 51 } } },
@@ -1119,6 +1120,33 @@ if MODE ~= "real" then
     for _, gesture in ipairs(noDeed.gestures) do if gesture.kind == "prendre" then pickUps = pickUps + 1 end end
     check(pickUps == 0, "bonus : le cadre ne dit pas d'aller prendre une quête lancée par un objet")
     ns.plan.rapide[1].steps[1].bonus = nil
+    -- Une quête lancée par un objet du décor (avis de recherche, caisse) : se prend à l'objet, pas au centre du hub.
+    local hubStep = ns.plan.rapide[1].steps[1]
+    local hubQuests = hubStep.quests
+    QUESTS[905] = { object = 9600, objectives = {} }
+    hubStep.quests = { 905 }
+    fakeDB.QueryObjectSingle = function(id, field)
+        if id ~= 9600 then return nil end
+        return field == "spawns" and { [10] = { { 46, 43 } } } or "Boîte à outils abandonnée"
+    end
+    QuestieLoader.ImportModule = function(self, name)
+        if name == "AvailableQuests" then return { __availableQuests = { [905] = true } } end
+        return saved.import(self, name)
+    end
+    local toolbox
+    for _, item in ipairs(ns.HubGestures().gestures) do if item.quest == 905 then toolbox = item end end
+    check(toolbox ~= nil and toolbox.kind == "prendre" and toolbox.x == 46 and toolbox.y == 43
+        and toolbox.npc == "objet : Boîte à outils abandonnée",
+        "guidage : une quête lancée par un objet se prend à l'objet, pas au centre du hub")
+    hubStep.quests, QUESTS[905] = hubQuests, nil
+    fakeDB.QueryObjectSingle = function() return nil end
+    QuestieLoader.ImportModule = function(self, name)
+        if name == "AvailableQuests" then return { __availableQuests = { [903] = true } } end
+        if name == "QuestieTracker" then
+            return { Update = function() trackerUpdates = trackerUpdates + 1; questieFrame:Show() end }
+        end
+        return saved.import(self, name)
+    end
     -- Hub vide : rien de prenable, rien dans le journal. Passé tout seul après 10 s, Questie prêt.
     local clock = 100
     local savedGetTime, savedLog = GetTime, fastLog

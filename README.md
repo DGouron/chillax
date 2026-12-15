@@ -56,10 +56,10 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
   À la cible ou décoché, la route normale reprend à ce niveau : les phases en dessous sont « passées en Ultra fast ».
 - Quêtes de classe et donjons restent « à côté de la route » dans les deux modes.
 - Guidage (`Guide.lua`) : le hub en cours devient une suite de gestes, prendre / faire / rendre, tirés de Questie
-  (donneur, PNJ et objets des objectifs encore à remplir, butins compris, PNJ de rendu ; quêtes pas encore prenables
-  écartées). Règle de vitesse `ns.GUIDE_ORDER` : prendre puis rendre ce qui est à portée (`ns.GUIDE.proche`, en % de
-  la hauteur de la carte), puis l'objectif le plus proche, puis rendre et prendre le reste. Le geste se recalcule
-  chaque seconde depuis ta position.
+  (donneur ou objet du décor qui lance la quête, PNJ et objets des objectifs encore à remplir, butins compris, PNJ
+  de rendu ; quêtes pas encore prenables écartées). Règle de vitesse `ns.GUIDE_ORDER` : prendre puis rendre ce
+  qui est à portée (`ns.GUIDE.proche`, en % de la hauteur de la carte), puis l'objectif le plus proche, puis rendre
+  et prendre le reste. Le geste se recalcule chaque seconde depuis ta position.
   - Objectifs : la flèche vise le camp le plus proche (une apparition avec au moins `ns.GUIDE.voisins` autres à
     moins de `ns.GUIDE.camp`), une apparition isolée seulement à défaut. Le cadre écrit l'objectif que vise la
     flèche (« Truand défias tué : 0/5 »), pas forcément le premier de la quête.

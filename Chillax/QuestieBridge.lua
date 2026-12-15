@@ -40,6 +40,7 @@ function Bridge.QuestInfo(questID)
     if not ok or type(quest) ~= "table" then return nil end
     local finishers = quest.Finisher and quest.Finisher.NPC
     local starters = quest.Starts and quest.Starts.NPC
+    local objects = quest.Starts and quest.Starts.GameObject
     local finisherId = type(finishers) == "table" and finishers[1] or nil
     return {
         name = quest.name,
@@ -49,6 +50,8 @@ function Bridge.QuestInfo(questID)
         finisher = finisherId and npcName(QuestieDB, finisherId) or nil,
         finisherId = finisherId,
         starterId = type(starters) == "table" and starters[1] or nil,
+        -- Pas de donneur : un objet du décor à cliquer (avis de recherche, caisse, cadavre).
+        starterObjectId = type(objects) == "table" and objects[1] or nil,
         nextQuest = quest.nextQuestInChain,
     }
 end
@@ -67,13 +70,10 @@ function Bridge.QuestXP(questID)
     return nil
 end
 
--- Position d'un PNJ dans Forever : apparitions Questie {[zone] = {{x, y}, ...}} puis carte de la zone.
--- On préfère la carte demandée (un maître présent dans deux villes), sinon la première trouvée.
-function Bridge.NpcPosition(npcId, preferredMap)
-    local QuestieDB, ZoneDB = module("QuestieDB"), module("ZoneDB")
-    if not QuestieDB or not QuestieDB.QueryNPCSingle or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return nil end
-    local ok, spawns = pcall(QuestieDB.QueryNPCSingle, npcId, "spawns")
-    if not ok or type(spawns) ~= "table" then return nil end
+-- Première apparition Questie {[zone] = {{x, y}, ...}} sur une carte de Forever : la carte demandée
+-- (un maître présent dans deux villes), sinon la première trouvée.
+local function firstSpawn(spawns, preferredMap, ZoneDB)
+    if type(spawns) ~= "table" then return nil end
     local zones = {}
     for areaId in pairs(spawns) do table.insert(zones, areaId) end
     table.sort(zones)
@@ -90,6 +90,31 @@ function Bridge.NpcPosition(npcId, preferredMap)
         end
     end
     return fallback
+end
+
+local function position(query, id, preferredMap)
+    local QuestieDB, ZoneDB = module("QuestieDB"), module("ZoneDB")
+    if not id or not QuestieDB or not QuestieDB[query] or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return nil end
+    local ok, spawns = pcall(QuestieDB[query], id, "spawns")
+    if not ok then return nil end
+    return firstSpawn(spawns, preferredMap, ZoneDB)
+end
+
+-- Position d'un PNJ dans Forever.
+function Bridge.NpcPosition(npcId, preferredMap)
+    return position("QueryNPCSingle", npcId, preferredMap)
+end
+
+-- Position d'un objet du décor (une quête qui démarre en le cliquant).
+function Bridge.ObjectPosition(objectId, preferredMap)
+    return position("QueryObjectSingle", objectId, preferredMap)
+end
+
+function Bridge.ObjectName(objectId)
+    local QuestieDB = module("QuestieDB")
+    if not objectId or not QuestieDB or not QuestieDB.QueryObjectSingle then return nil end
+    local ok, name = pcall(QuestieDB.QueryObjectSingle, objectId, "name")
+    return ok and type(name) == "string" and name or nil
 end
 
 function Bridge.NpcName(npcId)

@@ -202,7 +202,7 @@ local function runTimers()
 end
 
 local ns = {}
-for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "UI", "Guide" }) do
+for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "Livres", "UI", "Guide" }) do
     local chunk = assert(loadfile(ADDON_DIR .. "/" .. file .. ".lua"))
     chunk("Chillax", ns)
 end
@@ -248,7 +248,7 @@ end
 
 SlashCmdList.CHILLAX("")
 check(panel:IsShown(), "panneau ouvert")
-for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "quetes", "stats", "persos", "cap60", "disponibles" }) do
+for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "livres", "quetes", "stats", "persos", "cap60", "disponibles" }) do
     ns.db.ui.tab = tab
     texts = {}
     ns.Render()
@@ -1361,6 +1361,141 @@ if MODE ~= "real" then
     C_QuestLog.GetQuestObjectives, C_QuestLog.IsComplete, C_QuestLog.GetLogIndexForQuestID = saved.objectives, saved.complete, saved.index
     C_Map.GetPlayerMapPosition, C_Map.GetMapWorldSize, GetPlayerFacing = saved.position, saved.size, saved.facing
     _G.Questie_BaseFrame = nil
+end
+-- Livres de bibliothèque : compte, paliers, XP, conseil, repères de minicarte, annonce, onglet.
+if MODE ~= "real" then
+    local data = ns.LivresData()
+    check(#data.livres == 40 and #data.paliers == 4, "livres : 40 livres et 4 paliers dans le plan (" .. #data.livres .. ")")
+    local byQuest, paliers = {}, {}
+    for _, book in ipairs(data.livres) do byQuest[book.quete] = book end
+    for _, palier in ipairs(data.paliers) do paliers[palier.livres] = palier end
+    local function joinTexts(list)
+        local out = {}
+        for _, x in ipairs(list) do if type(x) == "string" then table.insert(out, x) end end
+        return table.concat(out, "\n")
+    end
+    local savedFlag, savedBest = C_QuestLog.IsQuestFlaggedCompleted, C_Map.GetBestMapForUnit
+    local done, bag = {}, {}
+    C_QuestLog.IsQuestFlaggedCompleted = function(id) return done[id] == true end
+    GetItemCount = function(id) return bag[id] or 0 end
+
+    -- 8 livres rendus et l'Almanach de Nar'thalas dans le sac : le prochain livre trouvé est le 10e.
+    local n = 0
+    for _, book in ipairs(data.livres) do
+        if n < 8 and book.quete ~= 78124 and book.quete ~= 78147 then done[book.quete] = true; n = n + 1 end
+    end
+    bag[209843] = 1
+    local bilan = ns.LivresBilan()
+    check(bilan.rendus == 8 and bilan.sac == 1 and bilan.sacPar.garion == 1, "livres : 8 rendus, 1 dans le sac pour Garion")
+    check(bilan.prochain and bilan.prochain.palier.livres == 10 and bilan.prochain.etat == "livres" and bilan.prochain.manque == 2,
+        "livres : palier 10 en vue, encore 2 livres à rendre")
+    local lines = {}
+    for _, line in ipairs(ns.LivreLignes(byQuest[78147], bilan)) do table.insert(lines, line.text) end
+    local said = table.concat(lines, "\n")
+    check(said:find("Rapporte ≈ 155 XP", 1, true) ~= nil, "livres : XP mesurée d'un livre de niveau 20 au niveau 24 (155)")
+    check(said:find("le 10e, il débloque le palier 10 !", 1, true) ~= nil and said:find("Pendentif d’érudition", 1, true) ~= nil,
+        "livres : le 10e livre débloque le palier 10, récompenses listées")
+    check(said:find("★ Amulette de l’érudit", 1, true) ~= nil, "livres : conseil paladin au palier 10, l'Amulette")
+    check(ns.LivreXP(byQuest[78147], 26) == 125 and ns.LivreXP(byQuest[78147], 35) == 15 and ns.LivreXP(byQuest[78147], 60) == nil,
+        "livres : XP réduite au-delà de 5 niveaux d'écart, rien au niveau 60")
+    check(ns.LivreConseil(paliers[35], "PALADIN").id == 281637, "livres : paladin, palier 35 → Rempart antique")
+    check(ns.LivreConseil(paliers[25], "PALADIN").id == 277258, "livres : paladin, palier 25 → Écu d'élucidation")
+    check(ns.LivreConseil(paliers[25], "PRIEST").id == 277260, "livres : prêtre, palier 25 → Lueur nocturne (ni bouclier ni arc)")
+    check(ns.LivreConseil(paliers[20], "PRIEST").id == 281635, "livres : prêtre, palier 20 → Anneau de philanthrope")
+
+    -- 20 livres rendus sans le palier 10 : le 10 est prêt, le 20 attend le précédent, puis le niveau 20.
+    for k in pairs(done) do done[k] = nil end
+    bag[209843] = nil
+    n = 0
+    for _, book in ipairs(data.livres) do
+        if n < 20 then done[book.quete] = true; n = n + 1 end
+    end
+    bilan = ns.LivresBilan(24)
+    check(bilan.paliers[1].etat == "pret" and bilan.paliers[2].etat == "avant" and bilan.paliers[3].manque == 5,
+        "livres : palier 10 prêt, palier 20 après le 10, palier 25 à 5 livres")
+    done[78150] = true
+    bilan = ns.LivresBilan(18)
+    check(bilan.paliers[1].etat == "fait" and bilan.paliers[2].etat == "niveau" and bilan.prochain == bilan.paliers[2],
+        "livres : palier 20 bloqué par le niveau 20")
+    check(ns.LivresBilan(24).paliers[2].etat == "pret", "livres : palier 20 prêt au niveau 24")
+
+    -- Repères : un par lieu de livre à trouver, collé au bord dans ta zone ; le bibliothécaire si un livre attend.
+    for k in pairs(done) do done[k] = nil end
+    bag[209843] = 1
+    check(ns.LivresPins() == 0, "livres : sans HereBeDragons, aucun repère et pas d'erreur")
+    local pinCalls, removes = {}, 0
+    local fakePins = {
+        AddMinimapIconMap = function(self, ref, icon, map, x, y, parent, float)
+            table.insert(pinCalls, { icon = icon, map = map, x = x, y = y, float = float })
+            return true
+        end,
+        RemoveAllMinimapIcons = function(self, ref) removes = removes + 1 end,
+    }
+    LibStub = setmetatable({}, { __call = function(_, name) if name == "HereBeDragons-Pins-2.0" then return fakePins end end })
+    local expected = 1
+    for _, book in ipairs(data.livres) do
+        if book.quete ~= 78124 then expected = expected + #ns.LivreLieux(book) end
+    end
+    local placed = ns.LivresPins()
+    check(placed == expected and #pinCalls == expected and removes == 1,
+        "livres : un repère par lieu de livre à trouver + Garion (" .. placed .. " / " .. expected .. ")")
+    local duskwood, librarian, edge = nil, nil, 0
+    for _, call in ipairs(pinCalls) do
+        if call.icon.book and call.icon.book.quete == 78147 then duskwood = call end
+        if call.icon.pnj then librarian = call end
+        if call.float then edge = edge + 1 end
+    end
+    check(duskwood and duskwood.map == 1431 and math.abs(duskwood.x - 0.167) < 0.001 and duskwood.float,
+        "livres : repère du Bois de la Pénombre, collé au bord de la minicarte")
+    check(edge == 1, "livres : seul le livre de ta zone colle au bord (" .. edge .. ")")
+    check(librarian and librarian.map == 1453 and librarian.icon.pnj.nom == "Garion Wendell", "livres : Garion en repère, un livre attend")
+    local tipLines = {}
+    GameTooltip.AddLine = function(self, text) table.insert(tipLines, text) end
+    duskwood.icon.scripts.OnEnter(duskwood.icon)
+    GameTooltip.AddLine = nil
+    local tip = table.concat(tipLines, "\n")
+    check(tip:find("Crimes contre l’anatomie", 1, true) ~= nil and tip:find("2 / 10 vers le palier 10", 1, true) ~= nil
+        and tip:find("Pendentif d’érudition", 1, true) ~= nil, "livres : infobulle du repère, progression et récompenses possibles")
+    texts = {}
+    duskwood.icon.scripts.OnClick(duskwood.icon)
+    check(panel:IsShown() and ns.db.ui.tab == "livres" and ns.db.ui.sel.livre == 78147
+        and joinTexts(texts):find("Livre · À trouver", 1, true) ~= nil, "livres : clic sur un repère, onglet Livres sur ce livre")
+    ns.LivresReglages().pins = false
+    check(ns.LivresPins() == 0 and removes == 2, "livres : repères coupés")
+    ns.LivresReglages().pins = nil
+
+    -- Annonce : une fois par livre et par session ; les livres du sac là où est le bibliothécaire.
+    C_Map.GetBestMapForUnit = function() return 1432 end
+    local spoken = ns.LivresAnnonce()
+    check(#spoken == 2 and spoken[1]:find("repère sur la minicarte", 1, true) ~= nil, "livres : annonce des deux livres du Loch Modan")
+    check(#ns.LivresAnnonce() == 0, "livres : annonce une seule fois par session")
+    C_Map.GetBestMapForUnit = function() return 1453 end
+    spoken = ns.LivresAnnonce()
+    check(#spoken == 1 and spoken[1]:find("1 livre à rendre à Garion Wendell", 1, true) ~= nil, "livres : annonce des livres à rendre à Hurlevent")
+    C_Map.GetBestMapForUnit = savedBest
+
+    -- Onglet : en-tête, à rendre, palier en vue avec le conseil, tableau ; autre palier ; filtre de zone.
+    ns.db.ui.sel.livre, ns.db.ui.sel.livres, ns.db.ui.sel.livresPalier = nil, nil, nil
+    ns.db.ui.tab = "livres"; texts = {}; ns.Render()
+    local page = joinTexts(texts)
+    check(page:find("Livres de bibliothèque", 1, true) ~= nil and page:find("1 dans ton sac", 1, true) ~= nil
+        and page:find("Garion Wendell", 1, true) ~= nil and page:find("★ Amulette de l’érudit", 1, true) ~= nil
+        and page:find("Livres de niveau 60", 1, true) ~= nil, "onglet Livres : en-tête, à rendre, palier 10 conseillé, tableau")
+    ns.db.ui.sel.livresPalier = 84394; texts = {}; ns.Render()
+    page = joinTexts(texts)
+    check(page:find("★ Rempart antique", 1, true) ~= nil and page:find("conseillé pour toi", 1, true) ~= nil, "onglet Livres : palier 35, Rempart antique conseillé")
+    ns.db.ui.sel.livres = "ici"; texts = {}; ns.Render()
+    page = joinTexts(texts)
+    check(page:find("Crimes contre l’anatomie", 1, true) ~= nil and page:find("Runes des rois-sorciers", 1, true) == nil,
+        "onglet Livres : filtre « Dans cette zone »")
+
+    C_QuestLog.IsQuestFlaggedCompleted, GetItemCount, LibStub = savedFlag, nil, nil
+    ns.db.ui.sel.livre, ns.db.ui.sel.livres, ns.db.ui.sel.livresPalier, ns.db.ui.tab = nil, nil, nil, "route"
+end
+if MODE == "real" then
+    local bilan = ns.LivresBilan()
+    print(string.format("LIVRES : %d / %d rendus, %d dans le sac, prochain palier %s", bilan.rendus, bilan.total, bilan.sac,
+        bilan.prochain and (bilan.prochain.palier.livres .. " (" .. bilan.prochain.etat .. ")") or "aucun"))
 end
 -- Plan réel : chaque alternative remplace une phase qui existe, sans réutiliser un id d'étape.
 if MODE == "real" then

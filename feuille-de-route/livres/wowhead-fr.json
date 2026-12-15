@@ -1,0 +1,1155 @@
+{
+ "item/203754": {
+  "icon": "inv_misc_book_12",
+  "name": "Archimage Antonidas : L’autobiographie intégrale",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Archimage Antonidas : L’autobiographie intégrale</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->10</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un ouvrage quelque peu complaisant, mais qui n’en reste pas moins une pièce de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/203755": {
+  "icon": "inv_misc_book_12",
+  "name": "Journal de recherche de l’archimage Théocritus",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Journal de recherche de l’archimage Théocritus</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->10</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Une compilation de notes de recherches provenant de la tour d’Azora. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/207972": {
+  "icon": "inv_scroll_02",
+  "name": "Les leçons de Ta’zo",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Les leçons de Ta’zo</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->10</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un tracé de gravures écrites par un grand mage troll ou une grande mage trolle. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-seasonal\"><span class=\"q\">[Added in Season of Discovery. May not be in WoW: Forever.]</span></div></td></tr></table>"
+ },
+ "item/208185": {
+  "icon": "inv_misc_book_05",
+  "name": "L’abécédaire métaphysique de l’apothicaire",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">L’abécédaire métaphysique de l’apothicaire</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->10</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des notes élémentaires sur la théorie des arcanes et la recherche sur les sorts, compilées par l’archimage Mèche-pourrie de la Société royale des apothicaires. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/208800": {
+  "icon": "inv_misc_book_12",
+  "name": "Baxtan : Sur les magies destructrices",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Baxtan : Sur les magies destructrices</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->10</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Les écrits d’un éminent mage gobelin ou d’une éminente mage gobeline. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/208860": {
+  "icon": "inv_misc_book_12",
+  "name": "Rumi de Gnomeregan : Le recueil d’œuvres",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Rumi de Gnomeregan : Le recueil d’œuvres</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->10</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Les écrits d’un éminent ou d’une éminente mage gnome. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209843": {
+  "icon": "inv_scroll_12",
+  "name": "Almanach de Nar’thalas vol. 74",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Almanach de Nar’thalas vol. 74</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Recherches arcaniques des Quel’dorei anciens. Une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209844": {
+  "icon": "inv_relics_libramoftruth",
+  "name": "Abrégé de Dalaran vol. 23",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Abrégé de Dalaran vol. 23</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Recherches arcaniques du Kirin Tor. Une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209845": {
+  "icon": "inv_misc_book_01",
+  "name": "Envoûtements et glamours",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Envoûtements et glamours</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Sorts de manipulation et de séduction. Une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209846": {
+  "icon": "inv_scroll_09",
+  "name": "Secrets des Rêveurs",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Secrets des Rêveurs</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Observations et réflexions sur le Rêve d’émeraude. Une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209847": {
+  "icon": "inv_misc_toy_05",
+  "name": "Manuel des systèmes arcaniques",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Manuel des systèmes arcaniques</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des conseils pratiques mal organisés concernant la technologie gobeline. Une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209848": {
+  "icon": "inv_scroll_15",
+  "name": "Parchemins de Goaz",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Parchemins de Goaz</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Écrit dans un langage des Titans oublié, mais qui constitue néanmoins une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209849": {
+  "icon": "inv_misc_book_06",
+  "name": "Crimes contre l’anatomie",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Crimes contre l’anatomie</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Écrit par le docteur Krastinov. Une addition discutable à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209850": {
+  "icon": "inv_scroll_02",
+  "name": "Runes des rois-sorciers",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Runes des rois-sorciers</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Une relique des puissants empires ogres de Draenor. Une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/209851": {
+  "icon": "inv_holiday_tow_spicebandage",
+  "name": "Fureur de la terre",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Fureur de la terre</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Les secrets chamaniques bien gardés du clan Totem-sinistre. Une excellente addition à toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/210177": {
+  "icon": "inv_misc_book_12",
+  "name": "Ataeric : À propos des curiosités des arcanes",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Ataeric : À propos des curiosités des arcanes</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->10</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Les écrits d’un éminent ou d’une éminente archimage du Kirin Tor. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/213165": {
+  "icon": "inv_inscription_scroll",
+  "name": "Les basilics : faut-il avoir peur de se faire pétrifier ?",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Les basilics : faut-il avoir peur de se faire pétrifier ?</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Une ébauche d’étude sur l’utilisation de basilics comme agent chimique. À posséder dans toute bonne bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/215683": {
+  "icon": "inv_misc_book_08",
+  "name": "Géomancie : une montagne de puissance",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Géomancie : une montagne de puissance</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des théories sur l’origine et l’usage de la magie élémentaire. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/215815": {
+  "icon": "inv_misc_book_04",
+  "name": "Les bases de la magie défensive",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Les bases de la magie défensive</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un manuel d’introduction à la magie défensive et des barrières. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/215816": {
+  "icon": "inv_misc_note_05",
+  "name": "Un tissage de mensonges : mythes et légendes démystifiés",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Un tissage de mensonges : mythes et légendes démystifiés</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Une thèse inachevée affirmant que les araignées sont inoffensives, qui n’en reste pas moins une pièce de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/215817": {
+  "icon": "inv_misc_book_01",
+  "name": "Les démons et vous",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Les démons et vous</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un étrange texte défendant les démons, mais qui n’en reste pas moins un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/215820": {
+  "icon": "inv_scroll_01",
+  "name": "Les Momies : le guide des morts-vivants répugnants",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Les Momies : le guide des morts-vivants répugnants</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des histoires assez effrayantes pour faire trembler les aventuriers les plus endurcis. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/215822": {
+  "icon": "inv_misc_book_08",
+  "name": "RwlRwlRwlRwl !",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">RwlRwlRwlRwl !</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Ces passages étranges sont délavés mais encore lisibles malgré l’humidité. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/215824": {
+  "icon": "inv_misc_book_10",
+  "name": "Le soin des familiers démoniaques pour les pas doués",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Le soin des familiers démoniaques pour les pas doués</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->25</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Contient des conseils utiles pour tenir vos familiers à l’écart de vos produits chimiques. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/220345": {
+  "icon": "inv_misc_book_06",
+  "name": "Sorcellerie sanguine",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Sorcellerie sanguine</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Cet ouvrage décrit divers rituels de sang d’une grande puissance. Son ajout dans toute bibliothèque susciterait la controverse.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/220346": {
+  "icon": "inv_scroll_05",
+  "name": "Légendes des Eaugures",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Légendes des Eaugures</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un ouvrage couvert de notes et de schémas illisibles, gribouillés d’une main tremblante. Il constituerait malgré tout une pièce intéressante dans toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/220347": {
+  "icon": "inv_misc_book_08",
+  "name": "Le liminal et l’arcane",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Le liminal et l’arcane</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Les mots s’agitent sur la page, déjouant toute tentative de lecture. Un ouvrage intrigant pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-seasonal\"><span class=\"q\">[Added in Season of Discovery. May not be in WoW: Forever.]</span></div></td></tr></table>"
+ },
+ "item/220348": {
+  "icon": "inv_misc_book_08",
+  "name": "Étiquette quotidienne",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Étiquette quotidienne</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un guide sur le rôle de la magie élémentaire dans la société courtoise des Bien-nés. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/220349": {
+  "icon": "inv_misc_book_11",
+  "name": "Plan de Formepierre",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Plan de Formepierre</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des techniques architecturales permettant de construire des bâtiments assez solides pour résister aux pires catastrophes. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/220350": {
+  "icon": "inv_scroll_06",
+  "name": "Voyages venimeux",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Voyages venimeux</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des notes sur les propriétés d’un ensemble de toxines et de venins pouvant altérer l’esprit. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/220352": {
+  "icon": "inv_misc_book_11",
+  "name": "Un esprit métallique",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Un esprit métallique</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Les techniques naines d’application de la magie dans les domaines de la métallurgie, de l’extraction à ciel ouvert et de l’industrie lourde. Un ouvrage informatif, mais monotone, à ajouter dans toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/220353": {
+  "icon": "inv_misc_book_04",
+  "name": "Codex d’adjurateur",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Codex d’adjurateur</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->50</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Écrit avant la guerre, ce recueil rassemble des sorts et des théories arcaniques largement tombés dans l’oubli aujourd’hui. Un ouvrage de choix pour toute bibliothèque qui se respecte.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228132": {
+  "icon": "inv_misc_book_09",
+  "name": "Pommes de terre mortes-vivantes",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Pommes de terre mortes-vivantes</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des notes sur l’impact du Fléau sur les exploitations agricoles. Mérite une place de choix dans toutes les bibliothèques.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228133": {
+  "icon": "inv_misc_book_10",
+  "name": "Magma ou lave ?",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Magma ou lave ?</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des notes complètes sur les différences entre plusieurs élémentaires de feu. Mérite une place de choix dans toutes les bibliothèques.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228134": {
+  "icon": "inv_misc_book_03",
+  "name": "Le guide complet du nord de Kalimdor",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Le guide complet du nord de Kalimdor</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Le guide définitif sur l’exploration des régions Nord de Kalimdor. Mérite une place de choix dans toutes les bibliothèques.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228135": {
+  "icon": "inv_misc_book_13",
+  "name": "Étude de la Lumière",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Étude de la Lumière</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Les enseignements de la Lumière, annotés par une mage célèbre. Mérite une place de choix dans toutes les bibliothèques.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228136": {
+  "icon": "inv_misc_book_11",
+  "name": "Badaboum !",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Badaboum !</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Des notes griffonnées par un ingénieur entrepreneur sur l’intégration d’explosifs dans les appareils technologiques. Mérite une place de choix dans toutes les bibliothèques.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228138": {
+  "icon": "inv_misc_book_04",
+  "name": "La Dame et le Chevalier",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">La Dame et le Chevalier</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un roman aux pages écornées et annotées. Serait un ajout intéressant pour toute bibliothèque.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228140": {
+  "icon": "inv_misc_book_01",
+  "name": "Le Fléau : menace morte-vivante ou phénomène incompris ?",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">Le Fléau : menace morte-vivante ou phénomène incompris ?</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un ensemble de notes controversées mettant en doute la menace que représente le Fléau. Mérite une place de choix dans toutes les bibliothèques.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/228141": {
+  "icon": "inv_misc_book_06",
+  "name": "La nécromancie pour les nuls",
+  "quality": 1,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q1\">La nécromancie pour les nuls</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q whtt-extra whtt-ilvl\"><br>Niveau d'objet <!--ilvl-->60</span><!--bo--><br>Lié quand ramassé<br>Unique<!--ue--><!--ue--><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--></td></tr></table><table><tr><td><!--itemEffects:0--><span class=\"q\">&quot;Un guide d’initiation à la réanimation des morts. Mérite une place de choix dans toutes les bibliothèques.&quot;</span><br><!--pvpEquip--><!--pvpEquip--></td></tr></table>"
+ },
+ "item/277202": {
+  "icon": "trade_archaeology_pendant-of-the-aqir",
+  "name": "Pendentif de chercheur d’artéfact",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Pendentif de chercheur d’artéfact</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->58</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Cou</td><th><!--scstart4:-3--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat4-->+9 Force</span><br><span><!--stat3-->+8 Agilité</span><br><span><!--stat7-->+14 Endurance</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneygold\">1</span> <span class=\"moneysilver\">77</span> <span class=\"moneycopper\">67</span></div></td></tr></table>"
+ },
+ "item/277203": {
+  "icon": "inv_jewelry_necklace_11",
+  "name": "Pendentif d’érudition",
+  "quality": 2,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q2\">Pendentif d’érudition</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->23</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Cou</td><th><!--scstart4:-3--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat7-->+3 Endurance</span><br><span><!--stat6-->+2 Esprit</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneysilver\">8</span> <span class=\"moneycopper\">40</span></div></td></tr></table>"
+ },
+ "item/277204": {
+  "icon": "inv_jewelry_necklace_01",
+  "name": "Amulette de l’érudit",
+  "quality": 2,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q2\">Amulette de l’érudit</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->23</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Cou</td><th><!--scstart4:-3--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat3-->+2 Agilité</span><br><span><!--stat7-->+3 Endurance</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneysilver\">8</span> <span class=\"moneycopper\">43</span></div></td></tr></table>"
+ },
+ "item/277254": {
+  "icon": "inv_weapon_bow_01",
+  "name": "Arc de cherche-vérité",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Arc de cherche-vérité</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->45</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>À distance</td><th><!--scstart2:2--><span class=\"q1\">Arc</span><!--scend--></th></tr></table><!--rf--><table width=\"100%\"><tr>\n    <td><span><!--dmg-->Dégâts : 46 - 87</span></td>\n    <th>Vitesse <!--spd-->2.80</th>\n</tr></table><!--dps-->(23.75 dégâts par seconde)<br><span><!--stat3-->+7 Agilité</span><br><span><!--stat7-->+3 Endurance</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Durabilité 75 / 75</td></tr></table><table><tr><td>Niveau <!--rlvl-->40 requis<br><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneygold\">1</span> <span class=\"moneysilver\">39</span> <span class=\"moneycopper\">22</span></div></td></tr></table>"
+ },
+ "item/277258": {
+  "icon": "spell_holy_powerwordshield",
+  "name": "Écu d’élucidation",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Écu d’élucidation</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->45</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Main gauche</td><th><!--scstart4:6--><span class=\"q1\">Bouclier</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Armure : 1580</span><br>Bloquer : 24<br><span><!--stat6-->+12 Esprit</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Durabilité 100 / 100</td></tr></table><table><tr><td>Niveau <!--rlvl-->40 requis<br><!--rr--><span class=\"q2\">Équipé : augmente les soins d’un maximum de <span><!--rtg41-->11</span> et les dégâts d’un maximum de <span><!--rtg42-->4</span> pour tous les sorts et effets magiques.</span><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneygold\">1</span> <span class=\"moneysilver\">23</span> <span class=\"moneycopper\">92</span></div></td></tr></table><!--i?277258:1:60:40-->"
+ },
+ "item/277260": {
+  "icon": "inv_torch_lit",
+  "name": "Lueur nocturne de chercheur",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Lueur nocturne de chercheur</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->45</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Tenu(e) en main gauche</td><th><!--scstart4:-5--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat7-->+12 Endurance</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td>Niveau <!--rlvl-->40 requis<br><!--rr--><span class=\"q2\">Équipé : augmente les dégâts des sorts et effets magiques de feu d’un maximum de <!--rtg85-->7.</span><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneysilver\">78</span> <span class=\"moneycopper\">3</span></div></td></tr></table><!--i?277260:1:60:40-->"
+ },
+ "item/281634": {
+  "icon": "inv_jewelry_ring_02",
+  "name": "Jonc de recherche de terrain",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Jonc de recherche de terrain</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->35</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Doigt</td><th><!--scstart4:-2--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat3-->+7 Agilité</span><br><span><!--stat7-->+7 Endurance</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><!--itemEffects:0--><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneysilver\">33</span> <span class=\"moneycopper\">18</span></div></td></tr></table>"
+ },
+ "item/281635": {
+  "icon": "inv_jewelry_ring_14",
+  "name": "Anneau de philanthrope",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Anneau de philanthrope</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->35</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Doigt</td><th><!--scstart4:-2--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat5-->+5 Intelligence</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><span class=\"q2\">Équipé : augmente les dégâts et les soins des sorts et effets magiques de <span><!--rtg41-->10</span> au maximum.</span><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneysilver\">33</span> <span class=\"moneycopper\">31</span></div></td></tr></table><!--i?281635:1:60:20-->"
+ },
+ "item/281636": {
+  "icon": "trade_archaeology_mithrilnecklace",
+  "name": "Chaîne de garde de musée",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Chaîne de garde de musée</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->58</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Cou</td><th><!--scstart4:-3--><span class=\"q1\"></span><!--scend--></th></tr></table><!--rf--><span><!--stat7-->+10 Endurance</span><br><span><!--stat5-->+10 Intelligence</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--></td></tr></table><table><tr><td><!--rr--><span class=\"q2\">Équipé : augmente les dégâts et les soins des sorts et effets magiques de <span><!--rtg41-->11</span> au maximum.</span><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneygold\">1</span> <span class=\"moneysilver\">73</span> <span class=\"moneycopper\">77</span></div></td></tr></table><!--i?281636:1:60:50-->"
+ },
+ "item/281637": {
+  "icon": "inv_shield_02",
+  "name": "Rempart antique",
+  "quality": 3,
+  "spells": [],
+  "tooltip": "<table><tr><td><!--nstart--><b class=\"q3\">Rempart antique</b><!--nend--><!--ndstart--><!--ndend--><span class=\"q\"><br>Niveau d'objet <!--ilvl-->58</span><!--bo--><br>Lié quand ramassé<!--ue--><!--ue--><table width=\"100%\"><tr><td>Main gauche</td><th><!--scstart4:6--><span class=\"q1\">Bouclier</span><!--scend--></th></tr></table><!--rf--><span><!--amr-->Armure : 1994</span><br>Bloquer : 36<br><span><!--stat7-->+13 Endurance</span><!--ebstats--><!--egstats--><!--eistats--><!--nameDescStats--><!--rs--><!--e--><!--ps--><br>Durabilité 100 / 100</td></tr></table><table><tr><td><!--rr--><span class=\"q2\">Équiper : Défense augmentée de +<!--rtg12-->8.</span><!--itemEffects:1--><br><!--pvpEquip--><!--pvpEquip--><div class=\"whtt-sellprice\">Prix de Vente: <span class=\"moneygold\">2</span> <span class=\"moneysilver\">79</span> <span class=\"moneycopper\">10</span></div></td></tr></table><!--i?281637:1:60:50-->"
+ },
+ "object/386691": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      75.4,
+      10.9
+     ],
+     [
+      75.7,
+      10.4
+     ],
+     [
+      75.7,
+      10.5
+     ],
+     [
+      75.8,
+      11.6
+     ]
+    ]
+   },
+   "zone": 1537
+  },
+  "name": "Livre de la bibliothèque",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre de la bibliothèque</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/386759": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      65.4,
+      70.1
+     ]
+    ]
+   },
+   "zone": 12
+  },
+  "name": "Livre de la bibliothèque",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre de la bibliothèque</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/405149": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      38.2,
+      78.3
+     ],
+     [
+      38.2,
+      79.3
+     ],
+     [
+      38.4,
+      77.2
+     ],
+     [
+      38.5,
+      78.5
+     ],
+     [
+      38.6,
+      77.3
+     ],
+     [
+      38.9,
+      77.5
+     ]
+    ]
+   },
+   "zone": 1637
+  },
+  "name": "Fresque de Ta’zo",
+  "tooltip": "<table><tr><td><b class=\"q\">Fresque de Ta’zo</b></td></tr><tr><td>Interactif</td></tr></table>"
+ },
+ "object/405879": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      59.4,
+      52.3
+     ],
+     [
+      59.5,
+      52.3
+     ]
+    ]
+   },
+   "zone": 85
+  },
+  "name": "Manuel de la Société des apothicaires",
+  "tooltip": "<table><tr><td><b class=\"q\">Manuel de la Société des apothicaires</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/407566": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      62.7,
+      36.3
+     ]
+    ]
+   },
+   "zone": 17
+  },
+  "name": "Tome gobelin",
+  "tooltip": "<table><tr><td><b class=\"q\">Tome gobelin</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/408014": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      35.4,
+      48.2
+     ],
+     [
+      35.4,
+      48.6
+     ],
+     [
+      35.5,
+      48.3
+     ],
+     [
+      35.6,
+      48.9
+     ]
+    ]
+   },
+   "zone": 38
+  },
+  "name": "Tome gnome",
+  "tooltip": "<table><tr><td><b class=\"q\">Tome gnome</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409496": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      59.6,
+      22.2
+     ]
+    ]
+   },
+   "zone": 148
+  },
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409501": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      63.4,
+      63.1
+     ],
+     [
+      63.4,
+      63.5
+     ],
+     [
+      63.5,
+      63.2
+     ]
+    ]
+   },
+   "zone": 130
+  },
+  "name": "Abrégé de Dalaran",
+  "tooltip": "<table><tr><td><b class=\"q\">Abrégé de Dalaran</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409562": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      35.6,
+      24.1
+     ],
+     [
+      37.1,
+      32.9
+     ],
+     [
+      44.3,
+      26.7
+     ],
+     [
+      51.8,
+      67.4
+     ],
+     [
+      55.7,
+      59.7
+     ],
+     [
+      61.8,
+      51.5
+     ],
+     [
+      65,
+      36.3
+     ],
+     [
+      65.5,
+      69.9
+     ]
+    ]
+   },
+   "zone": 16593
+  },
+  "name": "Grimoire",
+  "tooltip": "<table><tr><td><b class=\"q\">Grimoire</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409692": {
+  "map": {},
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409700": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      56.3,
+      8.8
+     ]
+    ]
+   },
+   "zone": 17
+  },
+  "name": "Manuel",
+  "tooltip": "<table><tr><td><b class=\"q\">Manuel</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409711": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      74.4,
+      85.7
+     ],
+     [
+      74.5,
+      85.7
+     ]
+    ]
+   },
+   "zone": 406
+  },
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409717": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      33.6,
+      47.9
+     ]
+    ]
+   },
+   "zone": 11
+  },
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409731": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      77.4,
+      14
+     ],
+     [
+      77.5,
+      14
+     ]
+    ]
+   },
+   "zone": 38
+  },
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/409735": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      16.4,
+      28.4
+     ],
+     [
+      16.7,
+      28.4
+     ],
+     [
+      16.7,
+      28.5
+     ]
+    ]
+   },
+   "zone": 10
+  },
+  "name": "Grimoire",
+  "tooltip": "<table><tr><td><b class=\"q\">Grimoire</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/410299": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      43.4,
+      41.2
+     ]
+    ]
+   },
+   "zone": 130
+  },
+  "name": "Secrets arcaniques",
+  "tooltip": "<table><tr><td><b class=\"q\">Secrets arcaniques</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/421526": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      41.4,
+      50.9
+     ],
+     [
+      41.5,
+      50.9
+     ]
+    ]
+   },
+   "zone": 33
+  },
+  "name": "Notes de recherche",
+  "tooltip": "<table><tr><td><b class=\"q\">Notes de recherche</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/423895": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      34.4,
+      40
+     ],
+     [
+      34.5,
+      40
+     ]
+    ]
+   },
+   "zone": 400
+  },
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/423896": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      48.4,
+      57.4
+     ],
+     [
+      48.4,
+      57.5
+     ],
+     [
+      48.5,
+      57.4
+     ],
+     [
+      48.5,
+      57.6
+     ]
+    ]
+   },
+   "zone": 36
+  },
+  "name": "Manuel",
+  "tooltip": "<table><tr><td><b class=\"q\">Manuel</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/423897": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      73.4,
+      65.2
+     ],
+     [
+      73.6,
+      65.2
+     ],
+     [
+      73.7,
+      65.5
+     ]
+    ]
+   },
+   "zone": 45
+  },
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/423898": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      55.1,
+      26.2
+     ],
+     [
+      55.1,
+      26.5
+     ]
+    ]
+   },
+   "zone": 405
+  },
+  "name": "Livre mystérieux",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre mystérieux</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/423899": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      56.2,
+      40.1
+     ],
+     [
+      56.6,
+      39.9
+     ]
+    ]
+   },
+   "zone": 3
+  },
+  "name": "Parchemins",
+  "tooltip": "<table><tr><td><b class=\"q\">Parchemins</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/423900": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      57.2,
+      20.8
+     ],
+     [
+      57.3,
+      20.4
+     ]
+    ]
+   },
+   "zone": 15
+  },
+  "name": "Livre détrempé",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre détrempé</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441247": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      70.1,
+      52.5
+     ],
+     [
+      70.4,
+      51.9
+     ],
+     [
+      70.5,
+      52
+     ]
+    ]
+   },
+   "zone": 8
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441248": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      72.4,
+      47.8
+     ],
+     [
+      72.7,
+      47.8
+     ]
+    ]
+   },
+   "zone": 440
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441249": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      50.6,
+      15.7
+     ]
+    ]
+   },
+   "zone": 357
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441250": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      20.7,
+      62
+     ]
+    ]
+   },
+   "zone": 16
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441251": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      29,
+      28.3
+     ],
+     [
+      29.1,
+      28.9
+     ]
+    ]
+   },
+   "zone": 46
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441252": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      36,
+      72.8
+     ]
+    ]
+   },
+   "zone": 47
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441253": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      37.8,
+      49.2
+     ],
+     [
+      37.9,
+      49.6
+     ]
+    ]
+   },
+   "zone": 51
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/441254": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      55.3,
+      32.5
+     ],
+     [
+      55.4,
+      32.2
+     ],
+     [
+      55.5,
+      32.2
+     ]
+    ]
+   },
+   "zone": 4
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463206": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      26.1,
+      22.3
+     ],
+     [
+      26.2,
+      22.5
+     ]
+    ]
+   },
+   "zone": 46
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463207": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      71.8,
+      48.3
+     ],
+     [
+      71.8,
+      48.5
+     ],
+     [
+      81.7,
+      57.8
+     ]
+    ]
+   },
+   "zone": 139
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463208": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      47.3,
+      42.2
+     ],
+     [
+      47.3,
+      42.5
+     ],
+     [
+      54.4,
+      51.1
+     ],
+     [
+      54.5,
+      51.1
+     ]
+    ]
+   },
+   "zone": 139
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463209": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      65.2,
+      3.3
+     ],
+     [
+      65.3,
+      3.5
+     ]
+    ]
+   },
+   "zone": 361
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463211": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      69.2,
+      72.3
+     ],
+     [
+      69.3,
+      72.5
+     ]
+    ]
+   },
+   "zone": 28
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463212": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      26.4,
+      15.1
+     ],
+     [
+      26.6,
+      15.1
+     ],
+     [
+      31.2,
+      21
+     ]
+    ]
+   },
+   "zone": 139
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463213": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      38,
+      54.4
+     ],
+     [
+      38.2,
+      54.6
+     ]
+    ]
+   },
+   "zone": 28
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "object/463214": {
+  "map": {
+   "coords": {
+    "0": [
+     [
+      60.7,
+      37.7
+     ]
+    ]
+   },
+   "zone": 618
+  },
+  "name": "Livre",
+  "tooltip": "<table><tr><td><b class=\"q\">Livre</b></td></tr><tr><td>Conteneur</td></tr></table>"
+ },
+ "quest/78150": {
+  "name": "Ami de la bibliothèque",
+  "tooltip": "<table><tr><td><b class=\"q\">Ami de la bibliothèque</b></td></tr></table><table><tr><td><br />Grâce à vos dons, la bibliothèque prospère.<br /><br />Je vous en prie, acceptez ceci.</td></tr></table>"
+ },
+ "quest/79536": {
+  "name": "Mécène de la bibliothèque",
+  "tooltip": "<table><tr><td><b class=\"q\">Mécène de la bibliothèque</b></td></tr></table><table><tr><td><br />Grâce à vos dons, la bibliothèque prospère.<br /><br />Je vous en prie, acceptez ceci.</td></tr></table>"
+ },
+ "quest/82208": {
+  "name": "Mécène de la bibliothèque",
+  "tooltip": "<table><tr><td><b class=\"q\">Mécène de la bibliothèque</b></td></tr></table><table><tr><td><br />Grâce à vos dons, la bibliothèque prospère.<br /><br />Je vous en prie, acceptez ceci.</td></tr></table>"
+ },
+ "quest/84394": {
+  "name": "Mécène de la bibliothèque",
+  "tooltip": "<table><tr><td><b class=\"q\">Mécène de la bibliothèque</b></td></tr></table><table><tr><td><br />Grâce à vos dons, la bibliothèque prospère.<br /><br />Je vous en prie, acceptez ceci.</td></tr></table>"
+ }
+}

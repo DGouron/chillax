@@ -15971,5 +15971,818 @@
       "map": 2548,
       "pnj": 257087
     }
-  ]
+  ],
+  "livres": {
+    "source": "QuestieDB Forever 1.1.14 + Wowhead Forever FR ; régénérer avec feuille-de-route/livres/build_livres.py",
+    "pnj": {
+      "garion": {
+        "npc": 211033,
+        "nom": "Garion Wendell",
+        "map": 1453,
+        "x": 48.94,
+        "y": 86.54,
+        "zone": "Hurlevent · quartier des Mages",
+        "id": "garion"
+      },
+      "jennea": {
+        "npc": 5497,
+        "nom": "Jennea Cannon",
+        "map": 1453,
+        "x": 49.56,
+        "y": 85.8,
+        "zone": "Hurlevent · quartier des Mages",
+        "id": "jennea"
+      }
+    },
+    "paliers": [
+      {
+        "quete": 78150,
+        "livres": 10,
+        "requis": 1,
+        "nom": "Ami de la bibliothèque",
+        "pnj": "garion",
+        "recompenses": [
+          {
+            "id": 277203,
+            "nom": "Pendentif d’érudition",
+            "qualite": 2,
+            "emplacement": "Cou",
+            "stats": [
+              "+3 Endurance",
+              "+2 Esprit"
+            ],
+            "valeurs": {
+              "Endurance": 3,
+              "Esprit": 2
+            },
+            "resume": "Cou · +3 Endurance · +2 Esprit",
+            "niveau": 1
+          },
+          {
+            "id": 277204,
+            "nom": "Amulette de l’érudit",
+            "qualite": 2,
+            "emplacement": "Cou",
+            "stats": [
+              "+2 Agilité",
+              "+3 Endurance"
+            ],
+            "valeurs": {
+              "Agilité": 2,
+              "Endurance": 3
+            },
+            "resume": "Cou · +2 Agilité · +3 Endurance",
+            "niveau": 1
+          }
+        ]
+      },
+      {
+        "quete": 79536,
+        "livres": 20,
+        "requis": 20,
+        "nom": "Mécène de la bibliothèque",
+        "pnj": "garion",
+        "recompenses": [
+          {
+            "id": 281634,
+            "nom": "Jonc de recherche de terrain",
+            "qualite": 3,
+            "emplacement": "Doigt",
+            "stats": [
+              "+7 Agilité",
+              "+7 Endurance"
+            ],
+            "valeurs": {
+              "Agilité": 7,
+              "Endurance": 7
+            },
+            "resume": "Doigt · +7 Agilité · +7 Endurance",
+            "niveau": 20
+          },
+          {
+            "id": 281635,
+            "nom": "Anneau de philanthrope",
+            "qualite": 3,
+            "emplacement": "Doigt",
+            "stats": [
+              "+5 Intelligence"
+            ],
+            "effets": [
+              "Équipé : augmente les dégâts et les soins des sorts et effets magiques de 10 au maximum."
+            ],
+            "valeurs": {
+              "Intelligence": 5,
+              "soins": 10,
+              "dégâts des sorts": 10
+            },
+            "resume": "Doigt · +5 Intelligence · +10 soins et dégâts des sorts",
+            "niveau": 20
+          }
+        ]
+      },
+      {
+        "quete": 82208,
+        "livres": 25,
+        "requis": 35,
+        "nom": "Mécène de la bibliothèque",
+        "pnj": "garion",
+        "recompenses": [
+          {
+            "id": 277254,
+            "nom": "Arc de cherche-vérité",
+            "qualite": 3,
+            "emplacement": "À distance",
+            "type": "Arc",
+            "stats": [
+              "Dégâts : 46 - 87",
+              "vitesse 2.80",
+              "+7 Agilité",
+              "+3 Endurance"
+            ],
+            "niveau": 40,
+            "valeurs": {
+              "Agilité": 7,
+              "Endurance": 3
+            },
+            "resume": "Arc · Dégâts : 46 - 87 · vitesse 2.80 · +7 Agilité · +3 Endurance"
+          },
+          {
+            "id": 277258,
+            "nom": "Écu d’élucidation",
+            "qualite": 3,
+            "emplacement": "Main gauche",
+            "type": "Bouclier",
+            "stats": [
+              "Armure : 1580",
+              "Bloquer : 24",
+              "+12 Esprit"
+            ],
+            "effets": [
+              "Équipé : augmente les soins d’un maximum de 11 et les dégâts d’un maximum de 4 pour tous les sorts et effets magiques."
+            ],
+            "niveau": 40,
+            "valeurs": {
+              "Bouclier": 1,
+              "Armure": 1580,
+              "Bloquer": 24,
+              "Esprit": 12,
+              "soins": 11,
+              "dégâts des sorts": 4
+            },
+            "resume": "Bouclier · Armure 1580 · Bloquer 24 · +12 Esprit · +11 soins, +4 dégâts des sorts"
+          },
+          {
+            "id": 277260,
+            "nom": "Lueur nocturne de chercheur",
+            "qualite": 3,
+            "emplacement": "Tenu(e) en main gauche",
+            "stats": [
+              "+12 Endurance"
+            ],
+            "effets": [
+              "Équipé : augmente les dégâts des sorts et effets magiques de feu d’un maximum de 7."
+            ],
+            "niveau": 40,
+            "valeurs": {
+              "Endurance": 12,
+              "dégâts de feu": 7
+            },
+            "resume": "Tenu(e) en main gauche · +12 Endurance · +7 dégâts de feu"
+          }
+        ]
+      },
+      {
+        "quete": 84394,
+        "livres": 35,
+        "requis": 50,
+        "nom": "Mécène de la bibliothèque",
+        "pnj": "jennea",
+        "recompenses": [
+          {
+            "id": 281637,
+            "nom": "Rempart antique",
+            "qualite": 3,
+            "emplacement": "Main gauche",
+            "type": "Bouclier",
+            "stats": [
+              "Armure : 1994",
+              "Bloquer : 36",
+              "+13 Endurance"
+            ],
+            "effets": [
+              "Équiper : Défense augmentée de +8."
+            ],
+            "valeurs": {
+              "Bouclier": 1,
+              "Armure": 1994,
+              "Bloquer": 36,
+              "Endurance": 13,
+              "Défense": 8
+            },
+            "resume": "Bouclier · Armure 1994 · Bloquer 36 · +13 Endurance · +8 Défense",
+            "niveau": 50
+          },
+          {
+            "id": 277202,
+            "nom": "Pendentif de chercheur d’artéfact",
+            "qualite": 3,
+            "emplacement": "Cou",
+            "stats": [
+              "+9 Force",
+              "+8 Agilité",
+              "+14 Endurance"
+            ],
+            "valeurs": {
+              "Force": 9,
+              "Agilité": 8,
+              "Endurance": 14
+            },
+            "resume": "Cou · +9 Force · +8 Agilité · +14 Endurance",
+            "niveau": 50
+          },
+          {
+            "id": 281636,
+            "nom": "Chaîne de garde de musée",
+            "qualite": 3,
+            "emplacement": "Cou",
+            "stats": [
+              "+10 Endurance",
+              "+10 Intelligence"
+            ],
+            "effets": [
+              "Équipé : augmente les dégâts et les soins des sorts et effets magiques de 11 au maximum."
+            ],
+            "valeurs": {
+              "Endurance": 10,
+              "Intelligence": 10,
+              "soins": 11,
+              "dégâts des sorts": 11
+            },
+            "resume": "Cou · +10 Endurance · +10 Intelligence · +11 soins et dégâts des sorts",
+            "niveau": 50
+          }
+        ],
+        "note": "Palier et récompenses d'après les guides : QuestieDB ne les relie pas encore."
+      }
+    ],
+    "livres": [
+      {
+        "quete": 78147,
+        "objet": 209849,
+        "nom": "Crimes contre l’anatomie",
+        "en": "Crimes Against Anatomy",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Grimoire",
+        "map": 1431,
+        "x": 16.7,
+        "y": 28.4,
+        "zone": "Bois de la Pénombre",
+        "xp": 155
+      },
+      {
+        "quete": 79095,
+        "objet": 208185,
+        "nom": "L’abécédaire métaphysique de l’apothicaire",
+        "en": "The Apothecary's Metaphysical Primer",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Manuel de la Société des apothicaires",
+        "map": 1420,
+        "x": 59.4,
+        "y": 52.3,
+        "zone": "Clairières de Tirisfal",
+        "xp": 155
+      },
+      {
+        "quete": 79091,
+        "objet": 203754,
+        "nom": "Archimage Antonidas : L’autobiographie intégrale",
+        "en": "Archmage Antonidas: The Unabridged Autobiography",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Livre de la bibliothèque",
+        "map": 1455,
+        "x": 76,
+        "y": 10.4,
+        "zone": "Forgefer",
+        "xp": 155
+      },
+      {
+        "quete": 79092,
+        "objet": 203755,
+        "nom": "Journal de recherche de l’archimage Théocritus",
+        "en": "Archmage Theocritus' Research Journal",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Livre de la bibliothèque",
+        "map": 1429,
+        "x": 65.4,
+        "y": 70.1,
+        "zone": "Forêt d'Elwynn",
+        "xp": 155
+      },
+      {
+        "quete": 78127,
+        "objet": 209844,
+        "nom": "Abrégé de Dalaran vol. 23",
+        "en": "The Dalaran Digest, Vol. 23",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Abrégé de Dalaran",
+        "map": 1421,
+        "x": 63.5,
+        "y": 63.2,
+        "zone": "Forêt des Pins-Argentés",
+        "xp": 155
+      },
+      {
+        "quete": 79096,
+        "objet": 210177,
+        "nom": "Ataeric : À propos des curiosités des arcanes",
+        "en": "Ataeric: On Arcane Curiosities",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Secrets arcaniques",
+        "map": 1421,
+        "x": 43.4,
+        "y": 41.2,
+        "zone": "Forêt des Pins-Argentés",
+        "xp": 155
+      },
+      {
+        "quete": 78146,
+        "objet": 209848,
+        "nom": "Parchemins de Goaz",
+        "en": "Goaz Scrolls",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1437,
+        "x": 33.6,
+        "y": 47.9,
+        "zone": "Les Paluns",
+        "xp": 155
+      },
+      {
+        "quete": 78149,
+        "objet": 209851,
+        "nom": "Fureur de la terre",
+        "en": "Fury of the Land",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1442,
+        "x": 74.4,
+        "y": 85.7,
+        "zone": "Les Serres-Rocheuses",
+        "xp": 155
+      },
+      {
+        "quete": 79097,
+        "objet": 208800,
+        "nom": "Baxtan : Sur les magies destructrices",
+        "en": "Baxtan: On Destructive Magics",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Tome gobelin",
+        "map": 1413,
+        "x": 62.7,
+        "y": 36.3,
+        "zone": "Les Tarides",
+        "xp": 155
+      },
+      {
+        "quete": 78145,
+        "objet": 209847,
+        "nom": "Manuel des systèmes arcaniques",
+        "en": "Arcanic Systems Manual",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Manuel",
+        "map": 1413,
+        "x": 56.3,
+        "y": 8.8,
+        "zone": "Les Tarides",
+        "xp": 155
+      },
+      {
+        "quete": 78143,
+        "objet": 209846,
+        "nom": "Secrets des Rêveurs",
+        "en": "Secrets of the Dreamers",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1413,
+        "x": 49.3,
+        "y": 33.0,
+        "zone": "Les Tarides",
+        "xp": 155
+      },
+      {
+        "quete": 79093,
+        "objet": 208860,
+        "nom": "Rumi de Gnomeregan : Le recueil d’œuvres",
+        "en": "Rumi of Gnomeregan: The Collected Works",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Tome gnome",
+        "map": 1432,
+        "x": 35.6,
+        "y": 48.9,
+        "zone": "Loch Modan",
+        "autres": [
+          {
+            "map": 1436,
+            "x": 52.7,
+            "y": 53.8,
+            "zone": "Marche de l'Ouest"
+          }
+        ],
+        "xp": 155
+      },
+      {
+        "quete": 78148,
+        "objet": 209850,
+        "nom": "Runes des rois-sorciers",
+        "en": "Runes of the Sorcerer-Kings",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1432,
+        "x": 77.4,
+        "y": 14,
+        "zone": "Loch Modan",
+        "xp": 155
+      },
+      {
+        "quete": 78142,
+        "objet": 209845,
+        "nom": "Envoûtements et glamours",
+        "en": "Bewitchments and Glamours",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Grimoire",
+        "map": 1436,
+        "x": 45.4,
+        "y": 70.4,
+        "zone": "Marche de l'Ouest",
+        "xp": 155
+      },
+      {
+        "quete": 79094,
+        "objet": 207972,
+        "nom": "Les leçons de Ta’zo",
+        "en": "The Lessons of Ta'zo",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Fresque de Ta’zo",
+        "map": 1454,
+        "x": 38.7,
+        "y": 78.4,
+        "zone": "Orgrimmar",
+        "xp": 155,
+        "note": "En plein Orgrimmar : ville de la Horde."
+      },
+      {
+        "quete": 78124,
+        "objet": 209843,
+        "nom": "Almanach de Nar’thalas vol. 74",
+        "en": "Nar'thalas Almanac, Vol. 74",
+        "niveau": 20,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1439,
+        "x": 59.6,
+        "y": 22.2,
+        "zone": "Sombrivage",
+        "xp": 155
+      },
+      {
+        "quete": 79950,
+        "objet": 215817,
+        "nom": "Les démons et vous",
+        "en": "Demons and You",
+        "niveau": 35,
+        "pnj": "garion",
+        "source": "Livre mystérieux",
+        "map": 1443,
+        "x": 55,
+        "y": 26.2,
+        "zone": "Désolace",
+        "xp": 275
+      },
+      {
+        "quete": 79949,
+        "objet": 215816,
+        "nom": "Un tissage de mensonges : mythes et légendes démystifiés",
+        "en": "A Web of Lies: Debunking Myths and Legends",
+        "niveau": 35,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1417,
+        "x": 73.6,
+        "y": 65.2,
+        "zone": "Hautes-terres Arathies",
+        "xp": 275
+      },
+      {
+        "quete": 79952,
+        "objet": 215822,
+        "nom": "RwlRwlRwlRwl !",
+        "en": "RwlRwlRwlRwl!",
+        "niveau": 35,
+        "pnj": "garion",
+        "source": "Livre détrempé",
+        "map": 1445,
+        "x": 57.2,
+        "y": 20.8,
+        "zone": "Marécage d'Âprefange",
+        "xp": 275
+      },
+      {
+        "quete": 79947,
+        "objet": 215683,
+        "nom": "Géomancie : une montagne de puissance",
+        "en": "Geomancy: The Stone-Cold Truth",
+        "niveau": 35,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1441,
+        "x": 34.4,
+        "y": 40.1,
+        "zone": "Mille pointes",
+        "xp": 275
+      },
+      {
+        "quete": 79948,
+        "objet": 215815,
+        "nom": "Les bases de la magie défensive",
+        "en": "Defensive Magics 101",
+        "niveau": 35,
+        "pnj": "garion",
+        "source": "Manuel",
+        "map": 1416,
+        "x": 48.4,
+        "y": 57.6,
+        "zone": "Montagnes d'Alterac",
+        "xp": 275
+      },
+      {
+        "quete": 79535,
+        "objet": 213165,
+        "nom": "Les basilics : faut-il avoir peur de se faire pétrifier ?",
+        "en": "Basilisks: Should Petrification be Feared?",
+        "niveau": 35,
+        "pnj": "garion",
+        "source": "Notes de recherche",
+        "map": 1434,
+        "x": 41.5,
+        "y": 50.8,
+        "zone": "Strangleronce",
+        "xp": 275
+      },
+      {
+        "quete": 79951,
+        "objet": 215820,
+        "nom": "Les Momies : le guide des morts-vivants répugnants",
+        "en": "Mummies: A Guide to the Unsavory Undead",
+        "niveau": 35,
+        "pnj": "garion",
+        "source": "Parchemins",
+        "map": 1418,
+        "x": 56.7,
+        "y": 39.9,
+        "zone": "Terres ingrates",
+        "xp": 275
+      },
+      {
+        "quete": 79953,
+        "objet": 215824,
+        "nom": "Le soin des familiers démoniaques pour les pas doués",
+        "en": "A Luddite's Guide to Caring for Your Demonic Pet",
+        "niveau": 35,
+        "pnj": "garion",
+        "note": "Emplacement inconnu : ni QuestieDB ni les guides ne le donnent encore.",
+        "xp": 275
+      },
+      {
+        "quete": 81952,
+        "objet": 220348,
+        "nom": "Étiquette quotidienne",
+        "en": "Everyday Etiquette",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1447,
+        "x": 20.7,
+        "y": 62,
+        "zone": "Azshara",
+        "xp": 390
+      },
+      {
+        "quete": 81951,
+        "objet": 220347,
+        "nom": "Le liminal et l’arcane",
+        "en": "The Liminal and the Arcane",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1444,
+        "x": 50.6,
+        "y": 15.7,
+        "zone": "Féralas",
+        "xp": 390
+      },
+      {
+        "quete": 81955,
+        "objet": 220352,
+        "nom": "Un esprit métallique",
+        "en": "A Mind of Metal",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1427,
+        "x": 37.8,
+        "y": 49.3,
+        "zone": "Gorge des Vents brûlants",
+        "xp": 390
+      },
+      {
+        "quete": 81954,
+        "objet": 220350,
+        "nom": "Voyages venimeux",
+        "en": "Venomous Journeys",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1425,
+        "x": 36,
+        "y": 72.8,
+        "zone": "Les Hinterlands",
+        "xp": 390
+      },
+      {
+        "quete": 81947,
+        "objet": 220345,
+        "nom": "Sorcellerie sanguine",
+        "en": "Sanguine Sorcery",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1435,
+        "x": 70,
+        "y": 51,
+        "zone": "Marais des Chagrins",
+        "xp": 390
+      },
+      {
+        "quete": 81953,
+        "objet": 220349,
+        "nom": "Plan de Formepierre",
+        "en": "Stonewrought Design",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1428,
+        "x": 29.0,
+        "y": 28.9,
+        "zone": "Steppes ardentes",
+        "xp": 390
+      },
+      {
+        "quete": 81949,
+        "objet": 220346,
+        "nom": "Légendes des Eaugures",
+        "en": "Legends of the Tidesages",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1446,
+        "x": 72.7,
+        "y": 47.8,
+        "zone": "Tanaris",
+        "xp": 390
+      },
+      {
+        "quete": 81956,
+        "objet": 220353,
+        "nom": "Codex d’adjurateur",
+        "en": "Conjurer's Codex",
+        "niveau": 45,
+        "pnj": "garion",
+        "source": "Livre",
+        "map": 1419,
+        "x": 55.4,
+        "y": 32.2,
+        "zone": "Terres foudroyées",
+        "xp": 390
+      },
+      {
+        "quete": 84399,
+        "objet": 228136,
+        "nom": "Badaboum !",
+        "en": "Ka-Boom!",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1452,
+        "x": 60.7,
+        "y": 37.7,
+        "zone": "Berceau-de-l'Hiver"
+      },
+      {
+        "quete": 84397,
+        "objet": 228134,
+        "nom": "Le guide complet du nord de Kalimdor",
+        "en": "Northern Kalimdor - A Comprehensive Guide",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1448,
+        "x": 65.2,
+        "y": 3.3,
+        "zone": "Gangrebois"
+      },
+      {
+        "quete": 84400,
+        "objet": 228138,
+        "nom": "La Dame et le Chevalier",
+        "en": "The Knight and the Lady",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1423,
+        "x": 47.3,
+        "y": 42.2,
+        "zone": "Maleterres de l'Est"
+      },
+      {
+        "quete": 84401,
+        "objet": 228140,
+        "nom": "Le Fléau : menace morte-vivante ou phénomène incompris ?",
+        "en": "Scourge: Undead Menace or Misunderstood?",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1423,
+        "x": 26.4,
+        "y": 15.1,
+        "zone": "Maleterres de l'Est"
+      },
+      {
+        "quete": 84398,
+        "objet": 228135,
+        "nom": "Étude de la Lumière",
+        "en": "A Study of the Light",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1423,
+        "x": 71.9,
+        "y": 48.3,
+        "zone": "Maleterres de l'Est"
+      },
+      {
+        "quete": 84402,
+        "objet": 228141,
+        "nom": "La nécromancie pour les nuls",
+        "en": "Necromancy 101",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1422,
+        "x": 69.4,
+        "y": 72.8,
+        "zone": "Maleterres de l'Ouest"
+      },
+      {
+        "quete": 84395,
+        "objet": 228132,
+        "nom": "Pommes de terre mortes-vivantes",
+        "en": "Undead Potatoes",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1422,
+        "x": 38.2,
+        "y": 54.6,
+        "zone": "Maleterres de l'Ouest"
+      },
+      {
+        "quete": 84396,
+        "objet": 228133,
+        "nom": "Magma ou lave ?",
+        "en": "Magma or Lava?",
+        "niveau": 60,
+        "pnj": "jennea",
+        "source": "Livre",
+        "map": 1428,
+        "x": 26.4,
+        "y": 24.4,
+        "zone": "Steppes ardentes"
+      }
+    ]
+  }
 }

@@ -102,6 +102,40 @@ format que `phases` (`rapide: true`, `trajet` = comment rejoindre la zone). Huma
   python3 -I feuille-de-route/sync.py
   ```
 
+## Quêtes chronométrées
+
+Questie affiche le chrono dans son propre suivi et cache le cadre de Blizzard. En Ultra fast, ce suivi est
+caché lui aussi, et le chrono n'était plus visible nulle part. QuestieDB ne contient aucune durée : seul le jeu
+la connaît (`C_QuestLog.GetQuestTimers`, qui donne `{ questID, questTimer }` sur Forever).
+
+- `ns.QuestTimers()` (`Core.lua`) : secondes restantes par quête. `ns.QuestLog()` y ajoute `timeLeft` et `failed`
+  (`C_QuestLog.IsFailed`).
+- `Chrono.lua`, actif dans tous les modes :
+  - à l'acceptation : un message dans le chat et au centre de l'écran, avec un son. Il donne la durée et le PNJ
+    à qui rendre la quête ;
+  - rappels à 5 min, 2 min, 1 min et 30 s (`ns.CHRONO.alertes`), un seul si deux seuils passent d'un coup ;
+  - à l'échec : abandonner la quête et la reprendre chez son donneur ;
+  - la durée de chaque chrono est retenue pour tout le compte (`ChillaxDB.chronos[questID]`). La fois suivante,
+    sur n'importe quel perso, Chillax prévient dès la fenêtre du donneur (`QUEST_DETAIL`), avant que tu acceptes ;
+  - le tooltip du bouton de la minicarte affiche le décompte.
+- Guidage :
+  - une quête chronométrée passe avant le reste (`{ timed = true }` en tête de `ns.GUIDE_ORDER`) : d'abord la
+    finir, puis la rendre. C'est vrai même si elle a été prise hors de la route ou si elle est trop haute, et même
+    si son PNJ est sur une autre carte (pas de bascule en mode trajet) ;
+  - souplesse : un geste rapide à portée (prendre, rendre, point de vol, foyer) peut passer avant si le chrono le
+    permet (`ns.ChronoDetour`). Le temps qu'il faut encore à la quête est la somme de trois choses :
+    - le trajet jusqu'à son objectif, à ta vitesse (`GetUnitSpeed`, sinon `ns.CHRONO.vitesse`) ;
+    - le travail restant : `ns.CHRONO.unite` secondes par monstre ou objet manquant (« 3/8 »), ou
+      `ns.CHRONO.objectif` pour un objectif sans compte ;
+    - le retour jusqu'au PNJ de rendu.
+
+    On y ajoute le détour. Le geste rapide passe avant seulement si ce total, multiplié par `securite`, plus
+    `reserve`, reste sous le temps qui reste. Le cadre l'annonce (« détour 20 s, le chrono tient »). La tournée
+    décompte le temps passé, et sans position ou sans échelle de carte, aucun détour n'est proposé ;
+  - le cadre remplace « hub x/y » par le décompte, qui passe au rouge sous `ns.CHRONO.urgent` ;
+  - une quête ratée devient le geste « Reprendre ».
+  - En Ultra fast hors d'un hub (pas de cadre), le suivi de Questie revient tant qu'un chrono tourne.
+
 ## Routes de métier et sac
 
 - `plan.json` → `objectifs` : une route par métier (Minage, Forge, Pêche, Couture, Enchantement…), affichée

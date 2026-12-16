@@ -1440,6 +1440,8 @@ local function renderGestureTour(ctx)
         local where = ns.GestureWhere(gesture, item.point)
         if gesture.timed then
             where = (where and (where .. " · ") or "") .. hex(C.alert) .. "chrono " .. ns.ChronoText(ns.ChronoLeft(gesture)) .. "|r"
+        elseif item.detour then
+            where = (where and (where .. " · ") or "") .. hex(C.done) .. ns.DetourText(item.detour) .. "|r"
         end
         addText(string.format("%s%d. %s|r  %s%s", hex(C[look[2]]), index, look[1], gesture.name,
             where and (hex(C.muted) .. " · " .. where .. "|r") or ""), F.small, index == 1 and C.ink or C.muted, 16, 3, width)

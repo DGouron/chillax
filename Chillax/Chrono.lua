@@ -6,10 +6,20 @@
 
 local _, ns = ...
 
--- alertes : secondes restantes où l'on prévient (écran + son), une fois chacune ;
--- urgent  : sous ce seuil, le décompte passe au rouge ;
--- appris  : délai (s) après une acceptation où un nouveau chrono donne sa durée complète.
-ns.CHRONO = { alertes = { 300, 120, 60, 30 }, urgent = 120, appris = 5 }
+-- alertes  : secondes restantes où l'on prévient (écran + son), une fois chacune ;
+-- urgent   : sous ce seuil, le décompte passe au rouge ;
+-- appris   : délai (s) après une acceptation où un nouveau chrono donne sa durée complète.
+-- Estimer si un détour tient (Guide.lua, ns.ChronoDetour) :
+-- vitesse  : mètres (yards) par seconde quand le jeu ne donne pas ta vitesse (7 = à pied) ;
+-- parler   : secondes pour prendre ou rendre chez un PNJ ;
+-- unite    : secondes par monstre à tuer ou objet à ramasser qui reste (« Loup tué : 3/8 » → 5 × unite) ;
+-- objectif : secondes pour un objectif sans compte (explorer, utiliser un objet) ;
+-- securite : on compte large (chemin pas droit, monstres sur la route) : estimation × securite + reserve ;
+-- reserve  : secondes gardées de côté quoi qu'il arrive.
+ns.CHRONO = {
+    alertes = { 300, 120, 60, 30 }, urgent = 120, appris = 5,
+    vitesse = 7, parler = 10, unite = 25, objectif = 60, securite = 1.3, reserve = 30,
+}
 
 ns.CHRONO_ICON = "|TInterface\\Icons\\INV_Misc_PocketWatch_01:12:12:0:0:64:64:5:59:5:59|t"
 

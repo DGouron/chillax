@@ -1349,33 +1349,60 @@ if MODE ~= "real" then
     end
     C_QuestLog.IsFailed = function(id) return failedIds[id] == true end
     check(ns.QuestTimers()[902] == 899.6, "chrono : lu dans le jeu")
+    local function tourOf(hubNow)
+        local list = {}
+        for _, item in ipairs(ns.GestureTour(hubNow, ns.PlayerSpot())) do table.insert(list, item.gesture.kind .. item.gesture.quest) end
+        return table.concat(list, ",")
+    end
+    -- Estimation, carte de 3000 x 2000 m à 7 m/s : loups à 26 s, 5 loups × 25 s, retour 22 s, rendre 10 s
+    -- = 183 s ; prendre 903 en passant coûte 17 s. (183 + 17) × 1,3 + 30 = 290 s.
+    check(ns.GestureSeconds({ kind = "faire", texts = { "Loup tué : 3/8" } }) == 125
+        and ns.GestureSeconds({ kind = "faire", texts = { "Explorer la tour" } }) == 60
+        and ns.GestureSeconds({ kind = "rendre" }) == 10, "chrono : temps sur place estimé (5 loups, objectif sans compte, PNJ)")
     local timedHub = ns.HubGestures()
-    local firstTimed = ns.PickGesture(timedHub.gestures, ns.PlayerSpot())
-    check(firstTimed and firstTimed.quest == 902 and firstTimed.timed and timedHub.current[1].quest == 902,
-        "chrono : la quête chronométrée passe avant la quête à prendre à portée, et en tête du suivi")
-    local timedTour = {}
-    for _, item in ipairs(ns.GestureTour(timedHub, ns.PlayerSpot())) do table.insert(timedTour, item.gesture.kind .. item.gesture.quest) end
-    local timedJoined = table.concat(timedTour, ",")
-    check(timedJoined:sub(1, 29) == "faire902,rendre902,prendre903",
-        "chrono : la tournée la finit et la rend avant le reste (" .. timedJoined .. ")")
+    local roomy, _, _, roomyDetour = ns.PickGesture(timedHub.gestures, ns.PlayerSpot())
+    check(roomy and roomy.quest == 903 and roomy.kind == "prendre" and roomyDetour and roomyDetour > 10 and roomyDetour < 25
+        and timedHub.current[1].quest == 902,
+        "chrono : 15 min de marge, la quête à prendre juste à côté passe avant (détour " .. tostring(roomyDetour) .. " s)")
+    local roomyTour = tourOf(timedHub)
+    check(roomyTour:find("^prendre903,rendre901,faire902,rendre902") ~= nil,
+        "chrono : avec de la marge, la tournée glisse les PNJ à portée puis fait la quête (" .. roomyTour .. ")")
     texts = {}
     ns.GuideRefresh()
     local chronoFrame = joinTexts()
-    check(chronoFrame:find("CHRONO", 1, true) ~= nil and chronoFrame:find("14:59", 1, true) ~= nil,
-        "chrono : le cadre montre le décompte à la place du compteur du hub")
+    check(chronoFrame:find("14:59", 1, true) ~= nil and chronoFrame:find("le chrono tient", 1, true) ~= nil,
+        "chrono : le cadre montre le décompte et dit que le détour tient")
+    running[902] = 250
+    timedHub = ns.HubGestures()
+    local tight = ns.PickGesture(timedHub.gestures, ns.PlayerSpot())
+    check(tight and tight.quest == 902 and tight.timed, "chrono : 4 min 10, le détour ne tient plus : la quête chronométrée d'abord")
+    local tightTour = tourOf(timedHub)
+    -- Au PNJ de rendu, l'autre quête qu'il reprend (901) passe dans la foulée : 0 s de détour.
+    check(tightTour:find("^faire902,") ~= nil and tightTour:find("rendre902", 1, true) < tightTour:find("prendre903", 1, true),
+        "chrono : la tournée la finit et la rend avant le reste (" .. tightTour .. ")")
+    running[902] = 899.6
+    ns.GuideRefresh()
     chronoClock = 1800
     texts = {}
     ns.GuidePick()
-    check(joinTexts():find("1:39", 1, true) ~= nil, "chrono : le décompte suit l'horloge")
+    local lateFrame = joinTexts()
+    check(lateFrame:find("1:39", 1, true) ~= nil and lateFrame:find("CHRONO", 1, true) ~= nil,
+        "chrono : le décompte suit l'horloge, et sous la marge la quête repasse devant")
     chronoClock = 1000
     -- Prise hors de la route (autre zone, quête libre), finie : on la rend avant tout.
     QUESTS[950] = { npc = 9001, objectives = {} }
     table.insert(fastLog, { title = "Quête 950", questID = 950, level = 40 })
     C_QuestLog.IsComplete = function(id) return id == 901 or id == 950 end
-    running = { [950] = 600 }
+    running = { [950] = 60 }
     local outside = ns.PickGesture(ns.HubGestures().gestures, ns.PlayerSpot())
     check(outside and outside.quest == 950 and outside.kind == "rendre",
         "chrono : une quête chronométrée hors de la route (et trop haute) se rend quand même en premier")
+    -- Sans position (instance, chargement), on ne sait pas estimer : aucun détour.
+    running = { [950] = 600 }
+    local roomyOutside = ns.PickGesture(ns.HubGestures().gestures, ns.PlayerSpot())
+    local blind = ns.PickGesture(ns.HubGestures().gestures, nil)
+    check(roomyOutside and roomyOutside.quest == 903 and blind and blind.quest == 950,
+        "chrono : 10 min pour rendre à côté, le PNJ d'abord ; sans position, pas de détour")
     table.remove(fastLog)
     QUESTS[950], C_QuestLog.IsComplete = nil, function(id) return id == 901 end
     -- Le module : annonce à l'acceptation, durée apprise, rappels, échec.

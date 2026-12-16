@@ -470,8 +470,107 @@ ns.GUIDE_ORDER = {
     { kind = "foyer" },
 }
 
--- Le prochain geste depuis `pos` : le geste, son point visé ({ map, x, y } ou nil) et la distance.
-function ns.PickGesture(gestures, pos)
+-- Le temps, pour une quête chronométrée -----------------------------------------------------------
+
+-- Ta vitesse de course (monture comprise), en mètres (yards) par seconde.
+local function pace()
+    if GetUnitSpeed then
+        local ok, _, run = pcall(GetUnitSpeed, "player")
+        if ok and type(run) == "number" and run > 0 then return run end
+    end
+    return ns.CHRONO.vitesse
+end
+
+-- Secondes pour aller d'un point à un autre, à vol d'oiseau (nil si le jeu ne donne pas l'échelle).
+local function walk(from, to, speed)
+    if not from or not to or not to.map then return nil end
+    local distance = ns.Aim(from, to)
+    return distance and distance / speed
+end
+
+-- Secondes sur place : parler au PNJ, ou ce qui reste des objectifs (« Loup tué : 3/8 » → 5 monstres).
+function ns.GestureSeconds(gesture)
+    if gesture.kind ~= "faire" then return ns.CHRONO.parler end
+    local total = 0
+    for _, text in pairs(gesture.texts or {}) do
+        local have, need = tostring(text):match("(%d+)%s*/%s*(%d+)")
+        if have then
+            total = total + math.max(0, tonumber(need) - tonumber(have)) * ns.CHRONO.unite
+        else
+            total = total + ns.CHRONO.objectif
+        end
+    end
+    return total > 0 and total or ns.CHRONO.objectif
+end
+
+-- Ce qu'il faut encore à la quête chronométrée depuis `pos` : y aller, la faire, revenir la rendre.
+-- Secondes et point visé, ou nil si on ne sait pas mesurer (on ne prend alors aucun risque).
+local function chronoNeed(timed, pos, speed)
+    local _, point = reach(timed, pos)
+    local go = point and walk(pos, point, speed)
+    if not go then return nil end
+    local need = go + ns.GestureSeconds(timed)
+    if timed.kind == "faire" and timed.follow then
+        if timed.turnIn == nil then timed.turnIn = timed.follow() or false end
+        local back = timed.turnIn and walk(point, timed.turnIn, speed)
+        need = need + (back or 0) + ns.CHRONO.parler
+    end
+    return need, point
+end
+
+-- Gestes rapides qu'on peut glisser avant une quête chronométrée, s'ils sont à portée.
+local QUICK = { pv = true, foyer = true, prendre = true, rendre = true }
+
+-- Un geste rapide à portée qui ne met pas le chrono en danger : geste, point, écart, secondes de
+-- détour ; nil sinon. Le détour tient si (ce qu'il faut à la quête + le détour) × securite + reserve
+-- reste sous le temps restant. `spent` : secondes déjà passées (tournée simulée).
+function ns.ChronoDetour(gestures, timed, pos, spent)
+    local left = ns.ChronoLeft(timed)
+    if not left or not pos then return nil end
+    left = left - (spent or 0)
+    local speed = pace()
+    local need, aimPoint = chronoNeed(timed, pos, speed)
+    local direct = need and walk(pos, aimPoint, speed)
+    if not direct then return nil end
+    for _, rule in ipairs(ns.GUIDE_ORDER) do
+        if rule.near and QUICK[rule.kind] then
+            local best, bestGap, bestPoint, bestExtra
+            for _, gesture in ipairs(gestures) do
+                if gesture.kind == rule.kind and not gesture.timed then
+                    local gap, point = reach(gesture, pos)
+                    local there = gap and gap <= ns.GUIDE.proche and walk(pos, point, speed)
+                    local onward = there and walk(point, aimPoint, speed)
+                    if onward then
+                        local extra = math.max(0, there + ns.CHRONO.parler + onward - direct)
+                        local fits = (need + extra) * ns.CHRONO.securite + ns.CHRONO.reserve <= left
+                        if fits and (not best or gap < bestGap) then
+                            best, bestGap, bestPoint, bestExtra = gesture, gap, point, extra
+                        end
+                    end
+                end
+            end
+            if best then return best, bestPoint, bestGap, bestExtra end
+        end
+    end
+end
+
+-- La quête chronométrée la plus pressée parmi des gestes, ou nil.
+function ns.ChronoGesture(gestures)
+    local urgent
+    for _, gesture in ipairs(gestures or {}) do
+        if gesture.timed and (not urgent or (gesture.deadline or HUGE) < (urgent.deadline or HUGE)) then urgent = gesture end
+    end
+    return urgent
+end
+
+-- Le prochain geste depuis `pos` : le geste, son point visé ({ map, x, y } ou nil), la distance, et les
+-- secondes de détour quand un geste rapide passe avant une quête chronométrée (le chrono tient).
+function ns.PickGesture(gestures, pos, spent)
+    local timed = ns.ChronoGesture(gestures)
+    if timed then
+        local detour, point, gap, extra = ns.ChronoDetour(gestures, timed, pos, spent)
+        if detour then return detour, point, gap, extra end
+    end
     for _, rule in ipairs(ns.GUIDE_ORDER) do
         local best, bestGap, bestPoint
         for _, gesture in ipairs(gestures) do
@@ -490,12 +589,14 @@ end
 -- La tournée du hub : on rejoue la règle en supposant chaque geste fait (une quête prise passe à ses
 -- objectifs, des objectifs faits au rendu), depuis l'endroit du geste d'avant.
 function ns.GestureTour(hub, pos, limit)
-    local pool, tour, here = {}, {}, pos
+    local pool, tour, here, spent, speed = {}, {}, pos, 0, pace()
     for _, gesture in ipairs(hub and hub.gestures or {}) do pool[#pool + 1] = gesture end
     while #tour < (limit or ns.GUIDE.tournee) do
-        local gesture, point = ns.PickGesture(pool, here)
+        local gesture, point, _, detour = ns.PickGesture(pool, here, spent)
         if not gesture then break end
-        tour[#tour + 1] = { gesture = gesture, point = point }
+        tour[#tour + 1] = { gesture = gesture, point = point, detour = detour }
+        -- Le temps passe aussi dans la tournée : un chrono ne tient pas deux fois le même détour.
+        spent = spent + (here and point and walk(here, point, speed) or 0) + ns.GestureSeconds(gesture)
         for index, other in ipairs(pool) do
             if other == gesture then table.remove(pool, index) break end
         end
@@ -793,7 +894,7 @@ function ns.QuestieHidden() return questieHidden end
 -- Le cadre ---------------------------------------------------------------------------------
 
 local frame, arrow, kindText, countText, nameText, subText, line, rows
-local hub, gesture, aim, target, travel
+local hub, gesture, aim, target, travel, detour
 local ROW_H, TOP_H, WIDTH = 15, 62, 280
 
 local function color(name)
@@ -932,14 +1033,26 @@ local function fillGesture(pos)
     nameText:SetTextColor(unpack(color("ink")))
     frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
     subText:SetTextColor(unpack(color("muted")))
-    if gesture.timed then
+    local timed = ns.ChronoGesture(hub.gestures)
+    if timed then
         -- Le décompte prend la place du compteur du hub : c'est lui qui compte maintenant.
-        local left = ns.ChronoLeft(gesture) or 0
+        local left = ns.ChronoLeft(timed) or 0
         local urgent = color(left <= ns.CHRONO.urgent and "alert" or "gold")
-        kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r" .. hexColor(urgent) .. " · CHRONO|r")
         countText:SetText(ns.CHRONO_ICON .. " " .. hexColor(urgent) .. ns.ChronoText(left) .. "|r")
-        frame.edge:SetColorTexture(urgent[1], urgent[2], urgent[3], 0.9)
+        if gesture.timed then
+            kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r" .. hexColor(urgent) .. " · CHRONO|r")
+            frame.edge:SetColorTexture(urgent[1], urgent[2], urgent[3], 0.9)
+        elseif detour then
+            -- Un geste rapide glissé avant : le cadre dit qu'il a fait le calcul.
+            kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r" .. hexColor(color("done"))
+                .. " · " .. ns.DetourText(detour) .. "|r")
+        end
     end
+end
+
+-- « détour 20 s, le chrono tient » (arrondi à 5 s).
+function ns.DetourText(seconds)
+    return "détour " .. math.max(5, math.floor((seconds or 0) / 5 + 0.5) * 5) .. " s, le chrono tient"
 end
 
 -- En trajet : l'étape en cours en haut, toutes les étapes en dessous.
@@ -1022,8 +1135,8 @@ function ns.GuidePick()
     if not hub or not frame then return end
     local pos = ns.PlayerSpot()
     local gap
-    gesture, aim, gap = ns.PickGesture(hub.gestures, pos)
-    if gesture and gesture.timed then
+    gesture, aim, gap, detour = ns.PickGesture(hub.gestures, pos)
+    if gesture and (gesture.timed or detour) then
         travel = nil
     elseif pos or not (travel and travel.phase == hub.phase) then
         travel = ns.Travel(hub, pos, gap)
@@ -1183,7 +1296,7 @@ function ns.GuideRefresh()
     if skipEmptyHub(found) then return end
     hub = on and found or nil
     if not hub then
-        gesture, aim, target, travel = nil, nil, nil, nil
+        gesture, aim, target, travel, detour = nil, nil, nil, nil, nil
         if frame then frame:Hide() end
         return
     end

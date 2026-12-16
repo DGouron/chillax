@@ -287,6 +287,29 @@ local function contains(list, value)
     return false
 end
 
+-- Quête chronométrée : le geste et ses suites (objectifs faits → rendre) gardent l'échéance.
+local function markTimed(gesture, deadline)
+    gesture.timed, gesture.deadline = true, deadline
+    local follow = gesture.follow
+    if follow then
+        gesture.follow = function()
+            local nextGesture = follow()
+            if nextGesture then markTimed(nextGesture, deadline) end
+            return nextGesture
+        end
+    end
+    return gesture
+end
+
+-- Quête ratée (chrono écoulé, escorte morte) : l'abandonner, puis la reprendre chez son donneur.
+local function makeRetake(hub, questID, entry)
+    local gesture = makePickUp(hub, questID)
+    gesture.kind, gesture.follow = "reprendre", nil
+    gesture.name = (entry and entry.title) or gesture.name
+    gesture.npc = "ratée : abandonne-la, puis reprends-la · " .. (gesture.npc or "son donneur")
+    return gesture
+end
+
 -- Le hub en cours de la route rapide et ses gestes possibles maintenant. Nil hors Ultra fast.
 -- Les quêtes du journal prises ailleurs dans la zone comptent aussi : on ne les laisse pas en plan.
 function ns.HubGestures(who)
@@ -302,8 +325,19 @@ function ns.HubGestures(who)
     end
     local hub = { phase = phase, step = step, maps = maps, prefer = maps[1], gestures = {}, current = {} }
 
-    local log = {}
-    for _, entry in ipairs(ns.Safe("journal", ns.QuestLog, {}) or {}) do log[entry.id] = entry end
+    local log, timed = {}, {}
+    for _, entry in ipairs(ns.Safe("journal", ns.QuestLog, {}) or {}) do
+        log[entry.id] = entry
+        if entry.timeLeft and not entry.failed then timed[#timed + 1] = entry end
+    end
+    -- Une quête chronométrée se fait où qu'elle soit : ses objectifs d'abord sur ta carte.
+    local timedMaps = {}
+    if here then timedMaps[1] = here end
+    for _, map in ipairs(maps) do
+        if not contains(timedMaps, map) then timedMaps[#timedMaps + 1] = map end
+    end
+    local timedHub = { phase = phase, step = step, maps = timedMaps, prefer = here or hub.prefer }
+    local now = GetTime and GetTime() or 0
 
     local stepQuests = ns.StepQuests(step, who)
     local seen = {}
@@ -325,11 +359,25 @@ function ns.HubGestures(who)
         seen[questID] = true
         if who.done(questID) then return end
         local entry = log[questID]
-        if entry and offLevel(questID, entry) and not entry.complete then return end
+        if entry and entry.failed then
+            table.insert(hub.gestures, makeRetake(hub, questID, entry))
+            table.insert(hub.current, { quest = questID, name = entry.title or ("Quête " .. questID), failed = true })
+            return
+        end
+        -- Le chrono passe avant le niveau : une quête prise et chronométrée se termine.
+        if entry and not entry.timeLeft and offLevel(questID, entry) and not entry.complete then return end
         if entry then
-            local gesture = entry.complete and makeTurnIn(hub, questID, entry) or makeObjectives(hub, questID, entry)
+            local where = entry.timeLeft and timedHub or hub
+            local gesture = entry.complete and makeTurnIn(where, questID, entry) or makeObjectives(where, questID, entry)
+            local row = { quest = questID, name = gesture.name, complete = entry.complete, note = gesture.note }
             table.insert(hub.gestures, gesture)
-            table.insert(hub.current, { quest = questID, name = gesture.name, complete = entry.complete, note = gesture.note })
+            if entry.timeLeft then
+                markTimed(gesture, now + entry.timeLeft)
+                row.deadline = gesture.deadline
+                table.insert(hub.current, 1, row)
+            else
+                table.insert(hub.current, row)
+            end
         elseif mayPickUp and not bonus[questID] and not offLevel(questID) then
             -- Questie sait si elle est prenable (niveau, quête d'avant) ; sans Questie, on la propose.
             local available = ns.Questie and ns.Questie.IsAvailable and ns.Safe("disponible", function()
@@ -348,6 +396,8 @@ function ns.HubGestures(who)
             end
         end
     end
+    -- Chronométrée prise hors de la route (autre zone, quête libre) : elle compte quand même.
+    for _, entry in ipairs(timed) do add(entry.id, false) end
     -- Point de vol et foyer de la zone, dans le hub où ils tombent (le premier de la phase par défaut).
     local firstStep = phase.steps and phase.steps[1]
     for _, leg in ipairs(phase.voyage or {}) do
@@ -398,19 +448,24 @@ function ns.GestureWhere(gesture, point)
 end
 
 -- La règle de vitesse, dans cet ordre :
+--   C. une quête chronométrée d'abord, où qu'elle soit : la finir, puis la rendre (sinon elle échoue),
 --   0. point de vol et foyer à portée (dix secondes, et la suite du trajet en dépend),
 --   1. prendre ce qui est à portée (on vide le hub avant de partir),
 --   2. rendre ce qui est à portée (l'XP tout de suite, et la suite de la quête se débloque),
 --   3. faire l'objectif le plus proche (les objectifs proches s'enchaînent sans retour),
 --   4. rendre le reste, 5. prendre le reste, 6. le point de vol et le foyer s'ils sont loin.
+-- Une quête ratée se reprend comme une quête à prendre (« reprendre »), juste après elle.
 ns.GUIDE_ORDER = {
+    { timed = true },
     { kind = "pv", near = true },
     { kind = "foyer", near = true },
     { kind = "prendre", near = true },
+    { kind = "reprendre", near = true },
     { kind = "rendre", near = true },
     { kind = "faire" },
     { kind = "rendre" },
     { kind = "prendre" },
+    { kind = "reprendre" },
     { kind = "pv" },
     { kind = "foyer" },
 }
@@ -420,7 +475,7 @@ function ns.PickGesture(gestures, pos)
     for _, rule in ipairs(ns.GUIDE_ORDER) do
         local best, bestGap, bestPoint
         for _, gesture in ipairs(gestures) do
-            if gesture.kind == rule.kind then
+            if (not rule.kind or gesture.kind == rule.kind) and (not rule.timed or gesture.timed) then
                 local gap, point = reach(gesture, pos)
                 local near = gap ~= nil and gap <= ns.GUIDE.proche
                 if (not rule.near or near) and (not best or (gap or HUGE) < bestGap) then
@@ -455,6 +510,7 @@ ns.GESTURE_LOOK = {
     prendre = { "Prendre", "gold" },
     faire = { "Faire", "azure" },
     rendre = { "Rendre", "done" },
+    reprendre = { "Reprendre", "alert" },
     pv = { "Point de vol", "teal" },
     foyer = { "Foyer", "violet" },
 }
@@ -876,6 +932,14 @@ local function fillGesture(pos)
     nameText:SetTextColor(unpack(color("ink")))
     frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
     subText:SetTextColor(unpack(color("muted")))
+    if gesture.timed then
+        -- Le décompte prend la place du compteur du hub : c'est lui qui compte maintenant.
+        local left = ns.ChronoLeft(gesture) or 0
+        local urgent = color(left <= ns.CHRONO.urgent and "alert" or "gold")
+        kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r" .. hexColor(urgent) .. " · CHRONO|r")
+        countText:SetText(ns.CHRONO_ICON .. " " .. hexColor(urgent) .. ns.ChronoText(left) .. "|r")
+        frame.edge:SetColorTexture(urgent[1], urgent[2], urgent[3], 0.9)
+    end
 end
 
 -- En trajet : l'étape en cours en haut, toutes les étapes en dessous.
@@ -929,9 +993,18 @@ local function fillRows()
         if quest then
             shown = index
             local mark = quest.complete and hexColor(color("done")) or hexColor(color("ink"))
+            if quest.failed then mark = hexColor(color("alert")) end
             row.left:SetText(mark .. quest.name .. "|r")
             local progress = quest.complete and "à rendre" or (quest.note and quest.note:match("(%d+%s*/%s*%d+)%s*$")) or ""
-            row.right:SetText((quest.complete and hexColor(color("done")) or hexColor(color("muted"))) .. progress .. "|r")
+            local tint = quest.complete and hexColor(color("done")) or hexColor(color("muted"))
+            if quest.failed then
+                progress, tint = "ratée", hexColor(color("alert"))
+            elseif quest.deadline then
+                local left = ns.ChronoLeft(quest) or 0
+                progress = ns.ChronoText(left) .. (quest.complete and " · à rendre" or "")
+                tint = hexColor(color(left <= ns.CHRONO.urgent and "alert" or "gold"))
+            end
+            row.right:SetText(tint .. progress .. "|r")
             row.left:Show()
             row.right:Show()
         else
@@ -950,7 +1023,11 @@ function ns.GuidePick()
     local pos = ns.PlayerSpot()
     local gap
     gesture, aim, gap = ns.PickGesture(hub.gestures, pos)
-    if pos or not (travel and travel.phase == hub.phase) then travel = ns.Travel(hub, pos, gap) end
+    if gesture and gesture.timed then
+        travel = nil
+    elseif pos or not (travel and travel.phase == hub.phase) then
+        travel = ns.Travel(hub, pos, gap)
+    end
     if travel then
         target = travel.target
         fillTravel()
@@ -987,6 +1064,10 @@ function ns.GuideArrow(pos)
         end
     else
         who = ns.GestureWhere(gesture, aim)
+        local known = gesture.kind == "prendre" and ns.ChronoKnown and ns.ChronoKnown(gesture.quest)
+        if known then
+            who = (who and (who .. " · ") or "") .. "chrono " .. math.floor(known / 60 + 0.5) .. " min"
+        end
         if target and target.entree then
             who = (who and (who .. " · ") or "") .. "par l'entrée : " .. target.entree
         end
@@ -1093,8 +1174,10 @@ end
 function ns.GuideRefresh()
     local me = ns.Me()
     local on = ns.GuideOn(me)
-    setQuestie(on and ns.FastSettings(me).questie ~= false)
     local found = ns.FastActive(me) and ns.Safe("guidage", ns.HubGestures) or nil
+    -- Sans cadre (pas de hub) et un chrono en cours : le suivi de Questie revient, c'est lui qui le montre.
+    local canHide = found or next(ns.QuestTimers()) == nil
+    setQuestie(on and ns.FastSettings(me).questie ~= false and canHide)
     keepForward(found)
     -- Hub passé : SetManual relance le calcul (STATE_CHANGED) sur le hub suivant.
     if skipEmptyHub(found) then return end

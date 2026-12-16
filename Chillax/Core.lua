@@ -228,6 +228,26 @@ function ns.QuestInLog(questID)
     return GetQuestLogIndexByID ~= nil and (GetQuestLogIndexByID(questID) or 0) > 0
 end
 
+-- Quêtes chronométrées : secondes restantes par quête. Seul le jeu le sait (la base de Questie n'a pas
+-- de chrono) : Forever donne { questID, questTimer } pour chaque chrono en cours.
+function ns.QuestTimers()
+    local timers = {}
+    if not (C_QuestLog and C_QuestLog.GetQuestTimers) then return timers end
+    local ok, list = pcall(C_QuestLog.GetQuestTimers)
+    if not ok or type(list) ~= "table" then return timers end
+    for _, info in ipairs(list) do
+        if type(info) == "table" and info.questID and type(info.questTimer) == "number" then
+            timers[info.questID] = info.questTimer
+        end
+    end
+    return timers
+end
+
+-- Une quête du journal ratée (chrono écoulé, escorte morte) : il faut l'abandonner et la reprendre.
+function ns.QuestFailed(questID)
+    return C_QuestLog and C_QuestLog.IsFailed and C_QuestLog.IsFailed(questID) and true or false
+end
+
 local function questInfo(index)
     if C_QuestLog and C_QuestLog.GetInfo then
         return C_QuestLog.GetInfo(index)
@@ -238,6 +258,7 @@ end
 
 function ns.QuestLog()
     local quests, header = {}, nil
+    local timers = ns.QuestTimers()
     local numEntries = C_QuestLog and C_QuestLog.GetNumQuestLogEntries and C_QuestLog.GetNumQuestLogEntries()
         or GetNumQuestLogEntries()
     for index = 1, numEntries do
@@ -265,6 +286,8 @@ function ns.QuestLog()
                     finisher = extra.finisher,
                     finisherId = extra.finisherId,
                     complete = C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(info.questID) or false,
+                    failed = ns.QuestFailed(info.questID),
+                    timeLeft = timers[info.questID],
                     objectives = objectives,
                 })
             end

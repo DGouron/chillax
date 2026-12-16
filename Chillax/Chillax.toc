@@ -12,5 +12,6 @@ QuestieBridge.lua
 Journal.lua
 Profil.lua
 Livres.lua
+Chrono.lua
 UI.lua
 Guide.lua

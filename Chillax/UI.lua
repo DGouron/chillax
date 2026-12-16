@@ -1438,6 +1438,9 @@ local function renderGestureTour(ctx)
         local gesture = item.gesture
         local look = ns.GESTURE_LOOK[gesture.kind]
         local where = ns.GestureWhere(gesture, item.point)
+        if gesture.timed then
+            where = (where and (where .. " · ") or "") .. hex(C.alert) .. "chrono " .. ns.ChronoText(ns.ChronoLeft(gesture)) .. "|r"
+        end
         addText(string.format("%s%d. %s|r  %s%s", hex(C[look[2]]), index, look[1], gesture.name,
             where and (hex(C.muted) .. " · " .. where .. "|r") or ""), F.small, index == 1 and C.ink or C.muted, 16, 3, width)
     end
@@ -3039,6 +3042,11 @@ minimapButton:SetScript("OnEnter", function(self)
         if focus and items[focus].status.now then
             GameTooltip:AddLine("Maintenant : " .. items[focus].palier.label, rgb(C.gold))
         end
+    end
+    -- Quêtes chronométrées en cours : le décompte, sinon on l'oublie.
+    for _, item in ipairs(ns.ChronoRunning and ns.ChronoRunning() or {}) do
+        GameTooltip:AddLine(ns.CHRONO_ICON .. " « " .. (item.title or "Quête") .. " » : " .. ns.ChronoText(ns.ChronoLeft(item))
+            .. " restantes", rgb(C.alert))
     end
     -- Livres de bibliothèque : ceux du sac à rendre, sinon celui de la zone.
     local bilan = ns.Safe("livres", ns.LivresBilan)

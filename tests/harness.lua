@@ -202,7 +202,7 @@ local function runTimers()
 end
 
 local ns = {}
-for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "Livres", "UI", "Guide" }) do
+for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "Livres", "Chrono", "UI", "Guide" }) do
     local chunk = assert(loadfile(ADDON_DIR .. "/" .. file .. ".lua"))
     chunk("Chillax", ns)
 end
@@ -1337,6 +1337,104 @@ if MODE ~= "real" then
     C_QuestLog.IsQuestFlaggedCompleted = savedFlag
     ns.plan.rapide[1].steps[2], ns.Perso().etapes.gs1, ns.Perso().rapide.hub = nil, nil, nil
     check(ns.plan.rapide[1].steps[1] == onlyStep, "niveau réel : banc remis en état")
+    ns.GuideRefresh()
+    -- Quêtes chronométrées : seul le jeu connaît le chrono (C_QuestLog.GetQuestTimers), pas Questie.
+    local savedClock, chronoClock = GetTime, 1000
+    GetTime = function() return chronoClock end
+    local running, failedIds = { [902] = 899.6 }, {}
+    C_QuestLog.GetQuestTimers = function()
+        local list = {}
+        for id, left in pairs(running) do list[#list + 1] = { questID = id, questTimer = left } end
+        return list
+    end
+    C_QuestLog.IsFailed = function(id) return failedIds[id] == true end
+    check(ns.QuestTimers()[902] == 899.6, "chrono : lu dans le jeu")
+    local timedHub = ns.HubGestures()
+    local firstTimed = ns.PickGesture(timedHub.gestures, ns.PlayerSpot())
+    check(firstTimed and firstTimed.quest == 902 and firstTimed.timed and timedHub.current[1].quest == 902,
+        "chrono : la quête chronométrée passe avant la quête à prendre à portée, et en tête du suivi")
+    local timedTour = {}
+    for _, item in ipairs(ns.GestureTour(timedHub, ns.PlayerSpot())) do table.insert(timedTour, item.gesture.kind .. item.gesture.quest) end
+    local timedJoined = table.concat(timedTour, ",")
+    check(timedJoined:sub(1, 29) == "faire902,rendre902,prendre903",
+        "chrono : la tournée la finit et la rend avant le reste (" .. timedJoined .. ")")
+    texts = {}
+    ns.GuideRefresh()
+    local chronoFrame = joinTexts()
+    check(chronoFrame:find("CHRONO", 1, true) ~= nil and chronoFrame:find("14:59", 1, true) ~= nil,
+        "chrono : le cadre montre le décompte à la place du compteur du hub")
+    chronoClock = 1800
+    texts = {}
+    ns.GuidePick()
+    check(joinTexts():find("1:39", 1, true) ~= nil, "chrono : le décompte suit l'horloge")
+    chronoClock = 1000
+    -- Prise hors de la route (autre zone, quête libre), finie : on la rend avant tout.
+    QUESTS[950] = { npc = 9001, objectives = {} }
+    table.insert(fastLog, { title = "Quête 950", questID = 950, level = 40 })
+    C_QuestLog.IsComplete = function(id) return id == 901 or id == 950 end
+    running = { [950] = 600 }
+    local outside = ns.PickGesture(ns.HubGestures().gestures, ns.PlayerSpot())
+    check(outside and outside.quest == 950 and outside.kind == "rendre",
+        "chrono : une quête chronométrée hors de la route (et trop haute) se rend quand même en premier")
+    table.remove(fastLog)
+    QUESTS[950], C_QuestLog.IsComplete = nil, function(id) return id == 901 end
+    -- Le module : annonce à l'acceptation, durée apprise, rappels, échec.
+    local chronoSaid, printBefore = {}, print
+    print = function(line)
+        if tostring(line):find("Chillax|r :", 1, true) then table.insert(chronoSaid, tostring(line)) end
+        printBefore(line)
+    end
+    local function heard(text)
+        for _, line in ipairs(chronoSaid) do if line:find(text, 1, true) then return true end end
+        return false
+    end
+    ns.db.chronos = nil
+    running = { [902] = 899.6 }
+    fire("QUEST_ACCEPTED", 902)
+    ns.ChronoTick()
+    check(heard("quête chronométrée « Quête 902 » : 14:59 pour la finir et la rendre à PNJ 9001"),
+        "chrono : annoncé à l'acceptation, avec la durée et à qui le rendre")
+    check(ns.ChronoKnown(902) == 900, "chrono : la durée est apprise (" .. tostring(ns.ChronoKnown(902)) .. ")")
+    check(#ns.ChronoRunning() == 1 and ns.ChronoRunning()[1].title == "Quête 902", "chrono : suivi pour le bouton de la minicarte")
+    chronoClock, running[902] = 1600, 299.6
+    ns.ChronoTick()
+    check(heard("« Quête 902 » : plus que 4:59 !"), "chrono : rappel à 5 min")
+    chronoSaid = {}
+    chronoClock, running[902] = 1610, 290
+    ns.ChronoTick()
+    chronoClock, running[902] = 1850, 59
+    ns.ChronoTick()
+    local reminders = 0
+    for _, line in ipairs(chronoSaid) do if line:find("plus que", 1, true) then reminders = reminders + 1 end end
+    check(reminders == 1 and heard("plus que 0:59"), "chrono : un seul rappel quand deux seuils passent d'un coup")
+    running, failedIds[902] = {}, true
+    ns.ChronoTick()
+    check(heard("« Quête 902 » a échoué") and heard("reprends-la chez PNJ 9001"), "chrono : l'échec est dit, avec où la reprendre")
+    -- Ratée : plus d'objectif à faire, la reprendre chez son donneur.
+    local failedHub = ns.HubGestures()
+    local retake, stillDoing = nil, false
+    for _, item in ipairs(failedHub.gestures) do
+        if item.quest == 902 and item.kind == "reprendre" then retake = item end
+        if item.quest == 902 and item.kind == "faire" then stillDoing = true end
+    end
+    check(retake ~= nil and not stillDoing and retake.npc:find("abandonne-la", 1, true) ~= nil,
+        "chrono : une quête ratée devient « reprendre », plus « faire »")
+    texts = {}
+    ns.GuideRefresh()
+    check(joinTexts():find("ratée", 1, true) ~= nil, "chrono : le suivi du cadre la marque ratée")
+    failedIds[902] = nil
+    -- Avant d'accepter : une durée apprise (ici sur un autre perso) se dit dans la fenêtre du donneur.
+    GetQuestID, GetTitleText = function() return 902 end, function() return "Quête 902" end
+    chronoSaid = {}
+    fire("QUEST_DETAIL")
+    check(heard("« Quête 902 » est chronométrée : 15 min une fois acceptée"), "chrono : prévenu avant d'accepter")
+    ns.db.chronos[903] = 600
+    texts = {}
+    ns.GuideRefresh()
+    check(joinTexts():find("chrono 10 min", 1, true) ~= nil, "chrono : le geste « prendre » dit la durée connue")
+    print, GetQuestID, GetTitleText, ns.db.chronos = printBefore, nil, nil, nil
+    ns.ChronoTick()
+    GetTime, C_QuestLog.GetQuestTimers, C_QuestLog.IsFailed = savedClock, nil, nil
     ns.GuideRefresh()
     -- Couper la flèche : le cadre part, Questie revient.
     SlashCmdList.CHILLAX("guide off")

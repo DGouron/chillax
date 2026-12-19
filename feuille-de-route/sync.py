@@ -217,7 +217,7 @@ def page_steps():
 
 def write_lua_plan(plan):
     """Écrit uniquement les données statiques du plan (aucune donnée personnelle dans Git)."""
-    lua_plan = {k: plan.get(k) for k in ("phases", "alternatives", "rapide", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements", "vols", "livres")}
+    lua_plan = {k: plan.get(k) for k in ("phases", "alternatives", "rapide", "decouvertes", "talentOrder", "talentOrders", "talentClasse", "objectifs", "peche", "concours", "or", "gisements", "vols", "livres")}
     lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
     (ADDON_DIR / "Plan.lua").write_text(
         "-- Généré par sync.py : ne pas modifier à la main.\n"

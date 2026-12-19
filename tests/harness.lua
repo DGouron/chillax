@@ -1899,9 +1899,26 @@ if MODE ~= "real" then
     check(#priestHints == 1 and priestHints[1].item.nom == "Bâton de l'ombre",
         "gear route : conseil d'équipement remonté pour le prêtre")
 
-    -- Talents multi-classes : Prêtre Ombre niveau 14 -> niveau 15 Focalisation noire.
+    -- Talents multi-classes (10-60 dans plan.json) : Prêtre Ombre niv. 15 (Baguette) et niv. 20 (Focalisation noire).
     local tLevel, tName = ns.NextTalentFor({ key = "TestPriest-R", class = "PRIEST", level = 14 })
-    check(tLevel == 15 and tName == "Focalisation noire", "talents : prêtre ombre niveau 15 proposé")
+    local tLevel2, tName2 = ns.NextTalentFor({ key = "TestPriest-R", class = "PRIEST", level = 19 })
+    check(tLevel == 15 and tName == "Spécialisation Baguette" and tLevel2 == 20 and tName2 == "Focalisation noire",
+        "talents : prêtre ombre 10-60 chargé depuis le plan")
+
+    -- Récompenses réelles du plan (Monastère écarlate) : Prêtre Ombre vs Sacré vs Paladin Protection.
+    local smPhase
+    for _, ph in ipairs(ns.plan.phases or {}) do
+        if ph.id == "monastere" then smPhase = ph break end
+    end
+    local smShadow = smPhase and ns.RouteGearHints(smPhase, priestShadow) or {}
+    local smHoly = smPhase and ns.RouteGearHints(smPhase, priestHoly) or {}
+    local smProt = smPhase and ns.RouteGearHints(smPhase, { key = "TestPal-R", class = "PALADIN", faction = "Alliance", level = 38 }) or {}
+    check(#smShadow == 1 and smShadow[1].item.nom == "Baguette illusoire",
+        "plan réel : Monastère conseille Baguette illusoire au Prêtre Ombre")
+    check(#smHoly == 1 and smHoly[1].item.nom == "Chapeau de Blanchetête",
+        "plan réel : Monastère conseille Chapeau de Blanchetête au Prêtre Sacré")
+    check(#smProt == 1 and smProt[1].item.nom == "Égide du commandant écarlate",
+        "plan réel : Monastère conseille Égide du commandant écarlate au Paladin Protection")
 
     -- PackRegistry : pack Horde enregistré sans écraser le pack Alliance intégré.
     local okPack = ns.RegisterPack({ id = "test-horde", name = "Test Horde", version = "1.0.0", faction = "Horde", classes = { "SHAMAN" } }, {})

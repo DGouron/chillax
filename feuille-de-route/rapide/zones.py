@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import qdb  # noqa: E402
 
-ZONES = Path("/home/damien/Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/QuestieDB/support/Forever/Zones/areaIdToUiMapId.lua")
+ZONES = qdb.QUESTIE_DB_DIR / "support/Forever/Zones/areaIdToUiMapId.lua"
 ALLIANCE = 77
 
 

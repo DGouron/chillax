@@ -12,10 +12,13 @@ Sorties :
   - perso.json, plan-db.json : documents pour la base de la page
   - etapes-vers-page.json : cases cochées en jeu à écrire dans la page
 
-Usage : python3 -I sync.py [Nom du perso]
+Usage : python3 -I sync.py [Nom du perso] [--no-sv] [--wow-dir CHEMIN] [--account COMPTE]
+Variables d'environnement : WOW_FOREVER_DIR, WOW_ACCOUNT, WOW_CHAR.
 """
+import argparse
 import html
 import json
+import os
 import re
 import sys
 import time
@@ -23,14 +26,27 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-WOW = Path.home() / "Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_"
-ACCOUNT_SV = WOW / "WTF/Account/DAMIEN86100/SavedVariables"
+DEFAULT_WOW = Path.home() / "Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_"
 HERE = Path(__file__).resolve().parent
 # L'addon vit dans le dépôt (Interface/AddOns/Chillax est un lien vers lui) : écrire à côté du plan
 # garde chaque copie de travail (worktree) indépendante du client.
 ADDON_DIR = HERE.parent / "Chillax"
 CACHE = HERE / "noms-quetes.json"
 PAGE_EXPORT = HERE / "export-page/etapes"
+
+
+def resolve_account_sv(wow_dir, account=None):
+    """Trouve le dossier SavedVariables du compte sans coder de nom de compte en dur."""
+    accounts_root = wow_dir / "WTF/Account"
+    if account:
+        return accounts_root / account / "SavedVariables"
+    if not accounts_root.is_dir():
+        return None
+    candidates = [
+        p for p in sorted(accounts_root.iterdir())
+        if p.is_dir() and p.name != "SavedVariables" and (p / "SavedVariables").is_dir()
+    ]
+    return candidates[0] / "SavedVariables" if len(candidates) == 1 else None
 
 
 # --- Lua -> Python -------------------------------------------------------------
@@ -199,16 +215,59 @@ def page_steps():
 
 # --- Programme ------------------------------------------------------------------------
 
-def main():
-    who = sys.argv[1] if len(sys.argv) > 1 else "Gros Mur"
-    plan = json.loads((HERE / "plan.json").read_text())
+def write_lua_plan(plan):
+    """Écrit uniquement les données statiques du plan (aucune donnée personnelle dans Git)."""
+    lua_plan = {k: plan.get(k) for k in ("phases", "alternatives", "rapide", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements", "vols", "livres")}
+    lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
+    (ADDON_DIR / "Plan.lua").write_text(
+        "-- Généré par sync.py : ne pas modifier à la main.\n"
+        f"Chillax_Plan = {to_lua(lua_plan)}\n",
+        encoding="utf-8",
+    )
 
-    questie = load_sv(ACCOUNT_SV / "Questie.lua").get("QuestieConfig", {}).get("char", {}).get(who, {})
+
+def main():
+    parser = argparse.ArgumentParser(description="Synchronise le plan Chillax et, en local, les SavedVariables.")
+    parser.add_argument("char_pos", nargs="?", help="Nom du personnage (ex. « Aventurier » ou « Prénom Nom »).")
+    parser.add_argument("--char", dest="char_opt", help="Nom du personnage (surcharge WOW_CHAR).")
+    parser.add_argument("--wow-dir", default=os.environ.get("WOW_FOREVER_DIR", str(DEFAULT_WOW)),
+                        help="Chemin vers World of Warcraft/_forever_ (env : WOW_FOREVER_DIR).")
+    parser.add_argument("--account", default=os.environ.get("WOW_ACCOUNT"),
+                        help="Nom du dossier de compte sous WTF/Account (env : WOW_ACCOUNT).")
+    parser.add_argument("--no-sv", action="store_true",
+                        help="Régénère uniquement Chillax/Plan.lua sans lire de SavedVariables.")
+    args = parser.parse_args()
+
+    plan = json.loads((HERE / "plan.json").read_text(encoding="utf-8"))
+    write_lua_plan(plan)
+
+    if args.no_sv:
+        print(f"Plan.lua régénéré sans SavedVariables : {len(plan['phases'])} phases, "
+              f"{len(plan['decouvertes'])} découvertes.")
+        return
+
+    account_sv = resolve_account_sv(Path(args.wow_dir), args.account)
+    if not account_sv or not account_sv.is_dir():
+        print("Aucun dossier SavedVariables trouvé (définir WOW_FOREVER_DIR / WOW_ACCOUNT ou utiliser --no-sv). "
+              "Seul Chillax/Plan.lua a été régénéré.")
+        return
+
     # Chillax ; repli sur l'ancien nom de l'addon (Feuille de route) si rien n'a encore été écrit.
-    addon_db = load_sv(ACCOUNT_SV / "Chillax.lua").get("ChillaxDB") \
-        or load_sv(ACCOUNT_SV / "FeuilleDeRoute.lua").get("FeuilleDeRouteDB") or {}
+    addon_db = load_sv(account_sv / "Chillax.lua").get("ChillaxDB") \
+        or load_sv(account_sv / "FeuilleDeRoute.lua").get("FeuilleDeRouteDB") or {}
     chars = addon_db.get("chars") or {k: v for k, v in addon_db.items() if isinstance(v, dict) and "quests" in v}
-    # En jeu, UnitName donne le prénom seul (« Gros » pour « Gros Mur ») ; on garde l'instantané le plus récent.
+
+    who = args.char_opt or args.char_pos or os.environ.get("WOW_CHAR") or plan.get("perso")
+    if not who and chars:
+        best = max(chars, key=lambda k: chars[k].get("updatedAt", 0) if isinstance(chars[k], dict) else 0)
+        who = chars[best].get("name") or best.split("-")[0]
+    if not who:
+        print("Aucun personnage indiqué ni trouvé dans SavedVariables (passer --char ou WOW_CHAR). "
+              "Seul Chillax/Plan.lua a été régénéré.")
+        return
+
+    questie = load_sv(account_sv / "Questie.lua").get("QuestieConfig", {}).get("char", {}).get(who, {})
+    # En jeu, UnitName peut renvoyer le prénom seul : on garde l'instantané le plus récent.
     names = {who, who.split()[0]}
     candidates = [k for k, v in chars.items() if isinstance(v, dict) and (v.get("name") in names or k.split("-")[0] in names)]
     char_key = max(candidates, key=lambda k: (bool(as_list(chars[k].get("skills"))), chars[k].get("updatedAt", 0)), default=None)
@@ -293,23 +352,14 @@ def main():
             if isinstance(state, dict) and epoch(state.get("at")) >= epoch((game_steps.get(step_id) or {}).get("at")):
                 game_steps[step_id] = state
     merged, to_page = merge_steps(game_steps, page_steps())
-
-    lua_plan = {k: plan.get(k) for k in ("phases", "alternatives", "rapide", "decouvertes", "talentOrder", "talentClasse", "objectifs", "peche", "concours", "or", "gisements", "vols", "livres")}
-    lua_plan = {k: v for k, v in lua_plan.items() if v is not None}
-    (ADDON_DIR / "Plan.lua").write_text(
-        "-- Généré par sync.py : ne pas modifier à la main.\n"
-        f"Chillax_Plan = {to_lua(lua_plan)}\n\n"
-        f"Chillax_Sync = {to_lua({'at': int(time.time()), 'name': char_name, 'etapes': merged})}\n",
-        encoding="utf-8",
-    )
-    (HERE / "perso.json").write_text(json.dumps(perso, ensure_ascii=False, indent=1))
+    (HERE / "perso.json").write_text(json.dumps(perso, ensure_ascii=False, indent=1), encoding="utf-8")
     # La page suit un seul perso : on retire les phases et objectifs écrits pour une autre classe.
     page_plan = dict(plan)
     if class_id:
         for key in ("phases", "alternatives", "objectifs"):
             page_plan[key] = [item for item in plan.get(key, []) if item.get("classe") in (None, class_id)]
-    (HERE / "plan-db.json").write_text(json.dumps({**page_plan, "updatedAt": iso(time.time())}, ensure_ascii=False, indent=1))
-    (HERE / "etapes-vers-page.json").write_text(json.dumps(to_page, ensure_ascii=False, indent=1))
+    (HERE / "plan-db.json").write_text(json.dumps({**page_plan, "updatedAt": iso(time.time())}, ensure_ascii=False, indent=1), encoding="utf-8")
+    (HERE / "etapes-vers-page.json").write_text(json.dumps(to_page, ensure_ascii=False, indent=1), encoding="utf-8")
 
     print(f"{who} : niveau {perso['level']}, {len(quests)} quêtes en cours, {len(completed)} terminées "
           f"(source {perso['source']}).")

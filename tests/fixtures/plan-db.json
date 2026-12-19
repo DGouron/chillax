@@ -1,0 +1,173 @@
+{
+  "perso": "Aventurier",
+  "updatedAt": "2026-12-01T12:00:00+00:00",
+  "phases": [
+    {
+      "id": "elwynn-test",
+      "title": "Forêt d'Elwynn",
+      "when": "Niveau 5 à 12",
+      "range": [5, 12],
+      "zone": "Forêt d'Elwynn",
+      "maps": [1429],
+      "why": "Phase synthétique terminée pour les tests automatisés.",
+      "steps": [
+        {
+          "id": "elwynn-kobolds",
+          "label": "Les kobolds de la mine",
+          "quests": [60]
+        }
+      ]
+    },
+    {
+      "id": "paluns-test",
+      "title": "Les Paluns",
+      "when": "Niveau 20 à 28",
+      "range": [20, 28],
+      "zone": "Les Paluns",
+      "maps": [1437],
+      "why": "Phase en cours pour le personnage de test.",
+      "steps": [
+        {
+          "id": "paluns-vol",
+          "label": "Prendre le point de vol de Menethil",
+          "detail": "Au port de Menethil."
+        },
+        {
+          "id": "paluns-quete",
+          "label": "La patrouille du marais",
+          "quests": [101, 102]
+        }
+      ]
+    },
+    {
+      "id": "donjon-test",
+      "title": "Les Mortemines",
+      "when": "Niveau 17 à 24",
+      "range": [17, 24],
+      "zone": "Marche de l'Ouest",
+      "maps": [1436],
+      "cote": "groupe",
+      "why": "Phase de groupe affichée dans la rubrique à côté de la route.",
+      "steps": [
+        {
+          "id": "mortemines-vancleef",
+          "label": "Arrêter Edwin VanCleef",
+          "quests": [166]
+        }
+      ]
+    }
+  ],
+  "chains": [
+    {
+      "title": "Confrérie défias",
+      "nodes": [
+        [65, "Wiley"],
+        [132, "Note"],
+        [166, "VanCleef"]
+      ]
+    }
+  ],
+  "decouvertes": [
+    {
+      "id": "penombre-torche",
+      "zone": "Bois de la Pénombre",
+      "maps": [1431],
+      "type": "insolite",
+      "indice": "Une lanterne qui brille toute seule près du cimetière.",
+      "lieu": "Cimetière de Colline-aux-Corbeaux (44.2, 42.0)"
+    }
+  ],
+  "objectifs": [
+    {
+      "id": "minage",
+      "titre": "Minage 300",
+      "skill": "Minage",
+      "cible": 300,
+      "paliers": [
+        {
+          "id": "minage-cuivre",
+          "label": "Cuivre (1-65)",
+          "kind": "recolte",
+          "de": 1,
+          "a": 65,
+          "rang": 65
+        },
+        {
+          "id": "minage-expert",
+          "label": "Apprendre Expert (225)",
+          "kind": "formation",
+          "max": 225,
+          "requis": 125,
+          "level": 10,
+          "gold": 1,
+          "ou": [
+            {
+              "nom": "Geofram Bouldertoe",
+              "zone": "Forgefer",
+              "x": 50.4,
+              "y": 26.2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "forge",
+      "titre": "Forge 300",
+      "skill": "Forge",
+      "cible": 300,
+      "paliers": [
+        {
+          "id": "forge-cuivre",
+          "label": "Bracelets de cuivre",
+          "kind": "artisanat",
+          "de": 1,
+          "a": 35,
+          "rang": 35
+        },
+        {
+          "id": "forge-bronze",
+          "label": "Silex à aiguiser lourd",
+          "kind": "artisanat",
+          "de": 100,
+          "a": 125,
+          "rang": 125,
+          "recette": {
+            "nom": "Silex à aiguiser lourd",
+            "fois": 10,
+            "compos": [
+              {
+                "nom": "Pierre lourde",
+                "qte": 10
+              }
+            ]
+          },
+          "ou": [
+            {
+              "nom": "Enclume",
+              "zone": "Hurlevent",
+              "x": 55.2,
+              "y": 14.0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "or": [
+    {
+      "level": 40,
+      "gold": 90,
+      "pour": "monture"
+    }
+  ],
+  "talentOrder": {
+    "10": "Redoute",
+    "11": "Redoute",
+    "12": "Redoute",
+    "13": "Redoute",
+    "14": "Redoute",
+    "15": "Précision"
+  },
+  "talentClasse": "PALADIN"
+}

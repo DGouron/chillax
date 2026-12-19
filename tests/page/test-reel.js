@@ -1,9 +1,10 @@
 const fs = require("fs");
+const path = require("path");
 const { JSDOM } = require("jsdom");
-const dir = require("path").join(__dirname, "..", "..", "feuille-de-route") + "/";
-const html = fs.readFileSync(dir + "feuille-de-route.html", "utf8");
-const plan = JSON.parse(fs.readFileSync(dir + "plan-db.json", "utf8"));
-const perso = JSON.parse(fs.readFileSync(dir + "perso.json", "utf8"));
+const html = fs.readFileSync(path.join(__dirname, "..", "..", "feuille-de-route", "feuille-de-route.html"), "utf8");
+const dataDir = (process.env.CHILLAX_DATA_DIR || path.join(__dirname, "..", "fixtures")) + "/";
+const plan = JSON.parse(fs.readFileSync(dataDir + "plan-db.json", "utf8"));
+const perso = JSON.parse(fs.readFileSync(dataDir + "perso.json", "utf8"));
 // Données de test pour les nouvelles vues
 // plan réel
 

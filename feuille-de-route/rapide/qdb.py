@@ -1,8 +1,13 @@
 """Lit QuestieDB_Forever.toc (métadonnées base64 + CBOR) et renvoie quêtes / PNJ décodés."""
-import base64, re, struct, pickle
+import base64, os, pickle, re, struct
 from pathlib import Path
 
-TOC = Path("/home/damien/Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/QuestieDB/QuestieDB_Forever.toc")
+WOW_DIR = Path(os.environ.get(
+    "WOW_FOREVER_DIR",
+    Path.home() / "Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_",
+))
+QUESTIE_DB_DIR = WOW_DIR / "Interface/AddOns/QuestieDB"
+TOC = QUESTIE_DB_DIR / "QuestieDB_Forever.toc"
 CACHE = Path(__file__).with_name("qdb3.pickle")  # v3 : champs découpés (7-1, 7-2) lus
 
 

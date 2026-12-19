@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import qdb  # noqa: E402
 from zones import alliance_ok, area_map, text  # noqa: E402
 
-XPDIR = Path("/home/damien/Games/battlenet/drive_c/Program Files (x86)/World of Warcraft/_forever_/Interface/AddOns/QuestieDB/support/Forever/QuestXP")
+XPDIR = qdb.QUESTIE_DB_DIR / "support/Forever/QuestXP"
 
 OVERWORLD = {
     1429: "Elwynn", 1436: "Marche", 1433: "Carmines", 1431: "Pénombre", 1426: "Dun Morogh", 1432: "Loch Modan",

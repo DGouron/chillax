@@ -1,0 +1,55 @@
+{
+  "name": "Aventurier",
+  "classe": "Paladin",
+  "spe": "Protection",
+  "source": "addon",
+  "updatedAt": "2026-12-01T12:00:00+00:00",
+  "level": 24,
+  "xp": 12000,
+  "xpMax": 30000,
+  "rested": 4500,
+  "zone": "Les Paluns",
+  "subzone": "Port de Menethil",
+  "money": 123456,
+  "talentPointsUnspent": 0,
+  "skills": [
+    { "name": "Minage", "rank": 128, "max": 150 },
+    { "name": "Forge", "rank": 108, "max": 150 }
+  ],
+  "played": { "total": 86400, "level": 3600, "at": "2026-12-01T12:00:00+00:00" },
+  "journal": [
+    { "level": 23, "played": 82800, "at": "2026-12-01T11:00:00+00:00", "zone": "Les Paluns" },
+    { "level": 24, "played": 86400, "at": "2026-12-01T12:00:00+00:00", "zone": "Les Paluns" }
+  ],
+  "levels": [
+    { "level": 23, "at": "2026-12-01T11:00:00+00:00" },
+    { "level": 24, "at": "2026-12-01T12:00:00+00:00" }
+  ],
+  "available": [
+    { "id": 1, "name": "Quête dispo", "level": 24, "zone": "Les Paluns" }
+  ],
+  "completedCount": 1,
+  "completed": [60],
+  "quests": [
+    {
+      "id": 101,
+      "title": "La patrouille du marais",
+      "level": 24,
+      "requiredLevel": 20,
+      "zone": "Les Paluns",
+      "finisher": "Capitaine Stoutfist",
+      "complete": false,
+      "objectives": [
+        { "text": "Murlocs écartés : 3/8", "done": false }
+      ]
+    }
+  ],
+  "recent": [
+    {
+      "id": 60,
+      "title": "Les kobolds de la mine",
+      "playerLevel": 10,
+      "at": "2026-11-29T18:00:00+00:00"
+    }
+  ]
+}

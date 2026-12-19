@@ -1,0 +1,52 @@
+import type { CharacterState } from "../types";
+
+export const DEMO_CHARS: CharacterState[] = [
+  {
+    key: "DemoPal-Forever",
+    name: "Aegis (démo)",
+    class: "PALADIN",
+    faction: "Alliance",
+    level: 24,
+    zone: "Les Paluns",
+    spe: "protection",
+    profil: "route",
+    updatedAt: Math.floor(Date.now() / 1000),
+    completed: [7, 21, 18, 6, 65],
+    skills: [
+      { name: "Minage", rank: 128, max: 150 },
+      { name: "Forge", rank: 108, max: 150 },
+    ],
+    etapes: {
+      "nord-echos": { done: true, at: 1730000000 },
+    },
+    zones: {},
+    rapide: { on: false, cible: 60 },
+    playedTotal: 86400,
+    xp: 14200,
+    xpMax: 30000,
+    money: 148500,
+  },
+  {
+    key: "DemoPriest-Forever",
+    name: "Vesper (démo)",
+    class: "PRIEST",
+    faction: "Alliance",
+    level: 28,
+    zone: "Bois de la Pénombre",
+    spe: "shadow",
+    profil: "route",
+    updatedAt: Math.floor(Date.now() / 1000) - 3600,
+    completed: [7, 21, 18, 6],
+    skills: [
+      { name: "Couture", rank: 135, max: 150 },
+      { name: "Enchantement", rank: 88, max: 150 },
+    ],
+    etapes: {},
+    zones: {},
+    rapide: { on: true, cible: 40 },
+    playedTotal: 72000,
+    xp: 22400,
+    xpMax: 41400,
+    money: 96300,
+  },
+];

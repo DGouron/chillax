@@ -192,3 +192,14 @@ guides, QuestieDB ne relie pas encore ce palier).
 - Interface 16001. QuestieDB Forever est déjà dans le cadre de cartes Forever ; quatre cartes diffèrent de Classic
   (Hurlevent, Carmines, Maleterres de l'Est, Mulgore).
 - Plus de `GetSkillLineInfo` : uniquement `C_SkillInfo`.
+
+## Multi-utilisateurs, Companion Web & Distribution
+
+- **Synchronisation portable** : `/chill export` génère une chaîne `CHILLAX1:<base64(json)>` (sans serveur ni donnée personnelle dans Git) et `/chill import` la fusionne par horodatage dans `ChillaxDB`.
+- **Spécialisation d'équipement** : `/chill spe <prot|vindicte|sacre|ombre|disc>` oriente les conseils d'équipement (livres et récompenses de route Paladin / Prêtre).
+- **Companion Web (`web/`)** : application statique **Vite + React + TypeScript** déployable sur **GitHub Pages** (`.github/workflows/pages.yml`), avec parité des 8 onglets, bascule FR/EN, thème sombre/clair, import `CHILLAX1:` et glisser-déposer local de `Chillax.lua` (`SavedVariables`).
+  ```sh
+  cd web && npm install && npm run dev
+  ```
+- **Distribution de l'addon** : `.pkgmeta` + `.github/workflows/release.yml` (`BigWigsMods/packager` sur tag `v*`).
+- **Variables d'environnement Python** : `WOW_FOREVER_DIR`, `WOW_ACCOUNT`, `WOW_CHAR` (ou `python3 -I feuille-de-route/sync.py --no-sv`).

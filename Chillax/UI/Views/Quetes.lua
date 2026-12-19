@@ -71,19 +71,19 @@ local function renderQuetes()
 
     use(left)
     local x = 0
-    x = x + putButton("Journal  " .. #log, function()
+    x = x + putButton(ns.T("quests_log_btn", #log), function()
         ns.Store.UI().questMode = "journal"
         UI.render()
     end, x, 0, { active = mode == "journal", color = mode == "journal" and C.gold or C.muted, height = 24 }) + 6
-    putButton("Autour de toi  " .. #around, function()
+    putButton(ns.T("quests_around_btn", #around), function()
         ns.Store.UI().questMode = "autour"
         UI.render()
     end, x, 0, { active = mode == "autour", color = mode == "autour" and C.gold or C.muted, height = 24 })
     UI.cur.y = 36
     if mode == "autour" then
-        addText("D'après Questie : ce que tu peux prendre à ton niveau, sans les grises.", F.small, C.muted, 0, 10)
+        addText(ns.T("quests_around_hint"), F.small, C.muted, 0, 10)
     else
-        addText(#log .. " quêtes sur 40.", F.small, C.muted, 0, 10)
+        addText(ns.T("quests_log_count", #log), F.small, C.muted, 0, 10)
     end
     for _, zone in ipairs(zones) do
         local count = #byZone[zone]
@@ -101,11 +101,10 @@ local function renderQuetes()
 
     use(right)
     if #quests == 0 then
-        addText(mode == "autour" and "Questie n'a pas encore calculé les quêtes disponibles. Réessaie dans quelques secondes."
-            or "Ton journal est vide. Va voir l'onglet « Autour de toi ».", F.body, C.muted)
+        addText(mode == "autour" and ns.T("quests_empty_around") or ns.T("quests_empty_log"), F.body, C.muted)
         return
     end
-    eyebrow(mode == "journal" and "Ton journal" or "Autour de toi")
+    eyebrow(mode == "journal" and ns.T("quests_log_eyebrow") or ns.T("quests_around_eyebrow"))
     heading(selected or "")
     addSpace(4)
     local list = byZone[selected] or {}

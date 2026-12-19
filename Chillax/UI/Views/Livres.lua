@@ -193,7 +193,7 @@ local function renderLivres()
     end
 
     use(left)
-    eyebrow("Paliers")
+    eyebrow(ns.T("livres_tiers"))
     local nodes = {}
     for index, state in ipairs(bilan.paliers) do
         local palier = state.palier
@@ -239,19 +239,19 @@ local function renderLivres()
         ns.Safe("repères livres", ns.LivresPins)
         UI.render()
     end, C.muted, 0)
-    if not lib then addText("Il faut Questie ou TomTom (HereBeDragons) pour les repères.", F.small, C.muted, 0, 6) end
+    if not lib then addText(ns.T("livres_missing_hbd"), F.small, C.muted, 0, 6) end
     addCheck("Annonce en entrant dans une zone", reglages.annonce ~= false, true, function(checked)
         reglages.annonce = checked
         UI.render()
     end, C.muted, 0)
 
     use(right)
-    eyebrow("Bibliothèque de Hurlevent")
-    heading("Livres de bibliothèque")
+    eyebrow(ns.T("livres_library_eyebrow"))
+    heading(ns.T("livres_heading"))
     addText(string.format("%d rendus sur %d%s · chaque livre est une quête rendue au bibliothécaire ; les paliers donnent une récompense au choix.",
         bilan.rendus, bilan.total, bilan.sac > 0 and (" · " .. bilan.sac .. " dans ton sac") or ""), F.small, C.muted, 0, 12)
     if bilan.sac > 0 then
-        section("À rendre")
+        section(ns.T("livres_turnin"))
         for _, key in ipairs({ "garion", "jennea" }) do
             local count, pnj = bilan.sacPar[key], data.pnj[key]
             if count and count > 0 and pnj then
@@ -277,7 +277,7 @@ local function renderLivres()
     end
     section(filterLabel .. " · " .. #list .. " · survol : ce que le livre rapporte, clic : son détail")
     if #list == 0 then
-        addText(filter == "ici" and "Aucun livre dans cette zone." or "Aucun livre ici.", F.body, C.muted, 0, 8)
+        addText(filter == "ici" and ns.T("livres_empty_zone") or ns.T("livres_empty"), F.body, C.muted, 0, 8)
         return
     end
     renderLivresTable(list, bilan, here, sel.livre)

@@ -89,17 +89,16 @@ local function describe(items)
 end
 
 local function startText(item, left)
-    local task = item.complete and "pour la rendre" or "pour la finir et la rendre"
+    local task = item.complete and ns.T("chrono_task_turnin") or ns.T("chrono_task_finish")
     local who = item.finisher and (" à " .. item.finisher .. (item.zone and (" (" .. ns.CleanZone(item.zone) .. ")") or "")) or ""
-    local first = ns.GuideOn and ns.Safe("guidage", ns.GuideOn) and " La flèche la fait passer avant tout le reste." or ""
-    return string.format("quête chronométrée « %s » : %s %s%s.%s", item.title, ns.ChronoText(left), task, who, first)
+    local first = ns.GuideOn and ns.Safe("guidage", ns.GuideOn) and ns.T("chrono_arrow_first") or ""
+    return ns.T("chrono_started", item.title, ns.ChronoText(left), task, who, first)
 end
 
 local function failedText(questID, title)
     local info = ns.Questie and ns.Safe("quête", function() return ns.Questie.QuestInfo(questID) end) or {}
     local starter = info.starterId and ns.Questie.NpcName and ns.Safe("nom PNJ", function() return ns.Questie.NpcName(info.starterId) end)
-    return string.format("« %s » a échoué (chrono écoulé). Abandonne-la dans le journal et reprends-la%s.",
-        title or info.name or ("Quête " .. questID), starter and (" chez " .. starter) or "")
+    return ns.T("chrono_failed", title or info.name or ("Quête " .. questID), starter and ns.T("chrono_from_npc", starter) or "")
 end
 
 -- Un pas, une fois par seconde (et juste après une acceptation).

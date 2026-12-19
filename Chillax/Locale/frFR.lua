@@ -23,12 +23,37 @@ local FR = {
     gear_set_ok = "Spé d'équipement « %s » enregistrée pour ce perso.",
     gear_set_usage = "Spé d'équipement actuelle : « %s ». /chill spe <nom>.",
 
+    -- Classes
+    class_PALADIN = "Paladin",
+    class_PRIEST = "Prêtre",
+    class_WARRIOR = "Guerrier",
+    class_MAGE = "Mage",
+    class_ROGUE = "Voleur",
+    class_HUNTER = "Chasseur",
+    class_WARLOCK = "Démoniste",
+    class_DRUID = "Druide",
+    class_SHAMAN = "Chaman",
+
     -- Sacs & métiers
     bags_group_caisse = "Caisses",
-    bags_group_garder = "Garder pour tes métiers",
+    bags_group_garder = "Gardé pour tes métiers",
     bags_group_desenchanter = "À désenchanter",
     bags_group_hv = "Hôtel des ventes",
     bags_group_marchand = "Marchand",
+    bags_read_error = "Impossible de lire tes sacs : tape /chill debug.",
+    bags_slots_eyebrow = "Ton sac  ·  %d / %d emplacements",
+    bags_to_sell = "%s à vendre",
+    bags_where_sell = "Où vendre",
+    bags_crates_section = "Caisses à livrer",
+    bags_ah_section = "À l'hôtel des ventes  ·  %s",
+    bags_ah_empty = "Rien à mettre en vente.",
+    bags_vendor_section = "Au marchand  ·  %s",
+    bags_vendor_empty = "Pas de gris dans tes sacs.",
+    bags_prof_section = "Pour tes métiers",
+    bags_prof_empty = "Rien pour tes métiers pour l'instant.",
+    metiers_farm_section = "Où miner maintenant",
+    metiers_all_done = "Tout est fait",
+    metiers_all_done_sub = "Plus rien sur cette route. Profite.",
 
     -- Route
     route_fast_title = "Pour y aller",
@@ -41,10 +66,62 @@ local FR = {
     route_level_singular = "niveau",
     route_level_plural = "niveaux",
 
+    -- Découvertes
+    dec_eyebrow_here = "Tu y es",
+    dec_eyebrow_zone = "Zone",
+    dec_contest_eyebrow = "Rendez-vous",
+    dec_where = "Où",
+    dec_empty = "Les découvertes arriveront avec la prochaine synchro.",
+
     -- Livres
     livres_library_eyebrow = "Bibliothèque de Hurlevent",
+    livres_heading = "Livres de bibliothèque",
+    livres_tiers = "Paliers",
+    livres_turnin = "À rendre",
     livres_turnin_hint = "Dans ton sac : à rendre à %s (%s).",
     livres_missing_hbd = "Il faut Questie ou TomTom (HereBeDragons) pour les repères.",
+    livres_empty_zone = "Aucun livre dans cette zone.",
+    livres_empty = "Aucun livre ici.",
+
+    -- Quêtes
+    quests_log_btn = "Journal  %d",
+    quests_around_btn = "Autour de toi  %d",
+    quests_around_hint = "D'après Questie : ce que tu peux prendre à ton niveau, sans les grises.",
+    quests_log_count = "%d quêtes sur 40.",
+    quests_log_eyebrow = "Ton journal",
+    quests_around_eyebrow = "Autour de toi",
+    quests_empty_around = "Questie n'a pas encore calculé les quêtes disponibles. Réessaie dans quelques secondes.",
+    quests_empty_log = "Ton journal est vide. Va voir l'onglet « Autour de toi ».",
+
+    -- Rythme
+    stats_level = "Niveau",
+    stats_rested = "Reposé",
+    stats_played = "Temps de jeu",
+    stats_pace = "Rythme",
+    stats_waiting = "Le temps de jeu arrive quelques secondes après la connexion.",
+    stats_by_level = "Niveau par niveau",
+    stats_src_chillax = "Temps de jeu pour atteindre chaque niveau.",
+    stats_src_questie = "Temps réel entre deux niveaux, hors ligne compris (journal de Questie).",
+
+    -- Persos
+    persos_eyebrow = "Tes persos",
+    persos_heading = "Un profil par perso",
+    persos_intro = "Chaque perso a sa route, ses cases cochées et son or. Les autres se mettent à jour quand tu te connectes avec eux.",
+    persos_online = "connecté",
+    persos_mule_desc = "Profil mule : pas de route.",
+    persos_done = "Route terminée.",
+    persos_to_mule = "Passer en mule",
+    persos_to_route = "Lui donner une route",
+    persos_fast_stop = "Couper l'Ultra fast",
+    persos_fast_start = "Ultra fast",
+
+    -- Chrono
+    chrono_task_turnin = "pour la rendre",
+    chrono_task_finish = "pour la finir et la rendre",
+    chrono_arrow_first = " La flèche la fait passer avant tout le reste.",
+    chrono_started = "quête chronométrée « %s » : %s %s%s.%s",
+    chrono_failed = "« %s » a échoué (chrono écoulé). Abandonne-la dans le journal et reprends-la%s.",
+    chrono_from_npc = " chez %s",
 }
 
 ns.Locales = ns.Locales or {}

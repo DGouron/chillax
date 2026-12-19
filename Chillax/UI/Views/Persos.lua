@@ -30,10 +30,9 @@ end
 local function renderPersos()
     use(right)
     local cur = UI.cur
-    eyebrow("Tes persos")
-    heading("Un profil par perso")
-    addText("Chaque perso a sa route, ses cases cochées et son or. Les autres se mettent à jour quand tu te connectes avec eux.",
-        F.body, C.muted, 0, 12)
+    eyebrow(ns.T("persos_eyebrow"))
+    heading(ns.T("persos_heading"))
+    addText(ns.T("persos_intro"), F.body, C.muted, 0, 12)
     local current = ns.CharacterKey()
     local chars = ns.Store.Chars()
     local keys = {}
@@ -56,7 +55,8 @@ local function renderPersos()
         local top = beginCard()
         local name = char.name or (who and who.name) or key:match("^(.-)%-") or key
         local class = who and who.class or char.class
-        addText(name .. hex(C.muted) .. "  ·  " .. (CLASS_FR[class] or class or "?") .. " niveau "
+        local classLabel = class and ns.L and ns.L["class_" .. class] or CLASS_FR[class] or class or "?"
+        addText(name .. hex(C.muted) .. "  ·  " .. classLabel .. " niveau "
             .. tostring(who and who.level or char.level or "?") .. "|r", F.heading, classColor(class), 16, 3, width)
         local parts = {}
         if live.xpMax and live.xpMax > 0 and (who and who.level or 0) < 60 then
@@ -65,10 +65,10 @@ local function renderPersos()
         if live.money then table.insert(parts, money(live.money)) end
         local zone = isMe and ns.Zone() or char.zone
         if zone then table.insert(parts, zone) end
-        table.insert(parts, isMe and "connecté" or seenAgo(char.updatedAt))
+        table.insert(parts, isMe and ns.T("persos_online") or seenAgo(char.updatedAt))
         addText(table.concat(parts, "  ·  "), F.small, C.muted, 16, 4, width)
         if who and who.profil == "mule" then
-            addText("Profil mule : pas de route.", F.small, C.ink, 16, 4, width)
+            addText(ns.T("persos_mule_desc"), F.small, C.ink, 16, 4, width)
         elseif who then
             local phase, step = ns.NextStep(who)
             if phase then
@@ -77,7 +77,7 @@ local function renderPersos()
                 addText(hex(C.gold) .. "Étape : |r" .. phase.title .. hex(C.muted) .. "  ·  " .. step.label .. "|r" .. late,
                     F.small, C.ink, 16, 4, width)
             else
-                addText("Route terminée.", F.small, C.done, 16, 4, width)
+                addText(ns.T("persos_done"), F.small, C.done, 16, 4, width)
             end
         end
         local fast = who and who.profil ~= "mule" and #(ns.plan.rapide or {}) > 0
@@ -88,10 +88,10 @@ local function renderPersos()
         end
         local other = (who and who.profil == "mule") and "route" or "mule"
         local buttonTop = cur.y + 2
-        local x = 16 + putButton(other == "mule" and "Passer en mule" or "Lui donner une route", function() ns.SetProfil(other, key) end, 16, buttonTop) + 8
+        local x = 16 + putButton(other == "mule" and ns.T("persos_to_mule") or ns.T("persos_to_route"), function() ns.SetProfil(other, key) end, 16, buttonTop) + 8
         if fast then
             local on = ns.FastSettings(who).on
-            putButton(on and "Couper l'Ultra fast" or "Ultra fast", function() ns.SetFast(not on, key) end, x, buttonTop,
+            putButton(on and ns.T("persos_fast_stop") or ns.T("persos_fast_start"), function() ns.SetFast(not on, key) end, x, buttonTop,
                 { tooltip = { "Ultra fast", "La route rapide pour ce perso : les zones qui paient le plus d'XP, sans détour." } })
         end
         cur.y = cur.y + 30

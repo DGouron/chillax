@@ -187,7 +187,7 @@ local function renderFarm(objectif)
     if not (data and skill and objectif.skill == data.metier) then return end
     local map = ns.CurrentMap()
     local best = ns.Safe("gisements", function() return ns.BestFarm(skill.rank or 0, UnitLevel("player"), map) end) or {}
-    section("Où miner maintenant")
+    section(ns.T("metiers_farm_section"))
     if #best == 0 then
         addText("Aucun amas connu ne te fait monter à ce rang.", F.body, C.muted, 0, 4)
         return
@@ -224,8 +224,8 @@ local function renderStepDetail(objectif, items, index)
     local cur = UI.cur
     local item = items[index]
     if not item then
-        heading("Tout est fait")
-        addText("Plus rien sur cette route. Profite.", F.body, C.muted)
+        heading(ns.T("metiers_all_done"))
+        addText(ns.T("metiers_all_done_sub"), F.body, C.muted)
         return
     end
     local palier, status = item.palier, item.status

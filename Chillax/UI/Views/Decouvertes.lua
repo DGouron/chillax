@@ -98,13 +98,13 @@ local function renderFind(item)
 end
 
 local function renderContest(contest)
-    eyebrow("Rendez-vous")
+    eyebrow(ns.T("dec_contest_eyebrow"))
     heading(contest.titre)
     if contest.quand then addText(contest.quand, F.heading, C.gold, 0, 4) end
     if contest.lieu then addText(contest.lieu, F.body, C.ink, 0, 8) end
     if contest.detail then addText(contest.detail, F.body, C.muted, 0, 10) end
     if hasPlace(contest) then
-        section("Où")
+        section(ns.T("dec_where"))
         placeRow(contest, contest.lieu)
     end
 end
@@ -113,7 +113,7 @@ local function renderDecouvertes()
     local list = ns.plan.decouvertes or {}
     if #list == 0 then
         use(right)
-        addText("Les découvertes arriveront avec la prochaine synchro.", F.body, C.muted)
+        addText(ns.T("dec_empty"), F.body, C.muted)
         return
     end
     local here = ns.Zone()
@@ -183,7 +183,7 @@ local function renderDecouvertes()
         local state = ns.ManualState("dec-" .. item.id)
         if state and state.done then found = found + 1 end
     end
-    eyebrow(isHere(selected, here) and "Tu y es" or "Zone")
+    eyebrow(isHere(selected, here) and ns.T("dec_eyebrow_here") or ns.T("dec_eyebrow_zone"))
     heading(selected)
     addText(found .. " trouvée" .. (found > 1 and "s" or "") .. " sur " .. #items .. " · des indices, pas un itinéraire", F.small, C.muted, 0, 14)
     for _, spot in ipairs(ns.plan.peche or {}) do

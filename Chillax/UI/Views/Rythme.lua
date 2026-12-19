@@ -31,7 +31,7 @@ local function levelRows()
         for index = 2, #journal do
             table.insert(rows, { level = journal[index].level, seconds = journal[index].played - journal[index - 1].played })
         end
-        return rows, "Temps de jeu pour atteindre chaque niveau."
+        return rows, ns.T("stats_src_chillax")
     end
     local journey = ns.Questie and ns.Questie.Journey and ns.Questie.Journey()
     local levels = {}
@@ -43,7 +43,7 @@ local function levelRows()
     for index = 2, #levels do
         table.insert(rows, { level = levels[index].NewLevel, seconds = levels[index].Timestamp - levels[index - 1].Timestamp })
     end
-    return rows, "Temps réel entre deux niveaux, hors ligne compris (journal de Questie)."
+    return rows, ns.T("stats_src_questie")
 end
 
 local function renderStats()
@@ -51,27 +51,27 @@ local function renderStats()
     local cur = UI.cur
     local level = UnitLevel("player")
     local xp, xpMax = UnitXP("player"), UnitXPMax("player")
-    local list = { { "Niveau", tostring(level), math.floor(xp / math.max(xpMax, 1) * 100) .. " % vers le suivant" } }
+    local list = { { ns.T("stats_level"), tostring(level), math.floor(xp / math.max(xpMax, 1) * 100) .. " % vers le suivant" } }
     local rested = ns.Safe("repos", GetXPExhaustion)
     if rested and rested > 0 then
-        table.insert(list, { "Reposé", math.floor(rested / math.max(xpMax, 1) * 100) .. " %", "d'un niveau en bonus" })
+        table.insert(list, { ns.T("stats_rested"), math.floor(rested / math.max(xpMax, 1) * 100) .. " %", "d'un niveau en bonus" })
     end
     local pace = ns.Pace()
     if pace then
-        table.insert(list, { "Temps de jeu", ns.Duration(pace.total), "dont " .. ns.Duration(pace.levelPlayed) .. " sur ce niveau" })
+        table.insert(list, { ns.T("stats_played"), ns.Duration(pace.total), "dont " .. ns.Duration(pace.levelPlayed) .. " sur ce niveau" })
         if pace.perHour then
-            table.insert(list, { "Rythme", math.floor(pace.perHour) .. " XP/h", "niveau suivant dans " .. ns.Duration(pace.eta) })
+            table.insert(list, { ns.T("stats_pace"), math.floor(pace.perHour) .. " XP/h", "niveau suivant dans " .. ns.Duration(pace.eta) })
         end
     end
     tiles(list)
     if not pace then
-        addText("Le temps de jeu arrive quelques secondes après la connexion.", F.small, C.muted, 0, 10)
+        addText(ns.T("stats_waiting"), F.small, C.muted, 0, 10)
     end
 
     local rows, source = levelRows()
     if #rows > 0 then
         addSpace(10)
-        addText("Niveau par niveau", F.heading, C.ink, 0, 3)
+        addText(ns.T("stats_by_level"), F.heading, C.ink, 0, 3)
         addText(source, F.small, C.muted, 0, 14)
         local longest = 1
         for _, row in ipairs(rows) do longest = math.max(longest, row.seconds) end

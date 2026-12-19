@@ -813,10 +813,13 @@ if MODE ~= "real" then
     check(not ids.priere and ids.minage and ids.monture, "objectifs : pas ceux d'une autre classe")
     check(#notLearned == 1 and notLearned[1].id == "secourisme", "objectifs : Secourisme pas appris, mis de côté")
     table.remove(ns.plan.objectifs)
-    local savedTalentClass = ns.plan.talentClasse
+    local savedTalentClass, savedTalentOrders = ns.plan.talentClasse, ns.plan.talentOrders
+    ns.plan.talentOrders = nil
     ns.plan.talentClasse = "PRIEST"
     check(ns.NextTalent() == nil, "talents : l'ordre d'une autre classe ne s'affiche pas")
-    ns.plan.talentClasse = savedTalentClass
+    ns.plan.talentClasse, ns.plan.talentOrders = savedTalentClass, savedTalentOrders
+    check(ns.NextTalentFor({ key = "Warlock-R", class = "WARLOCK", level = 24 }) == nil,
+        "talents : aucune suggestion pour une classe sans ordre")
 
     -- XP à rendre (API du jeu) et prochain cap d'or.
     GetQuestLogRewardXP = function(id) return id == 19 and 1450 or 800 end
@@ -1851,6 +1854,9 @@ if MODE ~= "real" then
     ns.SetLocale("enUS")
     check(ns.T("tab_sac") == "Bags" and ns.T("section_gear") == "Recommended gear" and ns.T("cle_inconnue") == "cle_inconnue",
         "locale : enUS et repli sur clé brute")
+    check(ns.T("persos_heading") == "One profile per character" and ns.T("class_PRIEST") == "Priest"
+        and ns.T("bags_prof_section") == "For your professions" and ns.T("livres_heading") == "Library Books",
+        "locale : vues Sac, Persos, Livres traduites en enUS")
     ns.SetLocale("frFR")
     check(ns.T("tab_sac") == "Sac" and ns.T("section_gear") == "Équipement conseillé",
         "locale : frFR restauré")

@@ -62,25 +62,25 @@ local function renderSac()
     local sorted = ns.Safe("sacs", ns.SortBags)
     if not sorted then
         use(right)
-        addText("Impossible de lire tes sacs : tape /chill debug.", F.body, C.alert)
+        addText(ns.T("bags_read_error"), F.body, C.alert)
         return
     end
     local groups, totals = sorted.groups, sorted.totals
 
     use(left)
     local cur = UI.cur
-    eyebrow("Ton sac  ·  " .. sorted.used .. " / " .. sorted.total .. " emplacements")
+    eyebrow(ns.T("bags_slots_eyebrow", sorted.used, sorted.total))
     local top = cur.y + 4
     local ratio = sorted.total > 0 and sorted.used / sorted.total or 0
     rect(0, top, cur.width, 5, C.road, 1, "BORDER")
     rect(0, top, math.max(1, cur.width * clamp(ratio, 0, 1)), 5, ratio >= 0.9 and C.late or C.gold, 1, "ARTWORK")
     cur.y = top + 18
-    heading(money(totals.hv + totals.marchand) .. " à vendre", C.gold)
-    sacSummaryLine("Hôtel des ventes", money(totals.hv))
-    sacSummaryLine("Marchand", money(totals.marchand))
-    sacSummaryLine("Gardé pour tes métiers", #groups.garder .. " objet" .. (#groups.garder > 1 and "s" or ""), C.done)
-    if #groups.desenchanter > 0 then sacSummaryLine("À désenchanter", tostring(#groups.desenchanter), C.azure) end
-    if #groups.caisse > 0 then sacSummaryLine("Caisses", tostring(#groups.caisse), C.gold) end
+    heading(ns.T("bags_to_sell", money(totals.hv + totals.marchand)), C.gold)
+    sacSummaryLine(ns.T("bags_group_hv"), money(totals.hv))
+    sacSummaryLine(ns.T("bags_group_marchand"), money(totals.marchand))
+    sacSummaryLine(ns.T("bags_group_garder"), #groups.garder .. " objet" .. (#groups.garder > 1 and "s" or ""), C.done)
+    if #groups.desenchanter > 0 then sacSummaryLine(ns.T("bags_group_desenchanter"), tostring(#groups.desenchanter), C.azure) end
+    if #groups.caisse > 0 then sacSummaryLine(ns.T("bags_group_caisse"), tostring(#groups.caisse), C.gold) end
     addSpace(6)
     if totals.unknown > 0 then
         local hasAuctionator = _G.Auctionator and Auctionator.API and Auctionator.API.v1
@@ -103,8 +103,8 @@ local function renderSac()
         if objectif.cibleOr then
             for _, palier in ipairs(objectif.paliers or {}) do
                 if palier.ou and #palier.ou > 0 then
-                    section("Où vendre")
-                    for _, place in ipairs(palier.ou) do placeRow(place, "Hôtel des ventes") end
+                    section(ns.T("bags_where_sell"))
+                    for _, place in ipairs(palier.ou) do placeRow(place, ns.T("bags_group_hv")) end
                     break
                 end
             end
@@ -114,7 +114,7 @@ local function renderSac()
     use(right)
     cur = UI.cur
     if #groups.caisse > 0 then
-        section("Caisses à livrer")
+        section(ns.T("bags_crates_section"))
         local cardTop = beginCard()
         for _, row in ipairs(groups.caisse) do itemRow(row) end
         addText("Remplis-la avec ce qu'elle réclame, puis livre-la à Marcy aux Trois-Chemins : de la Faveur marchande pour les plans de Stondry.",
@@ -124,15 +124,15 @@ local function renderSac()
     end
 
     if #groups.desenchanter > 0 then
-        section("À désenchanter")
+        section(ns.T("bags_group_desenchanter"))
         for _, row in ipairs(groups.desenchanter) do
             itemRow(row, nil, row.entry.itemLevel and ("niveau d'objet " .. row.entry.itemLevel) or nil,
                 "Poussières et essences pour ta route d'enchantement : mieux que la vente.")
         end
     end
 
-    section("À l'hôtel des ventes  ·  " .. money(totals.hv))
-    if #groups.hv == 0 then addText("Rien à mettre en vente.", F.small, C.muted, 0, 6) end
+    section(ns.T("bags_ah_section", money(totals.hv)))
+    if #groups.hv == 0 then addText(ns.T("bags_ah_empty"), F.small, C.muted, 0, 6) end
     for _, row in ipairs(groups.hv) do
         local note
         if not row.known then
@@ -144,14 +144,14 @@ local function renderSac()
         itemRow(row, row.known and money(row.value) or (hex(C.muted) .. money(row.value) .. "|r"), note, reason)
     end
 
-    section("Au marchand  ·  " .. money(totals.marchand))
-    if #groups.marchand == 0 then addText("Pas de gris dans tes sacs.", F.small, C.muted, 0, 6) end
+    section(ns.T("bags_vendor_section", money(totals.marchand)))
+    if #groups.marchand == 0 then addText(ns.T("bags_vendor_empty"), F.small, C.muted, 0, 6) end
     for _, row in ipairs(groups.marchand) do
         itemRow(row, money(row.value), row.entry.quality ~= 0 and "lié : seulement au marchand" or nil)
     end
 
-    section("Pour tes métiers")
-    if #groups.garder == 0 then addText("Rien pour tes métiers pour l'instant.", F.small, C.muted, 0, 6) end
+    section(ns.T("bags_prof_section"))
+    if #groups.garder == 0 then addText(ns.T("bags_prof_empty"), F.small, C.muted, 0, 6) end
     for _, row in ipairs(groups.garder) do
         local note = row.need and ("tes recettes en réclament encore " .. row.need) or "minerai, barre ou pierre : la forge"
         itemRow(row, row.need and (row.count .. " / " .. row.need) or nil, note, "Ne le vends pas : tes métiers en ont besoin.")

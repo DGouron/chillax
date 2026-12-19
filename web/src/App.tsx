@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CharacterState, Locale, PlanData, TabKey } from "./types";
 import { dict, TAB_ORDER } from "./lib/i18n";
 import { DEMO_CHARS } from "./lib/demo";
@@ -33,14 +33,29 @@ export function App() {
   const [locale, setLocale] = useState<Locale>(() => (localStorage.getItem(STORAGE_LOCALE) === "en" ? "en" : "fr"));
   const [theme, setTheme] = useState<"dark" | "light">(() => (localStorage.getItem(STORAGE_THEME) === "light" ? "light" : "dark"));
   const [syncOpen, setSyncOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<number | null>(null);
+
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
 
   const t = dict(locale);
   const activeChar = chars.find((c) => c.key === activeKey) ?? chars[0];
+
+  const notify = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem(STORAGE_THEME, theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.class = activeChar.class;
+  }, [activeChar.class]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -60,6 +75,19 @@ export function App() {
       .then((data: PlanData) => setPlan(data))
       .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : String(e)));
   }, []);
+
+  const updateIndicator = useCallback(() => {
+    const el = tabRefs.current[tab];
+    if (el) {
+      setIndicator({ left: el.offsetLeft, width: el.offsetWidth });
+    }
+  }, [tab]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [updateIndicator, locale, plan]);
 
   function persistChars(next: CharacterState[], demo = false) {
     setCharState({ chars: next, isDemo: demo });
@@ -81,6 +109,7 @@ export function App() {
 
   function handleChangeSpec(spe: string) {
     mutateActive((c) => ({ ...c, spe }));
+    notify(locale === "en" ? `Spec switched to ${spe}` : `Spé passée en ${spe}`);
   }
 
   function handleToggleFast(on: boolean) {
@@ -96,30 +125,53 @@ export function App() {
     setActiveKey(imported[0].key);
   }
 
+  function tabCount(k: TabKey): number | null {
+    if (!plan) return null;
+    if (k === "route") return (activeChar.rapide?.on && plan.rapide?.length ? plan.rapide.length : plan.phases.length);
+    if (k === "metiers") return plan.objectifs?.length ?? 0;
+    if (k === "decouvertes") return plan.decouvertes?.length ?? 0;
+    if (k === "livres") return plan.livres?.livres?.length ?? 0;
+    if (k === "persos") return chars.length;
+    return null;
+  }
+
   return (
     <div className="shell">
       <Header
         char={activeChar}
+        allChars={chars}
         isDemo={isDemo}
         locale={locale}
         theme={theme}
+        onSelectChar={setActiveKey}
         onToggleLocale={() => setLocale((l) => (l === "fr" ? "en" : "fr"))}
         onToggleTheme={() => setTheme((th) => (th === "dark" ? "light" : "dark"))}
         onOpenSync={() => setSyncOpen(true)}
       />
 
-      <nav className="tabs" aria-label="Navigation">
-        {TAB_ORDER.map((k) => (
-          <button
-            key={k}
-            type="button"
-            className={`tab${tab === k ? " active" : ""}`}
-            onClick={() => setTab(k)}
-          >
-            {t.tabs[k]}
-          </button>
-        ))}
-      </nav>
+      <div className="tabs-wrap">
+        <nav className="tabs" aria-label="Navigation">
+          {TAB_ORDER.map((k) => {
+            const count = tabCount(k);
+            return (
+              <button
+                key={k}
+                ref={(el) => { tabRefs.current[k] = el; }}
+                type="button"
+                className={`tab${tab === k ? " active" : ""}`}
+                onClick={() => setTab(k)}
+              >
+                <span>{t.tabs[k]}</span>
+                {count != null && <span className="tab-count">{count}</span>}
+              </button>
+            );
+          })}
+          <span
+            className="tab-indicator"
+            style={{ width: indicator.width, transform: `translateX(${indicator.left}px)` }}
+          />
+        </nav>
+      </div>
 
       <main className="main">
         {loadError && (
@@ -129,17 +181,19 @@ export function App() {
         )}
         {!plan && !loadError && <div className="panel">Chargement…</div>}
         {plan && (
-          <Views
-            tab={tab}
-            plan={plan}
-            char={activeChar}
-            allChars={chars}
-            locale={locale}
-            onToggleStep={handleToggleStep}
-            onSelectChar={setActiveKey}
-            onChangeSpec={handleChangeSpec}
-            onToggleFast={handleToggleFast}
-          />
+          <div key={tab} className="view-enter">
+            <Views
+              tab={tab}
+              plan={plan}
+              char={activeChar}
+              allChars={chars}
+              locale={locale}
+              onToggleStep={handleToggleStep}
+              onSelectChar={setActiveKey}
+              onChangeSpec={handleChangeSpec}
+              onToggleFast={handleToggleFast}
+            />
+          </div>
         )}
       </main>
 
@@ -153,8 +207,16 @@ export function App() {
             persistChars(DEMO_CHARS, true);
             setActiveKey(DEMO_CHARS[0].key);
             setSyncOpen(false);
+            notify(locale === "en" ? "Demo characters restored" : "Persos démo restaurés");
           }}
+          onNotify={notify}
         />
+      )}
+
+      {toast && (
+        <div className="toast" role="status" aria-live="polite">
+          {toast}
+        </div>
       )}
     </div>
   );

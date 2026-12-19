@@ -2,13 +2,14 @@
 
 **Feuille de route tranquille pour World of Warcraft Forever** — un addon modulaire en Lua 5.1 accompagné d’une application web 100 % locale pour jouer en découverte (ou foncer en mode *Ultra fast* avec ses rerolls).
 
+[![Companion Web](https://img.shields.io/badge/Companion_Web-dgouron.github.io%2Fchillax-e2b657?style=for-the-badge)](https://dgouron.github.io/chillax/)
 [![CI](https://github.com/DGouron/chillax/actions/workflows/ci.yml/badge.svg)](https://github.com/DGouron/chillax/actions/workflows/ci.yml)
 [![Pages](https://github.com/DGouron/chillax/actions/workflows/pages.yml/badge.svg)](https://github.com/DGouron/chillax/actions/workflows/pages.yml)
-![WoW Forever](https://img.shields.io/badge/WoW_Forever-Interface_16001-e2b657)
+![WoW Forever](https://img.shields.io/badge/WoW_Forever-Interface_16001-7fb0e6)
 ![Lua](https://img.shields.io/badge/Lua-5.1-7fb0e6)
 ![Langues](https://img.shields.io/badge/Langues-FR_%7C_EN-6cc28a)
 
-**[Ouvrir le Companion Web →](https://dgouron.github.io/chillax/)** · [Télécharger / Releases](https://github.com/DGouron/chillax/releases) · [Signaler un bug](https://github.com/DGouron/chillax/issues)
+**Site en ligne :** https://dgouron.github.io/chillax/ · [Télécharger / Releases](https://github.com/DGouron/chillax/releases) · [Signaler un bug](https://github.com/DGouron/chillax/issues)
 
 ---
 

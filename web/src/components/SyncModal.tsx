@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CharacterState, Locale } from "../types";
 import { dict } from "../lib/i18n";
 import { decodeChillaxState, encodeChillaxState } from "../lib/codec";
@@ -10,9 +10,10 @@ interface Props {
   onClose: () => void;
   onImportChars: (chars: CharacterState[]) => void;
   onResetDemo: () => void;
+  onNotify: (msg: string) => void;
 }
 
-export function SyncModal({ activeChar, locale, onClose, onImportChars, onResetDemo }: Props) {
+export function SyncModal({ activeChar, locale, onClose, onImportChars, onResetDemo, onNotify }: Props) {
   const t = dict(locale);
   const [paste, setPaste] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -22,11 +23,20 @@ export function SyncModal({ activeChar, locale, onClose, onImportChars, onResetD
 
   const exportString = encodeChillaxState(activeChar);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   function handlePasteImport() {
     setError(null);
     try {
       const parsed = decodeChillaxState(paste);
       onImportChars([parsed]);
+      onNotify(locale === "en" ? `Imported ${parsed.name}` : `${parsed.name} importé`);
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -40,6 +50,11 @@ export function SyncModal({ activeChar, locale, onClose, onImportChars, onResetD
       const text = await file.text();
       const chars = parseChillaxSavedVariables(text);
       onImportChars(chars);
+      onNotify(
+        locale === "en"
+          ? `Imported ${chars.length} character(s) from Chillax.lua`
+          : `${chars.length} personnage(s) importé(s) depuis Chillax.lua`
+      );
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -50,16 +65,21 @@ export function SyncModal({ activeChar, locale, onClose, onImportChars, onResetD
     try {
       await navigator.clipboard.writeText(exportString);
       setCopied(true);
+      onNotify(locale === "en" ? "Export string copied" : "Chaîne CHILLAX1 copiée");
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      setError("Copie automatique refusée : sélectionne le champ manuellement.");
+      setError(
+        locale === "en"
+          ? "Automatic copy blocked — select the field manually."
+          : "Copie automatique refusée : sélectionne le champ manuellement."
+      );
     }
   }
 
   return (
     <div className="backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label={t.syncTitle}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="brand-eyebrow">CHILLAX1</div>
+        <div className="brand-eyebrow">CHILLAX1 · BASE64 + JSON</div>
         <h2 className="detail-h">{t.syncTitle}</h2>
         <p className="detail-why">{t.syncDesc}</p>
 
@@ -69,8 +89,8 @@ export function SyncModal({ activeChar, locale, onClose, onImportChars, onResetD
           placeholder={t.syncPastePlaceholder}
           aria-label={t.syncPastePlaceholder}
         />
-        <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-          <button type="button" className="btn btn-gold" onClick={handlePasteImport} disabled={!paste.trim()}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+          <button type="button" className="btn btn-accent" onClick={handlePasteImport} disabled={!paste.trim()}>
             {t.syncImportBtn}
           </button>
           <button type="button" className="btn" onClick={onResetDemo}>
@@ -105,7 +125,7 @@ export function SyncModal({ activeChar, locale, onClose, onImportChars, onResetD
 
         <div className="section-h">{t.syncExportTitle}</div>
         <textarea readOnly value={exportString} aria-label={t.syncExportTitle} />
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12 }}>
           <button type="button" className="btn" onClick={() => void handleCopy()}>
             {copied ? t.syncCopied : t.syncCopyBtn}
           </button>

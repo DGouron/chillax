@@ -600,7 +600,7 @@ button { cursor: pointer; }
   background: rgba(100, 199, 136, 0.06);
   border-color: rgba(100, 199, 136, 0.24);
 }
-.step-row.checked .step-label {
+.step-row.checked .step-label strong {
   color: var(--muted);
   text-decoration: line-through;
   text-decoration-color: rgba(100, 199, 136, 0.55);

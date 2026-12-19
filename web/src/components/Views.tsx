@@ -132,6 +132,8 @@ function RouteView({ plan, char, locale, onToggleStep, onToggleFast }: Props) {
             </button>
           </div>
           <input
+            id="route-search"
+            name="route-search"
             type="search"
             className="search-input"
             value={query}
@@ -525,6 +527,8 @@ function LivresView({ plan, char, locale }: Props) {
           ))}
         </div>
         <input
+          id="books-search"
+          name="books-search"
           type="search"
           className="search-input"
           style={{ maxWidth: 260 }}
@@ -631,10 +635,20 @@ function StatsView({ char, locale }: Props) {
   );
 }
 
-function PersosView({ allChars, char, locale, onSelectChar, onChangeSpec }: Props) {
+function PersosView({ plan, allChars, char, locale, onSelectChar, onChangeSpec }: Props) {
   const t = dict(locale);
   const specChoices = SPEC_OPTIONS[char.class] ?? [];
   const currentSpec = activeSpec(char);
+  const order =
+    plan.talentOrders?.[char.class]?.[currentSpec] ??
+    (plan.talentClasse === char.class ? plan.talentOrder : undefined);
+  const talentEntries = order
+    ? Object.entries(order)
+        .map(([lv, name]) => [Number(lv), name] as const)
+        .sort((a, b) => a[0] - b[0])
+    : [];
+  const nextTalent = order?.[String(char.level + 1)];
+
   return (
     <div className="panel">
       <h2 className="detail-h">{t.charsHeading}</h2>
@@ -675,6 +689,37 @@ function PersosView({ allChars, char, locale, onSelectChar, onChangeSpec }: Prop
                 {s.label}
               </button>
             ))}
+          </div>
+        </>
+      )}
+
+      {talentEntries.length > 0 && (
+        <>
+          <div className="section-h">
+            {locale === "en" ? `Talents 10–60 (${currentSpec})` : `Ordre des talents 10–60 (${currentSpec})`}
+          </div>
+          {nextTalent && (
+            <div className="card-accent">
+              <div className="badge-accent">
+                {locale === "en" ? `Next point · Level ${char.level + 1}` : `Prochain point · Niveau ${char.level + 1}`}
+              </div>
+              <strong style={{ display: "block", marginTop: 4 }}>{nextTalent}</strong>
+            </div>
+          )}
+          <div className="chain-row">
+            {talentEntries.map(([lv, name]) => {
+              const spent = lv <= char.level;
+              const isNext = lv === char.level + 1;
+              return (
+                <span
+                  key={lv}
+                  className={`chain-node${spent ? " done" : ""}`}
+                  style={isNext ? { borderColor: "var(--accent)", color: "var(--accent)", background: "var(--accent-soft)" } : undefined}
+                >
+                  <span className="num">{lv}</span> · {name}
+                </span>
+              );
+            })}
           </div>
         </>
       )}

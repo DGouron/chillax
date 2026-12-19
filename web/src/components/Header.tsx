@@ -67,6 +67,8 @@ export function Header({
           <h1 className="char-title">{char.name}</h1>
           {allChars.length > 1 && (
             <select
+              id="char-select"
+              name="char-select"
               className="char-switch"
               value={char.key}
               onChange={(e) => onSelectChar(e.target.value)}

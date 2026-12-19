@@ -141,6 +141,7 @@ export interface PlanData {
   livres?: BooksData;
   chains?: QuestChain[];
   talentOrder?: Record<string, string>;
+  talentOrders?: Record<string, Record<string, Record<string, string>>>;
   talentClasse?: string;
 }
 

@@ -95,7 +95,7 @@ end
 ns.RegisterPack({
     id = "chillax-builtin-alliance",
     name = "Chillax Alliance (intégré)",
-    version = "2.3.0",
+    version = "3.0.0",
     faction = "Alliance",
     classes = { "PALADIN", "PRIEST" },
     locales = { "frFR", "enUS" },

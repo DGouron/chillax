@@ -21,8 +21,7 @@ function ns.LivresData() return ns.plan.livres or EMPTY end
 
 -- Réglages du compte : repères de minicarte et annonce de zone, actifs par défaut.
 function ns.LivresReglages()
-    ns.db.livres = ns.db.livres or {}
-    return ns.db.livres
+    return ns.Store.Livres()
 end
 
 local function itemCount(id)
@@ -132,6 +131,18 @@ local POIDS_DEFAUT = { Endurance = 1, Force = 1, ["Agilité"] = 1, Intelligence 
 
 function ns.LivreConseil(palier, classe)
     classe = classe or select(2, UnitClass("player"))
+    if ns.ScoreItem then
+        local spec = ns.GEAR_DEFAULT_SPEC and ns.GEAR_DEFAULT_SPEC[classe] or "default"
+        if classe == (UnitClass and select(2, UnitClass("player"))) and ns.GearSpec then
+            spec = ns.GearSpec()
+        end
+        local best, bestScore
+        for _, reward in ipairs(palier.recompenses or {}) do
+            local score, ok = ns.ScoreItem(reward, classe, spec)
+            if ok and (not bestScore or score > bestScore) then best, bestScore = reward, score end
+        end
+        return best
+    end
     local poids = ns.LIVRES_POIDS[classe] or POIDS_DEFAUT
     local best, bestScore
     for _, reward in ipairs(palier.recompenses or {}) do
@@ -232,9 +243,10 @@ end
 
 -- Ouvre l'onglet Livres, sur un livre si on en donne un.
 function ns.OpenLivre(quete)
-    if not ns.db then return end
-    ns.db.ui.sel = ns.db.ui.sel or {}
-    if quete then ns.db.ui.sel.livre = quete end
+    if not ns.Store.DB() then return end
+    local ui = ns.Store.UI()
+    ui.sel = ui.sel or {}
+    if quete then ui.sel.livre = quete end
     if ns.OpenTab then ns.OpenTab("livres") end
 end
 
@@ -245,13 +257,7 @@ end
 
 local pinPool, pinsUsed = {}, 0
 
-local function pinsLib()
-    local stub = _G.LibStub
-    if not stub then return nil end
-    local ok, lib = pcall(stub, "HereBeDragons-Pins-2.0", true)
-    return ok and lib or nil
-end
-ns.LivresPinsLib = pinsLib
+ns.LivresPinsLib = ns.MapPins.GetLib
 
 local function newPin()
     local size = ns.LIVRES.taille
@@ -278,9 +284,9 @@ end
 
 -- Repose tous les repères ; renvoie le nombre posé (0 si coupé ou sans HereBeDragons).
 function ns.LivresPins()
-    local pins = pinsLib()
-    if not pins or not ns.db then return 0 end
-    pins:RemoveAllMinimapIcons(PINS_REF)
+    local pins = ns.MapPins.GetLib()
+    if not pins or not ns.Store.DB() then return 0 end
+    ns.MapPins.RemoveAll(PINS_REF)
     pinsUsed = 0
     if ns.LivresReglages().pins == false then return 0 end
     local data = ns.LivresData()
@@ -294,8 +300,8 @@ function ns.LivresPins()
         pin.book, pin.pnj = book, pnj
         pin.icon:SetTexture(book and BOOK_ICON or LIBRARIAN_ICON)
         pin.ring:SetVertexColor(gold[1], gold[2], gold[3], 1)
-        local ok, added = pcall(pins.AddMinimapIconMap, pins, PINS_REF, pin, place.map, place.x / 100, place.y / 100, false, place.map == here)
-        if not (ok and added) then
+        local added = ns.MapPins.AddMinimapIcon(PINS_REF, pin, place.map, place.x / 100, place.y / 100, false, place.map == here)
+        if not added then
             pin:Hide()
             pinsUsed = pinsUsed - 1
         end
@@ -329,12 +335,12 @@ ns.QueueLivresPins = queuePins
 local announced = {}
 
 function ns.LivresAnnonce()
-    if not ns.db or ns.LivresReglages().annonce == false then return {} end
+    if not ns.Store.DB() or ns.LivresReglages().annonce == false then return {} end
     local map = ns.CurrentMap()
     if not map then return {} end
     local data = ns.LivresData()
     local bilan = ns.LivresBilan()
-    local pinned = ns.LivresReglages().pins ~= false and pinsLib() ~= nil
+    local pinned = ns.LivresReglages().pins ~= false and ns.MapPins.GetLib() ~= nil
     local lines = {}
     for _, book in ipairs(data.livres) do
         local place = bilan.etats[book.quete] == "trouver" and ns.LivreSurCarte(book, map)

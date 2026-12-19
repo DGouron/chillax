@@ -1,5 +1,5 @@
 -- Fausse API WoW pour exécuter Chillax v4 hors du jeu.
-local ADDON_DIR, MODE = ...
+local ADDON_DIR, MODE, TOC = ...
 local frames, eventFrames, timers, texts = {}, {}, {}, {}
 local now = 1794900000
 lines = 0
@@ -201,9 +201,20 @@ local function runTimers()
     for _ = 1, 5 do local list = timers; timers = {}; for _, fn in ipairs(list) do fn() end end
 end
 
+local function tocFiles(tocText)
+    local out = {}
+    for line in (tocText .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+        local clean = line:match("^%s*(.-)%s*$")
+        if clean ~= "" and not clean:match("^#") and clean:match("%.lua$") then
+            table.insert(out, (clean:gsub("\\", "/")))
+        end
+    end
+    return out
+end
+
 local ns = {}
-for _, file in ipairs({ "Plan", "Core", "QuestieBridge", "Journal", "Profil", "Livres", "Chrono", "UI", "Guide" }) do
-    local chunk = assert(loadfile(ADDON_DIR .. "/" .. file .. ".lua"))
+for _, rel in ipairs(tocFiles(TOC)) do
+    local chunk = assert(loadfile(ADDON_DIR .. "/" .. rel))
     chunk("Chillax", ns)
 end
 
@@ -1834,6 +1845,97 @@ if MODE == "real" then
     ns.Perso().rapide = nil
     ns.Perso().zones = savedZones
     ns.db.ui.sel.route = nil
+end
+if MODE ~= "real" then
+    -- Phase 3 : Locale (enUS fallback + frFR), Item IDs, GearAdvisor (Paladin & Prêtre), Talents, PackRegistry.
+    ns.SetLocale("enUS")
+    check(ns.T("tab_sac") == "Bags" and ns.T("section_gear") == "Recommended gear" and ns.T("cle_inconnue") == "cle_inconnue",
+        "locale : enUS et repli sur clé brute")
+    ns.SetLocale("frFR")
+    check(ns.T("tab_sac") == "Sac" and ns.T("section_gear") == "Équipement conseillé",
+        "locale : frFR restauré")
+
+    -- Item IDs indépendants de la langue (client enUS : Iron Ore / Wool Cloth).
+    check(ns.RAW_BY_ID[2772] and ns.RAW_BY_ID[2772].into == 3575 and ns.RAW_BY_ID[2592].into == 2997,
+        "itemID : table de conversion minerais et tissus")
+    local enEntry = { id = 2772, key = "iron ore", count = 6, quality = 1 }
+    local fate, keep, targetId, ratio, byId = ns.ItemFate(enEntry, {}, { [3575] = 4 })
+    check(fate == "garder" and keep == 4 and targetId == 3575 and ratio == 1 and byId == true,
+        "itemID : Iron Ore (2772) gardé pour un besoin de Iron Bar (3575) en anglais")
+
+    local savedBags = ns.Bags
+    ns.Bags = function()
+        return { used = 2, total = 16, partial = false, items = {
+            { id = 2592, key = "wool cloth", name = "Wool Cloth", count = 12, quality = 1 },
+            { id = 2997, key = "bolt of wool cloth", name = "Bolt of Wool Cloth", count = 2, quality = 1 },
+        } }
+    end
+    local haveBolts, rawBolts, rawKind = ns.BagCount("Rouleau d'étoffe de laine", 2997)
+    check(haveBolts == 2 and rawBolts == 4 and rawKind == "tissu",
+        "itemID : Wool Cloth (12) compté comme 4 rouleaux de laine même sous nom anglais")
+    ns.Bags = savedBags
+
+    -- GearAdvisor : Prêtre Ombre (puissance des sorts, pas de bouclier) vs Sacré vs Paladin Protection.
+    local priestShadow = { key = "TestPriest-R", class = "PRIEST", faction = "Alliance", level = 24 }
+    local priestHoly = { key = "TestHoly-R", class = "PRIEST", faction = "Alliance", level = 24 }
+    ns.SetGearSpec("ombre", priestShadow.key)
+    ns.SetGearSpec("sacre", priestHoly.key)
+    local rewards = {
+        { nom = "Bouclier lourd", type = "Bouclier", stats = { ["Défense"] = 10, Endurance = 8, Bouclier = 1 } },
+        { nom = "Bâton de l'ombre", stats = { ["Puissance des sorts"] = 18, ["Dégâts d'ombre"] = 12, Intelligence = 6 } },
+        { nom = "Masse de soins", stats = { Soins = 22, MP5 = 8, Esprit = 10 } },
+    }
+    local bestShadow = ns.BestReward(rewards, priestShadow)
+    local bestHoly = ns.BestReward(rewards, priestHoly)
+    local bestProt = ns.BestReward(rewards, { key = "TestPal-R", class = "PALADIN", faction = "Alliance", level = 24 })
+    check(bestShadow and bestShadow.nom == "Bâton de l'ombre", "gear : prêtre ombre vise puissance des sorts (jamais bouclier)")
+    check(bestHoly and bestHoly.nom == "Masse de soins", "gear : prêtre sacré vise soins et MP5")
+    check(bestProt and bestProt.nom == "Bouclier lourd", "gear : paladin protection vise défense et bouclier")
+
+    local testPhase = { id = "p-gear", title = "Donjon test", steps = {
+        { id = "s-gear", label = "Boss test", recompenses = rewards },
+    } }
+    local priestHints = ns.RouteGearHints(testPhase, priestShadow)
+    check(#priestHints == 1 and priestHints[1].item.nom == "Bâton de l'ombre",
+        "gear route : conseil d'équipement remonté pour le prêtre")
+
+    -- Talents multi-classes : Prêtre Ombre niveau 14 -> niveau 15 Focalisation noire.
+    local tLevel, tName = ns.NextTalentFor({ key = "TestPriest-R", class = "PRIEST", level = 14 })
+    check(tLevel == 15 and tName == "Focalisation noire", "talents : prêtre ombre niveau 15 proposé")
+
+    -- PackRegistry : pack Horde enregistré sans écraser le pack Alliance intégré.
+    local okPack = ns.RegisterPack({ id = "test-horde", name = "Test Horde", version = "1.0.0", faction = "Horde", classes = { "SHAMAN" } }, {})
+    local allPacks = ns.PacksFor("Alliance", "PRIEST")
+    local hordePacks = ns.PacksFor("Horde", "SHAMAN")
+    local hasBuiltin, hasHordeInAlliance = false, false
+    for _, m in ipairs(allPacks) do
+        if m.id == "chillax-builtin-alliance" then hasBuiltin = true end
+        if m.id == "test-horde" then hasHordeInAlliance = true end
+    end
+    check(okPack and hasBuiltin and not hasHordeInAlliance and #hordePacks == 1,
+        "packs : filtrage faction Alliance vs Horde")
+
+    -- Phase 4 : export / import portable CHILLAX1 (Base64 + JSON Lua 5.1 pur).
+    local srcKey = "ExportSrc-R"
+    local dstKey = "ImportDst-R"
+    ns.Store.Perso(srcKey).etapes["step-a"] = { done = true, at = 200 }
+    ns.Store.Perso(srcKey).etapes["step-b"] = { done = false, at = 50 }
+    ns.Store.Perso(srcKey).spe = "shadow"
+    ns.Store.SetChar(srcKey, { name = "Vésper", class = "PRIEST", faction = "Alliance", level = 28, zone = "Bois de la Pénombre", updatedAt = 200, completed = { 7, 21 } })
+    local exported = ns.ExportState(srcKey)
+    check(type(exported) == "string" and exported:sub(1, 9) == "CHILLAX1:",
+        "sync : export génère une chaîne CHILLAX1")
+
+    local badOk = ns.ImportState("INVALIDE:abc", dstKey)
+    check(badOk == false, "sync : import refuse un format inconnu")
+
+    ns.Store.Perso(dstKey).etapes["step-b"] = { done = true, at = 150 }
+    local impOk, impCount = ns.ImportState(exported, dstKey)
+    check(impOk == true and impCount == 1
+        and ns.Store.Perso(dstKey).etapes["step-a"].done == true
+        and ns.Store.Perso(dstKey).etapes["step-b"].done == true
+        and ns.Store.Perso(dstKey).spe == "shadow",
+        "sync : import fusionne par horodatage (récent gagne, plus ancien ignoré)")
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

@@ -42,7 +42,8 @@ end
 
 -- Durée apprise d'une quête (secondes), pour tout le compte : ChillaxDB.chronos[questID].
 function ns.ChronoKnown(questID)
-    return questID and ns.db and ns.db.chronos and ns.db.chronos[questID] or nil
+    if not (questID and ns.Store.DB()) then return nil end
+    return ns.Store.Chronos()[questID]
 end
 
 local function minutes(seconds)
@@ -103,7 +104,7 @@ end
 
 -- Un pas, une fois par seconde (et juste après une acceptation).
 function ns.ChronoTick()
-    if not ns.db then return end
+    if not ns.Store.DB() then return end
     local timers = ns.QuestTimers()
     local fresh = {}
     for questID, left in pairs(timers) do
@@ -125,8 +126,8 @@ function ns.ChronoTick()
         for _, item in ipairs(fresh) do
             if justAccepted then
                 -- Le chrono part à la seconde près : 899,6 s pour un chrono de 15 min.
-                ns.db.chronos = ns.db.chronos or {}
-                ns.db.chronos[item.quest] = math.max(ns.db.chronos[item.quest] or 0, math.ceil(item.left / 60) * 60)
+                local chronos = ns.Store.Chronos()
+                chronos[item.quest] = math.max(chronos[item.quest] or 0, math.ceil(item.left / 60) * 60)
             end
             announce(startText(item, item.left), false)
         end

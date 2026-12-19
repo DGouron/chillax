@@ -1,23 +1,23 @@
--- Guidage Ultra fast. Quand tu coches l'Ultra fast, le but est d'aller au plus vite : le hub en cours
--- devient une suite de gestes (prendre, faire, rendre) dans l'ordre qui évite les allers-retours, avec
--- une flèche vers le prochain. Le cadre remplace le suivi de Questie, qu'on cache sans toucher à ses
--- réglages : il revient dès que le mode s'arrête.
+-- Moteur de guidage Ultra fast (logique pure et état, sans cadre UI ni accès direct au suivi Questie).
+-- Transforme le hub en cours en une suite de gestes (prendre, faire, rendre, point de vol, foyer)
+-- ordonnés pour limiter les allers-retours, et gère les entrées de grottes, passages et trajets.
 
 local _, ns = ...
+local Engine = {}
+ns.GuideEngine = Engine
 
 -- proche   : rayon (en % de la hauteur de la carte) où l'on prend et rend tout avant de partir ;
 -- arrive   : sous cette distance, tu y es ;
 -- camp     : une apparition d'objectif compte comme un camp si au moins `voisins` autres sont à moins
 --            de `camp` : la flèche préfère un camp à une apparition isolée ;
 -- liste    : quêtes en cours montrées sous le geste ;
--- tournee  : gestes listés dans l'onglet Route.
+-- tournee  : gestes listés dans l'onglet Route ;
 -- vide     : secondes sans rien à prendre ni à faire dans un hub avant de le passer.
 ns.GUIDE = { proche = 8, arrive = 1.5, camp = 5, voisins = 2, liste = 5, tournee = 8, vide = 10 }
 
 local HUGE = math.huge
 local ASPECT = 1.5 -- largeur / hauteur d'une carte de zone, quand le jeu ne donne pas sa taille
 local atan2 = math.atan2 or math.atan
-local unpack = unpack or table.unpack
 
 -- Position et distances ------------------------------------------------------------------
 
@@ -114,6 +114,11 @@ function ns.Aim(pos, target)
     if far then return far, wx, wy, false end
 end
 
+local function distanceText(distance)
+    if distance >= 1000 then return (string.format("%.1f km", distance / 1000):gsub("%.", ",")) end
+    return string.format("%d m", math.floor(distance / 5 + 0.5) * 5)
+end
+
 -- Étapes de trajet faites ailleurs que sur la route : point de vol pris, pierre de foyer liée ---------
 
 -- saut : au-delà de cette distance (mètres) entre deux secondes, un changement de carte n'est pas un
@@ -133,7 +138,7 @@ end
 -- Un point de vol (pv) ou un foyer est fait d'après le jeu ; les déplacements, d'après ta carte.
 function ns.LegDone(leg)
     if leg.type == "pv" then
-        local known = ns.db and ns.Perso().pv
+        local known = ns.Store.DB() and ns.Store.Perso().pv
         return known ~= nil and known[leg.sur] ~= nil
     elseif leg.type == "foyer" then
         return boundAt(leg.lieu)
@@ -143,8 +148,8 @@ end
 
 -- Points de vol connus de ce perso : parler à un maître (la carte des vols s'ouvre), décoller, atterrir.
 local function knowFlightPoint(map)
-    if not map or not ns.db then return end
-    local perso = ns.Perso()
+    if not map or not ns.Store.DB() then return end
+    local perso = ns.Store.Perso()
     perso.pv = perso.pv or {}
     if perso.pv[map] then return end
     perso.pv[map] = time and time() or 0
@@ -156,6 +161,7 @@ ns.On("TAXIMAP_OPENED", function() knowFlightPoint(ns.CurrentMap()) end)
 
 local points = {}
 local function clearPoints() points = {} end
+ns.On("ZONE_CHANGED_NEW_AREA", clearPoints)
 
 local function questInfo(questID)
     if not ns.Questie then return nil end
@@ -503,6 +509,11 @@ function ns.GestureSeconds(gesture)
     return total > 0 and total or ns.CHRONO.objectif
 end
 
+-- « détour 20 s, le chrono tient » (arrondi à 5 s).
+function ns.DetourText(seconds)
+    return "détour " .. math.max(5, math.floor((seconds or 0) / 5 + 0.5) * 5) .. " s, le chrono tient"
+end
+
 -- Ce qu'il faut encore à la quête chronométrée depuis `pos` : y aller, la faire, revenir la rendre.
 -- Secondes et point visé, ou nil si on ne sait pas mesurer (on ne prend alors aucun risque).
 local function chronoNeed(timed, pos, speed)
@@ -633,7 +644,7 @@ function ns.GuideOn(who)
 end
 
 function ns.SetGuideOption(name, value, key)
-    local perso = ns.Perso(key)
+    local perso = ns.Store.Perso(key)
     perso.rapide = perso.rapide or {}
     perso.rapide[name] = value and true or false
     ns.Fire("STATE_CHANGED")
@@ -657,14 +668,14 @@ local outside, indoorsBefore, inside
 local function round1(value) return math.floor(value * 10 + 0.5) / 10 end
 
 local function cavesOn(map)
-    ns.db.entrees = ns.db.entrees or {}
-    ns.db.entrees[map] = ns.db.entrees[map] or {}
-    return ns.db.entrees[map]
+    local entrees = ns.Store.Entrees()
+    entrees[map] = entrees[map] or {}
+    return entrees[map]
 end
 
 -- Un pas d'apprentissage, une fois par seconde.
 function ns.LearnCaves()
-    if not ns.db then return end
+    if not ns.Store.DB() then return end
     local pos = ns.PlayerSpot()
     if not pos then outside, indoorsBefore, inside = nil, nil, nil return end
     local indoors = IsIndoors and IsIndoors() or false
@@ -703,8 +714,8 @@ end
 
 -- Le point où envoyer la flèche : l'entrée apprise si la cible est dans un intérieur et toi dehors.
 function ns.ThroughEntrance(point, pos)
-    if not point or not point.map or not ns.db or not ns.db.entrees then return point end
-    local list = ns.db.entrees[point.map]
+    if not point or not point.map or not ns.Store.DB() then return point end
+    local list = ns.Store.Entrees()[point.map]
     if not list then return point end
     local margin = ns.CAVE.marge
     for _, cave in ipairs(list) do
@@ -727,7 +738,7 @@ end
 -- Passages entre cartes appris en marchant, avec n'importe quel perso : le dernier point d'une carte
 -- avant d'entrer sur la suivante. ChillaxDB.passages[de][vers] = { x, y }.
 function ns.Passage(from, to)
-    local known = ns.db and ns.db.passages and ns.db.passages[from]
+    local known = ns.Store.DB() and ns.Store.Passages()[from]
     local door = known and known[to]
     if door then return { map = from, x = door.x, y = door.y, passage = true } end
 end
@@ -736,7 +747,7 @@ local lastSpot, wasOnTaxi
 
 -- Un pas d'apprentissage, une fois par seconde : passages, et points de vol au décollage et à l'atterrissage.
 function ns.LearnPassages()
-    if not ns.db then return end
+    if not ns.Store.DB() then return end
     local onTaxi = (UnitOnTaxi and UnitOnTaxi("player")) and true or false
     local pos = ns.PlayerSpot()
     if pos and wasOnTaxi ~= nil and onTaxi ~= wasOnTaxi then knowFlightPoint(pos.map) end
@@ -750,9 +761,9 @@ function ns.LearnPassages()
         if from and to and from.continent == to.continent then
             local dx, dy = from.west - to.west, from.north - to.north
             if math.sqrt(dx * dx + dy * dy) <= ns.TRAJET.saut then
-                ns.db.passages = ns.db.passages or {}
-                ns.db.passages[lastSpot.map] = ns.db.passages[lastSpot.map] or {}
-                ns.db.passages[lastSpot.map][pos.map] = { x = round1(lastSpot.x), y = round1(lastSpot.y) }
+                local passages = ns.Store.Passages()
+                passages[lastSpot.map] = passages[lastSpot.map] or {}
+                passages[lastSpot.map][pos.map] = { x = round1(lastSpot.x), y = round1(lastSpot.y) }
             end
         end
     end
@@ -857,361 +868,7 @@ ns.On("PLAYER_LOGIN", function()
     end
 end)
 
--- Le suivi de Questie -----------------------------------------------------------------------
-
--- On cache son cadre tant que le guidage tourne ; Questie le remontre à sa prochaine mise à jour.
--- Ses boutons d'objets de quête sont protégés : jamais pendant un combat.
-local questieWanted, questieHidden, questieHooked = false, false, false
-
-local function applyQuestie()
-    local frame = _G.Questie_BaseFrame
-    if InCombatLockdown and InCombatLockdown() then return end
-    if questieWanted and frame and not questieHooked then
-        questieHooked = true
-        frame:HookScript("OnShow", function(self)
-            if questieHidden and not (InCombatLockdown and InCombatLockdown()) then self:Hide() end
-        end)
-    end
-    if questieWanted and frame then
-        questieHidden = true
-        frame:Hide()
-    elseif not questieWanted and questieHidden then
-        questieHidden = false
-        if ns.Questie and ns.Questie.RefreshTracker then ns.Safe("suivi Questie", ns.Questie.RefreshTracker) end
-    end
-end
-
-local function setQuestie(hide)
-    questieWanted = hide and true or false
-    applyQuestie()
-    -- Questie monte son cadre quelques secondes après la connexion : on repasse plus tard.
-    if questieWanted and not questieHidden then C_Timer.After(5, applyQuestie) end
-end
-ns.On("PLAYER_REGEN_ENABLED", applyQuestie)
-
-function ns.QuestieHidden() return questieHidden end
-
--- Le cadre ---------------------------------------------------------------------------------
-
-local frame, arrow, kindText, countText, nameText, subText, line, rows
-local hub, gesture, aim, target, travel, detour
-local ROW_H, TOP_H, WIDTH = 15, 62, 280
-
-local function color(name)
-    local C = ns.C or {}
-    return C[name] or { 1, 1, 1 }
-end
-
-local function hexColor(c)
-    local function byte(v) return math.floor(v * 255 + 0.5) end
-    return string.format("|cff%02x%02x%02x", byte(c[1]), byte(c[2]), byte(c[3]))
-end
-
-local function fontOf(name, fallback)
-    return (ns.F and ns.F[name]) or fallback
-end
-
-local function savePosition(self)
-    local point, _, relative, x, y = self:GetPoint()
-    ns.db.ui.guide = { point = point, relative = relative, x = x, y = y }
-end
-
-local function build()
-    if frame then return end
-    frame = CreateFrame("Button", "ChillaxGuide", UIParent)
-    frame:SetSize(WIDTH, TOP_H)
-    frame:SetFrameStrata("MEDIUM")
-    frame:SetClampedToScreen(true)
-    frame:SetMovable(true)
-    frame:EnableMouse(true)
-    frame:RegisterForDrag("LeftButton")
-    frame:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-    local saved = ns.db.ui.guide
-    if saved and saved.point then
-        frame:SetPoint(saved.point, UIParent, saved.relative or saved.point, saved.x or 0, saved.y or 0)
-    else
-        frame:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -60, -240)
-    end
-    local bg = color("bg")
-    local back = frame:CreateTexture(nil, "BACKGROUND")
-    back:SetAllPoints()
-    back:SetColorTexture(bg[1], bg[2], bg[3], 0.88)
-    local edge = frame:CreateTexture(nil, "BORDER")
-    edge:SetPoint("TOPLEFT")
-    edge:SetPoint("BOTTOMLEFT")
-    edge:SetWidth(3)
-    frame.edge = edge
-
-    arrow = frame:CreateTexture(nil, "ARTWORK")
-    arrow:SetTexture("Interface\\AddOns\\Chillax\\Media\\fleche")
-    arrow:SetSize(38, 38)
-    arrow:SetPoint("TOPLEFT", 12, -12)
-
-    local function text(fontName, fallback, anchor, x, y, width, justify)
-        local fs = frame:CreateFontString(nil, "OVERLAY")
-        fs:SetFontObject(fontOf(fontName, fallback))
-        fs:SetPoint(anchor, x, y)
-        if width then fs:SetWidth(width) end
-        fs:SetJustifyH(justify or "LEFT")
-        fs:SetWordWrap(false)
-        return fs
-    end
-    kindText = text("tiny", GameFontHighlightSmall, "TOPLEFT", 60, -9, 150)
-    countText = text("tiny", GameFontHighlightSmall, "TOPRIGHT", -10, -9, 90, "RIGHT")
-    nameText = text("heading", GameFontNormal, "TOPLEFT", 60, -22, WIDTH - 70)
-    subText = text("small", GameFontHighlightSmall, "TOPLEFT", 60, -40, WIDTH - 70)
-    line = frame:CreateTexture(nil, "BORDER")
-    line:SetPoint("TOPLEFT", 10, -TOP_H)
-    line:SetPoint("TOPRIGHT", -10, -TOP_H)
-    line:SetHeight(1)
-    local hair = color("hairline")
-    line:SetColorTexture(hair[1], hair[2], hair[3], hair[4] or 0.09)
-    rows = {}
-    for index = 1, ns.GUIDE.liste do
-        local top = -TOP_H - 6 - (index - 1) * ROW_H
-        rows[index] = {
-            left = text("small", GameFontHighlightSmall, "TOPLEFT", 14, top, WIDTH - 100),
-            right = text("small", GameFontHighlightSmall, "TOPRIGHT", -10, top, 80, "RIGHT"),
-        }
-    end
-
-    frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
-    frame:SetScript("OnDragStop", function(self)
-        self:StopMovingOrSizing()
-        savePosition(self)
-        self.movedAt = GetTime and GetTime() or 0
-    end)
-    frame:SetScript("OnClick", function(self, button)
-        -- Le bouton relâché au bout d'un glisser n'est pas un clic.
-        if self.movedAt and GetTime and GetTime() - self.movedAt < 0.3 then return end
-        if button == "RightButton" then
-            if ns.OpenRoute then ns.OpenRoute() end
-        elseif target and (travel or gesture) then
-            ns.ShowOnMap(target, travel and travel.leg.texte or gesture.name)
-        end
-    end)
-    frame:SetScript("OnEnter", function(self)
-        if not GameTooltip then return end
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("Ultra fast · prochain geste")
-        GameTooltip:AddLine("Clic : sur la carte (et flèche TomTom)", 1, 1, 1)
-        GameTooltip:AddLine("Clic droit : la tournée du hub dans Chillax", 1, 1, 1)
-        GameTooltip:AddLine("Glisser : déplacer · /chill guide : couper", 0.6, 0.6, 0.64)
-        GameTooltip:Show()
-    end)
-    frame:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
-
-    local elapsedSum, ticks = 0, 0
-    frame:SetScript("OnUpdate", function(_, elapsed)
-        elapsedSum = elapsedSum + (elapsed or 0)
-        if elapsedSum < 0.05 then return end
-        elapsedSum = 0
-        ticks = ticks + 1
-        -- Toutes les secondes : en marchant, l'objectif le plus proche change.
-        if ticks % 20 == 0 then ns.GuidePick() end
-        ns.GuideArrow()
-    end)
-end
-
--- Remplit le haut du cadre : le geste, son lieu ; la flèche se règle à part, en continu.
-local function fillGesture(pos)
-    local look = gesture and ns.GESTURE_LOOK[gesture.kind]
-    local count = string.format("hub %d/%d", math.min(hub.done, hub.needed), hub.needed)
-    countText:SetText(hexColor(color("muted")) .. count .. "|r")
-    if not gesture then
-        kindText:SetText(hexColor(color("muted")) .. "HUB|r")
-        nameText:SetText(hub.step.label or "Hub")
-        nameText:SetTextColor(unpack(color("ink")))
-        subText:SetText("Rien de prenable pour l'instant : un niveau ou la quête d'avant manque.")
-        subText:SetTextColor(unpack(color("muted")))
-        frame.edge:SetColorTexture(unpack(color("hairline")))
-        return
-    end
-    local tint = color(look[2])
-    kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r")
-    nameText:SetText(gesture.name)
-    nameText:SetTextColor(unpack(color("ink")))
-    frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
-    subText:SetTextColor(unpack(color("muted")))
-    local timed = ns.ChronoGesture(hub.gestures)
-    if timed then
-        -- Le décompte prend la place du compteur du hub : c'est lui qui compte maintenant.
-        local left = ns.ChronoLeft(timed) or 0
-        local urgent = color(left <= ns.CHRONO.urgent and "alert" or "gold")
-        countText:SetText(ns.CHRONO_ICON .. " " .. hexColor(urgent) .. ns.ChronoText(left) .. "|r")
-        if gesture.timed then
-            kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r" .. hexColor(urgent) .. " · CHRONO|r")
-            frame.edge:SetColorTexture(urgent[1], urgent[2], urgent[3], 0.9)
-        elseif detour then
-            -- Un geste rapide glissé avant : le cadre dit qu'il a fait le calcul.
-            kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r" .. hexColor(color("done"))
-                .. " · " .. ns.DetourText(detour) .. "|r")
-        end
-    end
-end
-
--- « détour 20 s, le chrono tient » (arrondi à 5 s).
-function ns.DetourText(seconds)
-    return "détour " .. math.max(5, math.floor((seconds or 0) / 5 + 0.5) * 5) .. " s, le chrono tient"
-end
-
--- En trajet : l'étape en cours en haut, toutes les étapes en dessous.
-local function fillTravel()
-    local leg = travel.leg
-    local look = ns.LEG_LOOK[leg.type] or { "Trajet", "azure" }
-    local tint = color(look[2])
-    kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r")
-    countText:SetText(hexColor(color("muted")) .. string.format("trajet %d/%d", travel.index, #travel.legs) .. "|r")
-    nameText:SetText(leg.texte)
-    nameText:SetTextColor(unpack(color("ink")))
-    subText:SetTextColor(unpack(color("muted")))
-    frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
-end
-
-local function setRowsHeight(shown)
-    if shown > 0 then line:Show() else line:Hide() end
-    frame:SetHeight(TOP_H + (shown > 0 and (12 + shown * ROW_H) or 0))
-end
-
-local function fillLegRows()
-    local shown = 0
-    for index, row in ipairs(rows) do
-        local leg = travel.legs[index]
-        if leg then
-            shown = index
-            local tint, state = color("muted"), ""
-            if index < travel.index then
-                local done = leg.type ~= "pv" and leg.type ~= "foyer" or ns.LegDone(leg)
-                tint, state = done and color("done") or color("muted"), done and "fait" or "passé"
-            elseif index == travel.index then
-                tint, state = color("ink"), "en cours"
-            end
-            row.left:SetText(hexColor(tint) .. index .. ". " .. leg.texte .. "|r")
-            row.right:SetText(hexColor(tint) .. state .. "|r")
-            row.left:Show()
-            row.right:Show()
-        else
-            row.left:Hide()
-            row.right:Hide()
-        end
-    end
-    setRowsHeight(shown)
-end
-
--- Le bas : les quêtes du journal pour ce hub, comme le suivi de Questie, en plus sobre.
-local function fillRows()
-    local shown = 0
-    for index, row in ipairs(rows) do
-        local quest = hub.current[index]
-        if quest then
-            shown = index
-            local mark = quest.complete and hexColor(color("done")) or hexColor(color("ink"))
-            if quest.failed then mark = hexColor(color("alert")) end
-            row.left:SetText(mark .. quest.name .. "|r")
-            local progress = quest.complete and "à rendre" or (quest.note and quest.note:match("(%d+%s*/%s*%d+)%s*$")) or ""
-            local tint = quest.complete and hexColor(color("done")) or hexColor(color("muted"))
-            if quest.failed then
-                progress, tint = "ratée", hexColor(color("alert"))
-            elseif quest.deadline then
-                local left = ns.ChronoLeft(quest) or 0
-                progress = ns.ChronoText(left) .. (quest.complete and " · à rendre" or "")
-                tint = hexColor(color(left <= ns.CHRONO.urgent and "alert" or "gold"))
-            end
-            row.right:SetText(tint .. progress .. "|r")
-            row.left:Show()
-            row.right:Show()
-        else
-            row.left:Hide()
-            row.right:Hide()
-        end
-    end
-    setRowsHeight(shown)
-end
-
--- Choisit le geste depuis ta position (appelé à chaque changement et toutes les secondes).
--- Hors de la zone, sans geste sur ta carte : le trajet. Sans position (tram, instance), on garde
--- l'étape d'avant.
-function ns.GuidePick()
-    if not hub or not frame then return end
-    local pos = ns.PlayerSpot()
-    local gap
-    gesture, aim, gap, detour = ns.PickGesture(hub.gestures, pos)
-    if gesture and (gesture.timed or detour) then
-        travel = nil
-    elseif pos or not (travel and travel.phase == hub.phase) then
-        travel = ns.Travel(hub, pos, gap)
-    end
-    if travel then
-        target = travel.target
-        fillTravel()
-        fillLegRows()
-    else
-        target = ns.ThroughEntrance(aim, pos)
-        fillGesture(pos)
-        fillRows()
-    end
-    ns.GuideArrow(pos)
-end
-
-local function distanceText(distance)
-    if distance >= 1000 then return (string.format("%.1f km", distance / 1000):gsub("%.", ",")) end
-    return string.format("%d m", math.floor(distance / 5 + 0.5) * 5)
-end
-
--- Oriente la flèche et écrit la distance.
-function ns.GuideArrow(pos)
-    if not frame or not hub then return end
-    if not gesture and not travel then arrow:Hide() return end
-    pos = pos or ns.PlayerSpot()
-    local muted = hexColor(color("muted"))
-    local who
-    if travel then
-        if UnitOnTaxi and UnitOnTaxi("player") then
-            arrow:Hide()
-            subText:SetText(muted .. "en vol" .. (travel.leg.lieu and (" vers " .. travel.leg.lieu) or "") .. "|r")
-            return
-        end
-        who = travel.leg.note or (target and target.npc)
-        if target and target.passage then
-            who = "passage appris" .. (who and (" · " .. who) or "")
-        end
-    else
-        who = ns.GestureWhere(gesture, aim)
-        local known = gesture.kind == "prendre" and ns.ChronoKnown and ns.ChronoKnown(gesture.quest)
-        if known then
-            who = (who and (who .. " · ") or "") .. "chrono " .. math.floor(known / 60 + 0.5) .. " min"
-        end
-        if target and target.entree then
-            who = (who and (who .. " · ") or "") .. "par l'entrée : " .. target.entree
-        end
-    end
-    if not target then
-        arrow:Hide()
-        subText:SetText(muted .. (who or "Pas de position connue : lis le journal.") .. "|r")
-        return
-    end
-    local distance, dx, dy, here = ns.Aim(pos, target)
-    if not dx then
-        arrow:Hide()
-        subText:SetText(muted .. (who and (who .. " · ") or "") .. "sur " .. (ns.MapName(target.map) or "une autre carte") .. "|r")
-        return
-    end
-    local facing = GetPlayerFacing and GetPlayerFacing()
-    if here then
-        arrow:SetRotation(0)
-        arrow:SetVertexColor(unpack(color("done")))
-    elseif facing then
-        arrow:SetRotation(ns.ArrowAngle(dx, dy, facing))
-        arrow:SetVertexColor(unpack(color("gold")))
-    end
-    arrow:SetShown(here or facing ~= nil)
-    local where = here and (hexColor(color("done")) .. "tu y es|r")
-        or (distance and distanceText(distance))
-        or string.format("%.0f, %.0f", target.x, target.y)
-    subText:SetText(muted .. (who and (who .. " · ") or "") .. "|r" .. (here and where or (muted .. where .. "|r")))
-end
-
-local queue
+-- Avancement des hubs ----------------------------------------------------------------------
 
 -- Un hub où il ne reste rien à prendre ni rien dans ton journal (niveau trop bas, quête d'avant faite
 -- ailleurs, quête que Questie ne propose pas) ne doit pas figer la route. Il est passé tout seul après
@@ -1225,7 +882,7 @@ local function questGestures(found)
     return count
 end
 
-local function skipEmptyHub(found)
+local function skipEmptyHub(found, onRetry)
     -- Un hub qui n'a plus que des quêtes trop hautes pour toi attend ton niveau : on ne le passe pas.
     local ahead = found and select(5, ns.StepCounts(found.step)) or 0
     if not found or questGestures(found) > 0 or ahead > 0 then
@@ -1237,7 +894,9 @@ local function skipEmptyHub(found)
     local now = GetTime and GetTime() or 0
     if emptyStep ~= found.step.id then
         emptyStep, emptySince = found.step.id, now
-        C_Timer.After(ns.GUIDE.vide + 0.5, function() if queue then queue() end end)
+        C_Timer.After(ns.GUIDE.vide + 0.5, function()
+            if onRetry then onRetry() end
+        end)
         return false
     end
     if now - emptySince < ns.GUIDE.vide then return false end
@@ -1270,7 +929,7 @@ local function stepOrder()
 end
 
 local function keepForward(found)
-    local fast = found and ns.Perso().rapide
+    local fast = found and ns.Store.Perso().rapide
     if not fast then return end
     local previous, current = fast.hub, found.step.id
     if previous == current then return end
@@ -1283,40 +942,8 @@ local function keepForward(found)
     ns.SetManual(previous, true)
 end
 
--- Recalcule tout : appelé sur les événements de quête, de zone et de réglage.
-function ns.GuideRefresh()
-    local me = ns.Me()
-    local on = ns.GuideOn(me)
-    local found = ns.FastActive(me) and ns.Safe("guidage", ns.HubGestures) or nil
-    -- Sans cadre (pas de hub) et un chrono en cours : le suivi de Questie revient, c'est lui qui le montre.
-    local canHide = found or next(ns.QuestTimers()) == nil
-    setQuestie(on and ns.FastSettings(me).questie ~= false and canHide)
-    keepForward(found)
-    -- Hub passé : SetManual relance le calcul (STATE_CHANGED) sur le hub suivant.
-    if skipEmptyHub(found) then return end
-    hub = on and found or nil
-    if not hub then
-        gesture, aim, target, travel, detour = nil, nil, nil, nil, nil
-        if frame then frame:Hide() end
-        return
-    end
-    build()
-    ns.GuidePick()
-    frame:Show()
-end
-
-local queued = false
-function queue()
-    if queued then return end
-    queued = true
-    C_Timer.After(0.4, function()
-        queued = false
-        ns.Safe("guidage", ns.GuideRefresh)
-    end)
-end
-for _, event in ipairs({ "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_TURNED_IN", "QUEST_REMOVED",
-    "PLAYER_LEVEL_UP", "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }) do
-    ns.On(event, queue)
-end
-ns.Listen("STATE_CHANGED", queue)
-ns.On("ZONE_CHANGED_NEW_AREA", clearPoints)
+-- Contrat interne partagé avec Chillax/UI/GuideHUD.lua.
+Engine.clearPoints = clearPoints
+Engine.distanceText = distanceText
+Engine.skipEmptyHub = skipEmptyHub
+Engine.keepForward = keepForward

@@ -1,13 +1,13 @@
 -- Profils et route en temps réel : XP à rendre, or de la session, annonces quand la route bouge.
--- La route elle-même (qui, phases dépassées, prochaine étape) est dans Core.lua.
+-- La route elle-même (qui, phases dépassées, prochaine étape) est dans Domain/Route.lua.
 
 local _, ns = ...
 
 -- Le profil d'un perso (par défaut celui connecté) : "route" ou "mule". L'Ultra fast, réglage de la
--- route, est dans Core.lua (ns.SetFast, ns.SetFastTarget).
+-- route, est dans Domain/Route.lua (ns.SetFast, ns.SetFastTarget).
 function ns.SetProfil(profil, key)
     if not ns.PROFILS[profil] then return false end
-    ns.Perso(key).profil = profil
+    ns.Store.Perso(key).profil = profil
     ns.Fire("STATE_CHANGED")
     return true
 end
@@ -47,7 +47,7 @@ end)
 
 function ns.GoldState()
     local money = ns.ReadLive().money or 0
-    local perso = ns.Perso()
+    local perso = ns.Store.Perso()
     perso.richest = math.max(perso.richest or 0, money)
     local state = { money = money, richest = perso.richest }
     if session then
@@ -82,7 +82,7 @@ end
 function ns.RouteNews()
     local me = ns.Me()
     if me.profil == "mule" then return {} end
-    local perso = ns.Perso(me.key)
+    local perso = ns.Store.Perso(me.key)
     local phase, step = ns.NextStep(me)
     local key = stepKey(phase, step)
     local lines = {}
@@ -119,9 +119,9 @@ local function queueNews(delay)
     newsQueued = true
     C_Timer.After(delay or 2, function()
         newsQueued = false
-        if not ns.db then return end
+        if not ns.Store.DB() then return end
         local lines = ns.Safe("annonces de route", ns.RouteNews, {}) or {}
-        if ns.db.ui.reminders == false then return end
+        if ns.Store.UI().reminders == false or ns.Store.IsQuiet() then return end
         for _, line in ipairs(lines) do print("|cffe2b657Chillax|r : " .. line) end
     end)
 end

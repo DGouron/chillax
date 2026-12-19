@@ -22,9 +22,9 @@ end
 ns.On("TIME_PLAYED_MSG", function(total, thisLevel)
     ns.played = { total = total, level = thisLevel, at = time() }
     if pendingLevel then
+        if not ns.Store.DB() then return end
         local key = ns.CharacterKey()
-        ns.db.journal[key] = ns.db.journal[key] or {}
-        table.insert(ns.db.journal[key], {
+        table.insert(ns.Store.Journal(key), {
             level = pendingLevel,
             played = total,
             at = time(),

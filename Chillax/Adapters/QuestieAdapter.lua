@@ -1,5 +1,5 @@
--- Pont vers Questie : sa base de quêtes enrichit le journal et liste les quêtes disponibles.
--- Tout passe par pcall : si Questie est absent, pas encore chargé ou change d'API, l'addon continue.
+-- Adapter Questie : unique point de contact avec QuestieDB, QuestXP, AvailableQuests,
+-- Questie.db.char.journey et Questie_BaseFrame. Tout passe par pcall : sans Questie, l'addon continue.
 
 local _, ns = ...
 local Bridge = {}
@@ -92,22 +92,23 @@ local function firstSpawn(spawns, preferredMap, ZoneDB)
     return fallback
 end
 
-local function position(query, id, preferredMap)
+local function spawnPosition(kind, id, preferredMap)
     local QuestieDB, ZoneDB = module("QuestieDB"), module("ZoneDB")
-    if not id or not QuestieDB or not QuestieDB[query] or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return nil end
-    local ok, spawns = pcall(QuestieDB[query], id, "spawns")
-    if not ok then return nil end
-    return firstSpawn(spawns, preferredMap, ZoneDB)
+    if not id or not QuestieDB or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return nil end
+    local query = QuestieDB[kind == "object" and "QueryObjectSingle" or "QueryNPCSingle"]
+    if not query then return nil end
+    local ok, spawns = pcall(query, id, "spawns")
+    return ok and firstSpawn(spawns, preferredMap, ZoneDB) or nil
 end
 
 -- Position d'un PNJ dans Forever.
 function Bridge.NpcPosition(npcId, preferredMap)
-    return position("QueryNPCSingle", npcId, preferredMap)
+    return spawnPosition("npc", npcId, preferredMap)
 end
 
--- Position d'un objet du décor (une quête qui démarre en le cliquant).
+-- Position d'un objet du décor (avis de recherche, caisse, livre…).
 function Bridge.ObjectPosition(objectId, preferredMap)
-    return position("QueryObjectSingle", objectId, preferredMap)
+    return spawnPosition("object", objectId, preferredMap)
 end
 
 function Bridge.ObjectName(objectId)
@@ -187,13 +188,51 @@ function Bridge.ObjectivePoints(questID, map)
     return points
 end
 
--- Le suivi de quêtes de Questie se redessine (et se remontre s'il est activé dans ses options).
-function Bridge.RefreshTracker()
-    local tracker = module("QuestieTracker")
-    if tracker and tracker.Update then pcall(tracker.Update, tracker) end
+-- Journal Questie (temps réel entre deux montées de niveau) : isolé ici plutôt que lu par l'UI.
+function Bridge.Journey()
+    return ns.Safe("journal Questie", function()
+        return _G.Questie and _G.Questie.db and _G.Questie.db.char and _G.Questie.db.char.journey or nil
+    end)
 end
 
--- Questie a fini de calculer les quêtes prenables (quelques secondes après la connexion).
+-- Gestion du suivi Questie (cadre protégé en combat).
+local trackerWanted, trackerHidden, trackerHooked = false, false, false
+
+function Bridge.RefreshTracker()
+    local Tracker = module("QuestieTracker")
+    if Tracker and Tracker.Update then pcall(Tracker.Update, Tracker) end
+end
+
+local function applyTracker()
+    local frame = _G.Questie_BaseFrame
+    if InCombatLockdown and InCombatLockdown() then return end
+    if trackerWanted and frame and not trackerHooked then
+        trackerHooked = true
+        frame:HookScript("OnShow", function(self)
+            if trackerHidden and not (InCombatLockdown and InCombatLockdown()) then self:Hide() end
+        end)
+    end
+    if trackerWanted and frame then
+        trackerHidden = true
+        frame:Hide()
+    elseif not trackerWanted and trackerHidden then
+        trackerHidden = false
+        ns.Safe("suivi Questie", Bridge.RefreshTracker)
+    end
+end
+
+function Bridge.SetTrackerHidden(hide)
+    trackerWanted = hide and true or false
+    applyTracker()
+    -- Questie monte son cadre quelques secondes après la connexion : on repasse plus tard.
+    if trackerWanted and not trackerHidden then C_Timer.After(5, applyTracker) end
+end
+
+function Bridge.IsTrackerHidden() return trackerHidden end
+
+ns.On("PLAYER_REGEN_ENABLED", applyTracker)
+
+-- Vrai une fois que Questie a fini de calculer les quêtes prenables.
 function Bridge.AvailableReady()
     local AvailableQuests = module("AvailableQuests")
     local pool = AvailableQuests and AvailableQuests.__availableQuests

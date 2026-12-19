@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dgouron.github.io/chillax/schemas/pack.schema.json",
+  "title": "Chillax Route & Data Pack",
+  "description": "Contrat canonique partagé entre les packs Lua LoadOnDemand, la validation CI et le Companion Web.",
+  "type": "object",
+  "required": ["phases"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["id", "version", "faction"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "faction": { "enum": ["Alliance", "Horde", "Neutral"] },
+        "classes": { "type": "array", "items": { "type": "string" } },
+        "locales": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/phase" }
+    },
+    "alternatives": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/phase" }
+    },
+    "rapide": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/phase" }
+    },
+    "objectifs": { "type": "array" },
+    "decouvertes": { "type": "array" },
+    "livres": { "type": "object" },
+    "talentOrders": { "type": "object" },
+    "talentOrder": { "type": "object" },
+    "talentClasse": { "type": "string" }
+  },
+  "$defs": {
+    "reward": {
+      "type": "object",
+      "required": ["nom", "stats"],
+      "properties": {
+        "id": { "type": "integer" },
+        "nom": { "type": "string" },
+        "type": { "type": "string" },
+        "slot": { "type": "string" },
+        "classe": { "type": "string" },
+        "faction": { "enum": ["Alliance", "Horde", "Neutral"] },
+        "source": { "type": "string" },
+        "stats": {
+          "type": "object",
+          "additionalProperties": { "type": "number" }
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "detail": { "type": "string" },
+        "option": { "type": "boolean" },
+        "classe": { "type": "string" },
+        "faction": { "enum": ["Alliance", "Horde", "Neutral"] },
+        "metier": { "type": "string" },
+        "quests": { "type": "array", "items": { "type": "integer" } },
+        "recompenses": { "type": "array", "items": { "$ref": "#/$defs/reward" } }
+      }
+    },
+    "phase": {
+      "type": "object",
+      "required": ["id", "title", "steps"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "when": { "type": "string" },
+        "range": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+        "zone": { "type": "string" },
+        "faction": { "enum": ["Alliance", "Horde", "Neutral"] },
+        "classe": { "type": "string" },
+        "maps": { "type": "array", "items": { "type": "integer" } },
+        "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+        "recompenses": { "type": "array", "items": { "$ref": "#/$defs/reward" } }
+      }
+    }
+  }
+}

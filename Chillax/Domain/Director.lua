@@ -59,6 +59,35 @@ function ns.ClearPinnedGoal(key)
     return true
 end
 
+-- Détecte si le joueur est actuellement en groupe ou en raid.
+function ns.InGroup()
+    if IsInGroup and IsInGroup() then return true end
+    if IsInRaid and IsInRaid() then return true end
+    if GetNumGroupMembers and GetNumGroupMembers() > 0 then return true end
+    if GetNumPartyMembers and GetNumPartyMembers() > 0 then return true end
+    return false
+end
+
+-- Maîtres de vol connus par le personnage (alimenté par TAXIMAP_OPENED dans GuideEngine.lua).
+function ns.HasFlightOnMap(mapId, key)
+    if not mapId then return false end
+    local perso = ns.Store and ns.Store.PeekPerso and ns.Store.PeekPerso(key)
+    return perso and type(perso.pv) == "table" and perso.pv[mapId] ~= nil or false
+end
+
+function ns.KnownFlightsList(key)
+    key = key or (ns.CharacterKey and ns.CharacterKey())
+    local perso = key and ns.Store and ns.Store.PeekPerso and ns.Store.PeekPerso(key)
+    if not (perso and type(perso.pv) == "table") then return nil end
+    local out = {}
+    for mapId in pairs(perso.pv) do
+        local name = (ns.MapName and ns.MapName(mapId)) or tostring(mapId)
+        table.insert(out, name)
+    end
+    table.sort(out)
+    return #out > 0 and out or nil
+end
+
 -- Compte les quêtes actives et prêtes à rendre du joueur qui appartiennent à une phase (par ID ou carte/zone).
 local function phaseQuestActivity(phase, log, mapLookup)
     local active, ready = 0, 0
@@ -145,6 +174,7 @@ function ns.Direct(who)
     local pinnedId = ns.PinnedGoal(who)
     local currentMap = who.current and ns.CurrentMap and ns.CurrentMap() or nil
     local log = who.current and (ns.Safe("journal director", ns.QuestLog, {}) or {}) or {}
+    local inGroup = who.current and ns.InGroup() or false
     local linearPhase = ns.NextStep and ns.NextStep(who) or nil
     local farmMaps = bestFarmMaps(who)
     local trainMaps = who.current and trainingMaps() or {}
@@ -299,14 +329,32 @@ function ns.Direct(who)
                     table.insert(reasons, bookCount .. " livre" .. (bookCount > 1 and "s" or "") .. " à ramasser")
                 end
 
+                -- Contexte de groupe : booste automatiquement les donjons de la tranche du joueur.
+                if inGroup and kind == "groupe" and fit == "ok" then
+                    score = score + 160 * style.dungeon
+                    table.insert(reasons, "en groupe — donjon prioritaire")
+                end
+
+                -- Points de vol déjà débloqués sur une carte de la phase (trajet plus rapide).
+                local hasFlight = false
+                if who.current then
+                    for _, m in ipairs(phase.maps or {}) do
+                        if ns.HasFlightOnMap(m, who.key) then hasFlight = true break end
+                    end
+                end
+                if hasFlight then
+                    score = score + 22
+                    table.insert(reasons, "vol déjà débloqué")
+                end
+
                 -- Continuité douce sur l'étape naturelle suivante en cas d'égalité.
                 if phase == linearPhase then
                     score = score + 14
                     if #reasons == 0 then table.insert(reasons, "suite logique du trajet") end
                 end
 
-                -- Léger ajustement pour ne pas imposer un donjon sans upgrade ni quêtes en cours.
-                if kind == "groupe" and gearDelta <= 0 and activeQ == 0 and readyQ == 0 and not isPinned then
+                -- Léger ajustement pour ne pas imposer un donjon en solo sans upgrade ni quêtes en cours.
+                if kind == "groupe" and not inGroup and gearDelta <= 0 and activeQ == 0 and readyQ == 0 and not isPinned then
                     score = score - 14
                 end
 

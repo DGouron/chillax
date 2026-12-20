@@ -91,13 +91,33 @@ function ns.LoadDataPacks(faction)
     return loaded
 end
 
--- Enregistre le plan intégré comme pack de base Alliance (Paladin / Prêtre prioritaires).
+-- Enregistre le plan intégré comme pack de base Alliance.
 ns.RegisterPack({
     id = "chillax-builtin-alliance",
     name = "Chillax Alliance (intégré)",
-    version = "3.1.0",
+    version = "3.2.0",
     faction = "Alliance",
-    classes = { "PALADIN", "PRIEST", "MAGE", "WARRIOR" },
+    classes = { "PALADIN", "PRIEST", "MAGE", "WARRIOR", "HUNTER", "ROGUE", "WARLOCK", "DRUID" },
     locales = { "frFR", "enUS" },
     builtin = true,
 }, ns.plan)
+
+-- API publique globale pour les addons de données externes (LoadOnDemand : Chillax_Data_Horde, etc.).
+_G.ChillaxAPI = _G.ChillaxAPI or {}
+_G.ChillaxAPI.Version = "3.2.0"
+_G.ChillaxAPI.RegisterPack = function(manifest, data)
+    return ns.RegisterPack(manifest, data)
+end
+_G.ChillaxAPI.Packs = function()
+    return ns.Packs()
+end
+_G.ChillaxAPI.PacksFor = function(faction, class)
+    return ns.PacksFor(faction, class)
+end
+
+-- Charge automatiquement les packs externes correspondants à la faction au login.
+if ns.On then
+    ns.On("PLAYER_LOGIN", function()
+        ns.LoadDataPacks()
+    end)
+end

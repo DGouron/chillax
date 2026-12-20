@@ -168,6 +168,9 @@ export interface CharacterState {
   zones?: Record<string, string>;
   rapide?: { on?: boolean; cible?: number };
   pin?: string;
+  guideAlways?: boolean;
+  inGroup?: boolean;
+  flights?: string[];
   style?: Record<string, number>;
   playedTotal?: number;
   xp?: number;

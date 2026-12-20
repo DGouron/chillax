@@ -61,6 +61,46 @@
   --bg-glow: rgba(216, 155, 106, 0.11);
 }
 
+:root[data-class="HUNTER"] {
+  --accent: #a6d475;
+  --accent-soft: rgba(166, 212, 117, 0.14);
+  --accent-line: rgba(166, 212, 117, 0.38);
+  --accent-ink: #132007;
+  --bg-glow: rgba(166, 212, 117, 0.1);
+}
+
+:root[data-class="ROGUE"] {
+  --accent: #f4df6e;
+  --accent-soft: rgba(244, 223, 110, 0.14);
+  --accent-line: rgba(244, 223, 110, 0.38);
+  --accent-ink: #221e06;
+  --bg-glow: rgba(244, 223, 110, 0.1);
+}
+
+:root[data-class="WARLOCK"] {
+  --accent: #9b8cf5;
+  --accent-soft: rgba(155, 140, 245, 0.14);
+  --accent-line: rgba(155, 140, 245, 0.38);
+  --accent-ink: #140f2c;
+  --bg-glow: rgba(155, 140, 245, 0.11);
+}
+
+:root[data-class="DRUID"] {
+  --accent: #ff9a4d;
+  --accent-soft: rgba(255, 154, 77, 0.14);
+  --accent-line: rgba(255, 154, 77, 0.38);
+  --accent-ink: #261204;
+  --bg-glow: rgba(255, 154, 77, 0.11);
+}
+
+:root[data-class="SHAMAN"] {
+  --accent: #4c9dff;
+  --accent-soft: rgba(76, 157, 255, 0.14);
+  --accent-line: rgba(76, 157, 255, 0.38);
+  --accent-ink: #07182c;
+  --bg-glow: rgba(76, 157, 255, 0.11);
+}
+
 :root[data-theme="light"] {
   --bg: #f4f1ea;
   --bg-glow: rgba(176, 128, 22, 0.11);

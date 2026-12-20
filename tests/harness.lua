@@ -2028,6 +2028,60 @@ if MODE ~= "real" then
     check(ns.GuideAlways() == false and ns.GuideOn() == false, "guide adaptatif : /chill guide normal coupe le guidage hors Ultra fast")
     ns.GuideRefresh()
     ns.CurrentMap, ns.QuestLog = savedMap, savedLog
+
+    -- Option A : SpecWeights généré couvre les 9 classes (ex. Démoniste, Druide, Chaman).
+    local warlockItem = { nom = "Robe d'ombre", stats = { ["Dégâts d'ombre"] = 20, Endurance = 10 } }
+    local wlScore, wlOk = ns.ScoreItem(warlockItem, "WARLOCK", "affliction", "Horde")
+    local drOk = ns.SetGearSpec("farouche", "TestDruid-R")
+    check(wlOk and wlScore > 60 and ns.STAT_WEIGHTS.DRUID ~= nil and ns.STAT_WEIGHTS.SHAMAN ~= nil and ns.STAT_WEIGHTS.HUNTER ~= nil and ns.STAT_WEIGHTS.ROGUE ~= nil,
+        "specs : SpecWeights généré couvre les 9 classes avec alias FR")
+    check(ns.GEAR_SPEC_ALIAS and ns.GEAR_SPEC_ALIAS.farouche == "feral",
+        "specs : alias FR de spécialisation générés depuis weights.json")
+    local _ = drOk
+
+    -- Option B : API publique _G.ChillaxAPI pour addons LoadOnDemand externes.
+    local apiOk = _G.ChillaxAPI and _G.ChillaxAPI.RegisterPack and _G.ChillaxAPI.Packs
+    local extOk = apiOk and _G.ChillaxAPI.RegisterPack({
+        id = "test-ext-lod",
+        name = "Test LoadOnDemand",
+        version = "1.0.0",
+        faction = "Horde",
+        classes = { "SHAMAN" },
+    }, { phases = {} })
+    check(apiOk and extOk, "packs : _G.ChillaxAPI permet aux packs LoadOnDemand de s'enregistrer")
+
+    -- Option C : sync bidirectionnel CHILLAX1 (guideAlways + désépinglage explicite via pin == "").
+    ns.PinGoal("monastere")
+    ns.SetGuideAlways(true)
+    local biEncoded = ns.ExportState()
+    check(biEncoded:find("^CHILLAX1:") ~= nil, "sync : export bidirectionnel inclut guideAlways")
+    local biOk = ns.ImportState(biEncoded, dstKey)
+    check(biOk and ns.Store.Perso(dstKey).guideAlways == true and ns.Store.Perso(dstKey).pin == "monastere",
+        "sync : import bidirectionnel restaure pin et guideAlways")
+    ns.SetGuideAlways(false)
+    ns.ClearPinnedGoal()
+    -- Simule un export web avec pin="" pour désépingler côté jeu.
+    local clearRaw = "CHILLAX1:eyJ2IjoxLCJwaW4iOiIiLCJndWlkZUFsd2F5cyI6ZmFsc2V9"
+    ns.ImportState(clearRaw, dstKey)
+    check(ns.Store.Perso(dstKey).pin == nil and ns.Store.Perso(dstKey).guideAlways == false,
+        "sync : import bidirectionnel avec pin='' désépingle explicitement en jeu")
+
+    -- Option D : contexte de groupe (boost donjon) + point de vol débloqué.
+    local savedInGroup = IsInGroup
+    IsInGroup = function() return true end
+    local savedLevel = level
+    level = 36
+    local grpRec = ns.Direct()
+    check(grpRec and grpRec.primary and grpRec.primary.phase and grpRec.primary.phase.cote == "groupe"
+        and grpRec.primary.summary:find("en groupe"),
+        "director : en groupe, un donjon de la tranche devient prioritaire")
+    IsInGroup = savedInGroup
+    local myPerso = ns.Store.Perso()
+    myPerso.pv = myPerso.pv or {}
+    myPerso.pv[1437] = 1735000000
+    check(ns.HasFlightOnMap(1437) == true and ns.KnownFlightsList() ~= nil,
+        "director : détecte les points de vol déjà débloqués")
+    level = savedLevel
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

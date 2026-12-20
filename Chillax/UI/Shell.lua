@@ -463,6 +463,15 @@ SlashCmdList.CHILLAX = function(message)
         print("|cffe2b657Chillax|r : " .. state .. ", " .. questie .. hint .. ".")
         return
     end
+    if message == "packs" then
+        local packs = ns.Packs and ns.Packs() or {}
+        print("|cffe2b657Chillax|r : " .. #packs .. " pack(s) actif(s) :")
+        for _, m in ipairs(packs) do
+            local kind = m.builtin and "intégré" or "LoadOnDemand"
+            print("  · " .. tostring(m.name or m.id) .. " v" .. tostring(m.version or "?") .. " [" .. tostring(m.faction or "Neutral") .. ", " .. kind .. "]")
+        end
+        return
+    end
     if message == "rappels" then
         local ui = ns.Store.UI()
         local on = ui.reminders == false

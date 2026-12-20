@@ -1,87 +1,31 @@
-import type { CharacterState, RewardItem } from "../types";
+import type { CharacterState, Locale, RewardItem } from "../types";
+import { SPEC_WEIGHTS } from "../data/specWeights";
 
-export const DEFAULT_SPEC: Record<string, string> = {
-  PALADIN: "protection",
-  PRIEST: "shadow",
-  MAGE: "frost",
-  WARRIOR: "arms",
-};
+export const DEFAULT_SPEC: Record<string, string> = SPEC_WEIGHTS.defaultSpec;
 
-export const SPEC_OPTIONS: Record<string, { id: string; label: string }[]> = {
-  PALADIN: [
-    { id: "protection", label: "Protection" },
-    { id: "retribution", label: "Vindicte" },
-    { id: "holy", label: "Sacré" },
-  ],
-  PRIEST: [
-    { id: "shadow", label: "Ombre" },
-    { id: "holy", label: "Sacré" },
-    { id: "discipline", label: "Discipline" },
-  ],
-  MAGE: [{ id: "frost", label: "Givre" }],
-  WARRIOR: [
-    { id: "arms", label: "Armes" },
-    { id: "protection", label: "Protection" },
-  ],
-};
+export function specOptionsFor(className: string, locale: Locale = "fr"): { id: string; label: string }[] {
+  const byClass = SPEC_WEIGHTS.weights[className];
+  if (!byClass) return [];
+  return Object.keys(byClass).map((id) => ({
+    id,
+    label: SPEC_WEIGHTS.specLabels[id]?.[locale] ?? id,
+  }));
+}
 
-const PORT: Record<string, Set<string>> = {
-  Bouclier: new Set(["PALADIN", "WARRIOR", "SHAMAN"]),
-  Shield: new Set(["PALADIN", "WARRIOR", "SHAMAN"]),
-  Arc: new Set(["WARRIOR", "HUNTER", "ROGUE"]),
-  Bow: new Set(["WARRIOR", "HUNTER", "ROGUE"]),
-};
+export const SPEC_OPTIONS: Record<string, { id: string; label: string }[]> = Object.fromEntries(
+  Object.keys(SPEC_WEIGHTS.weights).map((cls) => [cls, specOptionsFor(cls, "fr")])
+);
 
-const ALIAS: Record<string, string> = {
-  défense: "defense",
-  defense: "defense",
-  endurance: "stamina",
-  stamina: "stamina",
-  bouclier: "shield",
-  shield: "shield",
-  bloquer: "block",
-  block: "block",
-  force: "strength",
-  strength: "strength",
-  agilité: "agility",
-  agility: "agility",
-  armure: "armor",
-  armor: "armor",
-  intelligence: "intellect",
-  intellect: "intellect",
-  esprit: "spirit",
-  spirit: "spirit",
-  soins: "healing",
-  healing: "healing",
-  "puissance des sorts": "spell_power",
-  "spell power": "spell_power",
-  "dégâts des sorts": "spell_power",
-  "spell damage": "spell_power",
-  "dégâts d'ombre": "shadow_power",
-  "shadow damage": "shadow_power",
-  "dégâts de feu": "fire_power",
-  mp5: "mp5",
-};
+const PORT: Record<string, Set<string>> = Object.fromEntries(
+  Object.entries(SPEC_WEIGHTS.gearPort).map(([type, classes]) => [type, new Set(classes)])
+);
 
-const WEIGHTS: Record<string, Record<string, Record<string, number>>> = {
-  PALADIN: {
-    protection: { defense: 3, stamina: 2, shield: 20, strength: 1.5, block: 0.3, agility: 0.5, armor: 0.01 },
-    retribution: { strength: 2.5, agility: 1.5, stamina: 1.2, intellect: 0.6, spell_power: 0.6 },
-    holy: { intellect: 2, healing: 1.8, mp5: 2.5, spirit: 1.4, stamina: 0.8, shield: 6 },
-  },
-  PRIEST: {
-    shadow: { spell_power: 2.4, shadow_power: 2.6, intellect: 2.0, spirit: 1.8, stamina: 1.0, healing: 0.6, mp5: 1.5 },
-    holy: { healing: 2.2, intellect: 2.0, spirit: 2.0, mp5: 2.5, spell_power: 1.0, stamina: 0.8 },
-    discipline: { intellect: 2.2, spirit: 2.0, healing: 1.8, spell_power: 1.5, mp5: 2.2, stamina: 1.0 },
-  },
-  MAGE: {
-    frost: { spell_power: 2.3, intellect: 2.0, spirit: 1.2, stamina: 0.9 },
-  },
-  WARRIOR: {
-    arms: { strength: 2.6, agility: 1.4, stamina: 1.5 },
-    protection: { defense: 3, stamina: 2.2, shield: 18, strength: 1.5, block: 0.4, agility: 0.8, armor: 0.01 },
-  },
-};
+const ALIAS = SPEC_WEIGHTS.statAliases;
+const WEIGHTS = SPEC_WEIGHTS.weights;
+
+export function specLabel(specId: string, locale: Locale = "fr"): string {
+  return SPEC_WEIGHTS.specLabels[specId]?.[locale] ?? specId;
+}
 
 export function activeSpec(char: CharacterState): string {
   const byClass = WEIGHTS[char.class];

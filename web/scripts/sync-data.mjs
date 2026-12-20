@@ -14,7 +14,7 @@ if (!existsSync(planSrc)) {
 }
 cpSync(planSrc, path.join(outDir, "plan.json"));
 
-const specsSrc = path.join(root, "data/specs/alliance-paladin-priest.json");
+const specsSrc = path.join(root, "data/specs/weights.json");
 if (existsSync(specsSrc)) {
   cpSync(specsSrc, path.join(outDir, "specs.json"));
 }

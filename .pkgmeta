@@ -7,10 +7,12 @@ ignore:
   - .agents
   - .github
   - .luacheckrc
+  - CONTRIBUTING.md
   - GEMINI.md
   - README.md
   - data
   - feuille-de-route
+  - packs
   - tests
   - tools
   - web

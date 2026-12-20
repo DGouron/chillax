@@ -97,6 +97,25 @@ local function renderPersos()
         cur.y = cur.y + 30
         endCard(top, isMe and C.gold or C.hairline)
     end
+
+    -- Section Packs de données actifs (intégré + LoadOnDemand externes).
+    if ns.Packs then
+        local packs = ns.Packs()
+        cur.y = cur.y + 8
+        eyebrow("Données modulaires")
+        heading("Packs actifs (" .. #packs .. ")")
+        for _, m in ipairs(packs) do
+            local top = beginCard()
+            local badge = m.builtin and (hex(C.gold) .. "intégré|r") or (hex(C.done) .. "LoadOnDemand|r")
+            addText((m.name or m.id) .. hex(C.muted) .. "  ·  v" .. tostring(m.version or "?") .. "  ·  |r" .. badge,
+                F.body, C.ink, 16, 3, width)
+            local clsCount = type(m.classes) == "table" and #m.classes or 0
+            local info = "ID : " .. tostring(m.id) .. "  ·  Faction : " .. tostring(m.faction or "Neutral")
+                .. (clsCount > 0 and ("  ·  " .. clsCount .. " classe" .. (clsCount > 1 and "s" or "")) or "")
+            addText(info, F.small, C.muted, 16, 2, width)
+            endCard(top, m.builtin and C.hairline or C.done)
+        end
+    end
 end
 
 UI.RegisterTab({

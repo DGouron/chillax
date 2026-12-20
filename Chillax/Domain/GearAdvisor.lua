@@ -1,102 +1,14 @@
 -- Chillax : optimisation d'équipement par classe et spécialisation (livres + récompenses de route).
 -- Module de domaine pur : aucune dépendance UI, supporte les clés de stats FR et EN.
+-- Les tables de poids et alias proviennent de Domain/SpecWeights.lua (généré depuis data/specs/weights.json).
 
 local _, ns = ...
-
--- Qui peut porter quel type d'arme/armure restreint.
-ns.GEAR_PORT = {
-    Bouclier = { PALADIN = true, WARRIOR = true, SHAMAN = true },
-    Shield = { PALADIN = true, WARRIOR = true, SHAMAN = true },
-    Arc = { WARRIOR = true, HUNTER = true, ROGUE = true },
-    Bow = { WARRIOR = true, HUNTER = true, ROGUE = true },
-    Plaque = { PALADIN = true, WARRIOR = true },
-    Plate = { PALADIN = true, WARRIOR = true },
-    Mailles = { PALADIN = true, WARRIOR = true, HUNTER = true, SHAMAN = true },
-    Mail = { PALADIN = true, WARRIOR = true, HUNTER = true, SHAMAN = true },
-    Cuir = { DRUID = true, ROGUE = true, HUNTER = true, SHAMAN = true, PALADIN = true, WARRIOR = true },
-    Leather = { DRUID = true, ROGUE = true, HUNTER = true, SHAMAN = true, PALADIN = true, WARRIOR = true },
-}
-
--- Synonymes FR / EN -> clé canonique interne.
-local STAT_ALIAS = {
-    ["défense"] = "defense", ["defense"] = "defense",
-    ["endurance"] = "stamina", ["stamina"] = "stamina",
-    ["bouclier"] = "shield", ["shield"] = "shield",
-    ["bloquer"] = "block", ["block"] = "block", ["block value"] = "block",
-    ["force"] = "strength", ["strength"] = "strength",
-    ["agilité"] = "agility", ["agilite"] = "agility", ["agility"] = "agility",
-    ["armure"] = "armor", ["armor"] = "armor",
-    ["intelligence"] = "intellect", ["intellect"] = "intellect",
-    ["esprit"] = "spirit", ["spirit"] = "spirit",
-    ["soins"] = "healing", ["healing"] = "healing",
-    ["puissance des sorts"] = "spell_power", ["spell power"] = "spell_power",
-    ["dégâts des sorts"] = "spell_power", ["degats des sorts"] = "spell_power", ["spell damage"] = "spell_power",
-    ["dégâts d'ombre"] = "shadow_power", ["degats d'ombre"] = "shadow_power", ["shadow damage"] = "shadow_power", ["shadow power"] = "shadow_power",
-    ["dégâts du sacré"] = "holy_power", ["degats du sacre"] = "holy_power", ["holy damage"] = "holy_power",
-    ["dégâts de feu"] = "fire_power", ["degats de feu"] = "fire_power", ["fire damage"] = "fire_power",
-    ["toucher des sorts"] = "spell_hit", ["spell hit"] = "spell_hit",
-    ["critique des sorts"] = "spell_crit", ["spell crit"] = "spell_crit",
-    ["toucher"] = "hit", ["hit"] = "hit",
-    ["critique"] = "crit", ["crit"] = "crit",
-    ["mp5"] = "mp5", ["mana"] = "mp5",
-    ["dps"] = "dps",
-}
 
 local function canonicalStat(stat)
     if type(stat) ~= "string" then return nil end
     local lowered = stat:lower()
-    return STAT_ALIAS[lowered] or lowered
+    return (ns.GEAR_STAT_ALIAS and ns.GEAR_STAT_ALIAS[lowered]) or lowered
 end
-
--- Spécialisation par défaut pour le leveling / la découverte.
-ns.GEAR_DEFAULT_SPEC = {
-    PALADIN = "protection",
-    PRIEST = "shadow",
-    WARRIOR = "arms",
-    MAGE = "frost",
-    HUNTER = "beastmastery",
-    ROGUE = "combat",
-}
-
--- Libellés affichables par spécialisation.
-ns.GEAR_SPEC_LABEL = {
-    protection = "Protection",
-    retribution = "Vindicte",
-    holy = "Sacré",
-    shadow = "Ombre",
-    discipline = "Discipline",
-    frost = "Givre",
-    arms = "Armes",
-}
-
--- Poids canoniques par classe -> spécialisation.
-ns.STAT_WEIGHTS = {
-    PALADIN = {
-        protection = { defense = 3, stamina = 2, shield = 20, strength = 1.5, block = 0.3, agility = 0.5, armor = 0.01 },
-        retribution = { strength = 2.5, agility = 1.5, crit = 18, hit = 16, stamina = 1.2, intellect = 0.6, spell_power = 0.6, dps = 2 },
-        holy = { intellect = 2, healing = 1.8, mp5 = 2.5, spirit = 1.4, spell_crit = 14, stamina = 0.8, shield = 6 },
-    },
-    PRIEST = {
-        shadow = { spell_power = 2.4, shadow_power = 2.6, intellect = 2.0, spirit = 1.8, stamina = 1.0, spell_hit = 14, spell_crit = 10, healing = 0.6, mp5 = 1.5 },
-        holy = { healing = 2.2, intellect = 2.0, spirit = 2.0, mp5 = 2.5, spell_power = 1.0, stamina = 0.8, spell_crit = 12 },
-        discipline = { intellect = 2.2, spirit = 2.0, healing = 1.8, spell_power = 1.5, mp5 = 2.2, stamina = 1.0, spell_hit = 8 },
-    },
-    WARRIOR = {
-        arms = { strength = 2.6, agility = 1.4, stamina = 1.5, crit = 18, hit = 16, dps = 2.2 },
-        protection = { defense = 3, stamina = 2.2, shield = 18, strength = 1.5, block = 0.4, agility = 0.8, armor = 0.01 },
-        default = { strength = 2, stamina = 2, defense = 2, agility = 1.5, shield = 10, block = 0.3, armor = 0.01 },
-    },
-    MAGE = {
-        frost = { spell_power = 2.3, intellect = 2.0, spirit = 1.2, stamina = 0.9, spell_hit = 14, spell_crit = 12 },
-        default = { intellect = 2, spell_power = 1.8, fire_power = 1.2, spirit = 1, stamina = 0.6, spell_hit = 12, spell_crit = 10 },
-    },
-    HUNTER = {
-        default = { agility = 2, stamina = 1, intellect = 0.5, dps = 2 },
-    },
-    ROGUE = {
-        default = { agility = 2, strength = 1, stamina = 1, dps = 2 },
-    },
-}
 
 local FALLBACK_WEIGHTS = {
     stamina = 1, strength = 1, agility = 1, intellect = 1, spirit = 1,
@@ -118,17 +30,8 @@ end
 function ns.SetGearSpec(spec, key)
     if type(spec) ~= "string" then return false end
     local normalized = spec:lower()
-    -- Tolère les alias FR courants.
-    local aliases = {
-        prot = "protection", tank = "protection",
-        vindicte = "retribution", ret = "retribution",
-        sacre = "holy", ["sacré"] = "holy", heal = "holy", soins = "holy",
-        ombre = "shadow", sp = "shadow",
-        disc = "discipline",
-        givre = "frost",
-        armes = "arms",
-    }
-    normalized = aliases[normalized] or normalized
+    -- Tolère les alias FR/EN courants (générés depuis data/specs/weights.json).
+    normalized = (ns.GEAR_SPEC_ALIAS and ns.GEAR_SPEC_ALIAS[normalized]) or normalized
     local who = key and ns.Other and ns.Other(key) or (ns.Me and ns.Me()) or {}
     local class = who.class
     if class and ns.STAT_WEIGHTS[class] and not ns.STAT_WEIGHTS[class][normalized] then

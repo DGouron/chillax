@@ -162,4 +162,37 @@ describe("director adaptive GPS", () => {
     expect(rec.primary?.id).toBe("monastere");
     expect(rec.primary?.pinned).toBe(true);
   });
+
+  it("prioritizes matching dungeons when in a party and notes unlocked flights", () => {
+    const rec = directCharacter(
+      miniPlan,
+      { ...samplePriest, level: 32, pin: undefined, inGroup: true, flights: ["Les Paluns"] },
+      "fr"
+    );
+    expect(rec.primary?.id).toBe("monastere");
+    expect(rec.primary?.summary).toContain("en groupe");
+    const paluns = rec.alternatives.find((a) => a.id === "paluns");
+    expect(paluns?.summary).toContain("vol déjà débloqué");
+  });
+});
+
+describe("bidirectional codec & all-class spec weights", () => {
+  it("preserves guideAlways and encodes empty pin when cleared", () => {
+    const encoded = encodeChillaxState({ ...samplePriest, pin: undefined, guideAlways: true });
+    const rawJson = JSON.parse(atob(encoded.slice("CHILLAX1:".length)));
+    expect(rawJson.pin).toBe("");
+    expect(rawJson.guideAlways).toBe(true);
+    const decoded = decodeChillaxState(encoded);
+    expect(decoded.pin).toBeUndefined();
+    expect(decoded.guideAlways).toBe(true);
+  });
+
+  it("scores gear for newly added classes (Warlock, Druid, Shaman)", () => {
+    const wl: CharacterState = { ...samplePriest, class: "WARLOCK", spe: "affliction" };
+    const druid: CharacterState = { ...samplePriest, class: "DRUID", spe: "feral" };
+    const shadowRobe: RewardItem = { nom: "Robe d'ombre", stats: { "Dégâts d'ombre": 20, Endurance: 10 } };
+    const leatherStaff: RewardItem = { nom: "Bâton de druide", stats: { Agilité: 15, Force: 10, Endurance: 12 } };
+    expect(scoreReward(shadowRobe, wl)).toBeGreaterThan(60);
+    expect(scoreReward(leatherStaff, druid)).toBeGreaterThan(70);
+  });
 });

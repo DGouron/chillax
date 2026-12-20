@@ -66,7 +66,7 @@ const FR = {
   paceGold: "Or en poche",
   chainsHeading: "Suites de quêtes majeures",
   charsHeading: "Personnages importés",
-  charsHint: "Choisis le personnage actif et sa spécialisation d'équipement (Paladin / Prêtre).",
+  charsHint: "Choisis le personnage actif, sa spécialisation (9 classes) et son mode de guidage.",
   altZonesHeading: "Zones alternatives",
   loadError: "Impossible de charger les données de route.",
 };
@@ -126,7 +126,7 @@ const EN: typeof FR = {
   paceGold: "Gold on hand",
   chainsHeading: "Major quest chains",
   charsHeading: "Imported characters",
-  charsHint: "Select the active character and gear optimization spec (Paladin / Priest).",
+  charsHint: "Select the active character, gear optimization spec (9 classes), and adaptive guide mode.",
   altZonesHeading: "Alternative zones",
   loadError: "Unable to load route data.",
 };

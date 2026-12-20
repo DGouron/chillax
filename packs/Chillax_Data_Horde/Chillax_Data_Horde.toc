@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: Chillax Data — Horde (Starter)
+## Notes: Pack de données LoadOnDemand optionnel pour la Horde (Durotar / Vallée des Épreuves).
+## Author: Chillax Community
+## Version: 1.0.0
+## Dependencies: Chillax
+## LoadOnDemand: 1
+
+Data.lua

@@ -67,6 +67,8 @@ export function directCharacter(plan: PlanData, char: CharacterState, locale: Lo
   }
 
   const hasMining = char.skills.some((s) => s.name === "Minage" && s.rank < 300);
+  const inGroup = Boolean(char.inGroup);
+  const flights = (char.flights ?? []).map((f) => f.toLowerCase());
   const candidates: DirectorCandidate[] = [];
 
   for (const { phase, isAlternative } of pool) {
@@ -109,8 +111,21 @@ export function directCharacter(plan: PlanData, char: CharacterState, locale: Lo
     if (best && gearScore > 0) {
       score += Math.min(gearScore * 0.7, 55) * style.gear * (phase.cote === "groupe" ? style.dungeon : 1);
       reasons.push(locale === "en" ? `upgrade: ${best.nom}` : `upgrade : ${best.nom}`);
-    } else if (phase.cote === "groupe" && !isPinned) {
+    } else if (phase.cote === "groupe" && !inGroup && !isPinned) {
       score -= 14;
+    }
+
+    if (inGroup && phase.cote === "groupe" && fit === "ok") {
+      score += 160 * style.dungeon;
+      reasons.push(locale === "en" ? "in party — dungeon priority" : "en groupe — donjon prioritaire");
+    }
+
+    if (flights.length > 0 && phase.zone) {
+      const z = phase.zone.toLowerCase();
+      if (flights.some((f) => z.includes(f) || f.includes(z))) {
+        score += 22;
+        reasons.push(locale === "en" ? "flight path unlocked" : "vol déjà débloqué");
+      }
     }
 
     if (hasMining && !phase.cote && phase.zone && /paluns|pénombre|hautebrande|alterac|arathi|tanaris|un'goro/i.test(phase.zone)) {

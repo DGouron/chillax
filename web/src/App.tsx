@@ -125,6 +125,15 @@ export function App() {
     );
   }
 
+  function handleToggleGuideAlways(on: boolean) {
+    mutateActive((c) => ({ ...c, guideAlways: on }));
+    notify(
+      on
+        ? locale === "en" ? "Adaptive arrow enabled in normal mode" : "Flèche adaptative activée en mode normal"
+        : locale === "en" ? "Adaptive arrow limited to Ultra fast / pinned" : "Flèche limitée à Ultra fast / épinglé"
+    );
+  }
+
   function handleImportChars(imported: CharacterState[]) {
     const map = new Map(chars.map((c) => [c.key, c]));
     if (isDemo) map.clear();
@@ -202,6 +211,7 @@ export function App() {
               onChangeSpec={handleChangeSpec}
               onToggleFast={handleToggleFast}
               onPinGoal={handlePinGoal}
+              onToggleGuideAlways={handleToggleGuideAlways}
             />
           </div>
         )}

@@ -37,7 +37,11 @@ export function encodeChillaxState(char: CharacterState): string {
     etapes: char.etapes,
     zones: char.zones ?? {},
     rapide: char.rapide,
-    pin: char.pin,
+    // "" permet de signaler explicitement au jeu de désépingler lors du /chill import.
+    pin: char.pin ?? "",
+    guideAlways: Boolean(char.guideAlways),
+    inGroup: Boolean(char.inGroup),
+    flights: char.flights,
     style: char.style,
   };
   return PREFIX + utf8ToBase64(JSON.stringify(payload));
@@ -69,7 +73,10 @@ export function decodeChillaxState(raw: string): CharacterState {
     etapes: data.etapes && typeof data.etapes === "object" ? data.etapes : {},
     zones: data.zones && typeof data.zones === "object" ? data.zones : {},
     rapide: data.rapide,
-    pin: typeof data.pin === "string" ? data.pin : undefined,
+    pin: typeof data.pin === "string" && data.pin.length > 0 ? data.pin : undefined,
+    guideAlways: typeof data.guideAlways === "boolean" ? data.guideAlways : undefined,
+    inGroup: typeof data.inGroup === "boolean" ? data.inGroup : undefined,
+    flights: Array.isArray(data.flights) ? data.flights.filter((f): f is string => typeof f === "string") : undefined,
     style: data.style && typeof data.style === "object" ? data.style : undefined,
   };
 }

@@ -38,11 +38,12 @@ jobs:
             tests/fixtures/plan-db.json \
             data/packs/horde-durotar.example.json
 
-      - name: Vérifier que Plan.lua est synchronisé avec plan.json
+      - name: Vérifier que Plan.lua et les poids de spécialisations sont synchronisés
         run: |
           python3 -I feuille-de-route/sync.py --no-sv
           git diff --exit-code Chillax/Plan.lua
           ! grep -q "Chillax_Sync" Chillax/Plan.lua
+          python3 -I tools/sync_specs.py --check
 
       - name: Lancer la suite de tests Lua (syntaxe 5.1 + fengari)
         run: tests/run-all.sh

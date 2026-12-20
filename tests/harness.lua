@@ -259,6 +259,11 @@ end
 
 SlashCmdList.CHILLAX("")
 check(panel:IsShown(), "panneau ouvert")
+local rawKey
+for _, t in ipairs(texts) do
+    if type(t) == "string" and t:match("^tab_") then rawKey = t end
+end
+check(rawKey == nil, "onglets : aucun nom affiché en clé brute (" .. tostring(rawKey) .. ")")
 for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "livres", "talents", "quetes", "stats", "persos", "cap60", "disponibles" }) do
     ns.db.ui.tab = tab
     texts = {}

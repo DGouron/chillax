@@ -1039,6 +1039,18 @@ if MODE ~= "real" then
     check(tour == "prendre903,rendre901,faire902,rendre902,faire903,rendre903",
         "guidage : prendre, rendre au camp, objectif le plus proche, retour, puis le plus loin (" .. tour .. ")")
     check(#ns.Questie.ObjectivePoints(903, 1431) == 1, "guidage : un objet à ramasser pointe vers le PNJ qui le lâche")
+    -- Lieu à atteindre (« event ») et escorte : Questie donne des coordonnées, ou la fin attend chez le finisseur.
+    QUESTS[905] = { npc = 9002, objectives = { { Type = "event", Text = "Explore the tower", Coordinates = { [10] = { { 40, 60 } } } } } }
+    QUESTS[906] = { npc = 9001, objectives = { { Type = "event", Text = "Escort Kerlonian Evershade to Maestra's Post",
+        Coordinates = { [331] = { { 27.2, 35.4 } } } } } }
+    QUESTS[907] = { npc = 9001, objectives = { { Type = "event", Text = "Explore the far ruins", Coordinates = { [331] = { { 10, 10 } } } } } }
+    local towerPoints = ns.Questie.ObjectivePoints(905, 1431)
+    local escortPoints = ns.Questie.ObjectivePoints(906, 1431)
+    check(#towerPoints == 1 and towerPoints[1].x == 40 and towerPoints[1].y == 60, "guidage : un lieu à atteindre pointe sur ses coordonnées")
+    check(#escortPoints == 1 and escortPoints[1].x == 51 and escortPoints[1].y == 50,
+        "guidage : escorte sans arrivée sur la carte → la flèche vise celui qui la termine")
+    check(#ns.Questie.ObjectivePoints(907, 1431) == 0, "guidage : un lieu d'une autre carte ne vise pas le finisseur")
+    QUESTS[905], QUESTS[906], QUESTS[907] = nil, nil, nil
     wolvesDone = true
     check(#ns.Questie.ObjectivePoints(902, 1431) == 0, "guidage : un objectif rempli ne pointe plus")
     wolvesDone = false

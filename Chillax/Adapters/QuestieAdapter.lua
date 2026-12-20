@@ -139,18 +139,18 @@ local function spawnsOn(spawns, map, ZoneDB, out, objective)
 end
 
 -- Où se fait ce qui reste d'une quête sur une carte : les PNJ à tuer, les objets à cliquer, les PNJ et
--- objets qui lâchent ce qu'elle demande. Les objectifs déjà remplis ne comptent plus : Questie range
+-- objets qui lâchent ce qu'elle demande, les lieux à atteindre et la fin des escortes. Les objectifs déjà remplis ne comptent plus : Questie range
 -- ObjectiveData dans l'ordre des objectifs du jeu. Chaque point dit son objectif (`objective` = rang).
 function Bridge.ObjectivePoints(questID, map)
     local QuestieDB, ZoneDB = module("QuestieDB"), module("ZoneDB")
     if not map or not QuestieDB or not QuestieDB.GetQuest or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return {} end
     local ok, quest = pcall(QuestieDB.GetQuest, questID)
     if not ok or type(quest) ~= "table" or type(quest.ObjectiveData) ~= "table" then return {} end
-    local finished = {}
+    local finished, texts = {}, {}
     if C_QuestLog and C_QuestLog.GetQuestObjectives then
         local okList, list = pcall(C_QuestLog.GetQuestObjectives, questID)
         if okList and type(list) == "table" then
-            for index, objective in ipairs(list) do finished[index] = objective.finished end
+            for index, objective in ipairs(list) do finished[index], texts[index] = objective.finished, objective.text end
         end
     end
     local points, current = {}, nil
@@ -182,6 +182,22 @@ function Bridge.ObjectivePoints(questID, map)
                 if okNpc then each(drops, npc) end
                 local okObj, objects = pcall(QuestieDB.QueryItemSingle, data.Id, "objectDrops")
                 if okObj then each(objects, object) end
+            elseif data.Type == "event" then
+                -- Lieu à atteindre ou fin d'escorte : Questie donne directement ses coordonnées.
+                local before = #points
+                spawnsOn(data.Coordinates, map, ZoneDB, points, current)
+                -- Escorte sans arrivée sur cette carte (données Classic d'une quête que Forever a déplacée) :
+                -- celui qui la termine attend d'ordinaire au bout du chemin.
+                local text = string.lower(tostring(texts[index] or data.Text or ""))
+                if #points == before and text:find("escort", 1, true) and type(quest.Finisher) == "table" then
+                    each(quest.Finisher.NPC, npc)
+                end
+            end
+            -- Objectif décrit par les corrections de Questie, avec ses propres points.
+            if type(data.spawnList) == "table" then
+                for _, entry in pairs(data.spawnList) do
+                    if type(entry) == "table" then spawnsOn(entry.Spawns, map, ZoneDB, points, current) end
+                end
             end
         end
     end

@@ -18,7 +18,7 @@
 | Fonction | En bref |
 |---|---|
 | **Route de leveling** | Parcours linéaire Alliance (1–60) avec **zones alternatives** par personnage, **Ultra fast** (23 zones, ~800 quêtes solo) et **équipement conseillé** par classe/spé (Paladin & Prêtre). |
-| **Guidage en jeu** | Flèche directionnelle vers le prochain geste (*prendre / faire / rendre*), apprentissage automatique des entrées de grottes et des passages inter-cartes, suivi des **trajets** (vol, bateau, pied), et **boutons des objets de quête à utiliser** contre le cadre (le suivi Questie étant caché). |
+| **Guidage en jeu** | Flèche directionnelle vers le prochain geste (*prendre / faire / rendre*), apprentissage automatique des entrées de grottes et des passages inter-cartes, suivi des **trajets** (vol, bateau, pied), et **boutons des objets de quête à utiliser** contre le cadre (le suivi Questie étant caché). **Tournée sur la carte** : les prochains gestes numérotés sur la carte du monde (reliés dans l’ordre) et la minicarte ; **circuit de chasse** (un camp vidé et quitté n’est plus visé), objectifs **en chemin** signalés, quêtes du **hub suivant** prises en passant. |
 | **Quêtes chronométrées** | Alertes à l’acceptation et aux paliers (5 min, 2 min, 1 min, 30 s), priorité automatique dans le guidage, détours intelligents si le chrono tient. |
 | **Métiers & Sac** | Routes rang par rang (Minage, Forge, Couture, Enchantement, Pêche…) et tri automatique des sacs par **Item ID** (*garder / désenchanter / HV / marchand*), indépendant de la langue du client. |
 | **Talents** | Onglet *Talents* : l’**arbre réel de Forever** lu en jeu (C_Traits), dessiné en trois arbres, avec la **vision au niveau 60**, l’ordre des points et le **pourquoi** de chaque choix. Bandeau « point à dépenser » basé sur tes rangs réels (Maj-clic : onglet). |
@@ -49,7 +49,7 @@
 |---|---|
 | `/chill` *(ou `/chillax`, `/fdr`)* | Ouvre / ferme le panneau |
 | `/chill rapide [niveau\|off]` | Active / règle le mode **Ultra fast** (ex. `/chill rapide 40`, `/chill rapide off`) |
-| `/chill guide [on\|off\|questie]` | Active/coupe la flèche de guidage ou l’affichage du suivi Questie |
+| `/chill guide [on\|off\|questie\|carte]` | Active/coupe la flèche de guidage, l’affichage du suivi Questie ou la tournée sur la carte |
 | `/chill spe <nom>` | Définit la spé d’équipement (`prot`, `vindicte`, `sacre`, `ombre`, `disc`) |
 | `/chill sac` · `/chill livres` | Ouvre directement l’onglet *Sac* ou *Livres* |
 | `/chill profil <route\|mule>` | Choisit le profil du personnage |

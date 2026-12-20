@@ -443,11 +443,16 @@ SlashCmdList.CHILLAX = function(message)
         return
     end
     -- /chill guide : flèche oui / non ; /chill guide questie : suivi Questie ; /chill guide normal : flèche adaptative hors Ultra fast.
+    -- /chill guide carte : la tournée numérotée sur la carte du monde et la minicarte.
     local guide = message:match("^guide%s*(%a*)$")
     if guide then
         local settings = ns.FastSettings()
         if guide == "questie" then
             ns.SetGuideOption("questie", settings.questie == false)
+        elseif guide == "carte" then
+            ns.SetGuideOption("carte", settings.carte == false)
+            print("|cffe2b657Chillax|r : tournée sur la carte " .. (settings.carte == false and "affichée." or "masquée."))
+            return
         elseif guide == "normal" or guide == "always" or guide == "adaptatif" then
             ns.SetGuideAlways(not ns.GuideAlways())
             print("|cffe2b657Chillax|r : guidage adaptatif en route normale " .. (ns.GuideAlways() and "activé." or "coupé."))
@@ -456,7 +461,7 @@ SlashCmdList.CHILLAX = function(message)
             local on = guide == "on" or (guide == "" and settings.guide == false)
             ns.SetGuideOption("guide", on)
         else
-            print("|cffe2b657Chillax|r : /chill guide [on|off|normal|questie].")
+            print("|cffe2b657Chillax|r : /chill guide [on|off|normal|questie|carte].")
             return
         end
         settings = ns.FastSettings()

@@ -1145,6 +1145,94 @@ if MODE ~= "real" then
     }
     local _, campPoint = ns.PickGesture({ militia }, { map = 1431, x = 60, y = 52 })
     check(campPoint and campPoint.x == 70, "guidage : un camp plutôt qu'une apparition isolée")
+    -- Circuit de chasse : deux camps ; arrivé au premier puis reparti, la flèche passe au second, et le
+    -- premier redevient une cible quand ses monstres ont eu le temps de revenir.
+    local savedClock, circuitClock = GetTime, 1000
+    GetTime = function() return circuitClock end
+    ns.CircuitReset()
+    local hunt = { kind = "faire", quest = 950, name = "Chasse", points = {
+        { map = 1431, x = 70, y = 52, crowd = 3 }, { map = 1431, x = 71, y = 53, crowd = 3 },
+        { map = 1431, x = 85, y = 52, crowd = 3 } } }
+    local _, firstCamp = ns.PickGesture({ hunt }, { map = 1431, x = 63, y = 52 })
+    ns.CircuitTick(hunt, firstCamp, { map = 1431, x = 70, y = 52 })
+    ns.CircuitTick(hunt, firstCamp, { map = 1431, x = 63, y = 52 })
+    local _, nextCamp = ns.PickGesture({ hunt }, { map = 1431, x = 63, y = 52 })
+    check(firstCamp and firstCamp.x == 70 and nextCamp and nextCamp.x == 85,
+        "circuit : camp quitté, la flèche passe au camp suivant (" .. tostring(nextCamp and nextCamp.x) .. ")")
+    ns.CircuitTick(hunt, nextCamp, { map = 1431, x = 85, y = 52 })
+    ns.CircuitTick(hunt, nextCamp, { map = 1431, x = 63, y = 52 })
+    local _, allSeen = ns.PickGesture({ hunt }, { map = 1431, x = 63, y = 52 })
+    check(allSeen and allSeen.x == 70, "circuit : tous les camps faits, on reprend le plus proche")
+    circuitClock = circuitClock + ns.GUIDE.revisite + 1
+    ns.CircuitTick(hunt, firstCamp, { map = 1431, x = 63, y = 52 })
+    local _, respawned = ns.PickGesture({ hunt }, { map = 1431, x = 63, y = 52 })
+    check(respawned and respawned.x == 70, "circuit : après le temps de réapparition, le camp redevient la cible")
+    ns.CircuitReset()
+    GetTime = savedClock
+    -- En chemin : un objectif près du trajet, devant toi ; pas celui qui est loin du trajet ni derrière.
+    local turnIn = { kind = "rendre", quest = 960, map = 1431, x = 80, y = 50 }
+    local wayPoints = function(quest, x, y) return { kind = "faire", quest = quest, points = { { map = 1431, x = x, y = y } } } end
+    local way = ns.OnTheWay({ turnIn, wayPoints(951, 70, 51), wayPoints(952, 70, 70), wayPoints(953, 40, 50) }, turnIn,
+        { map = 1431, x = 50, y = 50 }, turnIn)
+    check(way[951] and not way[952] and not way[953], "en chemin : seulement l'objectif sur le trajet, devant toi")
+    check(next(ns.OnTheWay({ turnIn, wayPoints(951, 51, 50) }, turnIn, { map = 1431, x = 50, y = 50 },
+        { map = 1431, x = 52, y = 50 })) == nil, "en chemin : rien pour un trajet de quelques pas")
+    -- Hub suivant : sa quête se prend en passant (rayon d'un camp), jamais en allant la chercher.
+    local savedSteps = ns.plan.rapide[1].steps
+    ns.plan.rapide[1].steps = {
+        { id = "gs1", label = "Camp : 3 quêtes", quests = { 901, 902, 904 }, ou = savedSteps[1].ou },
+        { id = "gs2", label = "Ferme : 1 quête", quests = { 903 } },
+    }
+    local aheadHub = ns.HubGestures()
+    local aheadPick
+    for _, item in ipairs(aheadHub.gestures) do if item.quest == 903 then aheadPick = item end end
+    check(aheadPick and aheadPick.kind == "prendre" and aheadPick.ahead, "hub suivant : sa quête à prendre est proposée")
+    local passing = ns.PickGesture(aheadHub.gestures, { map = 1431, x = 50, y = 50 })
+    local nearby = ns.PickGesture(aheadHub.gestures, { map = 1431, x = 53.5, y = 50.5 })
+    check(passing == aheadPick and nearby and nearby.kind == "rendre",
+        "hub suivant : prise en passant, pas en faisant un détour (" .. tostring(nearby and nearby.kind) .. ")")
+    check(ns.PickGesture({ aheadPick }, { map = 1431, x = 60, y = 50 }) == nil, "hub suivant : jamais un but à lui seul")
+    ns.plan.rapide[1].steps = savedSteps
+    -- Tournée sur la carte : un repère par lieu, numéroté au premier passage, trait dans l'ordre.
+    local tourPins, tourPath = ns.TourPins({
+        { gesture = { kind = "prendre" }, point = { map = 1431, x = 50, y = 50 } },
+        { gesture = { kind = "rendre" }, point = { map = 1431, x = 50.5, y = 50 } },
+        { gesture = { kind = "faire" }, point = { map = 1431, x = 70, y = 50 } },
+        { gesture = { kind = "rendre" }, point = { map = 1431, x = 50.2, y = 50.1 } },
+        { gesture = { kind = "faire" } },
+    })
+    check(#tourPins == 2 and #tourPins[1].entries == 3 and tourPins[2].entries[1].number == 3
+        and table.concat(tourPath, ",") == "1,2,1", "carte : gestes voisins réunis, ordre de la tournée gardé")
+    local worldIcons, miniIcons, floats, removed = {}, {}, {}, 0
+    local fakeHBD = {
+        AddWorldMapIconMap = function(self, ref, icon, map, x, y) table.insert(worldIcons, icon) end,
+        AddMinimapIconMap = function(self, ref, icon, map, x, y, parent, float) table.insert(miniIcons, icon); table.insert(floats, float and 1 or 0) end,
+        RemoveAllWorldMapIcons = function(self, ref) if ref == "ChillaxTournee" then removed = removed + 1 end end,
+        RemoveAllMinimapIcons = function() end,
+    }
+    LibStub = setmetatable({}, { __call = function(_, name) if name == "HereBeDragons-Pins-2.0" then return fakeHBD end end })
+    local canvas = CreateFrame("Frame")
+    canvas.w, canvas.h = 1000, 667
+    WorldMapFrame.GetCanvas = function() return canvas end
+    WorldMapFrame.GetMapID = function() return 1431 end
+    WorldMapFrame:Show()
+    spot.x, spot.y = 50, 50
+    ns.GuideRefresh()
+    local pinsShown = ns.GuideMapShown()
+    check(#worldIcons >= 2 and #worldIcons == #pinsShown and #miniIcons == math.min(#pinsShown, ns.GUIDE.mini)
+        and floats[1] == 1 and floats[2] == 0 and pinsShown[1].label:match("^1"),
+        "carte : la tournée numérotée sur la carte du monde, ses premiers repères sur la minicarte")
+    check(ns.GuideMapLines() >= 1, "carte : un trait relie les repères dans l'ordre")
+    local beforeSame = #worldIcons
+    ns.GuidePick()
+    check(#worldIcons == beforeSame, "carte : même geste, même cible, la tournée ne se recalcule pas")
+    ns.SetGuideOption("carte", false)
+    ns.GuideRefresh()
+    check(removed > 0 and #ns.GuideMapShown() == 0 and ns.GuideMapLines() == 0, "carte : réglage coupé, repères et trait retirés")
+    ns.SetGuideOption("carte", true)
+    WorldMapFrame:Hide()
+    WorldMapFrame.GetCanvas, WorldMapFrame.GetMapID, LibStub = nil, nil, nil
+    ns.GuideRefresh()
     -- Grottes : Chillax apprend l'entrée quand tu passes de dehors à dedans, et l'intérieur en y marchant.
     local indoors, subzone = false, ""
     local savedIndoors, savedSub = IsIndoors, GetSubZoneText

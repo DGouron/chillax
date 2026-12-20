@@ -54,3 +54,4 @@ UI\Views\Rythme.lua
 UI\Views\Persos.lua
 UI\GuideHUD.lua
 UI\QuestItems.lua
+UI\GuideMap.lua

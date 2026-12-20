@@ -520,6 +520,8 @@ local function renderFastToggle(ctx)
                 guide and C.ink or C.muted, 12, width)
             addCheck("Cacher le suivi Questie (il revient à l'arrêt)", settings.questie ~= false, guide,
                 function(checked) ns.SetGuideOption("questie", checked) end, C.muted, 12, width)
+            addCheck("Tournée numérotée sur la carte et la minicarte", settings.carte ~= false, guide,
+                function(checked) ns.SetGuideOption("carte", checked) end, C.muted, 12, width)
         end
     end
     endCard(top, ctx.fast and C.gold or C.hairline)

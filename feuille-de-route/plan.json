@@ -414,6 +414,19 @@
             98387
           ]
         }
+      ],
+      "recompenses": [
+        {
+          "id": 1319,
+          "nom": "Anneau de volonté de fer",
+          "slot": "Doigt",
+          "source": "Quêtes de Comté-du-Lac",
+          "stats": {
+            "Endurance": 3,
+            "Défense": 2,
+            "Intelligence": 2
+          }
+        }
       ]
     },
     {
@@ -564,6 +577,21 @@
           "quests": [
             141
           ]
+        }
+      ],
+      "recompenses": [
+        {
+          "id": 2933,
+          "nom": "Sceau de Wrynn",
+          "slot": "Doigt",
+          "source": "Chaîne SI:7 / Bazil Thredd",
+          "stats": {
+            "Intelligence": 4,
+            "Esprit": 4,
+            "Endurance": 3,
+            "Force": 3,
+            "Agilité": 3
+          }
         }
       ]
     },
@@ -913,7 +941,20 @@
           "option": true
         }
       ],
-      "icon": "Spell_Shadow_Twilight"
+      "icon": "Spell_Shadow_Twilight",
+      "recompenses": [
+        {
+          "id": 2000,
+          "nom": "Archéus",
+          "slot": "Deux mains",
+          "source": "Mor'Ladim",
+          "stats": {
+            "Force": 8,
+            "Endurance": 8,
+            "DPS": 26
+          }
+        }
+      ]
     },
     {
       "id": "baie",
@@ -1167,7 +1208,20 @@
           ]
         }
       ],
-      "icon": "INV_Banner_02"
+      "icon": "INV_Banner_02",
+      "recompenses": [
+        {
+          "id": 4525,
+          "nom": "Baguette d'invocation de Trelane",
+          "slot": "Distance",
+          "source": "Quête de Trelane",
+          "stats": {
+            "Intelligence": 5,
+            "Puissance des sorts": 8,
+            "DPS": 32
+          }
+        }
+      ]
     },
     {
       "id": "ingrates",
@@ -1590,7 +1644,32 @@
           ]
         }
       ],
-      "icon": "Spell_Holy_HolyBolt"
+      "icon": "Spell_Holy_HolyBolt",
+      "recompenses": [
+        {
+          "id": 16058,
+          "nom": "Sceau de Fordring",
+          "slot": "Doigt",
+          "source": "Dans les rêves (Tirion Fordring)",
+          "stats": {
+            "Endurance": 5,
+            "Intelligence": 4,
+            "Soins": 37,
+            "Puissance des sorts": 12
+          }
+        },
+        {
+          "id": 15411,
+          "nom": "Marque de Fordring",
+          "slot": "Cou",
+          "source": "Dans les rêves (Tirion Fordring)",
+          "stats": {
+            "Force": 13,
+            "Critique": 1,
+            "Endurance": 6
+          }
+        }
+      ]
     },
     {
       "id": "berceau",
@@ -2388,6 +2467,17 @@
             "Soins": 26,
             "MP5": 6
           }
+        },
+        {
+          "id": 17705,
+          "nom": "Lame de Thrash",
+          "slot": "Une main",
+          "source": "Corruption de la terre et de la Graine",
+          "stats": {
+            "Force": 8,
+            "DPS": 36,
+            "Critique": 1
+          }
         }
       ]
     },
@@ -3046,6 +3136,92 @@
       ],
       "cote": "classe",
       "classe": "WARRIOR"
+    },
+    {
+      "id": "pretre-priere",
+      "title": "Quête de classe : Prière du désespoir (Prêtre)",
+      "when": "Dès le niveau 10",
+      "range": [
+        10,
+        20
+      ],
+      "zone": "Hurlevent · Cathédrale de la Lumière",
+      "maps": [
+        1453
+      ],
+      "cote": "classe",
+      "classe": "PRIEST",
+      "faction": "Alliance",
+      "why": "Débloque Prière du désespoir (soin instantané gratuit d'urgence), indispensable en solo et en donjon.",
+      "steps": [
+        {
+          "id": "pretre-priere-10",
+          "label": "Prière du désespoir",
+          "detail": "Prendre la quête auprès de ton maître des prêtres dès le niveau 10.",
+          "quests": [
+            5634
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pretre-temple",
+      "title": "Quête de classe : Le sang de Morphaz (Prêtre)",
+      "when": "Niveau 50 à 56",
+      "range": [
+        50,
+        56
+      ],
+      "zone": "Maleterres de l'Ouest · Temple d'Atal'Hakkar",
+      "maps": [
+        1422,
+        1435
+      ],
+      "cote": "classe",
+      "classe": "PRIEST",
+      "faction": "Alliance",
+      "why": "Suite de classe Prêtre niveau 50 menant au Temple d'Atal'Hakkar, récompensée par un bijou majeur.",
+      "steps": [
+        {
+          "id": "pretre-cenarien",
+          "label": "Aide cénarienne et coursiers",
+          "detail": "Commence auprès de ton maître des prêtres puis Ogtinc à Azshara.",
+          "quests": [
+            8254,
+            8255
+          ]
+        },
+        {
+          "id": "pretre-ichor",
+          "label": "L'ichor de la non-mort",
+          "detail": "Récupérer l'ichor sur les morts-vivants des Maleterres de l'Ouest.",
+          "quests": [
+            8256
+          ]
+        },
+        {
+          "id": "pretre-morphaz",
+          "label": "Le sang de Morphaz",
+          "detail": "Tuer Morphaz dans le Temple d'Atal'Hakkar.",
+          "quests": [
+            8257
+          ]
+        }
+      ],
+      "recompenses": [
+        {
+          "id": 19990,
+          "nom": "Perles de prière bénies",
+          "slot": "Bijou",
+          "classe": "PRIEST",
+          "source": "Le sang de Morphaz",
+          "stats": {
+            "Soins": 35,
+            "Puissance des sorts": 18,
+            "Esprit": 8
+          }
+        }
+      ]
     }
   ],
   "alternatives": [
@@ -17629,6 +17805,169 @@
         "58": "Guérison améliorée",
         "59": "Guérison améliorée",
         "60": "Guérison améliorée"
+      }
+    },
+    "MAGE": {
+      "frost": {
+        "10": "Éclair de givre amélioré",
+        "11": "Éclair de givre amélioré",
+        "12": "Éclair de givre amélioré",
+        "13": "Éclair de givre amélioré",
+        "14": "Éclair de givre amélioré",
+        "15": "Précision élémentaire",
+        "16": "Précision élémentaire",
+        "17": "Précision élémentaire",
+        "18": "Éclats de glace",
+        "19": "Éclats de glace",
+        "20": "Gel prolongé",
+        "21": "Gel prolongé",
+        "22": "Gel prolongé",
+        "23": "Morsure de givre",
+        "24": "Morsure de givre",
+        "25": "Morsure de givre",
+        "26": "Nova de givre améliorée",
+        "27": "Nova de givre améliorée",
+        "28": "Allonge arctique",
+        "29": "Allonge arctique",
+        "30": "Morsure de froid",
+        "31": "Fracasser",
+        "32": "Fracasser",
+        "33": "Fracasser",
+        "34": "Fracasser",
+        "35": "Fracasser",
+        "36": "Bloc de glace",
+        "37": "Froid hivernal",
+        "38": "Froid hivernal",
+        "39": "Froid hivernal",
+        "40": "Barrière de glace",
+        "41": "Subtilité des arcanes",
+        "42": "Subtilité des arcanes",
+        "43": "Focalisation des arcanes",
+        "44": "Focalisation des arcanes",
+        "45": "Focalisation des arcanes",
+        "46": "Concentration des arcanes",
+        "47": "Concentration des arcanes",
+        "48": "Concentration des arcanes",
+        "49": "Concentration des arcanes",
+        "50": "Concentration des arcanes",
+        "51": "Méditation des arcanes",
+        "52": "Méditation des arcanes",
+        "53": "Méditation des arcanes",
+        "54": "Présence spirituelle",
+        "55": "Éclats de glace",
+        "56": "Éclats de glace",
+        "57": "Éclats de glace",
+        "58": "Glace perçante",
+        "59": "Glace perçante",
+        "60": "Glace perçante"
+      }
+    },
+    "WARRIOR": {
+      "arms": {
+        "10": "Déviation",
+        "11": "Déviation",
+        "12": "Déviation",
+        "13": "Déviation",
+        "14": "Déviation",
+        "15": "Pourfendre amélioré",
+        "16": "Pourfendre amélioré",
+        "17": "Pourfendre amélioré",
+        "18": "Maîtrise tactique",
+        "19": "Maîtrise tactique",
+        "20": "Maîtrise tactique",
+        "21": "Maîtrise tactique",
+        "22": "Maîtrise tactique",
+        "23": "Maîtrise de la colère",
+        "24": "Blessures profondes",
+        "25": "Blessures profondes",
+        "26": "Blessures profondes",
+        "27": "Empaler",
+        "28": "Empaler",
+        "29": "Spécialisation Armes à deux mains",
+        "30": "Spécialisation Armes à deux mains",
+        "31": "Spécialisation Armes à deux mains",
+        "32": "Spécialisation Armes à deux mains",
+        "33": "Spécialisation Armes à deux mains",
+        "34": "Attaques circulaires",
+        "35": "Spécialisation Hache",
+        "36": "Spécialisation Hache",
+        "37": "Spécialisation Hache",
+        "38": "Spécialisation Hache",
+        "39": "Spécialisation Hache",
+        "40": "Frappe mortelle",
+        "41": "Cruauté",
+        "42": "Cruauté",
+        "43": "Cruauté",
+        "44": "Cruauté",
+        "45": "Cruauté",
+        "46": "Voix tonitruante",
+        "47": "Voix tonitruante",
+        "48": "Voix tonitruante",
+        "49": "Voix tonitruante",
+        "50": "Voix tonitruante",
+        "51": "Hurlement perçant",
+        "52": "Folie sanguinaire",
+        "53": "Folie sanguinaire",
+        "54": "Folie sanguinaire",
+        "55": "Cri de guerre amélioré",
+        "56": "Cri de guerre amélioré",
+        "57": "Cri de guerre amélioré",
+        "58": "Cri de guerre amélioré",
+        "59": "Cri de guerre amélioré",
+        "60": "Enrager"
+      },
+      "protection": {
+        "10": "Anticipation",
+        "11": "Anticipation",
+        "12": "Anticipation",
+        "13": "Anticipation",
+        "14": "Anticipation",
+        "15": "Résistance",
+        "16": "Résistance",
+        "17": "Résistance",
+        "18": "Résistance",
+        "19": "Résistance",
+        "20": "Maîtrise du blocage améliorée",
+        "21": "Maîtrise du blocage améliorée",
+        "22": "Maîtrise du blocage améliorée",
+        "23": "Dernier rempart",
+        "24": "Vengeance améliorée",
+        "25": "Vengeance améliorée",
+        "26": "Vengeance améliorée",
+        "27": "Défi",
+        "28": "Défi",
+        "29": "Défi",
+        "30": "Défi",
+        "31": "Défi",
+        "32": "Fracasser armure amélioré",
+        "33": "Fracasser armure amélioré",
+        "34": "Fracasser armure amélioré",
+        "35": "Coup traumatisant",
+        "36": "Spécialisation Arme à une main",
+        "37": "Spécialisation Arme à une main",
+        "38": "Spécialisation Arme à une main",
+        "39": "Spécialisation Arme à une main",
+        "40": "Spécialisation Arme à une main",
+        "41": "Heurt de bouclier",
+        "42": "Maîtrise tactique",
+        "43": "Maîtrise tactique",
+        "44": "Maîtrise tactique",
+        "45": "Maîtrise tactique",
+        "46": "Maîtrise tactique",
+        "47": "Déviation",
+        "48": "Déviation",
+        "49": "Déviation",
+        "50": "Déviation",
+        "51": "Déviation",
+        "52": "Maîtrise de la colère",
+        "53": "Cruauté",
+        "54": "Cruauté",
+        "55": "Cruauté",
+        "56": "Cruauté",
+        "57": "Cruauté",
+        "58": "Voix tonitruante",
+        "59": "Voix tonitruante",
+        "60": "Voix tonitruante"
       }
     }
   }

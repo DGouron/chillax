@@ -33,7 +33,10 @@ jobs:
             feuille-de-route/rapide/*.py \
             feuille-de-route/livres/*.py \
             tools/*.py
-          python3 -I tools/validate_pack.py feuille-de-route/plan.json tests/fixtures/plan-db.json
+          python3 -I tools/validate_pack.py \
+            feuille-de-route/plan.json \
+            tests/fixtures/plan-db.json \
+            data/packs/horde-durotar.example.json
 
       - name: Vérifier que Plan.lua est synchronisé avec plan.json
         run: |

@@ -2,7 +2,7 @@
 ## Title: Chillax
 ## Notes: Feuille de route tranquille : étapes, découvertes, métiers, quêtes enrichies par Questie et temps de jeu.
 ## Author: Damien
-## Version: 3.0.0
+## Version: 3.1.0
 ## OptionalDeps: Questie
 ## SavedVariables: ChillaxDB
 

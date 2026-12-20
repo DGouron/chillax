@@ -65,10 +65,11 @@ ns.GEAR_SPEC_LABEL = {
     holy = "Sacré",
     shadow = "Ombre",
     discipline = "Discipline",
+    frost = "Givre",
+    arms = "Armes",
 }
 
 -- Poids canoniques par classe -> spécialisation.
--- Priorité Phase 3 : Paladin et Prêtre complets (y compris puissance des sorts / ombre pour Prêtre).
 ns.STAT_WEIGHTS = {
     PALADIN = {
         protection = { defense = 3, stamina = 2, shield = 20, strength = 1.5, block = 0.3, agility = 0.5, armor = 0.01 },
@@ -81,9 +82,12 @@ ns.STAT_WEIGHTS = {
         discipline = { intellect = 2.2, spirit = 2.0, healing = 1.8, spell_power = 1.5, mp5 = 2.2, stamina = 1.0, spell_hit = 8 },
     },
     WARRIOR = {
+        arms = { strength = 2.6, agility = 1.4, stamina = 1.5, crit = 18, hit = 16, dps = 2.2 },
+        protection = { defense = 3, stamina = 2.2, shield = 18, strength = 1.5, block = 0.4, agility = 0.8, armor = 0.01 },
         default = { strength = 2, stamina = 2, defense = 2, agility = 1.5, shield = 10, block = 0.3, armor = 0.01 },
     },
     MAGE = {
+        frost = { spell_power = 2.3, intellect = 2.0, spirit = 1.2, stamina = 0.9, spell_hit = 14, spell_crit = 12 },
         default = { intellect = 2, spell_power = 1.8, fire_power = 1.2, spirit = 1, stamina = 0.6, spell_hit = 12, spell_crit = 10 },
     },
     HUNTER = {
@@ -121,6 +125,8 @@ function ns.SetGearSpec(spec, key)
         sacre = "holy", ["sacré"] = "holy", heal = "holy", soins = "holy",
         ombre = "shadow", sp = "shadow",
         disc = "discipline",
+        givre = "frost",
+        armes = "arms",
     }
     normalized = aliases[normalized] or normalized
     local who = key and ns.Other and ns.Other(key) or (ns.Me and ns.Me()) or {}

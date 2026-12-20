@@ -3,6 +3,8 @@ import type { CharacterState, RewardItem } from "../types";
 export const DEFAULT_SPEC: Record<string, string> = {
   PALADIN: "protection",
   PRIEST: "shadow",
+  MAGE: "frost",
+  WARRIOR: "arms",
 };
 
 export const SPEC_OPTIONS: Record<string, { id: string; label: string }[]> = {
@@ -15,6 +17,11 @@ export const SPEC_OPTIONS: Record<string, { id: string; label: string }[]> = {
     { id: "shadow", label: "Ombre" },
     { id: "holy", label: "Sacré" },
     { id: "discipline", label: "Discipline" },
+  ],
+  MAGE: [{ id: "frost", label: "Givre" }],
+  WARRIOR: [
+    { id: "arms", label: "Armes" },
+    { id: "protection", label: "Protection" },
   ],
 };
 
@@ -66,6 +73,13 @@ const WEIGHTS: Record<string, Record<string, Record<string, number>>> = {
     shadow: { spell_power: 2.4, shadow_power: 2.6, intellect: 2.0, spirit: 1.8, stamina: 1.0, healing: 0.6, mp5: 1.5 },
     holy: { healing: 2.2, intellect: 2.0, spirit: 2.0, mp5: 2.5, spell_power: 1.0, stamina: 0.8 },
     discipline: { intellect: 2.2, spirit: 2.0, healing: 1.8, spell_power: 1.5, mp5: 2.2, stamina: 1.0 },
+  },
+  MAGE: {
+    frost: { spell_power: 2.3, intellect: 2.0, spirit: 1.2, stamina: 0.9 },
+  },
+  WARRIOR: {
+    arms: { strength: 2.6, agility: 1.4, stamina: 1.5 },
+    protection: { defense: 3, stamina: 2.2, shield: 18, strength: 1.5, block: 0.4, agility: 0.8, armor: 0.01 },
   },
 };
 

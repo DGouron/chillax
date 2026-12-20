@@ -24,3 +24,18 @@ function MapPins.AddMinimapIcon(owner, icon, uiMapId, x, y, showInParentZone, fl
     local ok, added = pcall(lib.AddMinimapIconMap, lib, owner, icon, uiMapId, x, y, showInParentZone, floatOnEdge)
     return ok and (added ~= false)
 end
+
+-- Carte du monde : x, y en 0-1 ; showFlag nil = seulement sur sa carte.
+function MapPins.AddWorldMapIcon(owner, icon, uiMapId, x, y, showFlag)
+    local lib = MapPins.GetLib()
+    if not lib or not lib.AddWorldMapIconMap then return false end
+    local ok = pcall(lib.AddWorldMapIconMap, lib, owner, icon, uiMapId, x, y, showFlag)
+    return ok
+end
+
+function MapPins.RemoveAllWorld(owner)
+    local lib = MapPins.GetLib()
+    if lib and lib.RemoveAllWorldMapIcons then
+        pcall(lib.RemoveAllWorldMapIcons, lib, owner)
+    end
+end

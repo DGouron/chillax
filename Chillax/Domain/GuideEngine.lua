@@ -12,8 +12,13 @@ ns.GuideEngine = Engine
 --            de `camp` : la flèche préfère un camp à une apparition isolée ;
 -- liste    : quêtes en cours montrées sous le geste ;
 -- tournee  : gestes listés dans l'onglet Route ;
--- vide     : secondes sans rien à prendre ni à faire dans un hub avant de le passer.
-ns.GUIDE = { proche = 8, arrive = 1.5, camp = 5, voisins = 2, liste = 5, tournee = 8, vide = 10 }
+-- vide     : secondes sans rien à prendre ni à faire dans un hub avant de le passer ;
+-- carte    : gestes de la tournée numérotés sur la carte du monde, `mini` sur la minicarte ;
+-- fusion   : deux repères à moins de ça (mètres) n'en font qu'un ;
+-- revisite : secondes avant qu'un camp quitté redevienne une cible (le temps que ses monstres reviennent) ;
+-- chemin   : un objectif à moins de ça (en % de la hauteur) du trajet vers le geste se fait en chemin.
+ns.GUIDE = { proche = 8, arrive = 1.5, camp = 5, voisins = 2, liste = 5, tournee = 8, vide = 10,
+    carte = 7, mini = 3, fusion = 40, revisite = 300, chemin = 3 }
 
 local HUGE = math.huge
 local ASPECT = 1.5 -- largeur / hauteur d'une carte de zone, quand le jeu ne donne pas sa taille
@@ -444,6 +449,24 @@ function ns.HubGestures(who)
     end
     -- Chronométrée prise hors de la route (autre zone, quête libre) : elle compte quand même.
     for _, entry in ipairs(timed) do add(entry.id, false) end
+    -- Hub suivant : ses quêtes à prendre, seulement quand tu passes à côté (règles « à portée »). Prises
+    -- en avance, elles rejoignent ce hub comme les autres quêtes du journal : pas de retour au même endroit.
+    local nextStep
+    for index, other in ipairs(phase.steps or {}) do
+        if other == step then nextStep = phase.steps[index + 1] break end
+    end
+    if nextStep then
+        local nextBonus = {}
+        for _, questID in ipairs(nextStep.bonus or {}) do nextBonus[questID] = true end
+        for _, questID in ipairs(ns.StepQuests(nextStep, who)) do
+            if not seen[questID] and not log[questID] and not nextBonus[questID] then
+                local before = #hub.gestures
+                add(questID, true)
+                local added = hub.gestures[#hub.gestures]
+                if #hub.gestures > before and added.kind == "prendre" then added.ahead = true end
+            end
+        end
+    end
     -- Point de vol et foyer de la zone, dans le hub où ils tombent (le premier de la phase par défaut).
     local firstStep = phase.steps and phase.steps[1]
     for _, leg in ipairs(phase.voyage or {}) do
@@ -475,21 +498,68 @@ end
 -- Le point d'un geste le plus proche de toi : le PNJ, ou le plus proche des points d'objectif.
 -- Pour des objectifs : le camp le plus proche (un point entouré d'autres), et une apparition isolée
 -- seulement s'il n'y a pas de camp sur la carte.
+-- Le circuit de chasse : un camp où tu es allé et que tu as quitté ne se revise pas tout de suite, ses
+-- monstres ne sont pas revenus. La flèche passe au camp suivant, comme un tour (le #loop de RestedXP).
+-- visited[quête:carte:x:y] = moment où tu as quitté ce point ; inside = le camp où tu es.
+local visited, inside = {}, nil
+
+local function clockNow() return GetTime and GetTime() or 0 end
+
+local function pointKey(questID, point)
+    return (questID or 0) .. ":" .. point.map .. ":" .. math.floor(point.x + 0.5) .. ":" .. math.floor(point.y + 0.5)
+end
+
+local function isVisited(gesture, point, at)
+    if not gesture.quest then return false end
+    local left = visited[pointKey(gesture.quest, point)]
+    return left ~= nil and at - left < ns.GUIDE.revisite
+end
+
+-- Appelé à chaque choix du geste : arrivé à un camp, tu y es ; reparti au-delà du camp, lui et ses
+-- voisins sont « visités ».
+function ns.CircuitTick(gesture, point, pos)
+    if not pos then return end
+    if inside then
+        local gap = ns.Gap(pos, inside.point.map, inside.point.x, inside.point.y)
+        if not gap or gap > ns.GUIDE.camp then
+            local at = clockNow()
+            for _, other in ipairs(inside.points) do
+                local near = ns.Gap(inside.point, other.map, other.x, other.y)
+                if near and near <= ns.GUIDE.camp then visited[pointKey(inside.quest, other)] = at end
+            end
+            inside = nil
+        end
+    end
+    if not inside and gesture and gesture.kind == "faire" and gesture.quest and gesture.points and point and point.map then
+        local gap = ns.Gap(pos, point.map, point.x, point.y)
+        if gap and gap <= ns.GUIDE.arrive then
+            inside = { quest = gesture.quest, point = point, points = gesture.points }
+        end
+    end
+end
+
+function ns.CircuitReset() visited, inside = {}, nil end
+
 local function reach(gesture, pos)
     if gesture.points then
-        local best, bestPoint, lone, lonePoint
-        for _, point in ipairs(gesture.points) do
-            local gap = ns.Gap(pos, point.map, point.x, point.y)
-            if gap then
-                if (point.crowd or 0) >= ns.GUIDE.voisins then
-                    if not best or gap < best then best, bestPoint = gap, point end
-                elseif not lone or gap < lone then
-                    lone, lonePoint = gap, point
+        local at = clockNow()
+        -- Premier passage sans les camps déjà visités ; s'il n'en reste aucun, on les reprend tous.
+        for pass = 1, 2 do
+            local best, bestPoint, lone, lonePoint
+            for _, point in ipairs(gesture.points) do
+                local gap = (pass == 2 or not isVisited(gesture, point, at)) and ns.Gap(pos, point.map, point.x, point.y)
+                if gap then
+                    if (point.crowd or 0) >= ns.GUIDE.voisins then
+                        if not best or gap < best then best, bestPoint = gap, point end
+                    elseif not lone or gap < lone then
+                        lone, lonePoint = gap, point
+                    end
                 end
             end
+            if best then return best, bestPoint end
+            if lone then return lone, lonePoint end
         end
-        if best then return best, bestPoint end
-        return lone, lonePoint or gesture.points[1]
+        return nil, gesture.points[1]
     end
     if gesture.map then
         return ns.Gap(pos, gesture.map, gesture.x, gesture.y), gesture
@@ -640,9 +710,12 @@ function ns.PickGesture(gestures, pos, spent)
     for _, rule in ipairs(ns.GUIDE_ORDER) do
         local best, bestGap, bestPoint
         for _, gesture in ipairs(gestures) do
-            if (not rule.kind or gesture.kind == rule.kind) and (not rule.timed or gesture.timed) then
+            -- Une quête du hub suivant ne se prend qu'à portée : on ne part pas la chercher.
+            if (not rule.kind or gesture.kind == rule.kind) and (not rule.timed or gesture.timed)
+                and (rule.near or not gesture.ahead) then
                 local gap, point = reach(gesture, pos)
-                local near = gap ~= nil and gap <= ns.GUIDE.proche
+                -- Hub suivant : vraiment sur ton passage (rayon d'un camp), pas tout le quartier.
+                local near = gap ~= nil and gap <= (gesture.ahead and ns.GUIDE.camp or ns.GUIDE.proche)
                 if (not rule.near or near) and (not best or (gap or HUGE) < bestGap) then
                     best, bestGap, bestPoint = gesture, gap or HUGE, point
                 end
@@ -671,6 +744,36 @@ function ns.GestureTour(hub, pos, limit)
         if point and point.map then here = { map = point.map, x = point.x, y = point.y } end
     end
     return tour
+end
+
+-- En chemin (le #completewith de RestedXP) : les quêtes du hub dont un objectif est à moins de
+-- ns.GUIDE.chemin du trajet entre toi et la cible, devant toi, sur ta carte. Le cadre les signale : tu
+-- les fais en passant au lieu d'y revenir. Rien pour un trajet court : tu y es presque.
+function ns.OnTheWay(gestures, current, pos, target)
+    local found = {}
+    if not pos or not target or target.map ~= pos.map then return found end
+    local length, ex, ey = ns.Gap(pos, target.map, target.x, target.y)
+    if not length or length <= ns.GUIDE.chemin * 2 then return found end
+    local size = ns.MapYards(pos.map)
+    local aspect = size and size.w / size.h or ASPECT
+    for _, other in ipairs(gestures or {}) do
+        if other ~= current and other.kind == "faire" and other.quest and other.points and not found[other.quest] then
+            for _, point in ipairs(other.points) do
+                if point.map == pos.map then
+                    local px, py = (point.x - pos.x) * aspect, point.y - pos.y
+                    local along = (px * ex + py * ey) / (length * length)
+                    if along > 0 and along < 1 then
+                        local cx, cy = px - along * ex, py - along * ey
+                        if math.sqrt(cx * cx + cy * cy) <= ns.GUIDE.chemin then
+                            found[other.quest] = true
+                            break
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return found
 end
 
 ns.GESTURE_LOOK = {
@@ -935,7 +1038,7 @@ local emptyStep, emptySince
 
 local function questGestures(found)
     local count = 0
-    for _, item in ipairs(found.gestures) do if item.quest then count = count + 1 end end
+    for _, item in ipairs(found.gestures) do if item.quest and not item.ahead then count = count + 1 end end
     return count
 end
 

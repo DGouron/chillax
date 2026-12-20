@@ -13,6 +13,7 @@ end
 
 local frame, arrow, kindText, countText, nameText, subText, line, rows
 local hub, gesture, aim, target, travel, detour
+local onTheWay = {} -- quêtes du hub dont un objectif est sur le trajet (ns.OnTheWay)
 local syncQuestItems -- défini plus bas, appelé dès le glisser du cadre
 local ROW_H, TOP_H, WIDTH = 15, 62, 280
 
@@ -232,6 +233,11 @@ local function fillRows()
             row.left:SetText(mark .. quest.name .. "|r")
             local progress = quest.complete and "à rendre" or (quest.note and quest.note:match("(%d+%s*/%s*%d+)%s*$")) or ""
             local tint = quest.complete and hexColor(color("done")) or hexColor(color("muted"))
+            if not quest.complete and onTheWay[quest.quest] then
+                -- Un objectif sur ton trajet : à faire en passant (le geste en cours est ailleurs).
+                progress = "en chemin" .. (progress ~= "" and (" · " .. progress) or "")
+                tint = hexColor(color("teal"))
+            end
             if quest.failed then
                 progress, tint = "ratée", hexColor(color("alert"))
             elseif quest.deadline then
@@ -265,12 +271,22 @@ function syncQuestItems()
     if ns.QuestItemsUpdate then ns.Safe("objets de quête", function() ns.QuestItemsUpdate(guideQuests(), frame) end) end
 end
 
+-- La tournée sur la carte : recalculée seulement quand le geste ou sa cible changent (ns.GuideMapSync).
+local function syncMap(pos)
+    if not ns.GuideMapSync then return end
+    local key = (travel and "trajet:" or "") .. (gesture and (gesture.kind .. (gesture.quest or "")) or "-")
+        .. (aim and aim.x and (":" .. math.floor(aim.x) .. "," .. math.floor(aim.y)) or "")
+    ns.Safe("carte tournée", function() ns.GuideMapSync(hub, pos, key) end)
+end
+
 -- Choisit le geste depuis ta position (appelé à chaque changement et toutes les secondes).
 -- Hors de la zone, sans geste sur ta carte : le trajet. Sans position (tram, instance), on garde
 -- l'étape d'avant.
 function ns.GuidePick()
     if not hub or not frame then return end
     local pos = ns.PlayerSpot()
+    -- Circuit de chasse : le camp que la flèche visait, quitté, ne se revise pas tout de suite.
+    ns.CircuitTick(gesture, aim, pos)
     local gap
     gesture, aim, gap, detour = ns.PickGesture(hub.gestures, pos)
     if gesture and (gesture.timed or detour) then
@@ -280,14 +296,17 @@ function ns.GuidePick()
     end
     if travel then
         target = travel.target
+        onTheWay = {}
         fillTravel()
         fillLegRows()
     else
         target = ns.ThroughEntrance(aim, pos)
+        onTheWay = ns.OnTheWay(hub.gestures, gesture, pos, target)
         fillGesture()
         fillRows()
     end
     syncQuestItems()
+    syncMap(pos)
     ns.GuideArrow(pos)
 end
 
@@ -371,6 +390,7 @@ function ns.GuideRefresh()
         gesture, aim, target, travel, detour = nil, nil, nil, nil, nil
         if frame then frame:Hide() end
         syncQuestItems()
+        syncMap(nil)
         return
     end
     build()

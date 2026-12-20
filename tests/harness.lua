@@ -2757,11 +2757,13 @@ do
     check(rareAlert ~= nil and rareAlert.kind == "rare" and rareAlert.name == "Vultros",
         "alertes : détecte un rare via plaque de nom")
 
-    -- 4. Marchands à objets limités (#12)
-    local duskwoodVendors = ns.LimitedVendorsInZone(1431, "Alliance")
+    -- 4. Marchands à objets limités (#12 — découverts localement en jeu)
+    ns.db.limitedVendors = nil
+    check(ns.RecordLimitedVendor(1413, "Lizzarik", 59.0, 38.2, { 4778, 858 }, "Neutre") == true,
+        "marchands limités : enregistrement local d'un marchand découvert")
     local barrensVendors = ns.LimitedVendorsInZone(1413, "Alliance")
-    check(#barrensVendors > 0, "marchands limités : Tarides (neutres) renvoient des marchands pour Alliance")
-    check(duskwoodVendors ~= nil, "marchands limités : lookup zone valide")
+    check(#barrensVendors == 1 and barrensVendors[1].nom == "Lizzarik",
+        "marchands limités : restitué dans la zone courante pour Alliance")
 
     -- Commandes slash
     SlashCmdList.CHILLAX("dangers")

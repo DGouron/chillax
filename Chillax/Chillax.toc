@@ -5,6 +5,7 @@
 ## Version: 3.2.0
 ## OptionalDeps: Questie
 ## SavedVariables: ChillaxDB
+## X-Curse-Project-ID: 1889956
 
 Plan.lua
 
@@ -31,7 +32,6 @@ Domain\Orphans.lua
 Domain\EndgameData.lua
 Domain\Endgame.lua
 Domain\DangerousMobsData.lua
-Domain\VendorsData.lua
 Domain\Alerts.lua
 Domain\TargetMacro.lua
 Domain\Survival.lua

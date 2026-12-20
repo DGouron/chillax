@@ -53,19 +53,94 @@ function ns.MatchDangerousNpc(npcId, name, mapId)
     return nil
 end
 
--- Marchands à objets limités (#12) --------------------------------------------------------
+-- Marchands à objets limités (#12) — découverts automatiquement en jeu ------------------
+-- Aucune base tierce : chaque marchand dont un article a un stock limité (numAvailable >= 0)
+-- est mémorisé localement dans ChillaxDB.limitedVendors lors de MERCHANT_SHOW.
+
+local function vendorStore()
+    local db = ns.Store and ns.Store.DB and ns.Store.DB()
+    if not db then return nil end
+    db.limitedVendors = db.limitedVendors or {}
+    return db.limitedVendors
+end
+
+function ns.RecordLimitedVendor(mapId, name, x, y, itemIds, faction)
+    if not (mapId and name and type(itemIds) == "table" and #itemIds > 0) then return false end
+    local store = vendorStore()
+    if not store then return false end
+    local key = mapId .. ":" .. norm(name)
+    local entry = store[key] or {
+        map = mapId,
+        nom = name,
+        x = x and (math.floor(x * 10 + 0.5) / 10) or nil,
+        y = y and (math.floor(y * 10 + 0.5) / 10) or nil,
+        kind = "limite",
+        faction = faction or playerFaction(),
+        items = {},
+    }
+    local seen = {}
+    for _, id in ipairs(entry.items) do seen[id] = true end
+    for _, id in ipairs(itemIds) do
+        if type(id) == "number" and not seen[id] then
+            seen[id] = true
+            table.insert(entry.items, id)
+        end
+    end
+    store[key] = entry
+    return true
+end
+
+function ns.ScanMerchantLimitedStock()
+    if type(GetMerchantNumItems) ~= "function" then return 0 end
+    local okN, num = pcall(GetMerchantNumItems)
+    if not okN or type(num) ~= "number" or num <= 0 then return 0 end
+    local limited = {}
+    for i = 1, num do
+        local numAvail
+        if C_MerchantFrame and C_MerchantFrame.GetItemInfo then
+            local okI, info = pcall(C_MerchantFrame.GetItemInfo, i)
+            if okI and type(info) == "table" then numAvail = info.numAvailable end
+        elseif type(GetMerchantItemInfo) == "function" then
+            local okI, _, _, _, _, avail = pcall(GetMerchantItemInfo, i)
+            if okI then numAvail = avail end
+        end
+        -- numAvailable == -1 signifie stock illimité ; >= 0 signifie stock limité !
+        if type(numAvail) == "number" and numAvail >= 0 then
+            local okL, link = pcall(GetMerchantItemLink, i)
+            local itemId = okL and type(link) == "string" and tonumber(link:match("item:(%d+)"))
+            if itemId then table.insert(limited, itemId) end
+        end
+    end
+    if #limited == 0 then return 0 end
+    local pos = ns.PlayerSpot and ns.PlayerSpot()
+    local mapId = (pos and pos.map) or (ns.CurrentMap and ns.CurrentMap())
+    local npcName = type(UnitName) == "function" and select(2, pcall(UnitName, "npc")) or nil
+    if not npcName or npcName == "" then npcName = "Marchand" end
+    if ns.RecordLimitedVendor(mapId, npcName, pos and pos.x, pos and pos.y, limited) then
+        return #limited
+    end
+    return 0
+end
 
 function ns.LimitedVendorsInZone(mapId, faction)
     mapId = mapId or (ns.CurrentMap and ns.CurrentMap())
     faction = faction or playerFaction()
     local out = {}
-    for _, v in ipairs(ns.LIMITED_VENDORS or {}) do
-        if v.map == mapId and (v.faction == "Neutre" or v.faction == faction) then
-            table.insert(out, v)
+    local store = vendorStore()
+    if store then
+        for _, v in pairs(store) do
+            if v.map == mapId and (v.faction == "Neutre" or v.faction == faction) then
+                table.insert(out, v)
+            end
         end
     end
+    table.sort(out, function(a, b) return (a.nom or "") < (b.nom or "") end)
     return out
 end
+
+ns.On("MERCHANT_SHOW", function()
+    ns.Safe("marchands limités", ns.ScanMerchantLimitedStock)
+end)
 
 -- Alertes rares & dangers (compatibles Forever >= 1.15.8 : aucun TargetUnit) --------------
 

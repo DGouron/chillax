@@ -9,6 +9,7 @@ local EN = {
     tab_sac = "Bags",
     tab_decouvertes = "Discoveries",
     tab_livres = "Books",
+    tab_talents = "Talents",
     tab_quetes = "Quests",
     tab_stats = "Pace",
     tab_persos = "Chars",

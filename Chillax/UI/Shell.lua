@@ -73,7 +73,10 @@ function UI.BuildTabs()
             button:SetScript("OnLeave", function(self) if not self.active then self.text:SetTextColor(rgb(C.muted)) end end)
             tabButtons[tab.key] = button
         end
-        button.text:SetText((ns.T and tab.key and ns.L and ns.L["tab_" .. tab.key]) and ns.T("tab_" .. tab.key) or tab.label)
+        -- ns.L renvoie la clé elle-même quand la traduction manque : on retombe alors sur le libellé de l'onglet.
+        local labelKey = "tab_" .. tab.key
+        local translated = ns.T and ns.T(labelKey)
+        button.text:SetText((translated and translated ~= labelKey) and translated or tab.label)
         local width = (button.text:GetStringWidth() or 60) + 22
         button:SetSize(width, 26)
         button:ClearAllPoints()

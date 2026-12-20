@@ -9,6 +9,7 @@ local FR = {
     tab_sac = "Sac",
     tab_decouvertes = "Découvertes",
     tab_livres = "Livres",
+    tab_talents = "Talents",
     tab_quetes = "Quêtes",
     tab_stats = "Rythme",
     tab_persos = "Persos",

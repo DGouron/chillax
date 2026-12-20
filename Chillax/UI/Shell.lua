@@ -407,6 +407,139 @@ SlashCmdList.CHILLAX = function(message)
         end
         return
     end
+    local vente = message:match("^vente%s*(%a*)$")
+    if vente then
+        if vente == "on" then
+            ns.SetAutoSell(true)
+        elseif vente == "off" then
+            ns.SetAutoSell(false)
+        end
+        local on = ns.AutoSellEnabled and ns.AutoSellEnabled()
+        print("|cffe2b657Chillax|r : " .. ns.T("helper_autosell_state", on and ns.T("state_on") or ns.T("state_off")))
+        return
+    end
+    local badges = message:match("^badges%s*(%a*)$")
+    if badges then
+        if badges == "on" then
+            ns.SetBagBadges(true)
+        elseif badges == "off" then
+            ns.SetBagBadges(false)
+        end
+        local on = ns.BagBadgesEnabled and ns.BagBadgesEnabled()
+        print("|cffe2b657Chillax|r : " .. ns.T("helper_badges_state", on and ns.T("state_on") or ns.T("state_off")))
+        return
+    end
+    local bulles = message:match("^bulles%s*(%a*)$")
+    if bulles then
+        local ui = ns.Store.UI()
+        if bulles == "on" then
+            ui.tooltips = true
+        elseif bulles == "off" then
+            ui.tooltips = false
+        end
+        local on = ui.tooltips ~= false
+        print("|cffe2b657Chillax|r : " .. ns.T("helper_tooltips_state", on and ns.T("state_on") or ns.T("state_off")))
+        return
+    end
+    if message == "sorts" or message == "formateur" then
+        local missing = ns.TrainerSpellsDue and ns.TrainerSpellsDue(nil, nil, true) or {}
+        if #missing == 0 then
+            local nextLvl, count = ns.NextTrainerLevel and ns.NextTrainerLevel()
+            if nextLvl then
+                print(string.format("|cffe2b657Chillax|r : tous tes sorts sont à jour (prochains au niveau %d : %d).", nextLvl, count))
+            else
+                print("|cffe2b657Chillax|r : tous tes sorts sont à jour.")
+            end
+        else
+            print(string.format("|cffe2b657Chillax|r : %d sort(s) non appris :", #missing))
+            for i = 1, math.min(8, #missing) do
+                local s = missing[i]
+                print(string.format("  • niv. %d : %s%s", s.level, s.name, s.race and " (racial)" or ""))
+            end
+            if #missing > 8 then print(string.format("  … et %d autre(s).", #missing - 8)) end
+        end
+        return
+    end
+    if message == "orphelines" or message == "orphans" then
+        local orphans = ns.OrphanQuests and ns.OrphanQuests() or {}
+        if #orphans == 0 then
+            print("|cffe2b657Chillax|r : aucune quête orpheline dans ton journal.")
+        else
+            print(string.format("|cffe2b657Chillax|r : %d quête(s) hors route :", #orphans))
+            for i = 1, math.min(8, #orphans) do
+                local q = orphans[i]
+                print(string.format("  • [%d] %s%s", q.level or 0, q.title, q.zone and (" (" .. q.zone .. ")") or ""))
+            end
+        end
+        return
+    end
+    if message == "dangers" then
+        local list = ns.DangerousInZone and ns.DangerousInZone() or {}
+        if #list == 0 then
+            print("|cffe2b657Chillax|r : aucun élite ou patrouille répertorié dans cette zone.")
+        else
+            print(string.format("|cffe2b657Chillax|r : %d danger(s) connu(s) ici :", #list))
+            for i = 1, math.min(8, #list) do
+                local m = list[i]
+                local lvl = m.min and (m.max and m.max ~= m.min and (m.min .. "-" .. m.max) or tostring(m.min)) or "?"
+                print(string.format("  • %s (niv. %s · %s · %s)", m.nom, lvl, m.cls or "Normal", m.mvt or "Idle"))
+            end
+        end
+        return
+    end
+    if message == "marchands" or message == "vendors" then
+        local list = ns.LimitedVendorsInZone and ns.LimitedVendorsInZone() or {}
+        if #list == 0 then
+            print("|cffe2b657Chillax|r : aucun marchand à objets limités connu dans cette zone.")
+        else
+            print(string.format("|cffe2b657Chillax|r : %d marchand(s) à objets limités ici :", #list))
+            for i = 1, math.min(8, #list) do
+                local v = list[i]
+                print(string.format("  • %s (%.1f, %.1f — %s)", v.nom, v.x, v.y, v.kind))
+            end
+        end
+        return
+    end
+    if message == "cible off" then
+        local ok = ns.DeleteTargetMacro and ns.DeleteTargetMacro()
+        print("|cffe2b657Chillax|r : " .. (ok and "macro ChillaxCible supprimée." or "macro absente ou combat en cours."))
+        return
+    end
+    if message == "cible" then
+        local names = ns.CurrentGuideTargetNames and ns.CurrentGuideTargetNames() or {}
+        local ok, status = ns.UpdateTargetMacro and ns.UpdateTargetMacro(names, 8)
+        if ok then
+            print(string.format("|cffe2b657Chillax|r : macro ChillaxCible %s (%s).",
+                status == "created" and "créée" or "mise à jour", table.concat(names, ", ")))
+        elseif status == "combat" then
+            print("|cffe2b657Chillax|r : impossible de modifier la macro en combat.")
+        else
+            print("|cffe2b657Chillax|r : aucune cible détectée pour la macro (sélectionne une cible ou active un hub).")
+        end
+        return
+    end
+    local gossip = message:match("^gossip%s*(%a*)$")
+    if gossip then
+        if gossip == "on" then
+            ns.SetSkipGossip(true)
+        elseif gossip == "off" then
+            ns.SetSkipGossip(false)
+        end
+        local on = ns.SkipGossipEnabled and ns.SkipGossipEnabled()
+        print("|cffe2b657Chillax|r : " .. ns.T("helper_gossip_state", on and ns.T("state_on") or ns.T("state_off")))
+        return
+    end
+    if message == "hv" then
+        local ok, err = ns.ScanAHUpgrades and ns.ScanAHUpgrades()
+        if ok then
+            print("|cffe2b657Chillax|r : scan HV lancé, résultat affiché dès réception.")
+        elseif err == "cooldown" then
+            print("|cffe2b657Chillax|r : scan complet HV en recharge, réessaie plus tard.")
+        else
+            print("|cffe2b657Chillax|r : ouvre d'abord l'Hôtel des Ventes pour scanner les améliorations.")
+        end
+        return
+    end
     local profil = message:match("^profil%s*(%a*)$")
     if profil then
         if profil ~= "" and ns.SetProfil(profil) then

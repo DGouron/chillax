@@ -7,6 +7,7 @@ local FR = {
     tab_route = "Route",
     tab_metiers = "Métiers",
     tab_sac = "Sac",
+    tab_endgame = "Fin de jeu",
     tab_decouvertes = "Découvertes",
     tab_livres = "Livres",
     tab_talents = "Talents",
@@ -131,6 +132,22 @@ local FR = {
     director_pinned = "Épinglé",
     director_unpin = "Auto",
     director_cmd_none = "Aucune recommandation active pour ce profil.",
+
+    -- Marchand & helpers visuels
+    merchant_sold_junk = "%d gris vendu(s) (%s).",
+    helper_autosell_state = "vente auto des gris : %s (/chill vente on|off).",
+    helper_badges_state = "badges de sac : %s (/chill badges on|off).",
+    helper_tooltips_state = "infobulles enrichies : %s (/chill bulles on|off).",
+    state_on = "activée",
+    state_off = "coupée",
+
+    -- Fin de jeu & Découvertes étendues
+    endgame_eyebrow = "Cap 60 · Raids & Donjons",
+    endgame_empty = "Aucune chaîne de fin de jeu pour ce personnage.",
+    dec_vendors_section = "Marchands à objets limités",
+    stats_compare_title = "Comparaison avec %s",
+    stats_compare_total = "%s sur %d niveau(x) commun(s)",
+    helper_gossip_state = "skip dialogue vol/auberge : %s (/chill gossip on|off).",
 }
 
 ns.Locales = ns.Locales or {}

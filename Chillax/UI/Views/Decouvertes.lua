@@ -199,6 +199,25 @@ local function renderDecouvertes()
         end
     end
     if hidden > 0 then addText(hidden .. " trouvée(s) masquée(s).", F.small, C.muted, 0, 4) end
+
+    -- Marchands à objets limités (#12) dans cette zone
+    local zoneMapId
+    for _, item in ipairs(items) do
+        if item.map then zoneMapId = item.map break end
+    end
+    local vendors = (zoneMapId and ns.LimitedVendorsInZone) and ns.LimitedVendorsInZone(zoneMapId) or {}
+    if #vendors > 0 then
+        section(ns.T("dec_vendors_section"))
+        for _, v in ipairs(vendors) do
+            placeRow({
+                nom = v.nom,
+                zone = selected,
+                map = v.map,
+                x = v.x,
+                y = v.y,
+            }, v.kind == "potions" and "potions limitées" or "équipement limité")
+        end
+    end
 end
 
 UI.RegisterTab({

@@ -147,6 +147,16 @@ local function fillGesture()
     local count = string.format("hub %d/%d", math.min(hub.done, hub.needed), hub.needed)
     countText:SetText(hexColor(color("muted")) .. count .. "|r")
     if not gesture then
+        local grind = ns.GrindTarget and ns.GrindTarget(hub)
+        if grind then
+            kindText:SetText(hexColor(color("gold")) .. "FARMER|r")
+            nameText:SetText(string.format("Farme jusqu'au niv. %d (+%d)", grind.targetLevel, grind.missing))
+            nameText:SetTextColor(unpack(color("gold")))
+            subText:SetText(grind.tip)
+            subText:SetTextColor(unpack(color("muted")))
+            frame.edge:SetColorTexture(unpack(color("gold")))
+            return
+        end
         kindText:SetText(hexColor(color("muted")) .. "HUB|r")
         nameText:SetText(hub.step.label or "Hub")
         nameText:SetTextColor(unpack(color("ink")))
@@ -320,10 +330,22 @@ function ns.GuideArrow(pos)
     if travel then
         if UnitOnTaxi and UnitOnTaxi("player") then
             arrow:Hide()
-            subText:SetText(muted .. "en vol" .. (travel.leg.lieu and (" vers " .. travel.leg.lieu) or "") .. "|r")
+            local flight = ns.ActiveFlight and ns.ActiveFlight()
+            local timerText = ""
+            if flight and flight.remaining then
+                local secs = math.max(0, math.floor(flight.remaining + 0.5))
+                timerText = string.format(" · %d:%02d", math.floor(secs / 60), secs % 60)
+            end
+            subText:SetText(muted .. "en vol" .. (travel.leg.lieu and (" vers " .. travel.leg.lieu) or "") .. timerText .. "|r")
             return
         end
         who = travel.leg.note or (target and target.npc)
+        if travel.leg.type == "foyer" and ns.HearthAdvice then
+            local advice = ns.HearthAdvice()
+            if advice and advice.reason then
+                who = (who and (who .. " · ") or "") .. advice.reason
+            end
+        end
         if target and target.passage then
             who = "passage appris" .. (who and (" · " .. who) or "")
         end

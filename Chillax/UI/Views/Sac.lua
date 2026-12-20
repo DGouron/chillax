@@ -153,7 +153,15 @@ local function renderSac()
     section(ns.T("bags_prof_section"))
     if #groups.garder == 0 then addText(ns.T("bags_prof_empty"), F.small, C.muted, 0, 6) end
     for _, row in ipairs(groups.garder) do
-        local note = row.need and ("tes recettes en réclament encore " .. row.need) or "minerai, barre ou pierre : la forge"
+        local info = ns.ProfessionNeed and ns.ProfessionNeed(row.entry.id)
+        local note
+        if info and info.main then
+            local tag = info.state == "ready" and "prêt !" or (info.state == "now" and "en cours" or "plus tard")
+            local bankPart = (info.haveBank and info.haveBank > 0) and (", " .. info.haveBank .. " en banque") or ""
+            note = info.main.skill .. " (" .. tag .. ")" .. bankPart
+        else
+            note = row.need and ("tes recettes en réclament encore " .. row.need) or "minerai, barre ou pierre : la forge"
+        end
         itemRow(row, row.need and (row.count .. " / " .. row.need) or nil, note, "Ne le vends pas : tes métiers en ont besoin.")
     end
 end

@@ -125,6 +125,55 @@ function ns.Bags()
     return bagCache
 end
 
+-- Métiers secondaires (tous les autres objectifs `skill` du plan sont des métiers principaux).
+local SECONDARY_SKILLS = {
+    ["cuisine"] = true, ["cooking"] = true,
+    ["secourisme"] = true, ["first aid"] = true,
+    ["peche"] = true, ["fishing"] = true,
+}
+
+function ns.IsPrimaryProfession(skillName)
+    if not skillName then return false end
+    return not SECONDARY_SKILLS[ns.Normalize(skillName)]
+end
+
+-- Mémoire de banque : mémorisée à l'ouverture de la banque (ChillaxDB.perso[key].bank).
+local BANK_CONTAINER = _G.BANK_CONTAINER or -1
+local bankOpen = false
+
+local function scanBank()
+    if not (ns.Store and ns.Store.DB and ns.Store.DB()) then return end
+    local counts = {}
+    local bags = { BANK_CONTAINER }
+    local firstBag = (NUM_BAG_SLOTS or 4) + 1
+    local numBank = NUM_BANKBAGSLOTS or 7
+    for bag = firstBag, firstBag + numBank - 1 do
+        table.insert(bags, bag)
+    end
+    for _, bag in ipairs(bags) do
+        local slots = bagSlots(bag)
+        for slot = 1, slots do
+            local item = bagItem(bag, slot)
+            if item and item.id then
+                counts[item.id] = (counts[item.id] or 0) + (item.count or 1)
+            end
+        end
+    end
+    local perso = ns.Store.Perso()
+    perso.bank = counts
+    ns.Fire("BANK_CHANGED")
+end
+
+function ns.BankItems()
+    local perso = ns.Store and ns.Store.DB and ns.Store.DB() and ns.Store.PeekPerso and ns.Store.PeekPerso()
+    return (perso and perso.bank) or {}
+end
+
+function ns.BankCount(itemId)
+    if type(itemId) ~= "number" then return 0 end
+    return ns.BankItems()[itemId] or 0
+end
+
 -- Combien d'exemplaires d'un objet du plan dans tes sacs, plus ceux que tes minerais ou ton tissu donneront
 -- (en exemplaires de l'objet) et la nature de ce brut : "minerai" ou "tissu".
 -- Supporte la recherche par itemID (indépendante de la langue) et conserve le repli par nom normalisé.
@@ -191,6 +240,184 @@ function ns.NeedsById()
         end
     end
     return needs
+end
+
+-- Index détaillé des besoins de métiers par itemID : sépare métiers principaux vs secondaires
+-- et étape en cours (`focus`) vs étapes futures.
+local function buildNeedIndex()
+    local byId = {}
+    for _, objectif in ipairs(ns.plan.objectifs or {}) do
+        if objectif.skill and ns.Skill(objectif.skill) then
+            local primary = ns.IsPrimaryProfession(objectif.skill)
+            for _, item in ipairs(ns.RouteState(objectif)) do
+                local recette = item.palier.recette
+                if recette and not recette.stock and not item.status.done then
+                    local isFocus = item.status.focus == true
+                    local stepLabel = item.palier.label or recette.nom or objectif.skill
+                    local stepId = item.palier.id
+                    for _, compo in ipairs(recette.compos or {}) do
+                        if type(compo.id) == "number" then
+                            local qte = (compo.qte or 1) * (recette.fois or 1)
+                            local slot = byId[compo.id]
+                            if not slot then
+                                slot = { total = 0, now = 0, primaryTotal = 0, primaryNow = 0, bySkill = {} }
+                                byId[compo.id] = slot
+                            end
+                            slot.total = slot.total + qte
+                            if isFocus then slot.now = slot.now + qte end
+                            if primary then
+                                slot.primaryTotal = slot.primaryTotal + qte
+                                if isFocus then slot.primaryNow = slot.primaryNow + qte end
+                            end
+                            local per = slot.bySkill[objectif.skill]
+                            if not per then
+                                per = { skill = objectif.skill, primary = primary, total = 0, now = 0, stepLabel = stepLabel, stepId = stepId, compoName = compo.nom }
+                                slot.bySkill[objectif.skill] = per
+                            end
+                            per.total = per.total + qte
+                            if isFocus then
+                                per.now = per.now + qte
+                                per.focusLabel = stepLabel
+                                per.focusId = stepId
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return byId
+end
+
+-- Calcule la quantité possédée d'un produit (sacs + banque + conversion des bruts en sacs/banque).
+local function ownedProduct(productId)
+    local haveBag, haveBank, rawBag, rawBank, rawKind = 0, 0, 0, 0, nil
+    for _, entry in ipairs(ns.Bags().items) do
+        if entry.id == productId then
+            haveBag = haveBag + entry.count
+        else
+            local rawInfo = entry.id and RAW_BY_ID[entry.id]
+            if rawInfo and rawInfo.into == productId then
+                rawBag = rawBag + math.floor(entry.count / rawInfo.ratio)
+                rawKind = rawInfo.kind
+            end
+        end
+    end
+    local bank = ns.BankItems()
+    for id, count in pairs(bank) do
+        if id == productId then
+            haveBank = haveBank + count
+        else
+            local rawInfo = RAW_BY_ID[id]
+            if rawInfo and rawInfo.into == productId then
+                rawBank = rawBank + math.floor(count / rawInfo.ratio)
+                rawKind = rawKind or rawInfo.kind
+            end
+        end
+    end
+    return haveBag, haveBank, rawBag, rawBank, rawKind
+end
+
+-- Analyse l'utilité d'un objet (itemID ou entrée de sac) pour les métiers appris.
+-- Renvoie nil si l'objet n'est réclamé par aucun métier, sinon une table :
+-- { state = "now"|"ready"|"later"|"surplus", productId, isRaw, ratio, rawKind,
+--   primary, needNow, needTotal, haveBag, haveBank, rawBag, rawBank, totalHave,
+--   entries = { { skill, primary, now, total, focusLabel, stepLabel, focusId, stepId, compoName } } }
+function ns.ProfessionNeed(itemIdOrEntry)
+    local itemId = type(itemIdOrEntry) == "table" and itemIdOrEntry.id or itemIdOrEntry
+    if type(itemId) ~= "number" then return nil end
+    local index = buildNeedIndex()
+    local productId, isRaw, ratio, rawKind = itemId, false, 1, nil
+    local rawInfo = RAW_BY_ID[itemId]
+    local slot = index[itemId]
+    if not slot and rawInfo and index[rawInfo.into] then
+        slot = index[rawInfo.into]
+        productId, isRaw, ratio, rawKind = rawInfo.into, true, rawInfo.ratio, rawInfo.kind
+    end
+    if not slot then return nil end
+
+    local haveBag, haveBank, rawBag, rawBank, ownedRawKind = ownedProduct(productId)
+    local totalHave = haveBag + haveBank + rawBag + rawBank
+    local entries = {}
+    for _, per in pairs(slot.bySkill) do
+        table.insert(entries, per)
+    end
+    table.sort(entries, function(a, b)
+        if a.primary ~= b.primary then return a.primary end
+        if (a.now > 0) ~= (b.now > 0) then return a.now > 0 end
+        return a.skill < b.skill
+    end)
+    local main = entries[1]
+    local primary = slot.primaryTotal > 0
+    local needNow = primary and slot.primaryNow or slot.now
+    local needTotal = primary and slot.primaryTotal or slot.total
+    local state
+    if totalHave >= needTotal then
+        state = "surplus"
+    elseif needNow > 0 then
+        state = totalHave >= needNow and "ready" or "now"
+    else
+        state = "later"
+    end
+    return {
+        state = state,
+        itemId = itemId,
+        productId = productId,
+        isRaw = isRaw,
+        ratio = ratio,
+        rawKind = rawKind or ownedRawKind,
+        primary = primary,
+        main = main,
+        needNow = needNow,
+        needTotal = needTotal,
+        haveBag = haveBag,
+        haveBank = haveBank,
+        rawBag = rawBag,
+        rawBank = rawBank,
+        totalHave = totalHave,
+        entries = entries,
+    }
+end
+
+-- Alerte discrète « prêt à crafter » quand un métier principal vient d'avoir tous les compos
+-- d'un composant de son étape `focus` (une fois par étape + composant tant que ça ne redescend pas).
+local announcedReady = {}
+function ns.CheckProfessionReady()
+    if not (ns.Store and ns.Store.DB and ns.Store.DB()) then return {} end
+    local ui = ns.Store.UI and ns.Store.UI() or {}
+    local quiet = ns.Store.IsQuiet and ns.Store.IsQuiet() or false
+    local index = buildNeedIndex()
+    local messages = {}
+    for productId, slot in pairs(index) do
+        if slot.primaryNow > 0 then
+            local haveBag, haveBank, rawBag, rawBank = ownedProduct(productId)
+            local totalHave = haveBag + haveBank + rawBag + rawBank
+            for _, per in pairs(slot.bySkill) do
+                if per.primary and per.now > 0 and per.focusId then
+                    local key = per.skill .. ":" .. per.focusId .. ":" .. productId
+                    if totalHave >= per.now then
+                        if not announcedReady[key] then
+                            announcedReady[key] = true
+                            local name = per.compoName or ("objet " .. productId)
+                            local msg = string.format("%s — assez de %s (%d/%d) pour « %s ».",
+                                per.skill, name, math.min(totalHave, per.now), per.now, per.focusLabel or per.stepLabel)
+                            table.insert(messages, msg)
+                            if ui.reminders ~= false and not quiet then
+                                print("|cffe2b657Chillax|r : " .. msg)
+                            end
+                        end
+                    else
+                        announcedReady[key] = nil
+                    end
+                end
+            end
+        end
+    end
+    return messages
+end
+
+function ns.ResetProfessionReadyAlerts()
+    announcedReady = {}
 end
 
 local GEMS = { "malachite", "oeil de tigre", "agate", "gemme d'ombre", "jade", "citrine", "pierre de lune",
@@ -323,7 +550,21 @@ end
 
 ns.On("BAG_UPDATE", function()
     bagCache = nil
+    if bankOpen then scanBank() end
     ns.Fire("BAGS_CHANGED")
+end)
+ns.On("BANKFRAME_OPENED", function()
+    bankOpen = true
+    ns.Safe("banque", scanBank)
+end)
+ns.On("BANKFRAME_CLOSED", function()
+    bankOpen = false
+end)
+ns.On("PLAYERBANKSLOTS_CHANGED", function()
+    if bankOpen then ns.Safe("banque", scanBank) end
+end)
+ns.Listen("BAGS_CHANGED", function()
+    if ns.CheckProfessionReady then ns.Safe("alerte métier", ns.CheckProfessionReady) end
 end)
 -- Un nom d'objet pas encore en cache arrive plus tard : on relit les sacs à ce moment-là.
 ns.On("GET_ITEM_INFO_RECEIVED", function()

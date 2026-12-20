@@ -142,6 +142,80 @@ local function boundAt(lieu)
     return bind ~= nil and lieu ~= nil and plain(bind) == plain(lieu)
 end
 
+-- Recharge restante de la pierre de foyer (itemID 6948) en secondes (0 si prête).
+local HEARTH_ITEM = 6948
+function ns.HearthCooldown()
+    local get = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+    if type(get) ~= "function" then return 0 end
+    local ok, start, duration, enabled = pcall(get, HEARTH_ITEM)
+    if not ok or type(start) ~= "number" or type(duration) ~= "number" or enabled == 0 or enabled == false then
+        return 0
+    end
+    if start <= 0 or duration <= 0 then return 0 end
+    local now = GetTime and GetTime() or 0
+    return math.max(0, (start + duration) - now)
+end
+
+-- Conseil pierre de foyer (#7) : la garder pour un long retour si le trajet est court,
+-- ou indiquer si elle se rechargera pendant le trajet.
+function ns.HearthAdvice(travelSeconds)
+    local cd = ns.HearthCooldown()
+    travelSeconds = tonumber(travelSeconds) or 0
+    if cd <= 0 then
+        if travelSeconds >= 180 then
+            return { ready = true, cooldown = 0, action = "use", reason = "foyer prêt : bon moment pour le trajet" }
+        end
+        if travelSeconds > 0 then
+            return { ready = true, cooldown = 0, action = "save", reason = "garde le foyer pour le grand retour" }
+        end
+        return { ready = true, cooldown = 0, action = "ready", reason = "foyer prêt" }
+    end
+    if travelSeconds > 0 and cd <= travelSeconds then
+        return { ready = false, cooldown = cd, action = "wait", reason = "foyer prêt pendant le trajet" }
+    end
+    return { ready = false, cooldown = cd, action = "cooldown", reason = string.format("foyer en recharge (%d min)", math.ceil(cd / 60)) }
+end
+
+-- Conseil « Farme ici jusqu'au niveau X » (#4) quand un hub attend le niveau du joueur.
+-- Renvoie { targetLevel, currentLevel, missing, zone, tip } ou nil si le hub a encore des gestes.
+function ns.GrindTarget(hub, who)
+    if not (hub and hub.step) then return nil end
+    who = who or (ns.Me and ns.Me()) or {}
+    local level = who.level or (UnitLevel and UnitLevel("player")) or 1
+    local target
+    for _, gesture in ipairs(hub.gestures or {}) do
+        if gesture.ahead and gesture.quest and ns.Questie and ns.Questie.QuestInfo then
+            local info = ns.Safe("quête", function() return ns.Questie.QuestInfo(gesture.quest) end)
+            local req = info and (info.requiredLevel or info.minLevel)
+            if type(req) == "number" and req > level and (not target or req < target) then
+                target = req
+            end
+        end
+    end
+    if not target and type(hub.phase and hub.phase.niveaux) == "table" then
+        local minLvl = hub.phase.niveaux[1]
+        if type(minLvl) == "number" and minLvl > level then target = minLvl end
+    end
+    if not target then return nil end
+    local zone = (ns.Zone and ns.Zone()) or (hub.phase and hub.phase.title) or "la zone"
+    local tip
+    if ns.Skill and ns.Skill("Minage") and ns.BestFarm then
+        local rank = (ns.Skill("Minage").rank or 0)
+        local mapId = ns.CurrentMap and ns.CurrentMap()
+        local spots = ns.Safe("farm", function() return ns.BestFarm(rank, level, mapId) end, {}) or {}
+        if spots[1] and spots[1].zone then
+            tip = string.format("farm XP + Minage à %s", spots[1].zone.zone)
+        end
+    end
+    return {
+        targetLevel = target,
+        currentLevel = level,
+        missing = target - level,
+        zone = zone,
+        tip = tip or ("farme à " .. zone .. " ou fais un donjon de la tranche"),
+    }
+end
+
 -- Un point de vol (pv) ou un foyer est fait d'après le jeu ; les déplacements, d'après ta carte.
 function ns.LegDone(leg)
     if leg.type == "pv" then

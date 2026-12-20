@@ -7,6 +7,7 @@ local EN = {
     tab_route = "Route",
     tab_metiers = "Professions",
     tab_sac = "Bags",
+    tab_endgame = "Endgame",
     tab_decouvertes = "Discoveries",
     tab_livres = "Books",
     tab_talents = "Talents",
@@ -131,6 +132,22 @@ local EN = {
     director_pinned = "Pinned",
     director_unpin = "Auto",
     director_cmd_none = "No active recommendation for this profile.",
+
+    -- Vendor & visual helpers
+    merchant_sold_junk = "Sold %d grey item(s) (%s).",
+    helper_autosell_state = "auto-sell grey junk: %s (/chill vente on|off).",
+    helper_badges_state = "bag badges: %s (/chill badges on|off).",
+    helper_tooltips_state = "enriched tooltips: %s (/chill bulles on|off).",
+    state_on = "enabled",
+    state_off = "disabled",
+
+    -- Endgame & Discoveries extras
+    endgame_eyebrow = "Level 60 · Raids & Dungeons",
+    endgame_empty = "No endgame chain for this character.",
+    dec_vendors_section = "Limited-stock vendors",
+    stats_compare_title = "Compared to %s",
+    stats_compare_total = "%s across %d shared level(s)",
+    helper_gossip_state = "auto-skip taxi/inn gossip: %s (/chill gossip on|off).",
 }
 
 ns.Locales = ns.Locales or {}

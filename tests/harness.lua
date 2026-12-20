@@ -2413,6 +2413,445 @@ if MODE ~= "real" then
     ns.TalentTreeInvalidate()
     ns.db.ui.tab = "route"
 end
+do
+    -- Helpers métiers principaux, mémoire banque, infobulles (#8), badges, vente auto (#9), récompenses quête (#1).
+    local saved = {
+        bags = C_Container and C_Container.GetContainerItemInfo,
+        slots = C_Container and C_Container.GetContainerNumSlots,
+        use = C_Container and C_Container.UseContainerItem,
+        itemInfo = GetItemInfo,
+        itemStats = GetItemStats,
+        itemInstant = GetItemInfoInstant,
+        invLink = GetInventoryItemLink,
+        cItem = C_Item,
+        objectifs = ns.plan.objectifs,
+        skill = ns.Skill,
+        qLink = GetQuestItemLink,
+        qNum = GetNumQuestChoices,
+        mNum = GetMerchantNumItems,
+        mLink = GetMerchantItemLink,
+        persoBank = ns.Store.Perso().bank,
+        autoSell = ns.db.ui.autoSell,
+        bagBadges = ns.db.ui.bagBadges,
+        tooltips = ns.db.ui.tooltips,
+    }
+    check(ns.IsPrimaryProfession("Forge") == true and ns.IsPrimaryProfession("Couture") == true,
+        "métiers : Forge et Couture reconnus comme principaux")
+    check(ns.IsPrimaryProfession("Cuisine") == false and ns.IsPrimaryProfession("Secourisme") == false
+        and ns.IsPrimaryProfession("Pêche") == false,
+        "métiers : Cuisine, Secourisme, Pêche reconnus comme secondaires")
+
+    ns.plan.objectifs = {
+        {
+            id = "forge", skill = "Forge",
+            paliers = {
+                { id = "f1", label = "Barres de cuivre", de = 1, a = 30,
+                  recette = { compos = { { id = 2840, nom = "Barre de cuivre", qte = 10 } }, fois = 1 } },
+                { id = "f2", label = "Barres de bronze", de = 30, a = 60,
+                  recette = { compos = { { id = 2841, nom = "Barre de bronze", qte = 6 } }, fois = 1 } },
+            },
+        },
+        {
+            id = "cuisine", skill = "Cuisine",
+            paliers = {
+                { id = "c1", label = "Pain épicé", de = 1, a = 40,
+                  recette = { compos = { { id = 2678, nom = "Épices douces", qte = 5 } }, fois = 1 } },
+            },
+        },
+    }
+    ns.Skill = function(name)
+        if name == "Forge" then return { name = "Forge", rank = 10, max = 75 } end
+        if name == "Cuisine" then return { name = "Cuisine", rank = 5, max = 75 } end
+        if name == "Enchantement" then return { name = "Enchantement", rank = 25, max = 75 } end
+        return nil
+    end
+    local itemsMeta = {
+        [2840] = { "Barre de cuivre", nil, 1, 1, nil, nil, nil, nil, nil, nil, 10, 7, 7 },
+        [2770] = { "Minerai de cuivre", nil, 1, 1, nil, nil, nil, nil, nil, nil, 5, 7, 7 },
+        [2841] = { "Barre de bronze", nil, 1, 1, nil, nil, nil, nil, nil, nil, 20, 7, 7 },
+        [2678] = { "Épices douces", nil, 1, 1, nil, nil, nil, nil, nil, nil, 2, 7, 8 },
+        [7777] = { "Os cassé", nil, 0, 1, nil, nil, nil, nil, nil, nil, 35, 15, 0 },
+        [7778] = { "Épée verte", nil, 2, 20, nil, nil, nil, nil, "INVTYPE_WEAPON", nil, 500, 2, 7 },
+        [7779] = { "Bouclier faible", nil, 2, 10, nil, nil, nil, nil, "INVTYPE_SHIELD", nil, 200, 4, 6 },
+        [7780] = { "Bouclier fort", nil, 2, 22, nil, nil, nil, nil, "INVTYPE_SHIELD", nil, 800, 4, 6 },
+        [7781] = { "Cape chère", nil, 1, 12, nil, nil, nil, nil, "INVTYPE_CLOAK", nil, 1500, 4, 1 },
+    }
+    local bagData = {
+        [0] = {
+            { itemID = 2840, stackCount = 4, quality = 1, hyperlink = "|Hitem:2840::::::::20|h[Barre de cuivre]|h" },
+            { itemID = 2770, stackCount = 2, quality = 1, hyperlink = "|Hitem:2770::::::::20|h[Minerai de cuivre]|h" },
+            { itemID = 7777, stackCount = 3, quality = 0, hyperlink = "|Hitem:7777::::::::20|h[Os cassé]|h" },
+            { itemID = 7778, stackCount = 1, quality = 2, hyperlink = "|Hitem:7778::::::::20|h[Épée verte]|h" },
+        },
+        [-1] = {
+            { itemID = 2840, stackCount = 2, quality = 1, hyperlink = "|Hitem:2840::::::::20|h[Barre de cuivre]|h" },
+        },
+    }
+    local sold = {}
+    C_Container.GetContainerNumSlots = function(bag) return bagData[bag] and #bagData[bag] or 0 end
+    C_Container.GetContainerItemInfo = function(bag, slot) return bagData[bag] and bagData[bag][slot] or nil end
+    C_Container.UseContainerItem = function(bag, slot) table.insert(sold, bag .. ":" .. slot) end
+    GetItemInfo = function(item)
+        local id = type(item) == "number" and item or tonumber(tostring(item):match("item:(%d+)"))
+        local m = id and itemsMeta[id]
+        if m then return m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11], m[12], m[13] end
+    end
+    GetItemInfoInstant = function(item)
+        local id = type(item) == "number" and item or tonumber(tostring(item):match("item:(%d+)"))
+        local m = id and itemsMeta[id]
+        if m then return id, nil, nil, m[9], nil, m[12], m[13] end
+    end
+    GetItemStats = function(link)
+        local id = tonumber(tostring(link):match("item:(%d+)"))
+        if id == 7779 then return { ITEM_MOD_STAMINA_SHORT = 2, ITEM_MOD_BLOCK_VALUE_SHORT = 5 } end
+        if id == 7780 then return { ITEM_MOD_STAMINA_SHORT = 8, ITEM_MOD_DEFENSE_SKILL_RATING_SHORT = 4, ITEM_MOD_BLOCK_VALUE_SHORT = 12 } end
+        return {}
+    end
+    GetInventoryItemLink = function(_, slot)
+        if slot == 17 then return "|Hitem:7779::::::::20|h[Bouclier faible]|h" end
+        return nil
+    end
+    C_Item = { GetItemInfo = GetItemInfo, GetItemInfoInstant = GetItemInfoInstant, GetItemStats = GetItemStats }
+    if ns.ClearEquipmentCache then ns.ClearEquipmentCache() end
+    fire("BANKFRAME_OPENED")
+    fire("BAG_UPDATE")
+    check(ns.BankCount(2840) == 2, "banque : contenu mémorisé à l'ouverture")
+    local copperNeed = ns.ProfessionNeed(2840)
+    check(copperNeed ~= nil and copperNeed.primary == true and copperNeed.state == "now"
+        and copperNeed.haveBag == 4 and copperNeed.haveBank == 2 and copperNeed.rawBag == 2 and copperNeed.totalHave == 8,
+        "métiers : besoin Forge en cours avec sacs + banque + minerai brut")
+    local oreNeed = ns.ProfessionNeed(2770)
+    check(oreNeed ~= nil and oreNeed.isRaw == true and oreNeed.state == "now",
+        "métiers : minerai de cuivre relié à Barre de cuivre")
+    local bronzeNeed = ns.ProfessionNeed(2841)
+    check(bronzeNeed ~= nil and bronzeNeed.state == "later",
+        "métiers : étape future marquée 'later'")
+    local spiceNeed = ns.ProfessionNeed(2678)
+    check(spiceNeed ~= nil and spiceNeed.primary == false,
+        "métiers : composant Cuisine marqué secondaire")
+    ns.ResetProfessionReadyAlerts()
+    bagData[0][1].stackCount = 6 -- 6 sac + 2 banque + 2 bruts = 10/10
+    fire("BAG_UPDATE")
+    check(ns.ProfessionNeed(2840).state == "surplus",
+        "métiers : quand sac + banque + bruts atteignent le besoin total -> surplus")
+    bagData[0][1].stackCount = 4
+    fire("BAG_UPDATE")
+
+    -- Badges de sac
+    check(ns.ItemBadgeKind({ id = 2840, quality = 1 }) == "now", "badges : compo principal en cours -> now")
+    check(ns.ItemBadgeKind({ id = 2841, quality = 1 }) == "later", "badges : compo principal futur -> later")
+    check(ns.ItemBadgeKind({ id = 2678, quality = 1 }) == "secondary", "badges : compo secondaire -> secondary")
+    check(ns.ItemBadgeKind({ id = 7777, quality = 0 }) == "junk", "badges : gris -> junk")
+    check(ns.ItemBadgeKind({ id = 7778, quality = 2, classID = 2, itemLevel = 20 }) == "disenchant",
+        "badges : vert désenchantable -> disenchant")
+
+    -- Vente auto gris + garde-fou
+    check(ns.ShouldAutoSell({ id = 7777, quality = 0, sellPrice = 35 }) == true, "vente : gris vendable -> true")
+    check(ns.ShouldAutoSell({ id = 2840, quality = 0, sellPrice = 10 }) == false,
+        "vente : garde-fou bloque un objet réclamé par un métier")
+    check(ns.ShouldAutoSell({ id = 7778, quality = 2, sellPrice = 500 }) == false, "vente : vert jamais vendu")
+    local countSold, copperSold = ns.SellJunk(true)
+    check(countSold == 3 and copperSold == 105 and #sold == 1 and sold[1] == "0:3",
+        "vente : vend uniquement la pile de gris (3 × 35 pc = 105 pc)")
+
+    -- Marchand : repère des besoins métier
+    GetMerchantNumItems = function() return 2 end
+    GetMerchantItemLink = function(i)
+        if i == 1 then return "|Hitem:2840::::::::20|h[Barre de cuivre]|h" end
+        return "|Hitem:7777::::::::20|h[Os cassé]|h"
+    end
+    local mNeeds = ns.MerchantNeeds()
+    check(mNeeds[1] ~= nil and mNeeds[2] == nil, "marchand : repère le composant manquant")
+
+    -- Évaluation lien (#8) et choix de récompense quête (#1)
+    local evalUp = ns.EvaluateItemLink("|Hitem:7780::::::::20|h[Bouclier fort]|h")
+    check(evalUp ~= nil and evalUp.isUpgrade == true and evalUp.delta > 0,
+        "équipement : EvaluateItemLink détecte une amélioration bouclier")
+    local tipLines = ns.TooltipLinesForItem("|Hitem:7780::::::::20|h[Bouclier fort]|h", 7780, 2)
+    check(#tipLines >= 1 and tipLines[1].text:find("+", 1, true) ~= nil,
+        "infobulle : ligne d'amélioration +Δ présente")
+    local matTip = ns.TooltipLinesForItem("|Hitem:2840::::::::20|h[Barre de cuivre]|h", 2840, 1)
+    check(#matTip >= 1 and matTip[1].text:find("Forge", 1, true) ~= nil and matTip[1].text:find("banque", 1, true) ~= nil,
+        "infobulle : ligne métier avec mention banque")
+    local junkTip = ns.TooltipLinesForItem("|Hitem:7777::::::::20|h[Os cassé]|h", 7777, 0)
+    check(#junkTip >= 1 and junkTip[1].text:find("Camelote", 1, true) ~= nil,
+        "infobulle : ligne camelote")
+
+    GetNumQuestChoices = function() return 2 end
+    GetQuestItemLink = function(_, i)
+        if i == 1 then return "|Hitem:7779::::::::20|h[Bouclier faible]|h" end
+        return "|Hitem:7780::::::::20|h[Bouclier fort]|h"
+    end
+    local qr1 = ns.EvaluateQuestChoices(2, false)
+    check(qr1.bestUpgrade == 2, "récompenses quête : choisit l'amélioration (#2)")
+    GetQuestItemLink = function(_, i)
+        if i == 1 then return "|Hitem:7779::::::::20|h[Bouclier faible]|h" end
+        return "|Hitem:7781::::::::20|h[Cape chère]|h"
+    end
+    local qr2 = ns.EvaluateQuestChoices(2, false)
+    check(qr2.bestUpgrade == nil and qr2.bestSell == 2 and qr2.bestSellPrice == 1500,
+        "récompenses quête : repli sur le meilleur prix de revente (#2)")
+
+    -- Commandes slash
+    SlashCmdList.CHILLAX("vente off"); check(ns.AutoSellEnabled() == false, "commande : /chill vente off")
+    SlashCmdList.CHILLAX("vente on");  check(ns.AutoSellEnabled() == true, "commande : /chill vente on")
+    SlashCmdList.CHILLAX("badges off"); check(ns.BagBadgesEnabled() == false, "commande : /chill badges off")
+    SlashCmdList.CHILLAX("badges on");  check(ns.BagBadgesEnabled() == true, "commande : /chill badges on")
+    SlashCmdList.CHILLAX("bulles off"); check(ns.db.ui.tooltips == false, "commande : /chill bulles off")
+    SlashCmdList.CHILLAX("bulles on");  check(ns.db.ui.tooltips == true, "commande : /chill bulles on")
+
+    -- Restauration propre de l'environnement de test
+    C_Container.GetContainerItemInfo = saved.bags
+    C_Container.GetContainerNumSlots = saved.slots
+    C_Container.UseContainerItem = saved.use
+    GetItemInfo, GetItemStats, GetItemInfoInstant = saved.itemInfo, saved.itemStats, saved.itemInstant
+    GetInventoryItemLink, C_Item = saved.invLink, saved.cItem
+    ns.plan.objectifs, ns.Skill = saved.objectifs, saved.skill
+    GetQuestItemLink, GetNumQuestChoices = saved.qLink, saved.qNum
+    GetMerchantNumItems, GetMerchantItemLink = saved.mNum, saved.mLink
+    ns.Store.Perso().bank = saved.persoBank
+    ns.db.ui.autoSell, ns.db.ui.bagBadges, ns.db.ui.tooltips = saved.autoSell, saved.bagBadges, saved.tooltips
+    if ns.ClearEquipmentCache then ns.ClearEquipmentCache() end
+    fire("BANKFRAME_CLOSED")
+    fire("BAG_UPDATE")
+end
+do
+    -- Lot 2 : formateur (#3), durée des vols (#5), pierre de foyer (#7), quêtes orphelines.
+    local saved = {
+        spellBook = C_SpellBook,
+        cSpell = C_Spell,
+        getCD = C_Container and C_Container.GetItemCooldown,
+        qLog = ns.QuestLog,
+        inCombat = InCombatLockdown,
+        timers = ns.QuestTimers,
+        flights = ns.db.flights,
+        getTime = GetTime,
+        onTaxi = UnitOnTaxi,
+    }
+    -- 1. Formateur (#3)
+    C_SpellBook = { IsSpellKnown = function(id) return id == 635 end }
+    C_Spell = { GetSpellInfo = function(id) return { name = "Sort #" .. tostring(id) } end }
+    local due = ns.TrainerSpellsDue({ class = "PALADIN", level = 6 }, 6, false)
+    check(#due > 0, "formateur : détecte des sorts Paladin non appris jusqu'au niv. 6")
+    local has635 = false
+    for _, s in ipairs(due) do if s.id == 635 then has635 = true end end
+    check(not has635, "formateur : n'inclut pas un sort déjà connu (635)")
+    local nextLvl, nextCount = ns.NextTrainerLevel({ class = "PALADIN", level = 6 })
+    check(nextLvl ~= nil and nextLvl > 6 and nextCount > 0, "formateur : calcule le prochain niveau d'apprentissage")
+    local alert = ns.TrainerLevelAlert(6, { class = "PALADIN", level = 6 })
+    check(alert ~= nil and alert:find("formateur", 1, true) ~= nil, "formateur : message d'alerte au niveau 6")
+
+    -- 2. Durée des vols (#5)
+    local tNow = 1000
+    GetTime = function() return tNow end
+    ns.db.flights = {}
+    local foreverDur, srcForever = ns.FlightDuration("Stormwind, Elwynn", "Ironforge, Dun Morogh", "Alliance")
+    check(foreverDur ~= nil and foreverDur > 0 and srcForever == "forever",
+        "vols : trouve une durée dans la base Forever (Hurlevent -> Forgefer)")
+    check(ns.RecordFlightDuration("Stormwind, Elwynn", "Ironforge, Dun Morogh", 185, "Alliance") == true,
+        "vols : enregistre une durée mesurée")
+    local learnedDur, srcLearned = ns.FlightDuration("Stormwind, Elwynn", "Ironforge, Dun Morogh", "Alliance")
+    check(learnedDur == 185 and srcLearned == "appris", "vols : la durée apprise prime sur la base Forever")
+    ns.PrepareFlight("Stormwind, Elwynn", "Ironforge, Dun Morogh")
+    ns.StartFlight()
+    tNow = 1045
+    local af = ns.ActiveFlight()
+    check(af ~= nil and af.elapsed == 45 and af.remaining == 140,
+        "vols : compte à rebours en vol exact (45 s écoulées, 140 s restantes)")
+    ns.EndFlight()
+    check(ns.ActiveFlight() == nil, "vols : fin de vol nettoie le suivi")
+
+    -- 3. Pierre de foyer (#7)
+    tNow = 1000
+    C_Container.GetItemCooldown = function() return 0, 0, true end
+    check(ns.HearthCooldown() == 0, "foyer : recharge 0 quand prête")
+    check(ns.HearthAdvice(300).action == "use", "foyer : conseille d'utiliser pour un long trajet (>= 3 min)")
+    check(ns.HearthAdvice(60).action == "save", "foyer : conseille de garder pour un trajet court")
+    C_Container.GetItemCooldown = function() return 900, 300, true end -- 1000 <= 1200 -> 200 s left
+    check(ns.HearthCooldown() == 200, "foyer : calcule la recharge restante (200 s)")
+    check(ns.HearthAdvice(300).action == "wait", "foyer : indique qu'elle sera prête pendant le trajet")
+    check(ns.HearthAdvice(60).action == "cooldown", "foyer : signale la recharge en cours")
+
+    -- 4. Détecteur de quêtes orphelines
+    ns.QuestTimers = function() return { [999002] = 120 } end
+    ns.QuestLog = function()
+        return {
+            { id = 999001, title = "Vieille quête oubliée", level = 5, zone = "Elwynn", complete = false },
+            { id = 999002, title = "Quête chrono en cours", level = 10, zone = "Elwynn", complete = false },
+            { id = 999003, title = "Quête prête à rendre", level = 8, zone = "Elwynn", complete = true },
+        }
+    end
+    local orphans = ns.OrphanQuests()
+    check(#orphans == 1 and orphans[1].id == 999001,
+        "orphelines : repère la quête hors route, protège chrono et prête à rendre")
+    InCombatLockdown = function() return true end
+    local okAbandon, whyAbandon = ns.AbandonOrphan(999001)
+    check(okAbandon == false and whyAbandon == "combat", "orphelines : abandon bloqué en combat")
+
+    -- Commandes slash
+    SlashCmdList.CHILLAX("sorts")
+    SlashCmdList.CHILLAX("orphelines")
+
+    -- Restauration
+    C_SpellBook, C_Spell = saved.spellBook, saved.cSpell
+    C_Container.GetItemCooldown = saved.getCD
+    ns.QuestLog, InCombatLockdown, ns.QuestTimers = saved.qLog, saved.inCombat, saved.timers
+    ns.db.flights, GetTime, UnitOnTaxi = saved.flights, saved.getTime, saved.onTaxi
+end
+do
+    -- Lot 3 : onglet Fin de jeu (#2), élites/patrouilles (#6), rares à proximité, marchands à objets limités (#12).
+    local saved = {
+        unitName = UnitName,
+        unitCls = UnitClassification,
+        unitLvl = UnitLevel,
+        unitDead = UnitIsDead,
+        curMap = ns.CurrentMap,
+        tab = ns.db.ui.tab,
+    }
+    -- 1. Fin de jeu (#2)
+    local palChains = ns.EndgameChains({ faction = "Alliance", class = "PALADIN" })
+    local warChains = ns.EndgameChains({ faction = "Alliance", class = "WARRIOR" })
+    local hasSoulforge, hasOnyA, hasOnyH, hasDFC = false, false, false, false
+    for _, ch in ipairs(palChains) do
+        if ch.kind == "t05" then hasSoulforge = true end
+        if ch.id == "onyxia-attunement-a" then hasOnyA = true end
+        if ch.id == "onyxia-attunement-h" then hasOnyH = true end
+        if ch.id == "demon-fall-canyon-attunement" then hasDFC = true end
+    end
+    check(hasSoulforge and hasOnyA and not hasOnyH and hasDFC,
+        "fin de jeu : Paladin Alliance voit Soulforge, Onyxia A et Demon Fall Canyon (pas Onyxia H)")
+    local warHasT05 = false
+    for _, ch in ipairs(warChains) do if ch.kind == "t05" then warHasT05 = true end end
+    check(not warHasT05, "fin de jeu : Guerrier ne voit pas le T0.5 Soulforge Paladin")
+    ns.db.ui.tab = "endgame"
+    texts = {}
+    ns.Render()
+    local seenEg = table.concat(texts, " | ")
+    check(seenEg:find("Fin de jeu", 1, true) ~= nil or seenEg:find("Soulforge", 1, true) ~= nil or seenEg:find("Onyxia", 1, true) ~= nil,
+        "onglet Fin de jeu : rendu sans erreur avec chaînes affichées")
+
+    -- 2. Élites et patrouilles Forever (#6)
+    local elwynnDangers = ns.DangerousInZone(1429, "Alliance")
+    check(#elwynnDangers > 0, "dangers : liste non vide pour la forêt d'Elwynn (1429)")
+    local hogger = ns.MatchDangerousMob("Hogger", 1429, "Alliance")
+    check(hogger ~= nil and hogger.cls == "Elite", "dangers : Hogger détecté comme Elite à Elwynn")
+
+    -- 3. Alertes rares & dangers (sans TargetUnit)
+    ns.CurrentMap = function() return 1429 end
+    ns.ResetUnitAlerts()
+    UnitIsDead = function() return false end
+    UnitName = function() return "Hogger" end
+    UnitClassification = function() return "elite" end
+    UnitLevel = function() return 11 end
+    local dangerAlert = ns.CheckUnitAlert("mouseover")
+    check(dangerAlert ~= nil and dangerAlert.kind == "danger" and dangerAlert.name == "Hogger",
+        "alertes : prévient au survol de Hogger")
+    check(ns.CheckUnitAlert("mouseover") == nil, "alertes : pas de doublon sur la même zone")
+    UnitName = function() return "Vultros" end
+    UnitClassification = function() return "rare" end
+    local rareAlert = ns.CheckUnitAlert("nameplate1")
+    check(rareAlert ~= nil and rareAlert.kind == "rare" and rareAlert.name == "Vultros",
+        "alertes : détecte un rare via plaque de nom")
+
+    -- 4. Marchands à objets limités (#12)
+    local duskwoodVendors = ns.LimitedVendorsInZone(1431, "Alliance")
+    local barrensVendors = ns.LimitedVendorsInZone(1413, "Alliance")
+    check(#barrensVendors > 0, "marchands limités : Tarides (neutres) renvoient des marchands pour Alliance")
+    check(duskwoodVendors ~= nil, "marchands limités : lookup zone valide")
+
+    -- Commandes slash
+    SlashCmdList.CHILLAX("dangers")
+    SlashCmdList.CHILLAX("marchands")
+
+    -- Restauration
+    UnitName, UnitClassification, UnitLevel, UnitIsDead = saved.unitName, saved.unitCls, saved.unitLvl, saved.unitDead
+    ns.CurrentMap = saved.curMap
+    ns.db.ui.tab = saved.tab
+    ns.ResetUnitAlerts()
+end
+do
+    -- Lot 4 : farm jusqu'au niveau X (#4), splits rerolls (#10), macro ciblage (#11), survie/gossip, scanner HV.
+    local saved = {
+        journal = ns.db.journal,
+        inCombat = InCombatLockdown,
+        getMacro = GetMacroInfo,
+        createMacro = CreateMacro,
+        editMacro = EditMacro,
+        deleteMacro = DeleteMacro,
+        evalLink = ns.EvaluateItemLink,
+    }
+    -- 1. Farm (#4)
+    local grind = ns.GrindTarget({ phase = { title = "Strangleronce", niveaux = { 32, 36 } }, step = { id = "s1" }, gestures = {} }, { level = 29 })
+    check(grind ~= nil and grind.targetLevel == 32 and grind.missing == 3,
+        "farm #4 : conseille de farmer jusqu'au niveau 32 (+3)")
+    local noGrind = ns.GrindTarget({ phase = { title = "Elwynn", niveaux = { 5, 10 } }, step = { id = "s2" }, gestures = {} }, { level = 8 })
+    check(noGrind == nil, "farm #4 : aucun conseil quand le niveau suffit")
+
+    -- 2. Splits rerolls (#10)
+    ns.db.journal = {
+        ["RerollA-Test"] = {
+            { level = 1, played = 0 },
+            { level = 2, played = 300 },
+            { level = 3, played = 900 },
+        },
+        ["RerollB-Test"] = {
+            { level = 1, played = 0 },
+            { level = 2, played = 420 },
+            { level = 3, played = 1200 },
+        },
+    }
+    local cmp = ns.CompareLevelSplits("RerollA-Test", "RerollB-Test")
+    check(cmp ~= nil and #cmp.rows == 2 and cmp.totalDelta == -300 and cmp.refName == "RerollB",
+        "splits #10 : RerollA est 5 min plus rapide que RerollB sur 2 niveaux")
+
+    -- 3. Macro de ciblage (#11)
+    local body = ns.BuildTargetMacroBody({ "Loup gris", "Hogger" }, 8)
+    check(body == "/cleartarget\n/targetexact Loup gris\n/targetexact Hogger\n/tm !8",
+        "macro #11 : corps valide avec préfixe Forever /tm !8")
+    local createdName, createdBody
+    GetMacroInfo = function() return nil end
+    CreateMacro = function(name, _, text) createdName, createdBody = name, text end
+    InCombatLockdown = function() return true end
+    local okC, errC = ns.UpdateTargetMacro({ "Hogger" }, 8)
+    check(okC == false and errC == "combat", "macro #11 : création bloquée en combat")
+    InCombatLockdown = function() return false end
+    local okM, stM = ns.UpdateTargetMacro({ "Hogger" }, 8)
+    check(okM == true and stM == "created" and createdName == "ChillaxCible" and createdBody:find("/tm !8", 1, true) ~= nil,
+        "macro #11 : créée hors combat")
+
+    -- 4. Survie (noyade) & skip gossip
+    check(ns.CheckBreath(15000, 60000) == true, "survie : alerte noyade sous 35 % de souffle")
+    check(ns.CheckBreath(12000, 60000) == false, "survie : pas de répétition tant que le souffle reste bas")
+    check(ns.CheckBreath(50000, 60000) == false, "survie : réarme l'alerte quand le souffle remonte")
+    local taxiPick = ns.PickAutoGossipOption({ { gossipOptionID = 42, type = "taxi" } })
+    check(taxiPick ~= nil and taxiPick.gossipOptionID == 42, "gossip : sélectionne automatiquement le vol unique")
+    check(ns.PickAutoGossipOption({ { gossipOptionID = 99, type = "gossip" } }) == nil,
+        "gossip : ignore les dialogues ordinaires")
+
+    -- 5. Scanner HV (Forever)
+    ns.EvaluateItemLink = function(link)
+        if link == "item:1" then return { delta = 4.5, isUpgrade = true, spec = "protection", slot = "shield" } end
+        if link == "item:2" then return { delta = 9.0, isUpgrade = true, spec = "protection", slot = "head" } end
+        return { delta = -2.0, isUpgrade = false }
+    end
+    local bestAH = ns.PickBestAHUpgrades({
+        { link = "item:1", buyout = 50000, minLevel = 20 },
+        { link = "item:2", buyout = 120000, minLevel = 20 },
+        { link = "item:3", buyout = 10000, minLevel = 20 },
+        { link = "item:2", buyout = 1000, minLevel = 60 },
+    }, 2, 25)
+    check(#bestAH == 2 and bestAH[1].link == "item:2" and bestAH[2].link == "item:1",
+        "scan HV : classe les meilleures améliorations et filtre le niveau")
+
+    SlashCmdList.CHILLAX("gossip off"); check(ns.SkipGossipEnabled() == false, "commande : /chill gossip off")
+    SlashCmdList.CHILLAX("gossip on");  check(ns.SkipGossipEnabled() == true, "commande : /chill gossip on")
+
+    -- Restauration
+    ns.db.journal = saved.journal
+    InCombatLockdown = saved.inCombat
+    GetMacroInfo, CreateMacro, EditMacro, DeleteMacro = saved.getMacro, saved.createMacro, saved.editMacro, saved.deleteMacro
+    ns.EvaluateItemLink = saved.evalLink
+end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)
 for _, e in ipairs(errors) do print("  " .. e) end

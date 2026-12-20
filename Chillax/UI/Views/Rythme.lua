@@ -85,6 +85,25 @@ local function renderStats()
             cur.y = cur.y + 20
         end
     end
+
+    -- Comparaison entre rerolls (#10)
+    local cmp = ns.CompareLevelSplits and ns.CompareLevelSplits(ns.CharacterKey())
+    if cmp and #cmp.rows > 0 then
+        addSpace(12)
+        addText(ns.T("stats_compare_title", cmp.refName), F.heading, C.ink, 0, 3)
+        local sign = cmp.totalDelta <= 0 and "−" or "+"
+        local totalCol = cmp.totalDelta <= 0 and C.done or C.late
+        addText(ns.T("stats_compare_total", sign .. ns.Duration(math.abs(cmp.totalDelta)), #cmp.rows), F.small, totalCol, 0, 10)
+        for index = #cmp.rows, math.max(1, #cmp.rows - 9), -1 do
+            local r = cmp.rows[index]
+            local dSign = r.delta <= 0 and "−" or "+"
+            local dCol = r.delta <= 0 and C.done or C.late
+            putText("niv. " .. r.level, F.small, C.muted, 0, cur.y, 56)
+            putText(ns.Duration(r.cur) .. " vs " .. ns.Duration(r.ref), F.small, C.ink, 60, cur.y, cur.width - 160)
+            putText(dSign .. ns.Duration(math.abs(r.delta)), F.small, dCol, cur.width - 90, cur.y, 90, "RIGHT")
+            cur.y = cur.y + 18
+        end
+    end
 end
 
 UI.RegisterTab({

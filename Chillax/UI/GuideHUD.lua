@@ -15,7 +15,7 @@ local frame, arrow, kindText, countText, nameText, subText, line, rows
 local hub, gesture, aim, target, travel, detour
 local onTheWay = {} -- quêtes du hub dont un objectif est sur le trajet (ns.OnTheWay)
 local syncQuestItems -- défini plus bas, appelé dès le glisser du cadre
-local ROW_H, TOP_H, WIDTH = 15, 62, 280
+local ROW_H, TOP_H, WIDTH = 17, 66, 316
 
 local function color(name)
     local C = ns.C or {}
@@ -38,7 +38,7 @@ end
 
 local function build()
     if frame then return end
-    frame = CreateFrame("Button", "ChillaxGuide", UIParent)
+    frame = CreateFrame("Button", "ChillaxGuide", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     frame:SetSize(WIDTH, TOP_H)
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
@@ -53,12 +53,24 @@ local function build()
         frame:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -60, -240)
     end
     local bg = color("bg")
-    local back = frame:CreateTexture(nil, "BACKGROUND")
-    back:SetAllPoints()
-    back:SetColorTexture(bg[1], bg[2], bg[3], 0.88)
+    if frame.SetBackdrop then
+        frame:SetBackdrop({
+            bgFile = "Interface\\Buttons\\WHITE8X8",
+            edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+            edgeSize = 12,
+            insets = { left = 3, right = 3, top = 3, bottom = 3 },
+        })
+        frame:SetBackdropColor(bg[1], bg[2], bg[3], 0.94)
+        local g = color("gold")
+        frame:SetBackdropBorderColor(g[1], g[2], g[3], 0.55)
+    else
+        local back = frame:CreateTexture(nil, "BACKGROUND")
+        back:SetAllPoints()
+        back:SetColorTexture(bg[1], bg[2], bg[3], 0.94)
+    end
     local edge = frame:CreateTexture(nil, "BORDER")
-    edge:SetPoint("TOPLEFT")
-    edge:SetPoint("BOTTOMLEFT")
+    edge:SetPoint("TOPLEFT", 3, -3)
+    edge:SetPoint("BOTTOMLEFT", 3, 3)
     edge:SetWidth(3)
     frame.edge = edge
 

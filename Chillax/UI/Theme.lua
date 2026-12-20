@@ -6,29 +6,29 @@ local _, ns = ...
 local UI = ns.UI or {}
 ns.UI = UI
 
-UI.DEFAULT_W, UI.DEFAULT_H = 900, 640
-UI.MIN_W, UI.MIN_H, UI.MAX_W, UI.MAX_H = 760, 500, 1500, 1100
+UI.DEFAULT_W, UI.DEFAULT_H = 960, 680
+UI.MIN_W, UI.MIN_H, UI.MAX_W, UI.MAX_H = 800, 520, 1500, 1100
 UI.PAD = 20
-UI.LEFT_W = 310          -- colonne de gauche, marge du panneau comprise
-UI.TOP = 80              -- sous les onglets
-UI.BAND_H = 66           -- bandeau des métiers
+UI.LEFT_W = 326          -- colonne de gauche, marge du panneau comprise
+UI.TOP = 82              -- sous les onglets
+UI.BAND_H = 68           -- bandeau des métiers
 UI.GUTTER = 14           -- place de la barre de défilement
 
 local C = {
-    bg = { 0.055, 0.066, 0.094 },
-    card = { 1, 1, 1, 0.045 },
-    select = { 1, 1, 1, 0.07 },
-    hairline = { 1, 1, 1, 0.09 },
-    road = { 0.20, 0.21, 0.26 },
-    gold = { 0.89, 0.71, 0.34 },
-    ink = { 0.93, 0.91, 0.85 },
-    muted = { 0.60, 0.59, 0.64 },
-    done = { 0.42, 0.78, 0.54 },
-    azure = { 0.52, 0.71, 0.92 },
-    late = { 0.95, 0.60, 0.35 },
-    alert = { 1, 0.45, 0.42 },
-    violet = { 0.78, 0.62, 0.95 },
-    teal = { 0.45, 0.80, 0.85 },
+    bg = { 0.048, 0.056, 0.080 },
+    card = { 1, 1, 1, 0.065 },
+    select = { 0.89, 0.71, 0.34, 0.12 },
+    hairline = { 1, 1, 1, 0.14 },
+    road = { 0.24, 0.26, 0.32 },
+    gold = { 0.93, 0.76, 0.38 },
+    ink = { 0.96, 0.94, 0.89 },
+    muted = { 0.72, 0.71, 0.76 },
+    done = { 0.44, 0.84, 0.56 },
+    azure = { 0.56, 0.76, 0.96 },
+    late = { 0.97, 0.64, 0.38 },
+    alert = { 1, 0.48, 0.45 },
+    violet = { 0.82, 0.66, 0.97 },
+    teal = { 0.48, 0.84, 0.89 },
 }
 
 UI.OLD_TABS = { cap60 = "metiers", disponibles = "quetes" }
@@ -103,11 +103,11 @@ local function font(name, base, size)
 end
 
 local F = {
-    title = font("ChillaxFontTitle", GameFontNormalLarge, 19),
-    heading = font("ChillaxFontHeading", GameFontNormal, 14),
-    body = font("ChillaxFontBody", GameFontHighlight, 13),
-    small = font("ChillaxFontSmall", GameFontHighlightSmall, 11),
-    tiny = font("ChillaxFontTiny", GameFontHighlightSmall, 10),
+    title = font("ChillaxFontTitle", GameFontNormalLarge, 20),
+    heading = font("ChillaxFontHeading", GameFontNormal, 15),
+    body = font("ChillaxFontBody", GameFontHighlight, 13.5),
+    small = font("ChillaxFontSmall", GameFontHighlightSmall, 12),
+    tiny = font("ChillaxFontTiny", GameFontHighlightSmall, 11),
 }
 
 -- Le cadre de guidage (Guide.lua) reprend la même palette et les mêmes polices.

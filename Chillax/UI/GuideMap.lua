@@ -8,7 +8,7 @@ local _, ns = ...
 local REF = "ChillaxTournee"
 -- Disque blanc du jeu (masque de portrait) : teinté par geste ; à défaut, un carré de couleur.
 local DISC = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
-local WORLD_SIZE, MINI_SIZE = 20, 14
+local WORLD_SIZE, MINI_SIZE = 24, 16
 
 local worldPins, miniPins, lines = {}, {}, {}
 local shown = { pins = {}, path = {} }
@@ -86,13 +86,13 @@ local function pinFrame(pool, index, size)
     local ring = pin:CreateTexture(nil, "BACKGROUND")
     ring:SetAllPoints()
     disc(ring)
-    ring:SetVertexColor(0.05, 0.05, 0.07, 0.92)
+    ring:SetVertexColor(0.03, 0.03, 0.05, 0.98)
     local fill = pin:CreateTexture(nil, "ARTWORK")
-    fill:SetPoint("TOPLEFT", 2, -2)
-    fill:SetPoint("BOTTOMRIGHT", -2, 2)
+    fill:SetPoint("TOPLEFT", 2.5, -2.5)
+    fill:SetPoint("BOTTOMRIGHT", -2.5, 2.5)
     disc(fill)
     local label = pin:CreateFontString(nil, "OVERLAY")
-    label:SetFontObject((ns.F and ns.F.tiny) or GameFontHighlightSmall)
+    label:SetFontObject((ns.F and ns.F.small) or GameFontHighlightSmall)
     label:SetPoint("CENTER", 0, 0)
     label:SetTextColor(1, 1, 1)
     if label.SetShadowOffset then

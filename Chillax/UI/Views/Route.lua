@@ -570,36 +570,43 @@ local function renderDirectorCard()
     local p = rec.primary
     local top = beginCard()
     local tag = p.pinned and (" · " .. hex(C.gold) .. ns.T("director_pinned") .. "|r") or ""
-    addText(hex(C.gold) .. ns.T("director_eyebrow") .. "|r" .. tag, F.small, C.ink, 16, 2, cur.width - 32)
-    addText(p.title, F.heading, C.ink, 16, 2, cur.width - 32)
+    local mainRowY = cur.y
+    local btnRight = cur.width - 14
+    local mainBtnW = 0
+    if rec.pinned then
+        local w = putButton(ns.T("director_unpin"), function()
+            ns.ClearPinnedGoal()
+            UI.render()
+        end, btnRight - 64, mainRowY + 4, { color = C.muted, height = 24 })
+        btnRight = btnRight - w - 6
+        mainBtnW = mainBtnW + w + 6
+    end
+    if p.phase or p.tab then
+        local w = putButton(ns.T("director_follow"), function()
+            ns.FollowCandidate(p, true)
+            UI.render()
+        end, btnRight - 72, mainRowY + 4, { active = p.pinned, color = C.gold, height = 24 })
+        mainBtnW = mainBtnW + w + 12
+    end
+    addText(hex(C.gold) .. ns.T("director_eyebrow") .. "|r" .. tag, F.small, C.ink, 16, 2, cur.width - 32 - mainBtnW)
+    addText(p.title, F.heading, C.ink, 16, 2, cur.width - 32 - mainBtnW)
     if p.summary and p.summary ~= "" then
         addText(p.summary, F.small, C.muted, 16, 6, cur.width - 32)
     end
-    local x = 16
-    if p.phase or p.tab then
-        x = x + putButton(ns.T("director_follow"), function()
-            ns.FollowCandidate(p, true)
-            UI.render()
-        end, x, cur.y, { active = p.pinned, color = C.gold, height = 22 }) + 6
-    end
-    if rec.pinned then
-        x = x + putButton(ns.T("director_unpin"), function()
-            ns.ClearPinnedGoal()
-            UI.render()
-        end, x, cur.y, { color = C.muted, height = 22 }) + 6
-    end
-    cur.y = cur.y + 28
     if #rec.alternatives > 0 then
+        rect(16, cur.y, cur.width - 32, 1, C.hairline, 1, "BORDER")
+        cur.y = cur.y + 6
         addText(ns.T("director_other_paths"), F.small, C.muted, 16, 4, cur.width - 32)
         for _, alt in ipairs(rec.alternatives) do
             local label = alt.title .. (alt.summary and (hex(C.muted) .. " · " .. alt.summary .. "|r") or "")
             local rowY = cur.y
-            local btnW = putButton(ns.T("director_follow"), function()
+            local btnW = 72
+            putButton(ns.T("director_follow"), function()
                 ns.FollowCandidate(alt, true)
                 UI.render()
-            end, 16, rowY, { color = C.azure, height = 20 })
-            putText(label, F.small, C.ink, 16 + btnW + 8, rowY + 3, cur.width - 32 - btnW - 8)
-            cur.y = rowY + 24
+            end, cur.width - 14 - btnW, rowY, { color = C.azure, height = 22 })
+            putText(label, F.small, C.ink, 16, rowY + 4, cur.width - 32 - btnW - 10)
+            cur.y = rowY + 26
         end
     end
     endCard(top, C.gold)

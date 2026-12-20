@@ -36,8 +36,8 @@ if panel.SetBackdrop then
         edgeSize = 14,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    panel:SetBackdropColor(C.bg[1], C.bg[2], C.bg[3], 0.97)
-    panel:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], 0.45)
+    panel:SetBackdropColor(C.bg[1], C.bg[2], C.bg[3], 1.0)
+    panel:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], 0.72)
 end
 
 local function saveGeometry()
@@ -213,18 +213,26 @@ factories.check = function(parent)
     return check
 end
 
--- Bouton discret : fond léger, texte doré, plus clair au survol ; icône optionnelle à gauche.
+-- Bouton façon WoW sobre : fond sombre chaud, bordure dorée fine, survol marqué ; icône optionnelle.
 factories.flat = function(parent)
-    local button = CreateFrame("Button", nil, parent)
+    local button = CreateFrame("Button", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     button.bg = button:CreateTexture(nil, "BACKGROUND")
     button.bg:SetAllPoints()
+    if button.SetBackdrop then
+        button:SetBackdrop({ bgFile = WHITE8, edgeFile = WHITE8, edgeSize = 1 })
+        button:SetBackdropColor(0.14, 0.13, 0.16, 0.92)
+        button:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], 0.36)
+    end
     button.icon = button:CreateTexture(nil, "ARTWORK")
     button.icon:SetSize(14, 14)
     button.icon:SetPoint("LEFT", 7, 0)
     button.text = button:CreateFontString(nil, "OVERLAY")
     button.text:SetFontObject(F.small)
     button:SetScript("OnEnter", function(self)
-        self.bg:SetColorTexture(1, 1, 1, 0.15)
+        self.bg:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 0.18)
+        if self.SetBackdropBorderColor then
+            self:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], 0.85)
+        end
         if self.tooltip then
             GameTooltip:SetOwner(self, "ANCHOR_TOP")
             GameTooltip:AddLine(self.tooltip[1], rgb(C.gold))
@@ -233,7 +241,10 @@ factories.flat = function(parent)
         end
     end)
     button:SetScript("OnLeave", function(self)
-        self.bg:SetColorTexture(1, 1, 1, self.baseAlpha or 0.07)
+        self.bg:SetColorTexture(1, 1, 1, self.baseAlpha or 0.06)
+        if self.SetBackdropBorderColor then
+            self:SetBackdropBorderColor(C.gold[1], C.gold[2], C.gold[3], 0.36)
+        end
         if self.tooltip then GameTooltip:Hide() end
     end)
     return button

@@ -61,16 +61,31 @@ function UI.BuildTabs()
         local button = tabButtons[tab.key]
         if not button then
             button = CreateFrame("Button", nil, panel)
+            button.bg = button:CreateTexture(nil, "BACKGROUND")
+            button.bg:SetAllPoints()
+            button.bg:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 0.09)
+            button.bg:Hide()
             button.text = button:CreateFontString(nil, "OVERLAY")
             button.text:SetFontObject(F.heading)
             button.text:SetPoint("CENTER", 0, 1)
             button.underline = button:CreateTexture(nil, "ARTWORK")
             button.underline:SetColorTexture(rgb(C.gold))
             button.underline:SetHeight(2)
-            button.underline:SetPoint("BOTTOMLEFT", 9, 0)
-            button.underline:SetPoint("BOTTOMRIGHT", -9, 0)
-            button:SetScript("OnEnter", function(self) if not self.active then self.text:SetTextColor(rgb(C.ink)) end end)
-            button:SetScript("OnLeave", function(self) if not self.active then self.text:SetTextColor(rgb(C.muted)) end end)
+            button.underline:SetPoint("BOTTOMLEFT", 6, 0)
+            button.underline:SetPoint("BOTTOMRIGHT", -6, 0)
+            button:SetScript("OnEnter", function(self)
+                if not self.active then
+                    self.text:SetTextColor(rgb(C.ink))
+                    self.bg:SetColorTexture(1, 1, 1, 0.05)
+                    self.bg:Show()
+                end
+            end)
+            button:SetScript("OnLeave", function(self)
+                if not self.active then
+                    self.text:SetTextColor(rgb(C.muted))
+                    self.bg:Hide()
+                end
+            end)
             tabButtons[tab.key] = button
         end
         -- ns.L renvoie la clé elle-même quand la traduction manque : on retombe alors sur le libellé de l'onglet.
@@ -151,6 +166,14 @@ local function render()
         button.active = key == tab
         button.text:SetTextColor(rgb(button.active and C.gold or C.muted))
         button.underline:SetShown(button.active)
+        if button.bg then
+            if button.active then
+                button.bg:SetColorTexture(C.gold[1], C.gold[2], C.gold[3], 0.10)
+                button.bg:Show()
+            else
+                button.bg:Hide()
+            end
+        end
     end
     local profil = ns.Store.Perso().profil == "mule" and " · mule" or ""
     if profil == "" and ns.FastActive() then

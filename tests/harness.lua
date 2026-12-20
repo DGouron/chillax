@@ -2107,6 +2107,116 @@ if MODE ~= "real" then
     check(ns.TalentBannerShown() == false, "bandeau talent : masqué dès que tous les points sont dépensés")
     UnitCharacterPoints, class, level = savedPoints, savedClass, savedLvl
 end
+-- Talents Forever : arbre C_Traits réel (3 bandes de colonnes), plan par étapes, bandeau et onglet.
+if MODE ~= "real" then
+    local SECRET = {}
+    local traitNodes = {
+        [1] = { x = 200, y = 100, max = 5, rank = 0, spell = 14524, name = "Spécialisation Baguette" },
+        [2] = { x = 300, y = 100, max = 5, rank = 2, spell = 9001, name = "Esprit intérieur" },
+        [3] = { x = 1400, y = 100, max = 5, rank = 5, spell = 15270, name = "Connexion spirituelle" },
+        [4] = { x = 1400, y = 200, max = 5, rank = 0, spell = 15260, name = "Focalisation de l'ombre", edges = { { targetNode = 5 } } },
+        [5] = { x = 1400, y = 300, max = 1, rank = 0, spell = 15407, name = "Fouet mental" },
+        [6] = { x = 700, y = 100, max = 5, rank = SECRET, spell = 9002, name = "Concentration sacrée" },
+    }
+    local currency = 5
+    local saved = { C_Traits = C_Traits, C_SpecializationInfo = C_SpecializationInfo, C_Spell = C_Spell,
+        issecretvalue = issecretvalue, UnitClass = UnitClass, UnitLevel = UnitLevel, build = ns.TALENT_BUILDS.PRIEST }
+    issecretvalue = function(value) return value == SECRET end
+    C_SpecializationInfo = { GetActiveSpecGroup = function() return 1 end, GetCombatConfigIDForSpecGroup = function() return 77 end }
+    C_Spell = { GetSpellInfo = function(id)
+        for _, n in pairs(traitNodes) do if n.spell == id then return { name = n.name, iconID = 1000 + id } end end
+    end }
+    C_Traits = {
+        GetConfigInfo = function() return { treeIDs = { 900 } } end,
+        GetTreeNodes = function() return { 1, 2, 3, 4, 5, 6 } end,
+        GetNodeInfo = function(_, id)
+            local n = traitNodes[id]
+            return { ID = id, posX = n.x, posY = n.y, maxRanks = n.max, ranksPurchased = n.rank, currentRank = n.rank,
+                entryIDs = { id * 10 }, visibleEdges = n.edges or {}, isAvailable = not n.locked, meetsEdgeRequirements = true, isVisible = true }
+        end,
+        GetEntryInfo = function(_, entryID) return { definitionID = entryID } end,
+        GetDefinitionInfo = function(definitionID) return { spellID = traitNodes[definitionID // 10].spell } end,
+        GetTreeCurrencyInfo = function() if currency then return { { quantity = currency, traitCurrencyID = 1 } } end return {} end,
+    }
+    UnitClass = function() return "Prêtre", "PRIEST" end
+    UnitLevel = function() return 21 end
+    local perso = ns.Store.Perso(ns.CharacterKey())
+    local savedSpe = perso.spe
+    perso.spe = "shadow"
+    ns.TALENT_BUILDS.PRIEST = { shadow = { titre = "Ombre test", resume = "Vision test.", etapes = {
+        { spell = 15270, nom = "Connexion spirituelle", rang = 5, pourquoi = "Mana gratuit." },
+        { spell = 14524, nom = "Spécialisation Baguette", rang = 5, pourquoi = "Baguette." },
+        { spell = 15260, nom = "Focalisation de l'ombre", rang = 3, pourquoi = "Toucher." },
+        { spell = 15407, nom = "Fouet mental", rang = 1, pourquoi = "Canalisation.", cle = true },
+        { nom = "Talent fantôme", rang = 1, pourquoi = "N'existe pas." },
+    } } }
+    ns.TalentTreeInvalidate()
+    local tree = ns.TalentTree()
+    check(tree and #tree.bands == 3 and tree.byID[1].band == 1 and tree.byID[6].band == 2 and tree.byID[3].band == 3,
+        "talents forever : trois arbres déduits des bandes de colonnes")
+    check(tree and tree.byID[1].col == 1 and tree.byID[2].col == 2 and tree.byID[5].row == 3 and tree.byID[4].req[1] == nil and tree.byID[5].req[1] == 4,
+        "talents forever : colonnes, rangées et prérequis (flèche 4 → 5)")
+    check(tree and tree.byID[6].rank == 0 and tree.spent == 7 and tree.bands[3].spent == 5,
+        "talents forever : rang secret ignoré, points dépensés comptés par arbre")
+    check(tree and tree.byID[3].name == "Connexion spirituelle" and tree.byID[3].icon == 16270, "talents forever : nom et icône du sort")
+    local me = ns.Me()
+    local p = ns.PendingTalent(me, 21)
+    check(p and p.count == 5 and p.name == "Spécialisation Baguette" and p.rank == 1 and p.maxRank == 5 and p.tree == "Discipline",
+        "talents forever : Connexion déjà à 5/5 → le prochain point va à Spécialisation Baguette 1/5 (" .. tostring(p and p.name) .. ")")
+    traitNodes[3].rank = 3
+    ns.TalentTreeInvalidate()
+    p = ns.PendingTalent(me, 21)
+    check(p and p.name == "Connexion spirituelle" and p.rank == 4, "talents forever : Connexion 3/5 → rang 4 d'abord")
+    local plan = ns.TalentPlan(me, 21)
+    check(plan.missing == 1 and plan.steps[5].state == "absent", "talents forever : talent du plan absent de l'arbre signalé")
+    check(#plan.offPlan == 1 and plan.offPlan[1].node.id == 2 and plan.offPlan[1].extra == 2, "talents forever : points hors plan repérés")
+    check(plan.bandFinal[1] == 5 and plan.bandFinal[3] == 9, "talents forever : vision au 60 par arbre")
+    currency = nil
+    ns.TalentTreeInvalidate()
+    check(ns.UnspentTalentPoints(21) == 12 - 5, "talents forever : sans monnaie lisible, niveau − 9 − points placés")
+    currency = 0
+    ns.TalentTreeInvalidate()
+    check(ns.PendingTalent(me, 21) == nil, "talents forever : aucun point libre, pas de bandeau")
+    currency = 2
+    traitNodes[3].rank, traitNodes[1].rank = 5, 5
+    traitNodes[4].locked, traitNodes[5].locked = true, true
+    ns.TalentTreeInvalidate()
+    p = ns.PendingTalent(me, 21)
+    check(p and p.name == "Focalisation de l'ombre" and p.locked == true, "talents forever : talent bloqué annoncé comme pas encore accessible")
+    traitNodes[4].locked, traitNodes[5].locked = false, false
+    traitNodes[1].rank = 0
+    ns.TalentTreeInvalidate()
+    texts = {}
+    ns.TalentBannerRefresh(21, true)
+    local seen = table.concat(texts, " | ")
+    check(ns.TalentBannerShown() and seen:find("Spécialisation Baguette", 1, true) and seen:find("rang 1/5", 1, true),
+        "bandeau talent : talent réel de l'arbre et rang lu en jeu")
+    local trees = ns.Store.DB().talentTrees
+    check(trees and trees.PRIEST and #trees.PRIEST.nodes == 6 and perso.talents and perso.talents.ranks[15270] == 5,
+        "talents forever : instantané de l'arbre et des rangs dans les SavedVariables")
+    ns.db.ui.tab = "talents"
+    ns.db.ui.sel.talentVue = nil
+    texts = {}
+    ns.Render()
+    seen = table.concat(texts, " | ")
+    check(seen:find("PROCHAIN POINT", 1, true) and seen:find("Vision au 60", 1, true) and seen:find("Discipline", 1, true)
+        and seen:find("introuvable", 1, true), "onglet talents : plan, prochain point, vision et étape absente")
+    local nodeButton
+    for _, f in ipairs(frames) do if f.rankBg and f.scripts.OnEnter then nodeButton = f end end
+    check(nodeButton ~= nil, "onglet talents : arbre dessiné avec des cases cliquables")
+    if nodeButton then nodeButton.scripts.OnEnter(nodeButton); nodeButton.scripts.OnClick(nodeButton) end
+    ns.db.ui.sel.talentVue = "vision"
+    texts = {}
+    ns.Render()
+    seen = table.concat(texts, " | ")
+    check(seen:find("VISION AU NIVEAU 60", 1, true) and seen:find("pts au 60", 1, true), "onglet talents : mode vision 60")
+    local debugLines = table.concat(ns.TalentPointsDebug(), " | ")
+    check(debugLines:find("3 arbres", 1, true) and debugLines:find("Talent fantôme", 1, true), "talents forever : /chill talent debug lisible")
+    C_Traits, C_SpecializationInfo, C_Spell, issecretvalue = saved.C_Traits, saved.C_SpecializationInfo, saved.C_Spell, saved.issecretvalue
+    UnitClass, UnitLevel, ns.TALENT_BUILDS.PRIEST, perso.spe = saved.UnitClass, saved.UnitLevel, saved.build, savedSpe
+    ns.TalentTreeInvalidate()
+    ns.db.ui.tab = "route"
+end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)
 for _, e in ipairs(errors) do print("  " .. e) end

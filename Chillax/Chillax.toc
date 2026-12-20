@@ -21,6 +21,7 @@ Domain\PackRegistry.lua
 Domain\SpecWeights.lua
 Domain\GearAdvisor.lua
 Domain\Equipment.lua
+Domain\TalentBuilds.lua
 Domain\Talents.lua
 Domain\Character.lua
 Domain\Route.lua
@@ -46,6 +47,7 @@ UI\Views\Metiers.lua
 UI\Views\Sac.lua
 UI\Views\Decouvertes.lua
 UI\Views\Livres.lua
+UI\Views\Talents.lua
 UI\Views\Quetes.lua
 UI\Views\Rythme.lua
 UI\Views\Persos.lua

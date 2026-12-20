@@ -22,6 +22,16 @@ frame:SetScript("OnEvent", function(_, event, ...)
     end
 end)
 
+-- Forever rend certaines valeurs « secrètes » (position, orientation, vitesse… en combat ou en instance) :
+-- les comparer ou calculer avec lève une erreur. Vrai si l'une des valeurs l'est.
+function ns.IsSecret(...)
+    if not issecretvalue then return false end
+    for i = 1, select("#", ...) do
+        if issecretvalue((select(i, ...))) then return true end
+    end
+    return false
+end
+
 -- Signaux internes entre modules (rafraîchir l'interface, etc.).
 function ns.Listen(name, handler)
     ns.listeners[name] = ns.listeners[name] or {}

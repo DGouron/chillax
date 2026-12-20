@@ -51,6 +51,8 @@ function ns.PlayerSpot()
     local ok, point = pcall(C_Map.GetPlayerMapPosition, map, "player")
     if not ok or type(point) ~= "table" or not point.GetXY then return nil end
     local x, y = point:GetXY()
+    -- Position masquée par le jeu (combat, instance) : pas de point plutôt qu'une erreur à chaque image.
+    if ns.IsSecret(x, y) then return nil end
     if not x or not y or (x == 0 and y == 0) then return nil end
     return { map = map, x = x * 100, y = y * 100 }
 end

@@ -14,7 +14,9 @@ end
 
 function ns.CurrentMap()
     if not (C_Map and C_Map.GetBestMapForUnit) then return nil end
-    return ns.Safe("carte actuelle", function() return C_Map.GetBestMapForUnit("player") end)
+    local map = ns.Safe("carte actuelle", function() return C_Map.GetBestMapForUnit("player") end)
+    if ns.IsSecret(map) then return nil end
+    return map
 end
 
 function ns.PhaseHasMap(phase, map)

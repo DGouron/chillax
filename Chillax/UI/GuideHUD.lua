@@ -119,15 +119,22 @@ local function build()
     end)
     frame:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
 
-    local elapsedSum, ticks = 0, 0
+    local elapsedSum, ticks, lastArrowError = 0, 0, nil
     frame:SetScript("OnUpdate", function(_, elapsed)
         elapsedSum = elapsedSum + (elapsed or 0)
         if elapsedSum < 0.05 then return end
         elapsedSum = 0
         ticks = ticks + 1
         -- Toutes les secondes : en marchant, l'objectif le plus proche change.
-        if ticks % 20 == 0 then ns.GuidePick() end
-        ns.GuideArrow()
+        -- Protégé : une erreur ici se répéterait 20 fois par seconde ; on la note une seule fois.
+        local ok, err = pcall(function()
+            if ticks % 20 == 0 then ns.GuidePick() end
+            ns.GuideArrow()
+        end)
+        if not ok and err ~= lastArrowError then
+            lastArrowError = err
+            if ns.Store and ns.Store.LogError then ns.Store.LogError("flèche", err) end
+        end
     end)
 end
 
@@ -298,6 +305,11 @@ function ns.GuideArrow(pos)
         subText:SetText(muted .. (who or "Pas de position connue : lis le journal.") .. "|r")
         return
     end
+    if not pos and target.map and target.map == ns.CurrentMap() then
+        arrow:Hide()
+        subText:SetText(muted .. (who and (who .. " · ") or "") .. "position masquée par le jeu pour l'instant|r")
+        return
+    end
     local distance, dx, dy, here = ns.Aim(pos, target)
     if not dx then
         arrow:Hide()
@@ -305,6 +317,8 @@ function ns.GuideArrow(pos)
         return
     end
     local facing = GetPlayerFacing and GetPlayerFacing()
+    -- Orientation secrète : pas de rotation possible, on garde la distance et on cache la flèche.
+    if ns.IsSecret(facing) then facing = nil end
     if here then
         arrow:SetRotation(0)
         arrow:SetVertexColor(unpack(color("done")))

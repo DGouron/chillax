@@ -10,7 +10,8 @@ ns.listeners = {}
 function ns.On(event, handler)
     if not ns.handlers[event] then
         ns.handlers[event] = {}
-        frame:RegisterEvent(event)
+        -- Un événement inconnu du client (Forever en retire ou en ajoute) ne doit pas bloquer le chargement.
+        pcall(frame.RegisterEvent, frame, event)
     end
     table.insert(ns.handlers[event], handler)
 end

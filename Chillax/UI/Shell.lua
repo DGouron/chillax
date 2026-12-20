@@ -463,14 +463,21 @@ SlashCmdList.CHILLAX = function(message)
         print("|cffe2b657Chillax|r : " .. state .. ", " .. questie .. hint .. ".")
         return
     end
+    if message == "talent debug" or message == "talents debug" then
+        print("|cffe2b657Chillax|r : diagnostic des talents :")
+        for _, line in ipairs(ns.TalentPointsDebug and ns.TalentPointsDebug() or {}) do
+            print("  · " .. line)
+        end
+        return
+    end
     if message == "talent" or message == "talents" then
         local info = ns.TalentBannerRefresh and ns.TalentBannerRefresh(nil, true)
         if info and info.name then
-            local rankTxt = (info.rank and info.maxRank and info.maxRank > 1) and (" (" .. info.rank .. "/" .. info.maxRank .. ")") or ""
+            local rankTxt = (info.rank and info.maxRank and info.maxRank > 1) and (" (rang " .. info.rank .. "/" .. info.maxRank .. ")") or ""
             local treeTxt = info.tree and (" [" .. info.tree .. "]") or ""
             print("|cffe2b657Chillax|r : " .. info.count .. " point(s) libre(s) → " .. info.name .. rankTxt .. treeTxt .. (info.why and (" — " .. info.why) or ""))
         elseif info then
-            print("|cffe2b657Chillax|r : " .. info.count .. " point(s) libre(s) (aucun ordre pour cette classe/spé).")
+            print("|cffe2b657Chillax|r : " .. info.count .. " point(s) libre(s), aucun talent du plan trouvé dans ton arbre (onglet Talents, /chill talent debug).")
         else
             local lv, name = ns.NextTalent and ns.NextTalent()
             if lv and name then

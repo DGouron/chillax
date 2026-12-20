@@ -3678,7 +3678,7 @@
         1429
       ],
       "icon": "INV_Misc_Candle_01",
-      "why": "Comté-de-l'Or, puis l'est de la forêt et la garnison de l'ouest. Les étapes suivent le niveau des quêtes : prends tout un hub, fais-le, rends-le, passe au suivant.",
+      "why": "Comté-de-l'Or, puis l'est de la forêt et la garnison de l'ouest. Les hubs s'enchaînent par le chemin le plus court, sans sauter de niveau : prends tout un hub, fais-le, rends-le, passe au suivant.",
       "rapide": true,
       "steps": [
         {
@@ -3764,6 +3764,29 @@
           ]
         },
         {
+          "id": "r-elwynn-4",
+          "label": "L'abbaye de Comté-du-Nord : 1 quête",
+          "quests": [
+            96627
+          ],
+          "niveaux": [
+            6
+          ],
+          "requis": [
+            4
+          ],
+          "detail": "Niveau 6, environ 400 XP de quêtes.",
+          "ou": [
+            {
+              "zone": "Forêt d'Elwynn",
+              "map": 1429,
+              "x": 48.9,
+              "y": 41.6,
+              "nom": "L'abbaye de Comté-du-Nord"
+            }
+          ]
+        },
+        {
           "id": "r-elwynn-2",
           "label": "Le sud-ouest de la zone (34, 84) : 5 quêtes",
           "quests": [
@@ -3829,25 +3852,31 @@
           ]
         },
         {
-          "id": "r-elwynn-4",
-          "label": "L'abbaye de Comté-du-Nord : 1 quête",
+          "id": "r-elwynn-6",
+          "label": "La tour d'Azora : 3 quêtes",
           "quests": [
-            96627
+            91723,
+            91724,
+            91725
           ],
           "niveaux": [
-            6
+            8,
+            10,
+            10
           ],
           "requis": [
-            4
+            6,
+            7,
+            7
           ],
-          "detail": "Niveau 6, environ 400 XP de quêtes.",
+          "detail": "Niveau 8 à 10, environ 2 000 XP de quêtes.",
           "ou": [
             {
               "zone": "Forêt d'Elwynn",
               "map": 1429,
-              "x": 48.9,
-              "y": 41.6,
-              "nom": "L'abbaye de Comté-du-Nord"
+              "x": 65.1,
+              "y": 69.8,
+              "nom": "La tour d'Azora"
             }
           ]
         },
@@ -3887,35 +3916,6 @@
               "x": 82.5,
               "y": 63.8,
               "nom": "Le val d'Est"
-            }
-          ]
-        },
-        {
-          "id": "r-elwynn-6",
-          "label": "La tour d'Azora : 3 quêtes",
-          "quests": [
-            91723,
-            91724,
-            91725
-          ],
-          "niveaux": [
-            8,
-            10,
-            10
-          ],
-          "requis": [
-            6,
-            7,
-            7
-          ],
-          "detail": "Niveau 8 à 10, environ 2 000 XP de quêtes.",
-          "ou": [
-            {
-              "zone": "Forêt d'Elwynn",
-              "map": 1429,
-              "x": 65.1,
-              "y": 69.8,
-              "nom": "La tour d'Azora"
             }
           ]
         },
@@ -4042,6 +4042,42 @@
           ]
         },
         {
+          "id": "r-marche-3",
+          "label": "La ferme des Saldean : 5 quêtes",
+          "quests": [
+            109,
+            22,
+            38,
+            9,
+            92909
+          ],
+          "niveaux": [
+            10,
+            12,
+            13,
+            15,
+            15
+          ],
+          "requis": [
+            9,
+            9,
+            9,
+            8,
+            8
+          ],
+          "detail": "Niveau 10 à 15, environ 4 300 XP de quêtes.",
+          "marge": 1,
+          "ou": [
+            {
+              "zone": "Marche de l'Ouest",
+              "map": 1436,
+              "x": 56.0,
+              "y": 31.2,
+              "nom": "La ferme des Saldean"
+            }
+          ]
+        },
+        {
           "id": "r-marche-2",
           "label": "La Colline des sentinelles : 12 quêtes",
           "quests": [
@@ -4095,42 +4131,6 @@
               "x": 57,
               "y": 47.2,
               "nom": "La Colline des sentinelles"
-            }
-          ]
-        },
-        {
-          "id": "r-marche-3",
-          "label": "La ferme des Saldean : 5 quêtes",
-          "quests": [
-            109,
-            22,
-            38,
-            9,
-            92909
-          ],
-          "niveaux": [
-            10,
-            12,
-            13,
-            15,
-            15
-          ],
-          "requis": [
-            9,
-            9,
-            9,
-            8,
-            8
-          ],
-          "detail": "Niveau 10 à 15, environ 4 300 XP de quêtes.",
-          "marge": 1,
-          "ou": [
-            {
-              "zone": "Marche de l'Ouest",
-              "map": 1436,
-              "x": 56.0,
-              "y": 31.2,
-              "nom": "La ferme des Saldean"
             }
           ]
         }
@@ -4500,6 +4500,42 @@
           ]
         },
         {
+          "id": "r-sombrivage-3",
+          "label": "Le nord de la zone (44, 36) : 5 quêtes",
+          "quests": [
+            955,
+            956,
+            957,
+            4723,
+            4813
+          ],
+          "niveaux": [
+            12,
+            13,
+            13,
+            13,
+            14
+          ],
+          "requis": [
+            7,
+            7,
+            7,
+            11,
+            12
+          ],
+          "detail": "Niveau 12 à 14, environ 3 900 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
+          "marge": 1,
+          "ou": [
+            {
+              "zone": "Sombrivage",
+              "map": 1439,
+              "x": 44.2,
+              "y": 36.3,
+              "nom": "Le nord de la zone"
+            }
+          ]
+        },
+        {
           "id": "r-sombrivage-2",
           "label": "Le sud de la zone (44, 76) : 7 quêtes",
           "quests": [
@@ -4538,42 +4574,6 @@
               "x": 43.5,
               "y": 76.3,
               "nom": "Le sud de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-sombrivage-3",
-          "label": "Le nord de la zone (44, 36) : 5 quêtes",
-          "quests": [
-            955,
-            956,
-            957,
-            4723,
-            4813
-          ],
-          "niveaux": [
-            12,
-            13,
-            13,
-            13,
-            14
-          ],
-          "requis": [
-            7,
-            7,
-            7,
-            11,
-            12
-          ],
-          "detail": "Niveau 12 à 14, environ 3 900 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
-          "marge": 1,
-          "ou": [
-            {
-              "zone": "Sombrivage",
-              "map": 1439,
-              "x": 44.2,
-              "y": 36.3,
-              "nom": "Le nord de la zone"
             }
           ]
         },
@@ -4620,6 +4620,42 @@
           ]
         },
         {
+          "id": "r-sombrivage-6",
+          "label": "Le sud-ouest de la zone (33, 81) : 5 quêtes",
+          "quests": [
+            4730,
+            4731,
+            4732,
+            4733,
+            731
+          ],
+          "niveaux": [
+            16,
+            19,
+            19,
+            19,
+            20
+          ],
+          "requis": [
+            12,
+            13,
+            13,
+            13,
+            15
+          ],
+          "detail": "Niveau 16 à 20, environ 4 700 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
+          "marge": 1,
+          "ou": [
+            {
+              "zone": "Sombrivage",
+              "map": 1439,
+              "x": 32.7,
+              "y": 80.8,
+              "nom": "Le sud-ouest de la zone"
+            }
+          ]
+        },
+        {
           "id": "r-sombrivage-5",
           "label": "Le nord de la zone (53, 18) : 6 quêtes",
           "quests": [
@@ -4655,42 +4691,6 @@
               "x": 53.1,
               "y": 18.1,
               "nom": "Le nord de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-sombrivage-6",
-          "label": "Le sud-ouest de la zone (33, 81) : 5 quêtes",
-          "quests": [
-            4730,
-            4731,
-            4732,
-            4733,
-            731
-          ],
-          "niveaux": [
-            16,
-            19,
-            19,
-            19,
-            20
-          ],
-          "requis": [
-            12,
-            13,
-            13,
-            13,
-            15
-          ],
-          "detail": "Niveau 16 à 20, environ 4 700 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
-          "marge": 1,
-          "ou": [
-            {
-              "zone": "Sombrivage",
-              "map": 1439,
-              "x": 32.7,
-              "y": 80.8,
-              "nom": "Le sud-ouest de la zone"
             }
           ]
         }
@@ -5089,6 +5089,38 @@
           ]
         },
         {
+          "id": "r-paluns-3",
+          "label": "Le centre de la zone (50, 39) : 4 quêtes",
+          "quests": [
+            469,
+            98245,
+            98246,
+            98291
+          ],
+          "niveaux": [
+            21,
+            29,
+            29,
+            30
+          ],
+          "requis": [
+            18,
+            21,
+            21,
+            22
+          ],
+          "detail": "Niveau 21 à 30, environ 8 500 XP de quêtes.",
+          "ou": [
+            {
+              "zone": "Paluns",
+              "map": 1437,
+              "x": 49.9,
+              "y": 39.4,
+              "nom": "Le centre de la zone"
+            }
+          ]
+        },
+        {
           "id": "r-paluns-2",
           "label": "Le centre de la zone (56, 40) : 5 quêtes",
           "quests": [
@@ -5120,38 +5152,6 @@
               "map": 1437,
               "x": 56.4,
               "y": 40.4,
-              "nom": "Le centre de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-paluns-3",
-          "label": "Le centre de la zone (50, 39) : 4 quêtes",
-          "quests": [
-            469,
-            98245,
-            98246,
-            98291
-          ],
-          "niveaux": [
-            21,
-            29,
-            29,
-            30
-          ],
-          "requis": [
-            18,
-            21,
-            21,
-            22
-          ],
-          "detail": "Niveau 21 à 30, environ 8 500 XP de quêtes.",
-          "ou": [
-            {
-              "zone": "Paluns",
-              "map": 1437,
-              "x": 49.9,
-              "y": 39.4,
               "nom": "Le centre de la zone"
             }
           ]
@@ -6444,6 +6444,45 @@
           ]
         },
         {
+          "id": "r-rives-5",
+          "label": "Le sud de la zone (55, 73) : 6 quêtes",
+          "quests": [
+            94614,
+            94615,
+            94617,
+            94618,
+            94923,
+            94857
+          ],
+          "niveaux": [
+            38,
+            38,
+            38,
+            38,
+            38,
+            39
+          ],
+          "requis": [
+            36,
+            36,
+            36,
+            36,
+            36,
+            36
+          ],
+          "detail": "Niveau 38 à 39, environ 11 000 XP de quêtes. Dont 2 un peu à l'écart, à prendre en chemin.",
+          "marge": 1,
+          "ou": [
+            {
+              "zone": "Rives Claires",
+              "map": 2548,
+              "x": 54.9,
+              "y": 73,
+              "nom": "Le sud de la zone"
+            }
+          ]
+        },
+        {
           "id": "r-rives-4",
           "label": "Le sud de la zone (41, 63) : 7 quêtes",
           "quests": [
@@ -6481,45 +6520,6 @@
               "map": 2548,
               "x": 41.2,
               "y": 62.9,
-              "nom": "Le sud de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-rives-5",
-          "label": "Le sud de la zone (55, 73) : 6 quêtes",
-          "quests": [
-            94614,
-            94615,
-            94617,
-            94618,
-            94923,
-            94857
-          ],
-          "niveaux": [
-            38,
-            38,
-            38,
-            38,
-            38,
-            39
-          ],
-          "requis": [
-            36,
-            36,
-            36,
-            36,
-            36,
-            36
-          ],
-          "detail": "Niveau 38 à 39, environ 11 000 XP de quêtes. Dont 2 un peu à l'écart, à prendre en chemin.",
-          "marge": 1,
-          "ou": [
-            {
-              "zone": "Rives Claires",
-              "map": 2548,
-              "x": 54.9,
-              "y": 73,
               "nom": "Le sud de la zone"
             }
           ]
@@ -6734,6 +6734,35 @@
           ]
         },
         {
+          "id": "r-strangle2-3",
+          "label": "L'expédition Nesingwary : 3 quêtes",
+          "quests": [
+            338,
+            196,
+            97405
+          ],
+          "niveaux": [
+            40,
+            41,
+            44
+          ],
+          "requis": [
+            30,
+            28,
+            38
+          ],
+          "detail": "Niveau 40 à 44, environ 11 800 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
+          "ou": [
+            {
+              "zone": "Strangleronce",
+              "map": 1434,
+              "x": 35.7,
+              "y": 10.5,
+              "nom": "L'expédition Nesingwary"
+            }
+          ]
+        },
+        {
           "id": "r-strangle2-2",
           "label": "Le camp rebelle : 8 quêtes",
           "quests": [
@@ -6780,35 +6809,6 @@
               "x": 38.0,
               "y": 3.0,
               "nom": "Le camp rebelle"
-            }
-          ]
-        },
-        {
-          "id": "r-strangle2-3",
-          "label": "L'expédition Nesingwary : 3 quêtes",
-          "quests": [
-            338,
-            196,
-            97405
-          ],
-          "niveaux": [
-            40,
-            41,
-            44
-          ],
-          "requis": [
-            30,
-            28,
-            38
-          ],
-          "detail": "Niveau 40 à 44, environ 11 800 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
-          "ou": [
-            {
-              "zone": "Strangleronce",
-              "map": 1434,
-              "x": 35.7,
-              "y": 10.5,
-              "nom": "L'expédition Nesingwary"
             }
           ]
         }
@@ -7822,6 +7822,35 @@
           ]
         },
         {
+          "id": "r-berceau-3",
+          "label": "Le nord de la zone (52, 30) : 3 quêtes",
+          "quests": [
+            5244,
+            5245,
+            4861
+          ],
+          "niveaux": [
+            56,
+            56,
+            59
+          ],
+          "requis": [
+            53,
+            53,
+            53
+          ],
+          "detail": "Niveau 56 à 59, environ 9 500 XP de quêtes.",
+          "ou": [
+            {
+              "zone": "Berceau-de-l'Hiver",
+              "map": 1452,
+              "x": 52.0,
+              "y": 30.4,
+              "nom": "Le nord de la zone"
+            }
+          ]
+        },
+        {
           "id": "r-berceau-2",
           "label": "Le camp de Donova Snowden : 4 quêtes",
           "quests": [
@@ -7850,35 +7879,6 @@
               "x": 31.3,
               "y": 45.2,
               "nom": "Le camp de Donova Snowden"
-            }
-          ]
-        },
-        {
-          "id": "r-berceau-3",
-          "label": "Le nord de la zone (52, 30) : 3 quêtes",
-          "quests": [
-            5244,
-            5245,
-            4861
-          ],
-          "niveaux": [
-            56,
-            56,
-            59
-          ],
-          "requis": [
-            53,
-            53,
-            53
-          ],
-          "detail": "Niveau 56 à 59, environ 9 500 XP de quêtes.",
-          "ou": [
-            {
-              "zone": "Berceau-de-l'Hiver",
-              "map": 1452,
-              "x": 52.0,
-              "y": 30.4,
-              "nom": "Le nord de la zone"
             }
           ]
         }
@@ -7983,6 +7983,38 @@
           ]
         },
         {
+          "id": "r-hyjal-10",
+          "label": "Le sud-ouest de la zone (20, 78) : 4 quêtes",
+          "quests": [
+            93828,
+            93830,
+            93827,
+            95273
+          ],
+          "niveaux": [
+            57,
+            57,
+            58,
+            59
+          ],
+          "requis": [
+            54,
+            54,
+            54,
+            54
+          ],
+          "detail": "Niveau 57 à 59, environ 18 600 XP de quêtes.",
+          "ou": [
+            {
+              "zone": "Mont Hyjal",
+              "map": 2482,
+              "x": 20.2,
+              "y": 78.0,
+              "nom": "Le sud-ouest de la zone"
+            }
+          ]
+        },
+        {
           "id": "r-hyjal-2",
           "label": "Le sud-ouest de la zone (25, 76) : 16 quêtes",
           "quests": [
@@ -8048,6 +8080,45 @@
               "x": 25.3,
               "y": 75.9,
               "nom": "Le sud-ouest de la zone"
+            }
+          ]
+        },
+        {
+          "id": "r-hyjal-7",
+          "label": "L'ouest de la zone (31, 50) : 6 quêtes",
+          "quests": [
+            93615,
+            96979,
+            90702,
+            91696,
+            91698,
+            96991
+          ],
+          "niveaux": [
+            57,
+            57,
+            58,
+            58,
+            58,
+            59
+          ],
+          "requis": [
+            54,
+            54,
+            54,
+            54,
+            54,
+            56
+          ],
+          "detail": "Niveau 57 à 59, environ 27 800 XP de quêtes. Dont 3 un peu à l'écart, à prendre en chemin.",
+          "marge": 1,
+          "ou": [
+            {
+              "zone": "Mont Hyjal",
+              "map": 2482,
+              "x": 31.3,
+              "y": 50.3,
+              "nom": "L'ouest de la zone"
             }
           ]
         },
@@ -8130,6 +8201,84 @@
           ]
         },
         {
+          "id": "r-hyjal-9",
+          "label": "Le sud de la zone (49, 74) : 6 quêtes",
+          "quests": [
+            95318,
+            95319,
+            95378,
+            95379,
+            96322,
+            96435
+          ],
+          "niveaux": [
+            57,
+            57,
+            58,
+            58,
+            58,
+            58
+          ],
+          "requis": [
+            54,
+            54,
+            54,
+            54,
+            54,
+            54
+          ],
+          "detail": "Niveau 57 à 58, environ 32 700 XP de quêtes.",
+          "marge": 1,
+          "ou": [
+            {
+              "zone": "Mont Hyjal",
+              "map": 2482,
+              "x": 48.6,
+              "y": 73.5,
+              "nom": "Le sud de la zone"
+            }
+          ]
+        },
+        {
+          "id": "r-hyjal-8",
+          "label": "Le sud de la zone (48, 86) : 6 quêtes",
+          "quests": [
+            95316,
+            95317,
+            95320,
+            95380,
+            96262,
+            96255
+          ],
+          "niveaux": [
+            57,
+            57,
+            57,
+            57,
+            57,
+            58
+          ],
+          "requis": [
+            54,
+            54,
+            54,
+            54,
+            54,
+            54
+          ],
+          "detail": "Niveau 57 à 58, environ 30 800 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
+          "marge": 1,
+          "ou": [
+            {
+              "zone": "Mont Hyjal",
+              "map": 2482,
+              "x": 48.3,
+              "y": 85.7,
+              "nom": "Le sud de la zone"
+            }
+          ]
+        },
+        {
           "id": "r-hyjal-5",
           "label": "Le sud de la zone (54, 84) : 4 quêtes",
           "quests": [
@@ -8190,155 +8339,6 @@
               "x": 73.3,
               "y": 81.9,
               "nom": "Le sud-est de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-hyjal-7",
-          "label": "L'ouest de la zone (31, 50) : 6 quêtes",
-          "quests": [
-            93615,
-            96979,
-            90702,
-            91696,
-            91698,
-            96991
-          ],
-          "niveaux": [
-            57,
-            57,
-            58,
-            58,
-            58,
-            59
-          ],
-          "requis": [
-            54,
-            54,
-            54,
-            54,
-            54,
-            56
-          ],
-          "detail": "Niveau 57 à 59, environ 27 800 XP de quêtes. Dont 3 un peu à l'écart, à prendre en chemin.",
-          "marge": 1,
-          "ou": [
-            {
-              "zone": "Mont Hyjal",
-              "map": 2482,
-              "x": 31.3,
-              "y": 50.3,
-              "nom": "L'ouest de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-hyjal-8",
-          "label": "Le sud de la zone (48, 86) : 6 quêtes",
-          "quests": [
-            95316,
-            95317,
-            95320,
-            95380,
-            96262,
-            96255
-          ],
-          "niveaux": [
-            57,
-            57,
-            57,
-            57,
-            57,
-            58
-          ],
-          "requis": [
-            54,
-            54,
-            54,
-            54,
-            54,
-            54
-          ],
-          "detail": "Niveau 57 à 58, environ 30 800 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
-          "marge": 1,
-          "ou": [
-            {
-              "zone": "Mont Hyjal",
-              "map": 2482,
-              "x": 48.3,
-              "y": 85.7,
-              "nom": "Le sud de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-hyjal-9",
-          "label": "Le sud de la zone (49, 74) : 6 quêtes",
-          "quests": [
-            95318,
-            95319,
-            95378,
-            95379,
-            96322,
-            96435
-          ],
-          "niveaux": [
-            57,
-            57,
-            58,
-            58,
-            58,
-            58
-          ],
-          "requis": [
-            54,
-            54,
-            54,
-            54,
-            54,
-            54
-          ],
-          "detail": "Niveau 57 à 58, environ 32 700 XP de quêtes.",
-          "marge": 1,
-          "ou": [
-            {
-              "zone": "Mont Hyjal",
-              "map": 2482,
-              "x": 48.6,
-              "y": 73.5,
-              "nom": "Le sud de la zone"
-            }
-          ]
-        },
-        {
-          "id": "r-hyjal-10",
-          "label": "Le sud-ouest de la zone (20, 78) : 4 quêtes",
-          "quests": [
-            93828,
-            93830,
-            93827,
-            95273
-          ],
-          "niveaux": [
-            57,
-            57,
-            58,
-            59
-          ],
-          "requis": [
-            54,
-            54,
-            54,
-            54
-          ],
-          "detail": "Niveau 57 à 59, environ 18 600 XP de quêtes.",
-          "ou": [
-            {
-              "zone": "Mont Hyjal",
-              "map": 2482,
-              "x": 20.2,
-              "y": 78.0,
-              "nom": "Le sud-ouest de la zone"
             }
           ]
         },
@@ -8770,34 +8770,31 @@
           ]
         },
         {
-          "id": "r-maleterres-e-2",
-          "label": "Le sud-ouest de la zone (31, 78) : 4 quêtes",
+          "id": "r-maleterres-e-4",
+          "label": "Le nord de la zone (46, 16) : 3 quêtes",
           "quests": [
-            5149,
-            5152,
-            5241,
-            6024
+            5246,
+            5247,
+            5248
           ],
           "niveaux": [
-            55,
             56,
-            56,
-            60
+            57,
+            58
           ],
           "requis": [
-            50,
-            50,
-            50,
-            54
+            53,
+            53,
+            53
           ],
-          "detail": "Niveau 55 à 60, environ 15 200 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
+          "detail": "Niveau 56 à 58, environ 16 400 XP de quêtes.",
           "ou": [
             {
               "zone": "Maleterres de l'Est",
               "map": 1423,
-              "x": 31.1,
-              "y": 78.0,
-              "nom": "Le sud-ouest de la zone"
+              "x": 46.5,
+              "y": 16.0,
+              "nom": "Le nord de la zone"
             }
           ]
         },
@@ -8847,31 +8844,34 @@
           ]
         },
         {
-          "id": "r-maleterres-e-4",
-          "label": "Le nord de la zone (46, 16) : 3 quêtes",
+          "id": "r-maleterres-e-2",
+          "label": "Le sud-ouest de la zone (31, 78) : 4 quêtes",
           "quests": [
-            5246,
-            5247,
-            5248
+            5149,
+            5152,
+            5241,
+            6024
           ],
           "niveaux": [
+            55,
             56,
-            57,
-            58
+            56,
+            60
           ],
           "requis": [
-            53,
-            53,
-            53
+            50,
+            50,
+            50,
+            54
           ],
-          "detail": "Niveau 56 à 58, environ 16 400 XP de quêtes.",
+          "detail": "Niveau 55 à 60, environ 15 200 XP de quêtes. Dont 1 un peu à l'écart, à prendre en chemin.",
           "ou": [
             {
               "zone": "Maleterres de l'Est",
               "map": 1423,
-              "x": 46.5,
-              "y": 16.0,
-              "nom": "Le nord de la zone"
+              "x": 31.1,
+              "y": 78.0,
+              "nom": "Le sud-ouest de la zone"
             }
           ]
         }

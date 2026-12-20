@@ -242,7 +242,7 @@ local function renderLeft(plan)
 
     -- Choix de la spé : seulement celles qui ont un plan.
     local specs = ns.TalentBuildSpecs and ns.TalentBuildSpecs(plan.class) or {}
-    if #specs > 1 then
+    if #specs > 1 or (#specs > 0 and not build) then
         local x, top = 0, UI.cur.y
         for _, spec in ipairs(specs) do
             local label = ns.GEAR_SPEC_LABEL and ns.GEAR_SPEC_LABEL[spec] or spec

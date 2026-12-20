@@ -370,7 +370,7 @@ end
 local function buildSteps(entries)
     local steps, reached, spent = {}, {}, 0
     for _, entry in ipairs(entries) do
-        local key = entry.spell or entry.nom
+        local key = entry.spell or (entry.spells and entry.spells[1]) or entry.nom
         local points = (entry.rang or 1) - (reached[key] or 0)
         if points > 0 then
             reached[key] = entry.rang or 1
@@ -389,6 +389,8 @@ function ns.TalentBuild(class, spec)
         return { source = "build", spec = spec, title = build.titre, summary = build.resume, sources = build.sources,
             steps = buildSteps(build.etapes or {}) }
     end
+    -- Une classe qui a des builds vérifiés n'utilise plus les anciens ordres (écrits pour Classic).
+    if byClass then return nil end
     local order = ns.TalentOrderFor(class, spec)
     if order then
         return { source = "ordre", spec = spec, title = "Ordre du plan (non vérifié sur Forever)", steps = legacySteps(order) }

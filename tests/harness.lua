@@ -259,7 +259,7 @@ end
 
 SlashCmdList.CHILLAX("")
 check(panel:IsShown(), "panneau ouvert")
-for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "livres", "quetes", "stats", "persos", "cap60", "disponibles" }) do
+for _, tab in ipairs({ "route", "metiers", "sac", "decouvertes", "livres", "talents", "quetes", "stats", "persos", "cap60", "disponibles" }) do
     ns.db.ui.tab = tab
     texts = {}
     ns.Render()
@@ -814,10 +814,11 @@ if MODE ~= "real" then
     check(#notLearned == 1 and notLearned[1].id == "secourisme", "objectifs : Secourisme pas appris, mis de côté")
     table.remove(ns.plan.objectifs)
     local savedTalentClass, savedTalentOrders = ns.plan.talentClasse, ns.plan.talentOrders
-    ns.plan.talentOrders = nil
+    local savedPaladinBuild = ns.TALENT_BUILDS.PALADIN
+    ns.plan.talentOrders, ns.TALENT_BUILDS.PALADIN = nil, nil
     ns.plan.talentClasse = "PRIEST"
     check(ns.NextTalent() == nil, "talents : l'ordre d'une autre classe ne s'affiche pas")
-    ns.plan.talentClasse, ns.plan.talentOrders = savedTalentClass, savedTalentOrders
+    ns.plan.talentClasse, ns.plan.talentOrders, ns.TALENT_BUILDS.PALADIN = savedTalentClass, savedTalentOrders, savedPaladinBuild
     check(ns.NextTalentFor({ key = "Warlock-R", class = "WARLOCK", level = 24 }) == nil,
         "talents : aucune suggestion pour une classe sans ordre")
 
@@ -1914,11 +1915,18 @@ if MODE ~= "real" then
     check(#priestHints == 1 and priestHints[1].item.nom == "Bâton de l'ombre",
         "gear route : conseil d'équipement remonté pour le prêtre")
 
-    -- Talents multi-classes (10-60 dans plan.json) : Prêtre Ombre niv. 15 (Baguette) et niv. 20 (Focalisation noire).
+    -- Build Ombre vérifié (TalentBuilds.lua) : niv. 15 → Connexion spirituelle, niv. 20 → Fouet mental.
     local tLevel, tName = ns.NextTalentFor({ key = "TestPriest-R", class = "PRIEST", level = 14 })
     local tLevel2, tName2 = ns.NextTalentFor({ key = "TestPriest-R", class = "PRIEST", level = 19 })
-    check(tLevel == 15 and tName == "Spécialisation Baguette" and tLevel2 == 20 and tName2 == "Focalisation noire",
-        "talents : prêtre ombre 10-60 chargé depuis le plan")
+    check(tLevel == 15 and tName == "Connexion spirituelle" and tLevel2 == 20 and tName2 == "Fouet mental",
+        "talents : build Ombre Forever (Connexion spirituelle au 15, Fouet mental au 20)")
+    local priestPlan = ns.TalentBuild("PRIEST", "shadow")
+    local points = 0
+    for _, step in ipairs(priestPlan.steps) do points = points + step.points end
+    check(priestPlan.source == "build" and points == 51 and priestPlan.steps[#priestPlan.steps].level == 60,
+        "talents : build Ombre vérifié de 51 points, du 10 au 60")
+    check(ns.TalentBuild("PRIEST", "holy") == nil and ns.TalentBuild("MAGE", "frost") ~= nil,
+        "talents : anciens ordres ignorés pour une classe aux builds vérifiés, gardés ailleurs")
 
     -- Récompenses réelles du plan (Monastère écarlate) : Prêtre Ombre vs Sacré vs Paladin Protection.
     local smPhase
@@ -2097,12 +2105,12 @@ if MODE ~= "real" then
     UnitCharacterPoints = function() return 1 end
     local priest21 = { key = "TestPriest21-R", current = true, class = "PRIEST", faction = "Alliance", level = 21 }
     local p1 = ns.PendingTalent(priest21, 21)
-    check(p1 and p1.name == "Focalisation noire" and p1.rank == 2 and p1.maxRank == 5 and p1.tree == "Ombre" and p1.why ~= nil,
-        "talents : Prêtre niv. 21 (1 pt libre) → Focalisation noire (2/5) [Ombre]")
+    check(p1 and p1.name == "Fouet mental amélioré" and p1.rank == 1 and p1.maxRank == 2 and p1.why ~= nil,
+        "talents (arbre illisible) : Prêtre niv. 21, 1 pt libre → Fouet mental amélioré (1/2)")
     UnitCharacterPoints = function() return 2 end
     local p2 = ns.PendingTalent(priest21, 21)
-    check(p2 and p2.name == "Focalisation noire" and p2.rank == 1 and p2.maxRank == 5 and p2.count == 2,
-        "talents : Prêtre niv. 21 (2 pts libres) → premier point manquant Focalisation noire (1/5)")
+    check(p2 and p2.name == "Fouet mental" and p2.rank == 1 and p2.maxRank == 1 and p2.count == 2,
+        "talents (arbre illisible) : Prêtre niv. 21, 2 pts libres → premier point manquant Fouet mental")
     local savedClass = class
     class = "PRIEST"
     local savedLvl = level

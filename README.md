@@ -21,6 +21,7 @@
 | **Guidage en jeu** | Flèche directionnelle vers le prochain geste (*prendre / faire / rendre*), apprentissage automatique des entrées de grottes et des passages inter-cartes, et suivi des **trajets** (vol, bateau, pied). |
 | **Quêtes chronométrées** | Alertes à l’acceptation et aux paliers (5 min, 2 min, 1 min, 30 s), priorité automatique dans le guidage, détours intelligents si le chrono tient. |
 | **Métiers & Sac** | Routes rang par rang (Minage, Forge, Couture, Enchantement, Pêche…) et tri automatique des sacs par **Item ID** (*garder / désenchanter / HV / marchand*), indépendant de la langue du client. |
+| **Talents** | Onglet *Talents* : l’**arbre réel de Forever** lu en jeu (C_Traits), dessiné en trois arbres, avec la **vision au niveau 60**, l’ordre des points et le **pourquoi** de chaque choix. Bandeau « point à dépenser » basé sur tes rangs réels (Maj-clic : onglet). |
 | **Livres de bibliothèque** | Suivi des 40 livres, paliers 10 / 20 / 25 / 35 avec récompense conseillée selon ta classe, repères sur la minicarte et annonces de zone. |
 | **Découvertes** | Carnet d’indices sans spoiler (bouton *Révéler* uniquement si tu bloques). |
 | **Multi-perso & Rythme** | Profils `route` / `mule`, progression indépendante par reroll, historique `/played` et XP/h. |
@@ -54,6 +55,7 @@
 | `/chill profil <route\|mule>` | Choisit le profil du personnage |
 | `/chill export` · `/chill import` | Génère ou colle une chaîne `CHILLAX1:` pour synchroniser avec le web |
 | `/chill rappels` | Active / coupe les rappels de passage en chat |
+| `/chill talent` · `/chill talent debug` | Réaffiche le bandeau du prochain talent ; diagnostic de l’arbre lu en jeu |
 | `/chill debug` · `/chill reset` | Affiche les erreurs protégées ou remet la fenêtre au centre |
 
 ---

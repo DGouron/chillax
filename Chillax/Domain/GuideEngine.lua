@@ -533,7 +533,9 @@ ns.GUIDE_ORDER = {
 local function pace()
     if GetUnitSpeed then
         local ok, _, run = pcall(GetUnitSpeed, "player")
-        if ok and type(run) == "number" and run > 0 then return run end
+        -- Forever rend parfois la vitesse « secrète » : la comparer lève une erreur et casse le guidage.
+        local secret = issecretvalue and issecretvalue(run)
+        if ok and not secret and type(run) == "number" and run > 0 then return run end
     end
     return ns.CHRONO.vitesse
 end

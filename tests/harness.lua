@@ -1374,6 +1374,15 @@ if MODE ~= "real" then
         and ns.GestureSeconds({ kind = "faire", texts = { "Explorer la tour" } }) == 60
         and ns.GestureSeconds({ kind = "rendre" }) == 10, "chrono : temps sur place estimé (5 loups, objectif sans compte, PNJ)")
     local timedHub = ns.HubGestures()
+    -- Valeur secrète du client : de type « number », mais toute comparaison lève une erreur.
+    local refuse = function() error("attempt to compare a secret number value") end
+    local SECRET_SPEED = setmetatable({}, { __lt = refuse, __le = refuse })
+    local savedSpeed, savedSecret, realType = GetUnitSpeed, issecretvalue, type
+    GetUnitSpeed, issecretvalue = function() return 0, SECRET_SPEED end, function(value) return value == SECRET_SPEED end
+    type = function(value) if value == SECRET_SPEED then return "number" end return realType(value) end
+    local okSecret = pcall(ns.GestureTour, timedHub, ns.PlayerSpot())
+    type, GetUnitSpeed, issecretvalue = realType, savedSpeed, savedSecret
+    check(okSecret, "guidage : vitesse de course secrète (Forever) ignorée sans erreur")
     local roomy, _, _, roomyDetour = ns.PickGesture(timedHub.gestures, ns.PlayerSpot())
     check(roomy and roomy.quest == 903 and roomy.kind == "prendre" and roomyDetour and roomyDetour > 10 and roomyDetour < 25
         and timedHub.current[1].quest == 902,

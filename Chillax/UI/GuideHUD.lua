@@ -359,3 +359,154 @@ for _, event in ipairs({ "QUEST_LOG_UPDATE", "QUEST_ACCEPTED", "QUEST_TURNED_IN"
     ns.On(event, queue)
 end
 ns.Listen("STATE_CHANGED", queue)
+
+-- Bandeau persistant de talent à dépenser (reste affiché jusqu'à ce que les points soient dépensés).
+local talentBanner, tbEyebrow, tbTitle, tbWhy, tbHint
+local dismissedTalentLevel
+
+local function openTalentFrame()
+    if ToggleTalentFrame then
+        pcall(ToggleTalentFrame)
+    elseif PlayerTalentFrame_Toggle then
+        pcall(PlayerTalentFrame_Toggle)
+    end
+end
+
+local function saveTalentBannerPos(self)
+    local point, _, relative, x, y = self:GetPoint()
+    ns.Store.UI().talentBanner = { point = point, relative = relative, x = x, y = y }
+end
+
+local function buildTalentBanner()
+    if talentBanner then return talentBanner end
+    talentBanner = CreateFrame("Button", "ChillaxTalentBanner", UIParent)
+    talentBanner:SetSize(380, 76)
+    talentBanner:SetFrameStrata("HIGH")
+    talentBanner:SetClampedToScreen(true)
+    talentBanner:SetMovable(true)
+    talentBanner:EnableMouse(true)
+    talentBanner:RegisterForDrag("LeftButton")
+    talentBanner:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    local saved = ns.Store.UI().talentBanner
+    if saved and saved.point then
+        talentBanner:SetPoint(saved.point, UIParent, saved.relative or saved.point, saved.x or 0, saved.y or 0)
+    else
+        talentBanner:SetPoint("TOP", UIParent, "TOP", 0, -90)
+    end
+
+    local bg = color("bg")
+    local back = talentBanner:CreateTexture(nil, "BACKGROUND")
+    back:SetAllPoints()
+    back:SetColorTexture(bg[1], bg[2], bg[3], 0.94)
+
+    local gold = color("gold")
+    local edge = talentBanner:CreateTexture(nil, "BORDER")
+    edge:SetPoint("TOPLEFT")
+    edge:SetPoint("BOTTOMLEFT")
+    edge:SetWidth(4)
+    edge:SetColorTexture(gold[1], gold[2], gold[3], 1)
+
+    local topBorder = talentBanner:CreateTexture(nil, "BORDER")
+    topBorder:SetPoint("TOPLEFT", 0, 0)
+    topBorder:SetPoint("TOPRIGHT", 0, 0)
+    topBorder:SetHeight(1)
+    topBorder:SetColorTexture(gold[1], gold[2], gold[3], 0.45)
+
+    local botBorder = talentBanner:CreateTexture(nil, "BORDER")
+    botBorder:SetPoint("BOTTOMLEFT", 0, 0)
+    botBorder:SetPoint("BOTTOMRIGHT", 0, 0)
+    botBorder:SetHeight(1)
+    botBorder:SetColorTexture(gold[1], gold[2], gold[3], 0.45)
+
+    local icon = talentBanner:CreateTexture(nil, "ARTWORK")
+    icon:SetTexture("Interface\\Icons\\INV_Misc_Book_11")
+    icon:SetSize(40, 40)
+    icon:SetPoint("LEFT", 14, 0)
+
+    local function makeText(fontName, fallback, y, justify)
+        local fs = talentBanner:CreateFontString(nil, "OVERLAY")
+        fs:SetFontObject(fontOf(fontName, fallback))
+        fs:SetPoint("TOPLEFT", 66, y)
+        fs:SetPoint("TOPRIGHT", -14, y)
+        fs:SetJustifyH(justify or "LEFT")
+        fs:SetWordWrap(false)
+        return fs
+    end
+
+    tbEyebrow = makeText("tiny", GameFontHighlightSmall, -9)
+    tbTitle = makeText("heading", GameFontNormal, -23)
+    tbWhy = makeText("small", GameFontHighlightSmall, -41)
+    tbHint = makeText("tiny", GameFontHighlightSmall, -57)
+
+    talentBanner:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    talentBanner:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        saveTalentBannerPos(self)
+        self.movedAt = GetTime and GetTime() or 0
+    end)
+    talentBanner:SetScript("OnClick", function(self, button)
+        if self.movedAt and GetTime and GetTime() - self.movedAt < 0.3 then return end
+        if button == "RightButton" then
+            local info = ns.PendingTalent and ns.PendingTalent()
+            dismissedTalentLevel = info and info.playerLevel or nil
+            self:Hide()
+            print("|cffe2b657Chillax|r : bandeau talent masqué jusqu'au prochain niveau (/chill talent pour le réafficher).")
+        else
+            openTalentFrame()
+        end
+    end)
+    talentBanner:Hide()
+    return talentBanner
+end
+
+function ns.TalentBannerShown()
+    return talentBanner ~= nil and talentBanner:IsShown() == true
+end
+
+function ns.TalentBannerRefresh(levelOverride, forceShow)
+    if forceShow then dismissedTalentLevel = nil end
+    local info = ns.PendingTalent and ns.PendingTalent(ns.Me(), levelOverride) or nil
+    if not info then
+        if talentBanner then talentBanner:Hide() end
+        return nil
+    end
+    if dismissedTalentLevel and dismissedTalentLevel == info.playerLevel and not forceShow then
+        if talentBanner then talentBanner:Hide() end
+        return info
+    end
+    local banner = buildTalentBanner()
+    local goldHex = hexColor(color("gold"))
+    local inkHex = hexColor(color("ink"))
+    local mutedHex = hexColor(color("muted"))
+    local ptsLabel = info.count > 1 and (info.count .. " POINTS DE TALENT") or "1 POINT DE TALENT"
+    local specPart = (info.specLabel and info.specLabel ~= "") and ("  ·  Spé " .. info.specLabel) or ""
+    tbEyebrow:SetText(goldHex .. ptsLabel .. " À DÉPENSER" .. mutedHex .. specPart .. "|r")
+
+    if info.name then
+        local rankTxt = (info.rank and info.maxRank and info.maxRank > 1)
+            and (" (" .. info.rank .. "/" .. info.maxRank .. ")")
+            or ""
+        local treeTxt = info.tree and ("  " .. mutedHex .. "[" .. info.tree .. "]|r") or ""
+        tbTitle:SetText(inkHex .. info.name .. goldHex .. rankTxt .. "|r" .. treeTxt)
+        tbWhy:SetText(mutedHex .. (info.why or ("Conseillé niveau " .. info.level)) .. "|r")
+    else
+        tbTitle:SetText(inkHex .. "Point disponible (niveau " .. info.playerLevel .. ")|r")
+        tbWhy:SetText(mutedHex .. "Aucun ordre configuré pour cette classe/spé.|r")
+    end
+    tbHint:SetText(mutedHex .. "Clic : ouvrir les talents  ·  Clic droit : masquer  ·  Glisser : déplacer|r")
+    banner:Show()
+    return info
+end
+
+for _, event in ipairs({ "PLAYER_ENTERING_WORLD", "CHARACTER_POINTS_CHANGED", "PLAYER_TALENT_UPDATE" }) do
+    ns.On(event, function() ns.Safe("bandeau talent", function() ns.TalentBannerRefresh() end) end)
+end
+ns.On("PLAYER_LEVEL_UP", function(newLevel)
+    dismissedTalentLevel = nil
+    C_Timer.After(0.5, function()
+        ns.Safe("bandeau talent level up", function() ns.TalentBannerRefresh(tonumber(newLevel)) end)
+    end)
+end)
+ns.Listen("STATE_CHANGED", function()
+    ns.Safe("bandeau talent state", function() ns.TalentBannerRefresh() end)
+end)

@@ -2082,6 +2082,30 @@ if MODE ~= "real" then
     check(ns.HasFlightOnMap(1437) == true and ns.KnownFlightsList() ~= nil,
         "director : détecte les points de vol déjà débloqués")
     level = savedLevel
+
+    -- Bandeau talent persistant (ex. Prêtre niv. 21 avec 1 ou 2 points libres).
+    local savedPoints = UnitCharacterPoints
+    UnitCharacterPoints = function() return 1 end
+    local priest21 = { key = "TestPriest21-R", current = true, class = "PRIEST", faction = "Alliance", level = 21 }
+    local p1 = ns.PendingTalent(priest21, 21)
+    check(p1 and p1.name == "Focalisation noire" and p1.rank == 2 and p1.maxRank == 5 and p1.tree == "Ombre" and p1.why ~= nil,
+        "talents : Prêtre niv. 21 (1 pt libre) → Focalisation noire (2/5) [Ombre]")
+    UnitCharacterPoints = function() return 2 end
+    local p2 = ns.PendingTalent(priest21, 21)
+    check(p2 and p2.name == "Focalisation noire" and p2.rank == 1 and p2.maxRank == 5 and p2.count == 2,
+        "talents : Prêtre niv. 21 (2 pts libres) → premier point manquant Focalisation noire (1/5)")
+    local savedClass = class
+    class = "PRIEST"
+    local savedLvl = level
+    level = 21
+    UnitCharacterPoints = function() return 1 end
+    ns.TalentBannerRefresh(21, true)
+    check(ns.TalentBannerShown() == true, "bandeau talent : affiché tant que des points sont libres")
+    SlashCmdList.CHILLAX("talent")
+    UnitCharacterPoints = function() return 0 end
+    ns.TalentBannerRefresh(21)
+    check(ns.TalentBannerShown() == false, "bandeau talent : masqué dès que tous les points sont dépensés")
+    UnitCharacterPoints, class, level = savedPoints, savedClass, savedLvl
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

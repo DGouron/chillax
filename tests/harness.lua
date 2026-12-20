@@ -2859,6 +2859,25 @@ do
     GetMacroInfo, CreateMacro, EditMacro, DeleteMacro = saved.getMacro, saved.createMacro, saved.editMacro, saved.deleteMacro
     ns.EvaluateItemLink = saved.evalLink
 end
+do
+    -- Vérification de la parité FR/EN et du rendu en anglais (enUS).
+    local missingEn, missingFr = 0, 0
+    for k in pairs(ns.Locales.frFR or {}) do
+        if ns.Locales.enUS[k] == nil then missingEn = missingEn + 1 end
+    end
+    for k in pairs(ns.Locales.enUS or {}) do
+        if type(k) == "string" and k ~= "__index" and ns.Locales.frFR[k] == nil then missingFr = missingFr + 1 end
+    end
+    check(missingEn == 0 and missingFr == 0, "i18n : parité totale des clés frFR et enUS")
+    local savedL = ns.L
+    ns.L = ns.Locales.enUS
+    check(ns.T("tip_prof_now") == "in progress" and ns.T("hud_grind_badge") == "GRIND"
+        and ns.T("qr_best_upgrade") == "Chillax — best upgrade"
+        and ns.T("alert_patrol") == "patrol"
+        and ns.T("eg_kind_acces") == "Raid Attunement",
+        "i18n : les nouveaux libellés s'affichent bien en anglais (enUS)")
+    ns.L = savedL
+end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)
 for _, e in ipairs(errors) do print("  " .. e) end

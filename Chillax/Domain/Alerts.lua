@@ -169,11 +169,12 @@ local function alertMessage(text, urgent)
     end
 end
 
-local CLS_FR = {
-    Elite = "Élite",
-    Rare = "Rare",
-    RareElite = "Rare élite",
-}
+local function clsLabel(cls)
+    if cls == "Elite" then return ns.T("cls_elite") end
+    if cls == "Rare" then return ns.T("cls_rare") end
+    if cls == "RareElite" then return ns.T("cls_rare_elite") end
+    return cls
+end
 
 function ns.CheckUnitAlert(unit)
     if type(unit) ~= "string" or type(UnitName) ~= "function" then return nil end
@@ -193,8 +194,8 @@ function ns.CheckUnitAlert(unit)
             if not alerted[alertKey] then
                 alerted[alertKey] = true
                 local okLvl, lvl = pcall(UnitLevel, unit)
-                local lvlText = (okLvl and type(lvl) == "number" and lvl > 0) and (" (niv. " .. lvl .. ")") or ""
-                local msg = string.format("rare à proximité : %s%s !", name, lvlText)
+                local lvlText = (okLvl and type(lvl) == "number" and lvl > 0) and (" (" .. ns.T("stats_lvl_prefix", lvl) .. ")") or ""
+                local msg = ns.T("alert_rare", name, lvlText)
                 alertMessage(msg, true)
                 return { kind = "rare", id = npcId, name = name, message = msg }
             end
@@ -208,10 +209,10 @@ function ns.CheckUnitAlert(unit)
         alerted[alertKey] = true
         local lvl = danger.min and (danger.max and danger.max ~= danger.min and (danger.min .. "-" .. danger.max) or tostring(danger.min))
         local detail = {}
-        if lvl and danger.min > 0 then table.insert(detail, "niv. " .. lvl) end
-        if danger.cls then table.insert(detail, CLS_FR[danger.cls] or danger.cls) end
-        if danger.patrol then table.insert(detail, "patrouille") end
-        local msg = string.format("danger : %s (%s).", name, table.concat(detail, " · "))
+        if lvl and danger.min > 0 then table.insert(detail, (ns.T("stats_lvl_prefix", danger.min):gsub(tostring(danger.min) .. "$", lvl))) end
+        if danger.cls then table.insert(detail, clsLabel(danger.cls)) end
+        if danger.patrol then table.insert(detail, ns.T("alert_patrol")) end
+        local msg = ns.T("alert_danger", name, table.concat(detail, " · "))
         alertMessage(msg, danger.cls == "Elite" or danger.cls == "RareElite")
         return { kind = "danger", id = danger.id, name = name, message = msg }
     end

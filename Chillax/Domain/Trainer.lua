@@ -112,7 +112,7 @@ function ns.TrainerLevelAlert(newLevel, who)
     if #names == 0 then return nil end
     local preview = table.concat(names, ", ", 1, math.min(3, #names))
     if #names > 3 then preview = preview .. "…" end
-    return string.format("formateur de classe (niv. %d) : %d sort(s) à apprendre (%s).", newLevel, #names, preview)
+    return ns.T("trainer_alert", newLevel, #names, preview)
 end
 
 ns.On("PLAYER_LEVEL_UP", function(newLevel)

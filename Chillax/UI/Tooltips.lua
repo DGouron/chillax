@@ -38,7 +38,7 @@ function ns.TooltipLinesForItem(link, itemId, quality)
             local spec = specLabel(eval.spec)
             if eval.equippedScore == nil then
                 table.insert(lines, {
-                    text = string.format("Chillax (%s) : +%s (emplacement vide)", spec, formatDelta(eval.score)),
+                    text = string.format("Chillax (%s) : +%s (%s)", spec, formatDelta(eval.score), ns.T("tip_empty_slot")),
                     r = 0.35, g = 0.88, b = 0.45,
                 })
             elseif eval.delta and eval.delta > 0.05 then
@@ -62,29 +62,29 @@ function ns.TooltipLinesForItem(link, itemId, quality)
         if ok and need and need.main then
             local main = need.main
             local target = (need.needNow and need.needNow > 0) and need.needNow or need.needTotal
-            local bankPart = (need.haveBank and need.haveBank > 0) and string.format(", %d banque", need.haveBank) or ""
+            local bankPart = (need.haveBank and need.haveBank > 0) and ns.T("tip_prof_bank", need.haveBank) or ""
             local rawTotal = (need.rawBag or 0) + (need.rawBank or 0)
-            local rawPart = (not need.isRaw and rawTotal > 0) and string.format(", +%d bruts", rawTotal) or ""
-            local kindTag = need.primary and "" or " [secondaire]"
+            local rawPart = (not need.isRaw and rawTotal > 0) and ns.T("tip_prof_raw", rawTotal) or ""
+            local kindTag = need.primary and "" or ns.T("tip_prof_secondary")
             local counts = string.format("%d/%d%s%s", need.totalHave or 0, target, bankPart, rawPart)
             if need.state == "now" then
                 table.insert(lines, {
-                    text = string.format("%s%s (en cours) : %s", main.skill, kindTag, counts),
+                    text = string.format("%s%s (%s) : %s", main.skill, kindTag, ns.T("tip_prof_now"), counts),
                     r = 0.96, g = 0.78, b = 0.28,
                 })
             elseif need.state == "ready" then
                 table.insert(lines, {
-                    text = string.format("%s%s (prêt !) : %s", main.skill, kindTag, counts),
+                    text = string.format("%s%s (%s) : %s", main.skill, kindTag, ns.T("tip_prof_ready"), counts),
                     r = 0.35, g = 0.88, b = 0.45,
                 })
             elseif need.state == "later" then
                 table.insert(lines, {
-                    text = string.format("%s%s (plus tard) : %s", main.skill, kindTag, counts),
+                    text = string.format("%s%s (%s) : %s", main.skill, kindTag, ns.T("tip_prof_later"), counts),
                     r = 0.55, g = 0.78, b = 0.95,
                 })
             elseif need.state == "surplus" then
                 table.insert(lines, {
-                    text = string.format("%s%s (surplus) : %s — vendable", main.skill, kindTag, counts),
+                    text = string.format("%s%s (%s) : %s — %s", main.skill, kindTag, ns.T("tip_prof_surplus"), counts, ns.T("tip_prof_sellable")),
                     r = 0.65, g = 0.64, b = 0.58,
                 })
             end
@@ -101,7 +101,7 @@ function ns.TooltipLinesForItem(link, itemId, quality)
                 local okDe, can = pcall(ns.CanDisenchant, fake)
                 if okDe and can then
                     table.insert(lines, {
-                        text = "Enchantement : à désenchanter",
+                        text = ns.T("tip_disenchant"),
                         r = 0.48, g = 0.76, b = 1.0,
                     })
                 end
@@ -112,7 +112,7 @@ function ns.TooltipLinesForItem(link, itemId, quality)
     -- 4. Camelote (#9)
     if quality == 0 and ns.AutoSellEnabled and ns.AutoSellEnabled() then
         table.insert(lines, {
-            text = "Camelote : vente auto chez le marchand",
+            text = ns.T("tip_junk"),
             r = 0.62, g = 0.62, b = 0.64,
         })
     end

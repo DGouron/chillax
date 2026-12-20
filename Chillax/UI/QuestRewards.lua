@@ -98,17 +98,17 @@ local function updateRewards(isQuestLog)
         icon.label:SetText(UPGRADE_FALLBACK)
         icon.label:SetTextColor(0.32, 0.92, 0.45)
         icon.label:Show()
-        icon.tipText = "Chillax — meilleure amélioration" .. (spec ~= "" and (" (" .. spec .. ")") or "")
+        icon.tipText = ns.T("qr_best_upgrade") .. (spec ~= "" and (" (" .. spec .. ")") or "")
         icon.tipSub = eval and eval.equippedScore ~= nil
-            and ("+" .. formatDelta(eval.delta) .. " vs " .. (eval.equippedName or "équipé"))
-            or ("+" .. formatDelta(eval and eval.score or 0) .. " (emplacement vide)")
+            and ("+" .. formatDelta(eval.delta) .. " vs " .. (eval.equippedName or ""))
+            or ("+" .. formatDelta(eval and eval.score or 0) .. " (" .. ns.T("tip_empty_slot") .. ")")
         icon.tipR, icon.tipG, icon.tipB = 0.32, 0.92, 0.45
     else
         icon.label:Hide()
         icon.tex:SetTexture(GOLD_ICON)
         icon.tex:Show()
-        icon.tipText = "Chillax — meilleure revente"
-        icon.tipSub = formatGold(result.bestSellPrice) .. " au marchand (aucune amélioration détectée)."
+        icon.tipText = ns.T("qr_best_sell")
+        icon.tipSub = ns.T("qr_best_sell_sub", formatGold(result.bestSellPrice))
         icon.tipR, icon.tipG, icon.tipB = 0.96, 0.78, 0.24
     end
     icon:Show()

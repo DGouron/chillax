@@ -19,7 +19,7 @@ function ns.CheckBreath(value, maxValue)
     if ratio < 0.35 and not breathWarned then
         breathWarned = true
         if shouldAlert() then
-            print("|cffe2b657Chillax|r : attention, souffle bas (noyade imminente) !")
+            print("|cffe2b657Chillax|r : " .. ns.T("breath_alert"))
             if PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
                 pcall(PlaySound, SOUNDKIT.RAID_WARNING)
             end

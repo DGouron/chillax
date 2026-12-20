@@ -10,11 +10,12 @@ local beginCard, endCard = UI.beginCard, UI.endCard
 local eyebrow, heading, section = UI.eyebrow, UI.heading, UI.section
 local listRow = UI.listRow
 
-local KIND_LABEL = {
-    t05 = "Set T0.5",
-    acces = "Accès raid",
-    cle = "Clé donjon",
-}
+local function kindLabel(kind)
+    if kind == "t05" then return ns.T("eg_kind_t05") end
+    if kind == "acces" then return ns.T("eg_kind_acces") end
+    if kind == "cle" then return ns.T("eg_kind_cle") end
+    return kind
+end
 
 local function renderEndgame()
     local me = ns.Me and ns.Me() or {}
@@ -40,7 +41,7 @@ local function renderEndgame()
         if ch.kind ~= currentGroup then
             currentGroup = ch.kind
             addSpace(6)
-            putText(string.upper(KIND_LABEL[ch.kind] or ch.kind), F.tiny, C.gold, 0, cur.y, cur.width)
+            putText(string.upper(kindLabel(ch.kind)), F.tiny, C.gold, 0, cur.y, cur.width)
             cur.y = cur.y + 16
         end
         local st = ns.EndgameChainStatus(ch, me)
@@ -59,15 +60,15 @@ local function renderEndgame()
     use(right)
     cur = UI.cur
     local status = ns.EndgameChainStatus(selected, me)
-    eyebrow(KIND_LABEL[selected.kind] or "Fin de jeu")
+    eyebrow(kindLabel(selected.kind))
     heading(selected.title, status.allDone and C.done or C.ink)
     local top = cur.y + 2
     local ratio = status.total > 0 and status.done / status.total or 0
     rect(0, top, cur.width, 5, C.road, 1, "BORDER")
     rect(0, top, math.max(1, cur.width * ratio), 5, status.allDone and C.done or C.gold, 1, "ARTWORK")
     cur.y = top + 14
-    addText(string.format("%d / %d étape(s) validée(s)%s", status.done, status.total,
-        status.allDone and "  ·  Terminé !" or ""), F.small, status.allDone and C.done or C.muted, 0, 10)
+    addText(ns.T("eg_progress", status.done, status.total, status.allDone and ns.T("eg_done_suffix") or ""),
+        F.small, status.allDone and C.done or C.muted, 0, 10)
 
     section(ns.T("section_steps"))
     local cardTop = beginCard()

@@ -51,16 +51,16 @@ local function renderStats()
     local cur = UI.cur
     local level = UnitLevel("player")
     local xp, xpMax = UnitXP("player"), UnitXPMax("player")
-    local list = { { ns.T("stats_level"), tostring(level), math.floor(xp / math.max(xpMax, 1) * 100) .. " % vers le suivant" } }
+    local list = { { ns.T("stats_level"), tostring(level), ns.T("stats_to_next", math.floor(xp / math.max(xpMax, 1) * 100)) } }
     local rested = ns.Safe("repos", GetXPExhaustion)
     if rested and rested > 0 then
-        table.insert(list, { ns.T("stats_rested"), math.floor(rested / math.max(xpMax, 1) * 100) .. " %", "d'un niveau en bonus" })
+        table.insert(list, { ns.T("stats_rested"), math.floor(rested / math.max(xpMax, 1) * 100) .. " %", ns.T("stats_rested_sub") })
     end
     local pace = ns.Pace()
     if pace then
-        table.insert(list, { ns.T("stats_played"), ns.Duration(pace.total), "dont " .. ns.Duration(pace.levelPlayed) .. " sur ce niveau" })
+        table.insert(list, { ns.T("stats_played"), ns.Duration(pace.total), ns.T("stats_level_played", ns.Duration(pace.levelPlayed)) })
         if pace.perHour then
-            table.insert(list, { ns.T("stats_pace"), math.floor(pace.perHour) .. " XP/h", "niveau suivant dans " .. ns.Duration(pace.eta) })
+            table.insert(list, { ns.T("stats_pace"), math.floor(pace.perHour) .. " XP/h", ns.T("stats_eta", ns.Duration(pace.eta)) })
         end
     end
     tiles(list)
@@ -78,7 +78,7 @@ local function renderStats()
         local barX, barW = 60, cur.width - 60 - 96
         for index = #rows, 1, -1 do
             local row = rows[index]
-            putText("niv. " .. row.level, F.small, row.level == level and C.gold or C.muted, 0, cur.y, 56)
+            putText(ns.T("stats_lvl_prefix", row.level), F.small, row.level == level and C.gold or C.muted, 0, cur.y, 56)
             rect(barX, cur.y + 4, barW, 8, C.road, 1, "BORDER")
             rect(barX, cur.y + 4, math.max(barW * row.seconds / longest, 3), 8, C.gold, 1, "ARTWORK")
             putText(ns.Duration(row.seconds), F.small, C.ink, cur.width - 90, cur.y, 90, "RIGHT")
@@ -98,7 +98,7 @@ local function renderStats()
             local r = cmp.rows[index]
             local dSign = r.delta <= 0 and "−" or "+"
             local dCol = r.delta <= 0 and C.done or C.late
-            putText("niv. " .. r.level, F.small, C.muted, 0, cur.y, 56)
+            putText(ns.T("stats_lvl_prefix", r.level), F.small, C.muted, 0, cur.y, 56)
             putText(ns.Duration(r.cur) .. " vs " .. ns.Duration(r.ref), F.small, C.ink, 60, cur.y, cur.width - 160)
             putText(dSign .. ns.Duration(math.abs(r.delta)), F.small, dCol, cur.width - 90, cur.y, 90, "RIGHT")
             cur.y = cur.y + 18

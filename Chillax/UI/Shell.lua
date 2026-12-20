@@ -184,7 +184,7 @@ local function render()
     local ok, err = pcall(tabByKey[tab].render)
     if not ok then
         UI.use(right)
-        UI.addText("Erreur d'affichage : " .. tostring(err), F.small, C.alert)
+        UI.addText(ns.T("ui_render_err", tostring(err)), F.small, C.alert)
         ns.Safe("affichage", function() error(err, 0) end)
     end
     for _, canvas in ipairs({ left, right }) do
@@ -361,13 +361,13 @@ SLASH_CHILLAX3 = "/fdr"
 SlashCmdList.CHILLAX = function(message)
     message = (message or ""):lower()
     if message == "aide" or message == "help" then
-        print("|cffe2b657Chillax|r — commandes disponibles :")
-        print("  /chill : ouvrir/fermer le panneau · /chill sync : instantané · /chill debug : erreurs")
-        print("  /chill spe <nom> : spé équipement · /chill vente on|off : gris auto · /chill badges on|off")
-        print("  /chill bulles on|off : infobulles · /chill gossip on|off : skip vol/auberge")
-        print("  /chill sorts : sorts manqués · /chill orphelines : quêtes hors route · /chill hv : scan HV")
-        print("  /chill cible [off] : macro de ciblage · /chill dangers · /chill marchands")
-        print("  /chill rapide [niveau|off] · /chill guide [normal|off] · /chill rappels on|off")
+        print("|cffe2b657" .. ns.T("help_header") .. "|r")
+        print(ns.T("help_line_1"))
+        print(ns.T("help_line_2"))
+        print(ns.T("help_line_3"))
+        print(ns.T("help_line_4"))
+        print(ns.T("help_line_5"))
+        print(ns.T("help_line_6"))
         return
     end
     if message == "sync" then
@@ -384,7 +384,7 @@ SlashCmdList.CHILLAX = function(message)
     if message == "debug" then
         local list = ns.Store.Errors()
         if #list == 0 then
-            print("|cffe2b657Chillax|r : aucune erreur enregistrée.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_no_errors"))
         end
         for _, entry in ipairs(list) do
             print(string.format("|cffe2b657Chillax|r [%s] %s : %s", date("%H:%M", entry.at), entry.label, entry.message))
@@ -406,7 +406,7 @@ SlashCmdList.CHILLAX = function(message)
     end
     if message == "unpin" or message == "auto" then
         if ns.ClearPinnedGoal then ns.ClearPinnedGoal() end
-        print("|cffe2b657Chillax|r : suivi adaptatif automatique réactivé.")
+        print("|cffe2b657Chillax|r : " .. ns.T("cmd_unpin"))
         return
     end
     if message == "export" then
@@ -479,26 +479,26 @@ SlashCmdList.CHILLAX = function(message)
         if #missing == 0 then
             local nextLvl, count = ns.NextTrainerLevel and ns.NextTrainerLevel()
             if nextLvl then
-                print(string.format("|cffe2b657Chillax|r : tous tes sorts sont à jour (prochains au niveau %d : %d).", nextLvl, count))
+                print("|cffe2b657Chillax|r : " .. ns.T("trainer_uptodate_next", nextLvl, count))
             else
-                print("|cffe2b657Chillax|r : tous tes sorts sont à jour.")
+                print("|cffe2b657Chillax|r : " .. ns.T("trainer_uptodate"))
             end
         else
-            print(string.format("|cffe2b657Chillax|r : %d sort(s) non appris :", #missing))
+            print("|cffe2b657Chillax|r : " .. ns.T("trainer_missing", #missing))
             for i = 1, math.min(8, #missing) do
                 local s = missing[i]
-                print(string.format("  • niv. %d : %s%s", s.level, s.name, s.race and " (racial)" or ""))
+                print(string.format("  • %s : %s%s", ns.T("stats_lvl_prefix", s.level), s.name, s.race and ns.T("trainer_racial") or ""))
             end
-            if #missing > 8 then print(string.format("  … et %d autre(s).", #missing - 8)) end
+            if #missing > 8 then print(ns.T("trainer_more", #missing - 8)) end
         end
         return
     end
     if message == "orphelines" or message == "orphans" then
         local orphans = ns.OrphanQuests and ns.OrphanQuests() or {}
         if #orphans == 0 then
-            print("|cffe2b657Chillax|r : aucune quête orpheline dans ton journal.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_orphans_none"))
         else
-            print(string.format("|cffe2b657Chillax|r : %d quête(s) hors route :", #orphans))
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_orphans_count", #orphans))
             for i = 1, math.min(8, #orphans) do
                 local q = orphans[i]
                 print(string.format("  • [%d] %s%s", q.level or 0, q.title, q.zone and (" (" .. q.zone .. ")") or ""))
@@ -509,13 +509,14 @@ SlashCmdList.CHILLAX = function(message)
     if message == "dangers" then
         local list = ns.DangerousInZone and ns.DangerousInZone() or {}
         if #list == 0 then
-            print("|cffe2b657Chillax|r : aucun élite ou patrouille répertorié dans cette zone.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_dangers_none"))
         else
-            print(string.format("|cffe2b657Chillax|r : %d danger(s) connu(s) ici :", #list))
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_dangers_count", #list))
             for i = 1, math.min(8, #list) do
                 local m = list[i]
                 local lvl = m.min and (m.max and m.max ~= m.min and (m.min .. "-" .. m.max) or tostring(m.min)) or "?"
-                print(string.format("  • %s (niv. %s · %s%s)", m.nom, lvl, m.cls or "Normal", m.patrol and " · patrouille" or ""))
+                local lvlStr = (ns.T("stats_lvl_prefix", m.min or 0):gsub(tostring(m.min or 0) .. "$", lvl))
+                print(string.format("  • %s (%s · %s%s)", m.nom, lvlStr, m.cls or "Normal", m.patrol and (" · " .. ns.T("alert_patrol")) or ""))
             end
         end
         return
@@ -523,9 +524,9 @@ SlashCmdList.CHILLAX = function(message)
     if message == "marchands" or message == "vendors" then
         local list = ns.LimitedVendorsInZone and ns.LimitedVendorsInZone() or {}
         if #list == 0 then
-            print("|cffe2b657Chillax|r : aucun marchand à objets limités connu dans cette zone.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_vendors_none"))
         else
-            print(string.format("|cffe2b657Chillax|r : %d marchand(s) à objets limités ici :", #list))
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_vendors_count", #list))
             for i = 1, math.min(8, #list) do
                 local v = list[i]
                 print(string.format("  • %s (%.1f, %.1f — %s)", v.nom, v.x, v.y, v.kind))
@@ -535,19 +536,18 @@ SlashCmdList.CHILLAX = function(message)
     end
     if message == "cible off" then
         local ok = ns.DeleteTargetMacro and ns.DeleteTargetMacro()
-        print("|cffe2b657Chillax|r : " .. (ok and "macro ChillaxCible supprimée." or "macro absente ou combat en cours."))
+        print("|cffe2b657Chillax|r : " .. ns.T(ok and "cmd_macro_deleted" or "cmd_macro_missing"))
         return
     end
     if message == "cible" then
         local names = ns.CurrentGuideTargetNames and ns.CurrentGuideTargetNames() or {}
         local ok, status = ns.UpdateTargetMacro and ns.UpdateTargetMacro(names, 8)
         if ok then
-            print(string.format("|cffe2b657Chillax|r : macro ChillaxCible %s (%s).",
-                status == "created" and "créée" or "mise à jour", table.concat(names, ", ")))
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_macro_ok", ns.T(status == "created" and "cmd_macro_created" or "cmd_macro_updated"), table.concat(names, ", ")))
         elseif status == "combat" then
-            print("|cffe2b657Chillax|r : impossible de modifier la macro en combat.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_macro_combat"))
         else
-            print("|cffe2b657Chillax|r : aucune cible détectée pour la macro (sélectionne une cible ou active un hub).")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_macro_empty"))
         end
         return
     end
@@ -565,11 +565,11 @@ SlashCmdList.CHILLAX = function(message)
     if message == "hv" then
         local ok, err = ns.ScanAHUpgrades and ns.ScanAHUpgrades()
         if ok then
-            print("|cffe2b657Chillax|r : scan HV lancé, résultat affiché dès réception.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_ah_started"))
         elseif err == "cooldown" then
-            print("|cffe2b657Chillax|r : scan complet HV en recharge, réessaie plus tard.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_ah_cd"))
         else
-            print("|cffe2b657Chillax|r : ouvre d'abord l'Hôtel des Ventes pour scanner les améliorations.")
+            print("|cffe2b657Chillax|r : " .. ns.T("cmd_ah_open"))
         end
         return
     end

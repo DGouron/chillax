@@ -126,10 +126,10 @@ local function build()
     frame:SetScript("OnEnter", function(self)
         if not GameTooltip then return end
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-        GameTooltip:SetText("Ultra fast · prochain geste")
-        GameTooltip:AddLine("Clic : sur la carte (et flèche TomTom)", 1, 1, 1)
-        GameTooltip:AddLine("Clic droit : la tournée du hub dans Chillax", 1, 1, 1)
-        GameTooltip:AddLine("Glisser : déplacer · /chill guide : couper", 0.6, 0.6, 0.64)
+        GameTooltip:SetText(ns.T("hud_tip_title"))
+        GameTooltip:AddLine(ns.T("hud_tip_click"), 1, 1, 1)
+        GameTooltip:AddLine(ns.T("hud_tip_right"), 1, 1, 1)
+        GameTooltip:AddLine(ns.T("hud_tip_drag"), 0.6, 0.6, 0.64)
         GameTooltip:Show()
     end)
     frame:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -161,8 +161,8 @@ local function fillGesture()
     if not gesture then
         local grind = ns.GrindTarget and ns.GrindTarget(hub)
         if grind then
-            kindText:SetText(hexColor(color("gold")) .. "FARMER|r")
-            nameText:SetText(string.format("Farme jusqu'au niv. %d (+%d)", grind.targetLevel, grind.missing))
+            kindText:SetText(hexColor(color("gold")) .. ns.T("hud_grind_badge") .. "|r")
+            nameText:SetText(ns.T("hud_grind_title", grind.targetLevel, grind.missing))
             nameText:SetTextColor(unpack(color("gold")))
             subText:SetText(grind.tip)
             subText:SetTextColor(unpack(color("muted")))
@@ -172,7 +172,7 @@ local function fillGesture()
         kindText:SetText(hexColor(color("muted")) .. "HUB|r")
         nameText:SetText(hub.step.label or "Hub")
         nameText:SetTextColor(unpack(color("ink")))
-        subText:SetText("Rien de prenable pour l'instant : un niveau ou la quête d'avant manque.")
+        subText:SetText(ns.T("hud_hub_empty"))
         subText:SetTextColor(unpack(color("muted")))
         frame.edge:SetColorTexture(unpack(color("hairline")))
         return
@@ -227,9 +227,9 @@ local function fillLegRows()
             local tint, state = color("muted"), ""
             if index < travel.index then
                 local done = leg.type ~= "pv" and leg.type ~= "foyer" or ns.LegDone(leg)
-                tint, state = done and color("done") or color("muted"), done and "fait" or "passé"
+                tint, state = done and color("done") or color("muted"), done and ns.T("hud_leg_done") or ns.T("hud_leg_skipped")
             elseif index == travel.index then
-                tint, state = color("ink"), "en cours"
+                tint, state = color("ink"), ns.T("hud_leg_active")
             end
             row.left:SetText(hexColor(tint) .. index .. ". " .. leg.texte .. "|r")
             row.right:SetText(hexColor(tint) .. state .. "|r")
@@ -253,18 +253,18 @@ local function fillRows()
             local mark = quest.complete and hexColor(color("done")) or hexColor(color("ink"))
             if quest.failed then mark = hexColor(color("alert")) end
             row.left:SetText(mark .. quest.name .. "|r")
-            local progress = quest.complete and "à rendre" or (quest.note and quest.note:match("(%d+%s*/%s*%d+)%s*$")) or ""
+            local progress = quest.complete and ns.T("hud_quest_turnin") or (quest.note and quest.note:match("(%d+%s*/%s*%d+)%s*$")) or ""
             local tint = quest.complete and hexColor(color("done")) or hexColor(color("muted"))
             if not quest.complete and onTheWay[quest.quest] then
                 -- Un objectif sur ton trajet : à faire en passant (le geste en cours est ailleurs).
-                progress = "en chemin" .. (progress ~= "" and (" · " .. progress) or "")
+                progress = ns.T("hud_quest_ontheway") .. (progress ~= "" and (" · " .. progress) or "")
                 tint = hexColor(color("teal"))
             end
             if quest.failed then
-                progress, tint = "ratée", hexColor(color("alert"))
+                progress, tint = ns.T("hud_quest_failed"), hexColor(color("alert"))
             elseif quest.deadline then
                 local left = ns.ChronoLeft(quest) or 0
-                progress = ns.ChronoText(left) .. (quest.complete and " · à rendre" or "")
+                progress = ns.ChronoText(left) .. (quest.complete and (" · " .. ns.T("hud_quest_turnin")) or "")
                 tint = hexColor(color(left <= ns.CHRONO.urgent and "alert" or "gold"))
             end
             row.right:SetText(tint .. progress .. "|r")
@@ -348,7 +348,7 @@ function ns.GuideArrow(pos)
                 local secs = math.max(0, math.floor(flight.remaining + 0.5))
                 timerText = string.format(" · %d:%02d", math.floor(secs / 60), secs % 60)
             end
-            subText:SetText(muted .. "en vol" .. (travel.leg.lieu and (" vers " .. travel.leg.lieu) or "") .. timerText .. "|r")
+            subText:SetText(muted .. ns.T("hud_in_flight") .. (travel.leg.lieu and ns.T("hud_to_dest", travel.leg.lieu) or "") .. timerText .. "|r")
             return
         end
         who = travel.leg.note or (target and target.npc)
@@ -368,7 +368,7 @@ function ns.GuideArrow(pos)
             who = (who and (who .. " · ") or "") .. "chrono " .. math.floor(known / 60 + 0.5) .. " min"
         end
         if target and target.entree then
-            who = (who and (who .. " · ") or "") .. "par l'entrée : " .. target.entree
+            who = (who and (who .. " · ") or "") .. ns.T("hud_entrance", target.entree)
         end
     end
     if not target then

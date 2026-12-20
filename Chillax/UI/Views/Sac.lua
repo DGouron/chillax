@@ -85,8 +85,8 @@ local function renderSac()
     if totals.unknown > 0 then
         local hasAuctionator = _G.Auctionator and Auctionator.API and Auctionator.API.v1
         addText(hasAuctionator
-            and (totals.unknown .. " objet" .. (totals.unknown > 1 and "s" or "") .. " sans prix HV : lance un scan Auctionator à l'hôtel des ventes.")
-            or "Auctionator absent : prix du marchand à la place des prix HV.",
+            and ns.T("bags_ah_scan_hint", totals.unknown)
+            or ns.T("bags_no_auctionator"),
             F.small, C.late, 0, 8)
     end
     -- La règle dite selon les métiers du perso : la forge mange le minerai, la couture le tissu,
@@ -136,9 +136,9 @@ local function renderSac()
     for _, row in ipairs(groups.hv) do
         local note
         if not row.known then
-            note = "pas encore de prix HV : prix marchand"
+            note = ns.T("bags_no_ah_price")
         elseif row.count > 1 then
-            note = money(row.unit) .. " pièce"
+            note = ns.T("bags_per_unit", money(row.unit))
         end
         local reason = row.surplus and ("Tes recettes en réclament " .. row.need .. " : le reste se vend.") or nil
         itemRow(row, row.known and money(row.value) or (hex(C.muted) .. money(row.value) .. "|r"), note, reason)
@@ -147,7 +147,7 @@ local function renderSac()
     section(ns.T("bags_vendor_section", money(totals.marchand)))
     if #groups.marchand == 0 then addText(ns.T("bags_vendor_empty"), F.small, C.muted, 0, 6) end
     for _, row in ipairs(groups.marchand) do
-        itemRow(row, money(row.value), row.entry.quality ~= 0 and "lié : seulement au marchand" or nil)
+        itemRow(row, money(row.value), row.entry.quality ~= 0 and ns.T("bags_bound_vendor") or nil)
     end
 
     section(ns.T("bags_prof_section"))
@@ -156,13 +156,13 @@ local function renderSac()
         local info = ns.ProfessionNeed and ns.ProfessionNeed(row.entry.id)
         local note
         if info and info.main then
-            local tag = info.state == "ready" and "prêt !" or (info.state == "now" and "en cours" or "plus tard")
-            local bankPart = (info.haveBank and info.haveBank > 0) and (", " .. info.haveBank .. " en banque") or ""
+            local tag = info.state == "ready" and ns.T("tip_prof_ready") or (info.state == "now" and ns.T("tip_prof_now") or ns.T("tip_prof_later"))
+            local bankPart = (info.haveBank and info.haveBank > 0) and ns.T("bags_bank_part", info.haveBank) or ""
             note = info.main.skill .. " (" .. tag .. ")" .. bankPart
         else
             note = row.need and ("tes recettes en réclament encore " .. row.need) or "minerai, barre ou pierre : la forge"
         end
-        itemRow(row, row.need and (row.count .. " / " .. row.need) or nil, note, "Ne le vends pas : tes métiers en ont besoin.")
+        itemRow(row, row.need and (row.count .. " / " .. row.need) or nil, note, ns.T("bags_keep_reason"))
     end
 end
 

@@ -83,10 +83,10 @@ ns.On("REPLICATE_ITEM_LIST_UPDATE", function()
     scanning = false
     local top = ns.Safe("scan HV", function() return processReplicate(5) end, {}) or {}
     if #top == 0 then
-        print("|cffe2b657Chillax|r : aucune amélioration abordable trouvée à l'HV.")
+        print("|cffe2b657Chillax|r : " .. ns.T("ah_none"))
         return
     end
-    print(string.format("|cffe2b657Chillax|r : top %d amélioration(s) HV :", #top))
+    print("|cffe2b657Chillax|r : " .. ns.T("ah_top", #top))
     for _, item in ipairs(top) do
         local gold = math.floor(item.buyout / 10000)
         local silver = math.floor((item.buyout % 10000) / 100)

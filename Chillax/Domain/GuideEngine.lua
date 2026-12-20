@@ -163,17 +163,17 @@ function ns.HearthAdvice(travelSeconds)
     travelSeconds = tonumber(travelSeconds) or 0
     if cd <= 0 then
         if travelSeconds >= 180 then
-            return { ready = true, cooldown = 0, action = "use", reason = "foyer prêt : bon moment pour le trajet" }
+            return { ready = true, cooldown = 0, action = "use", reason = ns.T("hs_use") }
         end
         if travelSeconds > 0 then
-            return { ready = true, cooldown = 0, action = "save", reason = "garde le foyer pour le grand retour" }
+            return { ready = true, cooldown = 0, action = "save", reason = ns.T("hs_save") }
         end
-        return { ready = true, cooldown = 0, action = "ready", reason = "foyer prêt" }
+        return { ready = true, cooldown = 0, action = "ready", reason = ns.T("hs_ready") }
     end
     if travelSeconds > 0 and cd <= travelSeconds then
-        return { ready = false, cooldown = cd, action = "wait", reason = "foyer prêt pendant le trajet" }
+        return { ready = false, cooldown = cd, action = "wait", reason = ns.T("hs_wait") }
     end
-    return { ready = false, cooldown = cd, action = "cooldown", reason = string.format("foyer en recharge (%d min)", math.ceil(cd / 60)) }
+    return { ready = false, cooldown = cd, action = "cooldown", reason = ns.T("hs_cd", math.ceil(cd / 60)) }
 end
 
 -- Conseil « Farme ici jusqu'au niveau X » (#4) quand un hub attend le niveau du joueur.
@@ -204,7 +204,7 @@ function ns.GrindTarget(hub, who)
         local mapId = ns.CurrentMap and ns.CurrentMap()
         local spots = ns.Safe("farm", function() return ns.BestFarm(rank, level, mapId) end, {}) or {}
         if spots[1] and spots[1].zone then
-            tip = string.format("farm XP + Minage à %s", spots[1].zone.zone)
+            tip = ns.T("grind_tip_mining", spots[1].zone.zone)
         end
     end
     return {
@@ -212,7 +212,7 @@ function ns.GrindTarget(hub, who)
         currentLevel = level,
         missing = target - level,
         zone = zone,
-        tip = tip or ("farme à " .. zone .. " ou fais un donjon de la tranche"),
+        tip = tip or ns.T("grind_tip_zone", zone),
     }
 end
 

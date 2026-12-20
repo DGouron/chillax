@@ -19,6 +19,7 @@ Adapters\MapPinsAdapter.lua
 
 Domain\PackRegistry.lua
 Domain\GearAdvisor.lua
+Domain\Equipment.lua
 Domain\Talents.lua
 Domain\Character.lua
 Domain\Route.lua
@@ -32,6 +33,7 @@ Domain\Profil.lua
 Domain\Livres.lua
 Domain\Chrono.lua
 Domain\GuideEngine.lua
+Domain\Director.lua
 
 Sync\ImportExport.lua
 

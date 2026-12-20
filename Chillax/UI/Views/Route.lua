@@ -295,7 +295,8 @@ local function renderPhaseDetail(phase, ctx)
             .. hex(C.muted) .. "  ·  " .. (ns.T and ns.T("gear_spec_label", specLabel) or ("Spé : " .. specLabel)) .. "|r",
             F.small, C.ink, 16, 3, cur.width - 32)
         for _, hint in ipairs(gearHints) do
-            local line = (hint.item.nom or "?") .. (hint.source and (hex(C.muted) .. " · " .. hint.source .. "|r") or "")
+            local vs = hint.equippedName and (hex(C.done) .. " (vs " .. hint.equippedName .. ")|r") or ""
+            local line = (hint.item.nom or "?") .. vs .. (hint.source and (hex(C.muted) .. " · " .. hint.source .. "|r") or "")
             addText("• " .. line, F.small, C.ink, 20, 2, cur.width - 36)
         end
         endCard(top, C.azure)
@@ -559,6 +560,50 @@ local function renderGestureTour(ctx)
     endCard(top, C.azure)
 end
 
+local function renderDirectorCard()
+    if not ns.Direct then return end
+    local rec = ns.Safe("director", function() return ns.Direct() end)
+    if not rec or not rec.primary then return end
+    local cur = UI.cur
+    local p = rec.primary
+    local top = beginCard()
+    local tag = p.pinned and (" · " .. hex(C.gold) .. ns.T("director_pinned") .. "|r") or ""
+    addText(hex(C.gold) .. ns.T("director_eyebrow") .. "|r" .. tag, F.small, C.ink, 16, 2, cur.width - 32)
+    addText(p.title, F.heading, C.ink, 16, 2, cur.width - 32)
+    if p.summary and p.summary ~= "" then
+        addText(p.summary, F.small, C.muted, 16, 6, cur.width - 32)
+    end
+    local x = 16
+    if p.phase or p.tab then
+        x = x + putButton(ns.T("director_follow"), function()
+            ns.FollowCandidate(p, true)
+            UI.render()
+        end, x, cur.y, { active = p.pinned, color = C.gold, height = 22 }) + 6
+    end
+    if rec.pinned then
+        x = x + putButton(ns.T("director_unpin"), function()
+            ns.ClearPinnedGoal()
+            UI.render()
+        end, x, cur.y, { color = C.muted, height = 22 }) + 6
+    end
+    cur.y = cur.y + 28
+    if #rec.alternatives > 0 then
+        addText(ns.T("director_other_paths"), F.small, C.muted, 16, 4, cur.width - 32)
+        for _, alt in ipairs(rec.alternatives) do
+            local label = alt.title .. (alt.summary and (hex(C.muted) .. " · " .. alt.summary .. "|r") or "")
+            local rowY = cur.y
+            local btnW = putButton(ns.T("director_follow"), function()
+                ns.FollowCandidate(alt, true)
+                UI.render()
+            end, 16, rowY, { color = C.azure, height = 20 })
+            putText(label, F.small, C.ink, 16 + btnW + 8, rowY + 3, cur.width - 32 - btnW - 8)
+            cur.y = rowY + 24
+        end
+    end
+    endCard(top, C.gold)
+    addSpace(8)
+end
+
 local function renderRoute()
     local ctx = routeContext()
     if ctx.me.profil == "mule" then
@@ -643,6 +688,7 @@ local function renderRoute()
     end
 
     use(right)
+    renderDirectorCard()
     if selected == "cap60" then
         renderCapSummary()
         return

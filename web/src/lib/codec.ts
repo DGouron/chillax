@@ -37,6 +37,8 @@ export function encodeChillaxState(char: CharacterState): string {
     etapes: char.etapes,
     zones: char.zones ?? {},
     rapide: char.rapide,
+    pin: char.pin,
+    style: char.style,
   };
   return PREFIX + utf8ToBase64(JSON.stringify(payload));
 }
@@ -67,5 +69,7 @@ export function decodeChillaxState(raw: string): CharacterState {
     etapes: data.etapes && typeof data.etapes === "object" ? data.etapes : {},
     zones: data.zones && typeof data.zones === "object" ? data.zones : {},
     rapide: data.rapide,
+    pin: typeof data.pin === "string" ? data.pin : undefined,
+    style: data.style && typeof data.style === "object" ? data.style : undefined,
   };
 }

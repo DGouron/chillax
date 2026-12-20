@@ -122,6 +122,14 @@ local FR = {
     chrono_started = "quête chronométrée « %s » : %s %s%s.%s",
     chrono_failed = "« %s » a échoué (chrono écoulé). Abandonne-la dans le journal et reprends-la%s.",
     chrono_from_npc = " chez %s",
+
+    -- Director adaptatif
+    director_eyebrow = "Recommandé maintenant",
+    director_other_paths = "Autres pistes :",
+    director_follow = "Suivre",
+    director_pinned = "Épinglé",
+    director_unpin = "Auto",
+    director_cmd_none = "Aucune recommandation active pour ce profil.",
 }
 
 ns.Locales = ns.Locales or {}

@@ -1959,6 +1959,61 @@ if MODE ~= "real" then
         and ns.Store.Perso(dstKey).etapes["step-b"].done == true
         and ns.Store.Perso(dstKey).spe == "shadow",
         "sync : import fusionne par horodatage (récent gagne, plus ancien ignoré)")
+
+    -- Phase adaptative : Equipment (+Δ réel) & Director (GPS multi-signaux, inertie, pin, style).
+    local savedGetInv, savedGetStats, savedMap, savedLog = GetInventoryItemLink, GetItemStats, ns.CurrentMap, ns.QuestLog
+    GetInventoryItemLink = function(_, slot)
+        if slot == 16 then return "|Hitem:1001::::::::24:::::|h[Bâton usé]|h" end
+        return nil
+    end
+    GetItemStats = function(link)
+        if link and link:find("Bâton usé") then return { ITEM_MOD_INTELLECT_SHORT = 3 } end
+        if link and link:find("Bâton du Néant") then
+            return { ITEM_MOD_INTELLECT_SHORT = 25, ITEM_MOD_SPIRIT_SHORT = 20, ITEM_MOD_SPELL_POWER_SHORT = 35 }
+        end
+        return {}
+    end
+    ns.ClearEquipmentCache()
+    local livePriest = { key = "TestPriest-R", current = true, class = "PRIEST", faction = "Alliance", level = 36 }
+    local weakHints = smPhase and ns.RouteGearHints(smPhase, livePriest) or {}
+    check(#weakHints == 1 and weakHints[1].item.nom == "Baguette illusoire" and weakHints[1].equippedName == "Bâton usé" and weakHints[1].delta > 30,
+        "equipment : +Δ positif face à un vieux bâton équipé")
+
+    GetInventoryItemLink = function(_, slot)
+        if slot == 16 then return "|Hitem:9999::::::::60:::::|h[Bâton du Néant]|h" end
+        return nil
+    end
+    ns.ClearEquipmentCache()
+    local strongHints = smPhase and ns.RouteGearHints(smPhase, livePriest) or {}
+    check(#strongHints == 0 or strongHints[1].item.nom ~= "Baguette illusoire",
+        "equipment : un objet inférieur au slot déjà porté n'est plus conseillé")
+
+    -- Director : si le joueur dévie aux Paluns (1437) avec des quêtes en cours, le GPS pivote sur Les Paluns.
+    GetInventoryItemLink, GetItemStats = savedGetInv, savedGetStats
+    ns.ClearEquipmentCache()
+    ns.CurrentMap = function() return 1437 end
+    ns.QuestLog = function()
+        return {
+            { id = 99001, title = "Quête Paluns 1", zone = "Les Paluns", complete = true },
+            { id = 99002, title = "Quête Paluns 2", zone = "Les Paluns", complete = false },
+        }
+    end
+    local rec = ns.Direct()
+    check(rec and rec.primary and rec.primary.here == true and rec.primary.readyQuests >= 1,
+        "director : pivote automatiquement sur la zone où le joueur joue réellement")
+    check(#rec.alternatives >= 1, "director : propose des pistes alternatives contextualisées")
+
+    -- Pin manuel + désépinglage + apprentissage du style.
+    ns.PinGoal("monastere")
+    local pinnedRec = ns.Direct()
+    check(pinnedRec.primary and pinnedRec.primary.id == "monastere" and pinnedRec.primary.pinned == true,
+        "director : un objectif épinglé passe en tête")
+    ns.ClearPinnedGoal()
+    ns.RecordStyle("dungeon", 0.3)
+    check(ns.PlayerStyle().dungeon > 1.2, "director : le style observé évolue avec les actions du joueur")
+    SlashCmdList.CHILLAX("now")
+    SlashCmdList.CHILLAX("auto")
+    ns.CurrentMap, ns.QuestLog = savedMap, savedLog
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

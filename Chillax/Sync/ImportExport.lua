@@ -255,6 +255,8 @@ function ns.ExportState(key)
         etapes = perso.etapes or {},
         zones = perso.zones or {},
         rapide = perso.rapide,
+        pin = perso.pin,
+        style = perso.style,
     }
     return PREFIX .. b64encode(jsonEncode(payload))
 end
@@ -299,6 +301,8 @@ function ns.ImportState(raw, targetKey)
     if type(payload.spe) == "string" then perso.spe = payload.spe end
     if type(payload.profil) == "string" then perso.profil = payload.profil end
     if type(payload.rapide) == "table" then perso.rapide = payload.rapide end
+    if type(payload.pin) == "string" then perso.pin = payload.pin end
+    if type(payload.style) == "table" then perso.style = payload.style end
     if ns.Fire then ns.Fire("STATE_CHANGED") end
     return true, merged
 end

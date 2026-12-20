@@ -355,6 +355,24 @@ SlashCmdList.CHILLAX = function(message)
         end
         return
     end
+    if message == "now" or message == "quoi" then
+        local rec = ns.Direct and ns.Safe("director", function() return ns.Direct() end)
+        if not rec or not rec.primary then
+            print("|cffe2b657Chillax|r : " .. ns.T("director_cmd_none"))
+            return
+        end
+        print("|cffe2b657Chillax|r : " .. rec.primary.title .. " (" .. (rec.primary.summary or "") .. ").")
+        for i = 1, math.min(2, #rec.alternatives) do
+            local alt = rec.alternatives[i]
+            print("  • " .. alt.title .. " — " .. (alt.summary or ""))
+        end
+        return
+    end
+    if message == "unpin" or message == "auto" then
+        if ns.ClearPinnedGoal then ns.ClearPinnedGoal() end
+        print("|cffe2b657Chillax|r : suivi adaptatif automatique réactivé.")
+        return
+    end
     if message == "export" then
         if ns.OpenExportDialog then ns.OpenExportDialog() end
         return

@@ -122,6 +122,14 @@ local EN = {
     chrono_started = "timed quest \"%s\": %s %s%s.%s",
     chrono_failed = "\"%s\" failed (timer expired). Abandon it in your quest log and pick it up again%s.",
     chrono_from_npc = " from %s",
+
+    -- Director adaptatif
+    director_eyebrow = "Recommended right now",
+    director_other_paths = "Other options:",
+    director_follow = "Follow",
+    director_pinned = "Pinned",
+    director_unpin = "Auto",
+    director_cmd_none = "No active recommendation for this profile.",
 }
 
 ns.Locales = ns.Locales or {}

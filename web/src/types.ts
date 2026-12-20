@@ -167,6 +167,8 @@ export interface CharacterState {
   etapes: Record<string, StepState>;
   zones?: Record<string, string>;
   rapide?: { on?: boolean; cible?: number };
+  pin?: string;
+  style?: Record<string, number>;
   playedTotal?: number;
   xp?: number;
   xpMax?: number;

@@ -116,6 +116,15 @@ export function App() {
     mutateActive((c) => ({ ...c, rapide: { ...c.rapide, on } }));
   }
 
+  function handlePinGoal(pin: string | undefined) {
+    mutateActive((c) => ({ ...c, pin }));
+    notify(
+      pin
+        ? locale === "en" ? "Goal pinned" : "Objectif épinglé"
+        : locale === "en" ? "Auto adaptive mode enabled" : "Mode adaptatif automatique réactivé"
+    );
+  }
+
   function handleImportChars(imported: CharacterState[]) {
     const map = new Map(chars.map((c) => [c.key, c]));
     if (isDemo) map.clear();
@@ -192,6 +201,7 @@ export function App() {
               onSelectChar={setActiveKey}
               onChangeSpec={handleChangeSpec}
               onToggleFast={handleToggleFast}
+              onPinGoal={handlePinGoal}
             />
           </div>
         )}

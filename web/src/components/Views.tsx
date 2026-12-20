@@ -2,6 +2,7 @@ import { Fragment, useMemo, useState } from "react";
 import type { CharacterState, Locale, Phase, PlanData, TabKey } from "../types";
 import { dict } from "../lib/i18n";
 import { activeSpec, bestReward, SPEC_OPTIONS } from "../lib/gearAdvisor";
+import { directCharacter } from "../lib/director";
 
 interface Props {
   tab: TabKey;
@@ -13,6 +14,7 @@ interface Props {
   onSelectChar: (key: string) => void;
   onChangeSpec: (spec: string) => void;
   onToggleFast: (fast: boolean) => void;
+  onPinGoal: (id: string | undefined) => void;
 }
 
 export function Views(props: Props) {
@@ -45,13 +47,14 @@ function stepIsDone(char: CharacterState, completed: Set<number>, step: { id: st
   return { done: false, auto: false };
 }
 
-function RouteView({ plan, char, locale, onToggleStep, onToggleFast }: Props) {
+function RouteView({ plan, char, locale, onToggleStep, onToggleFast, onPinGoal }: Props) {
   const t = dict(locale);
   const completed = useMemo(() => new Set(char.completed), [char.completed]);
   const fastOn = Boolean(char.rapide?.on);
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "todo" | "done">("all");
   const [previewAltId, setPreviewAltId] = useState<string | null>(null);
+  const director = useMemo(() => directCharacter(plan, char, locale), [plan, char, locale]);
 
   const baseList: Phase[] = useMemo(() => {
     if (fastOn && plan.rapide?.length) return plan.rapide;
@@ -105,8 +108,66 @@ function RouteView({ plan, char, locale, onToggleStep, onToggleFast }: Props) {
   const doneSteps = selected.steps.filter((s) => stepIsDone(char, completed, s).done).length;
   const pct = selected.steps.length > 0 ? Math.round((doneSteps / selected.steps.length) * 100) : 0;
 
+  function jumpToCandidate(candId: string, isAlt: boolean, pin: boolean) {
+    if (pin) onPinGoal(candId);
+    if (isAlt) {
+      setPreviewAltId(candId);
+    } else {
+      setPreviewAltId(null);
+      setSelectedId(candId);
+    }
+  }
+
   return (
-    <div className="split">
+    <div>
+      {director.primary && (
+        <section className="panel card-accent" style={{ marginBottom: 20 }}>
+          <div className="detail-head" style={{ alignItems: "center" }}>
+            <div>
+              <div className="badge-accent">
+                {locale === "en" ? "Adaptive GPS · Recommended right now" : "GPS adaptatif · Recommandé maintenant"}
+                {director.primary.pinned ? (locale === "en" ? " · Pinned" : " · Épinglé") : ""}
+              </div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: "1.22rem", marginTop: 3 }}>
+                {director.primary.phase.title}
+              </div>
+              <div className="item-sub" style={{ marginTop: 2 }}>{director.primary.summary}</div>
+            </div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button
+                type="button"
+                className="btn btn-accent"
+                onClick={() => jumpToCandidate(director.primary!.id, director.primary!.isAlternative, true)}
+              >
+                {locale === "en" ? "Follow" : "Suivre"}
+              </button>
+              {director.pinned && (
+                <button type="button" className="btn" onClick={() => onPinGoal(undefined)}>
+                  {locale === "en" ? "Auto" : "Auto"}
+                </button>
+              )}
+            </div>
+          </div>
+          {director.alternatives.length > 0 && (
+            <div className="pill-row" style={{ marginTop: 12 }}>
+              <span className="item-sub" style={{ alignSelf: "center", marginRight: 4 }}>
+                {locale === "en" ? "Other options:" : "Autres pistes :"}
+              </span>
+              {director.alternatives.map((alt) => (
+                <button
+                  key={alt.id}
+                  type="button"
+                  className="pill"
+                  onClick={() => jumpToCandidate(alt.id, alt.isAlternative, false)}
+                >
+                  <strong>{alt.phase.title}</strong> · {alt.reasons[0]}
+                </button>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+      <div className="split">
       <aside className="panel sidebar">
         <div className="sidebar-controls">
           <div className="pill-row">
@@ -292,6 +353,7 @@ function RouteView({ plan, char, locale, onToggleStep, onToggleFast }: Props) {
           </>
         )}
       </article>
+      </div>
     </div>
   );
 }

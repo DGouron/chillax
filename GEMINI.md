@@ -7,7 +7,7 @@ Addon **World of Warcraft Forever** (`Interface: 16001`) en Lua 5.1 pour jouer e
 | Chemin | Rôle |
 |---|---|
 | `Chillax/` | Code de l'addon (`Interface/AddOns/Chillax` du client Forever est un lien symbolique vers ce dossier). |
-| `Chillax/Chillax.toc` | Manifeste et ordre de chargement : `Plan.lua`, `Core/` (`Events`, `Store`), `Locale/` (`enUS`, `frFR`), `Adapters/` (`QuestieAdapter`, `WaypointAdapter`, `MapPinsAdapter`), `Domain/` (`PackRegistry`, `GearAdvisor`, `Talents`, `Character`, `Route`, `Professions`, `Bags`, `Context`, `Farm`, `Snapshot`, `Journal`, `Profil`, `Livres`, `Chrono`, `GuideEngine`), `Sync/` (`ImportExport`), `UI/` (`Theme`, `Widgets`, `Shell`, `Views/*`, `GuideHUD`). |
+| `Chillax/Chillax.toc` | Manifeste et ordre de chargement : `Plan.lua`, `Core/` (`Events`, `Store`), `Locale/` (`enUS`, `frFR`), `Adapters/` (`QuestieAdapter`, `WaypointAdapter`, `MapPinsAdapter`), `Domain/` (`PackRegistry`, `GearAdvisor`, `Equipment`, `Talents`, `Character`, `Route`, `Professions`, `Bags`, `Context`, `Farm`, `Snapshot`, `Journal`, `Profil`, `Livres`, `Chrono`, `GuideEngine`, `Director`), `Sync/` (`ImportExport`), `UI/` (`Theme`, `Widgets`, `Shell`, `Views/*`, `GuideHUD`). |
 | `data/` | Schéma canonique `schemas/pack.schema.json` et profils de poids d'équipement (`specs/`). |
 | `tools/` | Validateur de packs JSON (`validate_pack.py`). |
 | `web/` | Companion Web statique autonome (Vite + React + TypeScript), déployé sur GitHub Pages (`CHILLAX1:` + drag & drop `Chillax.lua`). |

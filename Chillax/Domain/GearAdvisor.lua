@@ -180,25 +180,46 @@ function ns.BestReward(rewards, who)
 end
 
 -- Retourne les meilleurs équipements à cibler sur une phase (récompenses de la phase + de ses étapes).
+-- Quand l'équipement porté est connu (Domain/Equipment.lua), écarte les objets inférieurs ou égaux au slot actuel.
 function ns.RouteGearHints(phase, who)
     if type(phase) ~= "table" then return {} end
     who = who or (ns.Me and ns.Me()) or {}
     local spec = ns.GearSpec(who)
     local hints = {}
-    if type(phase.recompenses) == "table" and #phase.recompenses > 0 then
-        local best, score = ns.BestReward(phase.recompenses, who)
-        if best then
-            table.insert(hints, { item = best, score = score, spec = spec, source = phase.title })
-        end
-    end
-    for _, step in ipairs(phase.steps or {}) do
-        if type(step.recompenses) == "table" and #step.recompenses > 0 then
-            local best, score = ns.BestReward(step.recompenses, who)
-            if best then
-                table.insert(hints, { item = best, score = score, spec = spec, source = step.label, stepId = step.id })
+    local function pickFrom(rewards, source, stepId)
+        if type(rewards) ~= "table" or #rewards == 0 then return end
+        local best, bestDelta, bestScore, bestEqName
+        for _, item in ipairs(rewards) do
+            if ns.GearUpgradeDelta then
+                local delta, score, eqScore, eqName = ns.GearUpgradeDelta(item, who)
+                if score > 0 and (eqScore == nil or delta > 0) then
+                    if not bestDelta or delta > bestDelta then
+                        best, bestDelta, bestScore, bestEqName = item, delta, score, eqName
+                    end
+                end
+            else
+                local score, ok = ns.ScoreItem(item, who.class, spec, who.faction)
+                if ok and (not bestScore or score > bestScore) then
+                    best, bestDelta, bestScore = item, score, score
+                end
             end
         end
+        if best then
+            table.insert(hints, {
+                item = best,
+                score = bestScore,
+                delta = bestDelta,
+                equippedName = bestEqName,
+                spec = spec,
+                source = source,
+                stepId = stepId,
+            })
+        end
     end
-    table.sort(hints, function(a, b) return a.score > b.score end)
+    pickFrom(phase.recompenses, phase.title, nil)
+    for _, step in ipairs(phase.steps or {}) do
+        pickFrom(step.recompenses, step.label, step.id)
+    end
+    table.sort(hints, function(a, b) return (a.delta or a.score) > (b.delta or b.score) end)
     return hints
 end

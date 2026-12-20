@@ -439,23 +439,27 @@ SlashCmdList.CHILLAX = function(message)
         end
         return
     end
-    -- /chill guide : flèche de l'Ultra fast oui / non ; /chill guide questie : suivi Questie caché ou non.
+    -- /chill guide : flèche oui / non ; /chill guide questie : suivi Questie ; /chill guide normal : flèche adaptative hors Ultra fast.
     local guide = message:match("^guide%s*(%a*)$")
     if guide then
         local settings = ns.FastSettings()
         if guide == "questie" then
             ns.SetGuideOption("questie", settings.questie == false)
+        elseif guide == "normal" or guide == "always" or guide == "adaptatif" then
+            ns.SetGuideAlways(not ns.GuideAlways())
+            print("|cffe2b657Chillax|r : guidage adaptatif en route normale " .. (ns.GuideAlways() and "activé." or "coupé."))
+            return
         elseif guide == "on" or guide == "off" or guide == "" then
             local on = guide == "on" or (guide == "" and settings.guide == false)
             ns.SetGuideOption("guide", on)
         else
-            print("|cffe2b657Chillax|r : /chill guide (flèche oui / non), /chill guide questie (suivi Questie caché ou non).")
+            print("|cffe2b657Chillax|r : /chill guide [on|off|normal|questie].")
             return
         end
         settings = ns.FastSettings()
         local state = settings.guide ~= false and "flèche de guidage activée" or "flèche de guidage coupée"
         local questie = (settings.guide ~= false and settings.questie ~= false) and "suivi Questie caché" or "suivi Questie visible"
-        local hint = ns.FastActive() and "" or " (elle ne joue qu'en Ultra fast : /chill rapide)"
+        local hint = ns.GuideOn() and "" or " (active en Ultra fast, sur objectif épinglé ou /chill guide normal)"
         print("|cffe2b657Chillax|r : " .. state .. ", " .. questie .. hint .. ".")
         return
     end

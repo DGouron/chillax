@@ -316,13 +316,51 @@ local function makeRetake(hub, questID, entry)
     return gesture
 end
 
--- Le hub en cours de la route rapide et ses gestes possibles maintenant. Nil hors Ultra fast.
+-- Cible active du guidage : en Ultra fast, le prochain hub ; en route normale, la phase du Director
+-- si un objectif est épinglé ou si le guidage normal adaptatif (/chill guide normal) est actif.
+function ns.GuideAlways(who)
+    who = who or ns.Me()
+    local perso = who.key and ns.Store and ns.Store.PeekPerso and ns.Store.PeekPerso(who.key)
+    return perso and perso.guideAlways == true or false
+end
+
+function ns.SetGuideAlways(on, key)
+    local perso = ns.Store.Perso(key)
+    perso.guideAlways = on and true or false
+    ns.Fire("STATE_CHANGED")
+end
+
+function ns.GuideTarget(who)
+    who = who or ns.Me()
+    if ns.FastActive(who) then
+        local phase, step = ns.NextStep(who)
+        if phase and phase.rapide then return phase, step end
+        return nil
+    end
+    local pinned = ns.PinnedGoal and ns.PinnedGoal(who)
+    if not pinned and not ns.GuideAlways(who) then return nil end
+    local rec = ns.Direct and ns.Safe("director guidage", function() return ns.Direct(who) end)
+    local phase = rec and rec.primary and rec.primary.phase
+    if not phase then return nil end
+    local status = ns.PhaseStatus(phase, who)
+    local fallback
+    for index, step in ipairs(phase.steps or {}) do
+        local st = status.statuses and status.statuses[index]
+        if st and not st.hidden and not st.done then
+            if not step.option then return phase, step end
+            fallback = fallback or step
+        end
+    end
+    if fallback then return phase, fallback end
+    return nil
+end
+
+-- Le hub (Ultra fast) ou l'étape adaptative (route normale / objectif épinglé) et ses gestes possibles.
 -- Les quêtes du journal prises ailleurs dans la zone comptent aussi : on ne les laisse pas en plan.
 function ns.HubGestures(who)
     who = who or ns.Me()
-    if not ns.FastActive(who) then return nil end
-    local phase, step = ns.NextStep(who)
-    if not phase or not phase.rapide then return nil end
+    local phase, step = ns.GuideTarget(who)
+    if not phase or not step then return nil end
     local here = ns.CurrentMap()
     local maps = {}
     if here and ns.PhaseHasMap(phase, here) then maps[1] = here end
@@ -410,6 +448,19 @@ function ns.HubGestures(who)
         if (leg.type == "pv" or leg.type == "foyer") and ns.PhaseHasMap(phase, leg.sur)
             and (leg.etape or (firstStep and firstStep.id)) == step.id and not ns.LegDone(leg) then
             table.insert(hub.gestures, makeStop(leg))
+        end
+    end
+    -- Étape sans quêtes (route normale / donjon / point de repère) : vise le premier lieu `step.ou`.
+    if #stepQuests == 0 and type(step.ou) == "table" and #step.ou > 0 then
+        local place = step.ou[1]
+        local map, x, y = ns.ResolvePlace and ns.ResolvePlace(place)
+        if map and x and y then
+            table.insert(hub.gestures, {
+                kind = "prendre",
+                name = step.label or phase.title,
+                npc = place.nom or phase.zone,
+                points = { { map = map, x = x, y = y } },
+            })
         end
     end
     local _, doneCount, needed = ns.StepCounts(step, who)
@@ -637,10 +688,12 @@ ns.LEG_LOOK = {
     foyer = { "Foyer", "violet" },
 }
 
--- Réglages : flèche et suivi Questie caché, par perso, actifs par défaut avec l'Ultra fast.
+-- Réglages : flèche active par défaut en Ultra fast, ou en route normale si objectif épinglé / guideAlways.
 function ns.GuideOn(who)
     who = who or ns.Me()
-    return ns.FastActive(who) and ns.FastSettings(who).guide ~= false
+    if ns.FastSettings(who).guide == false then return false end
+    if ns.FastActive(who) then return true end
+    return (ns.PinnedGoal and ns.PinnedGoal(who) ~= nil) or ns.GuideAlways(who)
 end
 
 function ns.SetGuideOption(name, value, key)
@@ -883,6 +936,10 @@ local function questGestures(found)
 end
 
 local function skipEmptyHub(found, onRetry)
+    if not (found and found.phase and found.phase.rapide) then
+        emptyStep = nil
+        return false
+    end
     -- Un hub qui n'a plus que des quêtes trop hautes pour toi attend ton niveau : on ne le passe pas.
     local ahead = found and select(5, ns.StepCounts(found.step)) or 0
     if not found or questGestures(found) > 0 or ahead > 0 then
@@ -929,6 +986,7 @@ local function stepOrder()
 end
 
 local function keepForward(found)
+    if not (found and found.phase and found.phase.rapide) then return end
     local fast = found and ns.Store.Perso().rapide
     if not fast then return end
     local previous, current = fast.hub, found.step.id

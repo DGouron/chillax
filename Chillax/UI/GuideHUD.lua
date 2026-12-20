@@ -325,11 +325,11 @@ local queue
 function ns.GuideRefresh()
     local me = ns.Me()
     local on = ns.GuideOn(me)
-    local found = ns.FastActive(me) and ns.Safe("guidage", ns.HubGestures) or nil
+    local found = on and ns.Safe("guidage", ns.HubGestures) or nil
     -- Sans cadre (pas de hub) et un chrono en cours : le suivi de Questie revient, c'est lui qui le montre.
     local canHide = found or next(ns.QuestTimers()) == nil
     if ns.Questie and ns.Questie.SetTrackerHidden then
-        ns.Questie.SetTrackerHidden(on and ns.FastSettings(me).questie ~= false and canHide)
+        ns.Questie.SetTrackerHidden(on and ns.FastActive(me) and ns.FastSettings(me).questie ~= false and canHide)
     end
     ns.GuideEngine.keepForward(found)
     -- Hub passé : SetManual relance le calcul (STATE_CHANGED) sur le hub suivant.

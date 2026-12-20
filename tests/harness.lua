@@ -2013,6 +2013,20 @@ if MODE ~= "real" then
     check(ns.PlayerStyle().dungeon > 1.2, "director : le style observé évolue avec les actions du joueur")
     SlashCmdList.CHILLAX("now")
     SlashCmdList.CHILLAX("auto")
+    -- Director -> GuideHUD : flèche adaptative en route normale sur objectif épinglé ou /chill guide normal.
+    ns.SetFast(false)
+    ns.SetGuideOption("guide", true)
+    ns.PinGoal("monastere")
+    ns.GuideRefresh()
+    check(ns.GuideOn() == true and ns.GuideTarget() ~= nil and ns.GuideTarget().id == "monastere",
+        "guide adaptatif : un objectif épinglé en route normale active la flèche sur la cible Director")
+    check(ns.QuestieHidden() == false, "guide adaptatif : en route normale, le suivi Questie reste visible")
+    ns.ClearPinnedGoal()
+    SlashCmdList.CHILLAX("guide normal")
+    check(ns.GuideAlways() == true and ns.GuideOn() == true, "guide adaptatif : /chill guide normal active le guidage hors Ultra fast")
+    SlashCmdList.CHILLAX("guide normal")
+    check(ns.GuideAlways() == false and ns.GuideOn() == false, "guide adaptatif : /chill guide normal coupe le guidage hors Ultra fast")
+    ns.GuideRefresh()
     ns.CurrentMap, ns.QuestLog = savedMap, savedLog
 end
 SlashCmdList.CHILLAX("debug")

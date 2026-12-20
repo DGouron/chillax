@@ -23,6 +23,8 @@ local function widget(kind, name)
     function w:IsShown() return self.shown end
     function w:SetChecked(v) self.checked = v and true or false end
     function w:GetChecked() return self.checked end
+    function w:SetAttribute(k, v) self.attrs = self.attrs or {}; self.attrs[k] = v end
+    function w:GetAttribute(k) return self.attrs and self.attrs[k] end
     function w:SetEnabled(v) self.enabled = v end
     function w:SetText(t)
         self.text = t
@@ -1089,6 +1091,35 @@ if MODE ~= "real" then
         "guidage : orientation secrète → flèche cachée sans erreur, distance gardée")
     check(okSpot and spotJoined:find("position masquée", 1, true) ~= nil,
         "guidage : position secrète → le cadre le dit au lieu d'une erreur à chaque image")
+    -- Objets de quête à utiliser : le suivi Questie est caché, les boutons viennent contre le cadre.
+    itemDB[13536] = { "Corne de l'éveil", 1, 12, 0, 0 }
+    itemDB[9500] = { "Totem de piste", 1, 0, 0, 0 }
+    itemDB[9300] = { "Croc de loup", 1, 12, 0, 0 }
+    local bag0 = bagContents[0]
+    table.insert(bag0, { 9300, 3 }); table.insert(bag0, { 13536, 1 }); table.insert(bag0, { 9500, 2 })
+    local savedIndex = C_QuestLog.GetLogIndexForQuestID
+    C_QuestLog.GetLogIndexForQuestID = function(id) return ({ [901] = 1, [902] = 2 })[id] end
+    GetQuestLogSpecialItemInfo = function(index) if index == 2 then return "|Hitem:9500|h[Totem de piste]|h" end end
+    GetItemSpell = function(id) return ({ [13536] = "Réveil", [9500] = "Pister" })[id] end
+    fire("BAG_UPDATE", 0)
+    local shownItems = {}
+    for _, item in ipairs(ns.QuestItemsShown()) do table.insert(shownItems, item.id .. "/" .. tostring(item.quest)) end
+    local first = _G.ChillaxQuestItem1
+    check(table.concat(shownItems, ",") == "9500/902,13536/nil" and first and first.template == "SecureActionButtonTemplate"
+        and first:GetAttribute("type") == "item" and first:GetAttribute("item") == "item:9500" and first.parent == UIParent,
+        "objets de quête : celui de la quête d'abord, puis le cor du sac ; pas le croc sans effet (" .. table.concat(shownItems, ",") .. ")")
+    -- En combat, le jeu interdit de toucher aux boutons : le changement attend la fin du combat.
+    InCombatLockdown = function() return true end
+    _G.ChillaxGuide:Hide()
+    ns.QuestItemsUpdate(nil, _G.ChillaxGuide)
+    local duringFight = #ns.QuestItemsShown()
+    InCombatLockdown = function() return false end
+    fire("PLAYER_REGEN_ENABLED")
+    check(duringFight == 2 and #ns.QuestItemsShown() == 0, "objets de quête : rien ne bouge en combat, rangés après")
+    _G.ChillaxGuide:Show()
+    table.remove(bag0); table.remove(bag0); table.remove(bag0)
+    C_QuestLog.GetLogIndexForQuestID, GetQuestLogSpecialItemInfo, GetItemSpell = savedIndex, nil, nil
+    fire("BAG_UPDATE", 0)
     -- Onglet Route : la tournée et les réglages.
     ns.db.ui.tab = "route"; ns.db.ui.sel.route = nil; texts = {}; ns.Render()
     local routeJoined = joinTexts()

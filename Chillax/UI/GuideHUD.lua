@@ -13,6 +13,7 @@ end
 
 local frame, arrow, kindText, countText, nameText, subText, line, rows
 local hub, gesture, aim, target, travel, detour
+local syncQuestItems -- défini plus bas, appelé dès le glisser du cadre
 local ROW_H, TOP_H, WIDTH = 15, 62, 280
 
 local function color(name)
@@ -98,6 +99,7 @@ local function build()
         self:StopMovingOrSizing()
         savePosition(self)
         self.movedAt = GetTime and GetTime() or 0
+        syncQuestItems()
     end)
     frame:SetScript("OnClick", function(self, button)
         -- Le bouton relâché au bout d'un glisser n'est pas un clic.
@@ -248,6 +250,21 @@ local function fillRows()
     setRowsHeight(shown)
 end
 
+-- Les quêtes du cadre pour les boutons d'objets : celle du geste d'abord, puis celles du hub.
+local function guideQuests()
+    local list, seen = {}, {}
+    local function add(quest)
+        if quest and not seen[quest] then seen[quest] = true; table.insert(list, quest) end
+    end
+    add(gesture and gesture.quest)
+    for _, row in ipairs(hub and hub.current or {}) do add(row.quest) end
+    return list
+end
+
+function syncQuestItems()
+    if ns.QuestItemsUpdate then ns.Safe("objets de quête", function() ns.QuestItemsUpdate(guideQuests(), frame) end) end
+end
+
 -- Choisit le geste depuis ta position (appelé à chaque changement et toutes les secondes).
 -- Hors de la zone, sans geste sur ta carte : le trajet. Sans position (tram, instance), on garde
 -- l'étape d'avant.
@@ -270,6 +287,7 @@ function ns.GuidePick()
         fillGesture()
         fillRows()
     end
+    syncQuestItems()
     ns.GuideArrow(pos)
 end
 
@@ -352,6 +370,7 @@ function ns.GuideRefresh()
     if not hub then
         gesture, aim, target, travel, detour = nil, nil, nil, nil, nil
         if frame then frame:Hide() end
+        syncQuestItems()
         return
     end
     build()

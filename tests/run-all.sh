@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tous les tests : syntaxe Lua, banc en mode test et réel, page sous jsdom.
+# Tous les tests : syntaxe Lua 5.1, banc fengari (test et réel) et Vitest (Companion Web).
 set -euo pipefail
 cd "$(dirname "$0")"
 node check-syntax.js
@@ -10,7 +10,7 @@ grep -q "Harness terminé sans erreur" <<<"$out" || { echo "$out" | tail -5; exi
 echo "Banc test : $(grep -c '^\[print\] ok' <<<"$out") vérifications OK"
 real=$(node run.js real); echo "$real" | grep -E "Erreurs|NextStep|METIER|FARM|ULTRA|APRÈS ULTRA|GUIDAGE|LIVRES"
 grep -q "Erreurs : 0" <<<"$real" || exit 1
-for t in page/test.js page/test-reel.js page/route-check.js; do
-  res=$(node "$t" | grep -E "^erreurs") ; echo "$t → $res"; echo "$res" | grep -q "erreurs: 0" || exit 1
-done
+if [ -d ../web/node_modules ]; then
+  (cd ../web && npm test)
+fi
 echo "Tout est vert."

@@ -17,7 +17,7 @@ Addon **World of Warcraft Forever** (`Interface: 16001`) en Lua 5.1 pour jouer e
 | `feuille-de-route/sync.py` | Synchronise `plan.json` et les `SavedVariables` vers `Chillax/Plan.lua`, `perso.json`, `plan-db.json` et `etapes-vers-page.json`. |
 | `feuille-de-route/rapide/` | Générateurs de la route Ultra fast (`build_rapide.py`, `merge_rapide.py`, `voyages.py`, `squelette.json`, cache `qdb3.pickle`). |
 | `feuille-de-route/livres/` | Générateur des livres de bibliothèque (`build_livres.py`, cache `wowhead-fr.json`). |
-| `tests/` | Vérification syntaxique Lua 5.1 (`check-syntax.js`), banc Lua fengari (`run.js test\|real` + `harness.lua`), tests jsdom de la page (`page/*.js`). |
+| `tests/` | Vérification syntaxique Lua 5.1 (`check-syntax.js`), banc Lua fengari (`run.js test\|real` + `harness.lua`) ; Vitest dans `web/`. |
 
 ## Règles impératives
 

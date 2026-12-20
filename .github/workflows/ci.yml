@@ -41,11 +41,12 @@ jobs:
           git diff --exit-code Chillax/Plan.lua
           ! grep -q "Chillax_Sync" Chillax/Plan.lua
 
-      - name: Lancer la suite de tests (syntaxe Lua 5.1, fengari, jsdom)
+      - name: Lancer la suite de tests Lua (syntaxe 5.1 + fengari)
         run: tests/run-all.sh
 
-      - name: Vérifier et builder le Companion Web (TypeScript + Vite)
+      - name: Tester et builder le Companion Web (Vitest + TypeScript + Vite)
         working-directory: web
         run: |
           npm ci
+          npm test
           npm run build

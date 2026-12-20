@@ -97,7 +97,7 @@ flowchart TB
 | `data/` | Schéma JSON canonique (`schemas/pack.schema.json`) et poids de stats par classe/spé (`specs/`). |
 | `tools/` | Validateur de packs JSON (`validate_pack.py`). |
 | `web/` | Companion Web **Vite + React + TypeScript**, déployé automatiquement sur GitHub Pages. |
-| `tests/` | Syntaxe Lua 5.1 (`luaparse`), banc Lua (`fengari`), tests page (`jsdom`) et fixtures CI autonomes. |
+| `tests/` | Syntaxe Lua 5.1 (`luaparse`), banc Lua (`fengari`) et fixtures CI ; tests unitaires Vitest dans `web/`. |
 
 ---
 

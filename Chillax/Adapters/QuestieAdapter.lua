@@ -138,6 +138,27 @@ local function spawnsOn(spawns, map, ZoneDB, out, objective)
     end
 end
 
+-- Objets qu'une quête met entre tes mains, d'après Questie : celui qu'elle donne au départ, ceux qu'elle
+-- demande d'avoir, ceux à ramasser. À filtrer ensuite (possédé, utilisable) : voir ns.QuestUseItems.
+function Bridge.QuestItemIds(questID)
+    local QuestieDB = module("QuestieDB")
+    if not questID or not QuestieDB or not QuestieDB.GetQuest then return {} end
+    local ok, quest = pcall(QuestieDB.GetQuest, questID)
+    if not ok or type(quest) ~= "table" then return {} end
+    local ids = {}
+    local function add(id) if type(id) == "number" and id > 0 then ids[#ids + 1] = id end end
+    add(quest.sourceItemId)
+    if type(quest.requiredSourceItems) == "table" then
+        for _, id in pairs(quest.requiredSourceItems) do add(id) end
+    end
+    if type(quest.ObjectiveData) == "table" then
+        for _, data in ipairs(quest.ObjectiveData) do
+            if type(data) == "table" and data.Type == "item" then add(data.Id) end
+        end
+    end
+    return ids
+end
+
 -- Où se fait ce qui reste d'une quête sur une carte : les PNJ à tuer, les objets à cliquer, les PNJ et
 -- objets qui lâchent ce qu'elle demande, les lieux à atteindre et la fin des escortes. Les objectifs déjà remplis ne comptent plus : Questie range
 -- ObjectiveData dans l'ordre des objectifs du jeu. Chaque point dit son objectif (`objective` = rang).

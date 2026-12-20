@@ -18,7 +18,7 @@
 | Fonction | En bref |
 |---|---|
 | **Route de leveling** | Parcours linéaire Alliance (1–60) avec **zones alternatives** par personnage, **Ultra fast** (23 zones, ~800 quêtes solo) et **équipement conseillé** par classe/spé (Paladin & Prêtre). |
-| **Guidage en jeu** | Flèche directionnelle vers le prochain geste (*prendre / faire / rendre*), apprentissage automatique des entrées de grottes et des passages inter-cartes, et suivi des **trajets** (vol, bateau, pied). |
+| **Guidage en jeu** | Flèche directionnelle vers le prochain geste (*prendre / faire / rendre*), apprentissage automatique des entrées de grottes et des passages inter-cartes, suivi des **trajets** (vol, bateau, pied), et **boutons des objets de quête à utiliser** contre le cadre (le suivi Questie étant caché). |
 | **Quêtes chronométrées** | Alertes à l’acceptation et aux paliers (5 min, 2 min, 1 min, 30 s), priorité automatique dans le guidage, détours intelligents si le chrono tient. |
 | **Métiers & Sac** | Routes rang par rang (Minage, Forge, Couture, Enchantement, Pêche…) et tri automatique des sacs par **Item ID** (*garder / désenchanter / HV / marchand*), indépendant de la langue du client. |
 | **Talents** | Onglet *Talents* : l’**arbre réel de Forever** lu en jeu (C_Traits), dessiné en trois arbres, avec la **vision au niveau 60**, l’ordre des points et le **pourquoi** de chaque choix. Bandeau « point à dépenser » basé sur tes rangs réels (Maj-clic : onglet). |
@@ -156,6 +156,7 @@ python3 -I feuille-de-route/sync.py --no-sv
 - **Lua 5.1 strict** (`Interface: 16001`), vérifié par `luaparse` (et `.luacheckrc` fourni).
 - **Spécificités Forever** : utiliser `C_SkillInfo` (plus de `GetSkillLineInfo`), `C_QuestLog.GetQuestTimers` (`{ questID, questTimer }`) et `C_QuestLog.IsFailed`. Quatre cartes diffèrent de Classic (Hurlevent, Carmines, Maleterres de l’Est, Mulgore).
 - **Combat** : ne jamais manipuler `Questie_BaseFrame` en combat.
+- **Boutons sécurisés** (objets de quête) : enfants de `UIParent`, jamais ancrés au cadre de guidage ; tout changement en combat attend `PLAYER_REGEN_ENABLED`.
 - **Distribution** : `.pkgmeta` + `.github/workflows/release.yml` (`BigWigsMods/packager` sur tag `v*`).
 
 </details>

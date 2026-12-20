@@ -27,6 +27,7 @@ Domain\Character.lua
 Domain\Route.lua
 Domain\Professions.lua
 Domain\Bags.lua
+Domain\QuestItems.lua
 Domain\Context.lua
 Domain\Farm.lua
 Domain\Snapshot.lua
@@ -52,3 +53,4 @@ UI\Views\Quetes.lua
 UI\Views\Rythme.lua
 UI\Views\Persos.lua
 UI\GuideHUD.lua
+UI\QuestItems.lua

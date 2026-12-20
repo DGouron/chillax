@@ -2645,9 +2645,9 @@ do
     local tNow = 1000
     GetTime = function() return tNow end
     ns.db.flights = {}
-    local foreverDur, srcForever = ns.FlightDuration("Stormwind, Elwynn", "Ironforge, Dun Morogh", "Alliance")
+    local foreverDur, srcForever = ns.FlightDuration("Hurlevent, Elwynn", "Forgefer, Dun Morogh", "Alliance")
     check(foreverDur ~= nil and foreverDur > 0 and srcForever == "forever",
-        "vols : trouve une durée dans la base Forever (Hurlevent -> Forgefer)")
+        "vols : trouve une durée dans la base Forever en FR (Hurlevent -> Forgefer)")
     check(ns.RecordFlightDuration("Stormwind, Elwynn", "Ironforge, Dun Morogh", 185, "Alliance") == true,
         "vols : enregistre une durée mesurée")
     local learnedDur, srcLearned = ns.FlightDuration("Stormwind, Elwynn", "Ironforge, Dun Morogh", "Alliance")
@@ -2702,6 +2702,7 @@ do
     -- Lot 3 : onglet Fin de jeu (#2), élites/patrouilles (#6), rares à proximité, marchands à objets limités (#12).
     local saved = {
         unitName = UnitName,
+        unitGuid = UnitGUID,
         unitCls = UnitClassification,
         unitLvl = UnitLevel,
         unitDead = UnitIsDead,
@@ -2730,24 +2731,27 @@ do
     check(seenEg:find("Fin de jeu", 1, true) ~= nil or seenEg:find("Soulforge", 1, true) ~= nil or seenEg:find("Onyxia", 1, true) ~= nil,
         "onglet Fin de jeu : rendu sans erreur avec chaînes affichées")
 
-    -- 2. Élites et patrouilles Forever (#6)
-    local elwynnDangers = ns.DangerousInZone(1429, "Alliance")
+    -- 2. Élites et patrouilles Forever (#6, QuestieDB par npcID — marche en FR et EN)
+    local elwynnDangers = ns.DangerousInZone(1429)
     check(#elwynnDangers > 0, "dangers : liste non vide pour la forêt d'Elwynn (1429)")
-    local hogger = ns.MatchDangerousMob("Hogger", 1429, "Alliance")
-    check(hogger ~= nil and hogger.cls == "Elite", "dangers : Hogger détecté comme Elite à Elwynn")
+    local hogger = ns.MatchDangerousNpc(448, "Lardeur", 1429)
+    check(hogger ~= nil and hogger.cls == "Elite" and hogger.id == 448,
+        "dangers : Lardeur (FR) reconnu par npcID 448")
 
-    -- 3. Alertes rares & dangers (sans TargetUnit)
+    -- 3. Alertes rares & dangers (sans TargetUnit, par UnitGUID)
     ns.CurrentMap = function() return 1429 end
     ns.ResetUnitAlerts()
     UnitIsDead = function() return false end
-    UnitName = function() return "Hogger" end
+    UnitName = function() return "Lardeur" end
+    UnitGUID = function() return "Creature-0-1234-0-1-448-000001" end
     UnitClassification = function() return "elite" end
     UnitLevel = function() return 11 end
     local dangerAlert = ns.CheckUnitAlert("mouseover")
-    check(dangerAlert ~= nil and dangerAlert.kind == "danger" and dangerAlert.name == "Hogger",
-        "alertes : prévient au survol de Hogger")
+    check(dangerAlert ~= nil and dangerAlert.kind == "danger" and dangerAlert.id == 448,
+        "alertes : prévient au survol de Lardeur (npcID 448)")
     check(ns.CheckUnitAlert("mouseover") == nil, "alertes : pas de doublon sur la même zone")
     UnitName = function() return "Vultros" end
+    UnitGUID = function() return "Creature-0-1234-0-1-462-000002" end
     UnitClassification = function() return "rare" end
     local rareAlert = ns.CheckUnitAlert("nameplate1")
     check(rareAlert ~= nil and rareAlert.kind == "rare" and rareAlert.name == "Vultros",
@@ -2762,9 +2766,10 @@ do
     -- Commandes slash
     SlashCmdList.CHILLAX("dangers")
     SlashCmdList.CHILLAX("marchands")
+    SlashCmdList.CHILLAX("aide")
 
     -- Restauration
-    UnitName, UnitClassification, UnitLevel, UnitIsDead = saved.unitName, saved.unitCls, saved.unitLvl, saved.unitDead
+    UnitName, UnitGUID, UnitClassification, UnitLevel, UnitIsDead = saved.unitName, saved.unitGuid, saved.unitCls, saved.unitLvl, saved.unitDead
     ns.CurrentMap = saved.curMap
     ns.db.ui.tab = saved.tab
     ns.ResetUnitAlerts()

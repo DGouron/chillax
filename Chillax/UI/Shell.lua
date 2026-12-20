@@ -337,6 +337,16 @@ SLASH_CHILLAX2 = "/chillax"
 SLASH_CHILLAX3 = "/fdr"
 SlashCmdList.CHILLAX = function(message)
     message = (message or ""):lower()
+    if message == "aide" or message == "help" then
+        print("|cffe2b657Chillax|r — commandes disponibles :")
+        print("  /chill : ouvrir/fermer le panneau · /chill sync : instantané · /chill debug : erreurs")
+        print("  /chill spe <nom> : spé équipement · /chill vente on|off : gris auto · /chill badges on|off")
+        print("  /chill bulles on|off : infobulles · /chill gossip on|off : skip vol/auberge")
+        print("  /chill sorts : sorts manqués · /chill orphelines : quêtes hors route · /chill hv : scan HV")
+        print("  /chill cible [off] : macro de ciblage · /chill dangers · /chill marchands")
+        print("  /chill rapide [niveau|off] · /chill guide [normal|off] · /chill rappels on|off")
+        return
+    end
     if message == "sync" then
         ns.Safe("instantané", ns.Snapshot)
         local data = ns.Store.Char(ns.CharacterKey())
@@ -482,7 +492,7 @@ SlashCmdList.CHILLAX = function(message)
             for i = 1, math.min(8, #list) do
                 local m = list[i]
                 local lvl = m.min and (m.max and m.max ~= m.min and (m.min .. "-" .. m.max) or tostring(m.min)) or "?"
-                print(string.format("  • %s (niv. %s · %s · %s)", m.nom, lvl, m.cls or "Normal", m.mvt or "Idle"))
+                print(string.format("  • %s (niv. %s · %s%s)", m.nom, lvl, m.cls or "Normal", m.patrol and " · patrouille" or ""))
             end
         end
         return

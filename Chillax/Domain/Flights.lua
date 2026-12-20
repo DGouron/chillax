@@ -14,19 +14,87 @@ local function norm(text)
     return (tostring(text or ""):lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
 end
 
+-- Correspondances FR -> EN des principaux points de vol Classic / Forever pour que
+-- les durées pré-remplies fonctionnent dès le premier vol sur un client frFR.
+local NODE_FR_TO_EN = {
+    ["hurlevent"] = "stormwind",
+    ["forgefer"] = "ironforge",
+    ["darnassus"] = "darnassus",
+    ["orgrimmar"] = "orgrimmar",
+    ["les pitons du tonnerre"] = "thunder bluff",
+    ["pitons-du-tonnerre"] = "thunder bluff",
+    ["fossoyeuse"] = "undercity",
+    ["colline des sentinelles"] = "sentinel hill",
+    ["comte-du-lac"] = "lakeshire",
+    ["sombre-comte"] = "darkshire",
+    ["baie-du-butin"] = "booty bay",
+    ["thelsamar"] = "thelsamar",
+    ["port de menethil"] = "menethil harbor",
+    ["austrivage"] = "southshore",
+    ["moulin-de-tarren"] = "tarren mill",
+    ["refuge de l'orniere"] = "refuge pointe",
+    ["refuge de la pointe"] = "refuge pointe",
+    ["nid-de-l'aigle"] = "aerie peak",
+    ["camp du noroit"] = "chillwind camp",
+    ["chapelle de l'espoir de lumiere"] = "light's hope chapel",
+    ["veille de morgan"] = "morgan's vigil",
+    ["halte du thorium"] = "thorium point",
+    ["cabestan"] = "ratchet",
+    ["la croisee"] = "crossroads",
+    ["camp taurajo"] = "camp taurajo",
+    ["auberdine"] = "auberdine",
+    ["village de rut'theran"] = "rut'theran village",
+    ["astranaar"] = "astranaar",
+    ["poste de bois-brise"] = "splintertree post",
+    ["avant-poste de zoram'gar"] = "zoram'gar outpost",
+    ["pic des serres-rocheuses"] = "stonetalon peak",
+    ["retraite de roche-soleil"] = "sun rock retreat",
+    ["ile de theramore"] = "theramore",
+    ["theramore"] = "theramore",
+    ["mur-de-fougères"] = "brackenwall village",
+    ["mur-de-fougeres"] = "brackenwall village",
+    ["gadgetzan"] = "gadgetzan",
+    ["long-guet"] = "everlook",
+    ["havre de la serre"] = "feathermoon",
+    ["pennons-de-lune"] = "feathermoon",
+    ["camp mojache"] = "camp mojache",
+    ["poste de librevent"] = "freewind post",
+    ["pointe de nijel"] = "nijel's point",
+    ["proie-de-l'ombre"] = "shadowprey village",
+    ["sanctuaire de remulos"] = "moonglade",
+    ["reflet-de-lune"] = "moonglade",
+    ["refuge des marechaux"] = "marshal's refuge",
+    ["fort cenarien"] = "cenarion hold",
+    ["pietinement"] = "kargath",
+    ["kargath"] = "kargath",
+    ["pierreroche"] = "stonard",
+    ["grom'gol"] = "grom'gol",
+    ["cime des flammes"] = "flame crest",
+    ["sepulcre"] = "the sepulcher",
+    ["trépas-d'orgrim"] = "hammerfall",
+    ["trepas-d'orgrim"] = "hammerfall",
+    ["village des vengebroche"] = "revantusk village",
+    ["halte de talrendis"] = "talrendis point",
+    ["valormok"] = "valormok",
+    ["serre-de-bois"] = "talonbranch glade",
+    ["poste du veneneux"] = "bloodvenom post",
+    ["rempart"] = "bulwark",
+}
+
 local function nodeIdByName(name, faction)
     if not (name and ns.FLIGHT_DATA) then return nil end
     local tableFaction = ns.FLIGHT_DATA[faction or "Alliance"]
     if not tableFaction then return nil end
     local wanted = norm(name)
-    -- Correspondance exacte d'abord, puis sur la ville avant la virgule (ex. « Stormwind, Elwynn »).
-    local wantedHead = wanted:match("^([^,]+)") or wanted
+    -- Correspondance exacte d'abord, puis sur la ville avant la virgule (avec alias FR -> EN).
+    local wantedHead = (wanted:match("^([^,]+)") or wanted):gsub("%s+$", "")
+    local aliasHead = NODE_FR_TO_EN[wantedHead] or wantedHead
     local partial
     for id, data in pairs(tableFaction) do
         local n = norm(data.name)
         if n == wanted then return id end
-        local head = n:match("^([^,]+)") or n
-        if head == wantedHead and not partial then partial = id end
+        local head = (n:match("^([^,]+)") or n):gsub("%s+$", "")
+        if (head == wantedHead or head == aliasHead) and not partial then partial = id end
     end
     return partial
 end

@@ -1,4 +1,4 @@
--- Chillax : sorts par classe/race et niveau pour WoW Forever (extrait de RXP DB/forever/spells.lua).
+-- Chillax : table factuelle des sorts par classe/race et niveau (WoW Forever).
 -- Sert au rappel de formateur (#3) et à la détection des sorts ou rangs manqués.
 
 local _, ns = ...

@@ -1,5 +1,6 @@
 -- Chillax : alertes élites/patrouilles (#6), rares à proximité (plaques/survol, sans TargetUnit)
 -- et lookup des marchands à objets limités (#12).
+-- Correspondance prioritaire par npcID (extrait de UnitGUID) : fonctionne en FR et en EN.
 
 local _, ns = ...
 
@@ -16,19 +17,35 @@ local function norm(text)
     return (tostring(text or ""):lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
 end
 
--- Élites et patrouilles Forever (#6) -----------------------------------------------------
-
-function ns.DangerousInZone(mapId, faction)
-    mapId = mapId or (ns.CurrentMap and ns.CurrentMap())
-    faction = faction or playerFaction()
-    local byFac = ns.DANGEROUS_MOBS and ns.DANGEROUS_MOBS[faction]
-    return (byFac and mapId and byFac[mapId]) or {}
+local function guidNpcId(unit)
+    if type(UnitGUID) ~= "function" then return nil end
+    local ok, guid = pcall(UnitGUID, unit)
+    if not ok or type(guid) ~= "string" then return nil end
+    if ns.IsSecret and ns.IsSecret(guid) then return nil end
+    -- Format standard WoW : "Creature-0-XXXX-XXXX-XXXX-<npcID>-XXXX"
+    local kind, _, _, _, _, npcId = guid:match("^(%a+)%-(%d+)%-(%d+)%-(%d+)%-(%d+)%-(%d+)")
+    if (kind == "Creature" or kind == "Vehicle") and npcId then
+        return tonumber(npcId)
+    end
+    return nil
 end
 
-function ns.MatchDangerousMob(name, mapId, faction)
+ns.GuidNpcId = guidNpcId
+
+-- Élites, rares et patrouilles Forever (#6) -----------------------------------------------
+
+function ns.DangerousInZone(mapId)
+    mapId = mapId or (ns.CurrentMap and ns.CurrentMap())
+    return (ns.DANGEROUS_BY_MAP and mapId and ns.DANGEROUS_BY_MAP[mapId]) or {}
+end
+
+function ns.MatchDangerousNpc(npcId, name, mapId)
+    if type(npcId) == "number" and ns.DANGEROUS_BY_ID and ns.DANGEROUS_BY_ID[npcId] then
+        return ns.DANGEROUS_BY_ID[npcId]
+    end
     if type(name) ~= "string" or name == "" then return nil end
     local wanted = norm(name)
-    for _, mob in ipairs(ns.DangerousInZone(mapId, faction)) do
+    for _, mob in ipairs(ns.DangerousInZone(mapId)) do
         if norm(mob.nom) == wanted then
             return mob
         end
@@ -36,7 +53,7 @@ function ns.MatchDangerousMob(name, mapId, faction)
     return nil
 end
 
--- Marchands à objets limités (#12) -------------------------------------------------------
+-- Marchands à objets limités (#12) --------------------------------------------------------
 
 function ns.LimitedVendorsInZone(mapId, faction)
     mapId = mapId or (ns.CurrentMap and ns.CurrentMap())
@@ -50,7 +67,7 @@ function ns.LimitedVendorsInZone(mapId, faction)
     return out
 end
 
--- Alertes rares & dangers (100% compatibles Forever >= 1.15.8 : aucun TargetUnit) --------
+-- Alertes rares & dangers (compatibles Forever >= 1.15.8 : aucun TargetUnit) --------------
 
 local alerted = {}
 local lastZone = nil
@@ -77,6 +94,12 @@ local function alertMessage(text, urgent)
     end
 end
 
+local CLS_FR = {
+    Elite = "Élite",
+    Rare = "Rare",
+    RareElite = "Rare élite",
+}
+
 function ns.CheckUnitAlert(unit)
     if type(unit) ~= "string" or type(UnitName) ~= "function" then return nil end
     clearAlertsIfZoneChanged()
@@ -85,39 +108,37 @@ function ns.CheckUnitAlert(unit)
     if ns.IsSecret and ns.IsSecret(name) then return nil end
     if UnitIsDead and UnitIsDead(unit) then return nil end
 
-    -- 1. Rare / Rare élite
+    local npcId = guidNpcId(unit)
+    local alertKey = npcId and ("id:" .. npcId) or ("name:" .. norm(name))
+
+    -- 1. Rare / Rare élite (lu en direct sur l'unité : fonctionne toutes langues)
     if type(UnitClassification) == "function" then
         local okCls, cls = pcall(UnitClassification, unit)
         if okCls and (cls == "rare" or cls == "rareelite") then
-            local key = "rare:" .. norm(name)
-            if not alerted[key] then
-                alerted[key] = true
+            if not alerted[alertKey] then
+                alerted[alertKey] = true
                 local okLvl, lvl = pcall(UnitLevel, unit)
                 local lvlText = (okLvl and type(lvl) == "number" and lvl > 0) and (" (niv. " .. lvl .. ")") or ""
                 local msg = string.format("rare à proximité : %s%s !", name, lvlText)
                 alertMessage(msg, true)
-                return { kind = "rare", name = name, message = msg }
+                return { kind = "rare", id = npcId, name = name, message = msg }
             end
             return nil
         end
     end
 
-    -- 2. Élite / patrouille dangereuse Forever (#6)
-    local danger = ns.MatchDangerousMob(name)
-    if danger then
-        local key = "danger:" .. norm(name)
-        if not alerted[key] then
-            alerted[key] = true
-            local lvl = danger.min and (danger.max and danger.max ~= danger.min and (danger.min .. "-" .. danger.max) or tostring(danger.min))
-            local detail = {}
-            if lvl then table.insert(detail, "niv. " .. lvl) end
-            if danger.cls and danger.cls ~= "Normal" then table.insert(detail, danger.cls) end
-            if danger.mvt and danger.mvt ~= "Idle" then table.insert(detail, danger.mvt) end
-            if danger.note then table.insert(detail, danger.note) end
-            local msg = string.format("danger : %s (%s).", danger.nom, table.concat(detail, " · "))
-            alertMessage(msg, danger.cls == "Elite")
-            return { kind = "danger", name = danger.nom, message = msg }
-        end
+    -- 2. Élite / patrouille connue (priorité npcID, repli nom)
+    local danger = ns.MatchDangerousNpc(npcId, name)
+    if danger and not alerted[alertKey] then
+        alerted[alertKey] = true
+        local lvl = danger.min and (danger.max and danger.max ~= danger.min and (danger.min .. "-" .. danger.max) or tostring(danger.min))
+        local detail = {}
+        if lvl and danger.min > 0 then table.insert(detail, "niv. " .. lvl) end
+        if danger.cls then table.insert(detail, CLS_FR[danger.cls] or danger.cls) end
+        if danger.patrol then table.insert(detail, "patrouille") end
+        local msg = string.format("danger : %s (%s).", name, table.concat(detail, " · "))
+        alertMessage(msg, danger.cls == "Elite" or danger.cls == "RareElite")
+        return { kind = "danger", id = danger.id, name = name, message = msg }
     end
     return nil
 end

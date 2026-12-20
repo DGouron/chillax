@@ -1,5 +1,5 @@
--- Chillax : durées de vol (en secondes) pour WoW Forever (extrait de RXP DB/forever/flightData.lua).
--- Indexé par faction puis nom de nœud ou ID de nœud de vol.
+-- Chillax : table factuelle des durées de vol (en secondes) pour WoW Forever.
+-- Indexé par faction puis ID de nœud de vol.
 
 local _, ns = ...
 

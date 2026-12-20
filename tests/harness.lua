@@ -1057,6 +1057,26 @@ if MODE ~= "real" then
     check(not questieFrame:IsShown() and ns.QuestieHidden(), "guidage : le suivi Questie est caché")
     questieFrame:Show()
     check(not questieFrame:IsShown(), "guidage : Questie qui se remontre est recaché")
+    -- Valeurs secrètes de Forever (combat, instance) : de type « number », mais tout calcul lève une erreur.
+    local refuse = function() error("attempt to perform arithmetic on a secret number value") end
+    local SECRET = setmetatable({}, { __lt = refuse, __le = refuse, __sub = refuse, __add = refuse, __mul = refuse,
+        __div = refuse, __unm = refuse })
+    local realType, savedIsSecret, savedFacing, savedPosition = type, issecretvalue, GetPlayerFacing, C_Map.GetPlayerMapPosition
+    issecretvalue = function(value) return value == SECRET end
+    type = function(value) if value == SECRET then return "number" end return realType(value) end
+    GetPlayerFacing = function() return SECRET end
+    texts = {}
+    local okFacing = pcall(ns.GuideArrow)
+    local facingJoined = joinTexts()
+    C_Map.GetPlayerMapPosition = function() return { GetXY = function() return SECRET, SECRET end } end
+    texts = {}
+    local okSpot = pcall(ns.GuideArrow)
+    local spotJoined = joinTexts()
+    type, issecretvalue, GetPlayerFacing, C_Map.GetPlayerMapPosition = realType, savedIsSecret, savedFacing, savedPosition
+    check(okFacing and facingJoined:find("35 m", 1, true) ~= nil,
+        "guidage : orientation secrète → flèche cachée sans erreur, distance gardée")
+    check(okSpot and spotJoined:find("position masquée", 1, true) ~= nil,
+        "guidage : position secrète → le cadre le dit au lieu d'une erreur à chaque image")
     -- Onglet Route : la tournée et les réglages.
     ns.db.ui.tab = "route"; ns.db.ui.sel.route = nil; texts = {}; ns.Render()
     local routeJoined = joinTexts()

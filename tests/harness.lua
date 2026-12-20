@@ -1919,6 +1919,29 @@ if MODE == "real" then
         .. tostring(needed17) .. ", " .. table.concat(levelBad, ", ") .. ")")
     check(legCount > 40 and #legBad == 0, "plan réel : " .. legCount .. " étapes de trajet, vols vers des points déjà pris ("
         .. table.concat(legBad, ", ") .. ")")
+    -- Ordre des hubs (feuille-de-route/rapide/ordre.py) : le plus court chemin, mais un hub ne passe devant
+    -- un autre que si sa quête la plus basse a au plus 1 niveau de plus ; le premier reste le plus bas ;
+    -- chaque identifiant r-<zone>-N reste unique (les cases cochées restent attachées à leur hub).
+    local orderBad, moved, seenIds = {}, 0, {}
+    for _, phase in ipairs(ns.plan.rapide or {}) do
+        local lows = {}
+        for index, step in ipairs(phase.steps) do
+            local low = math.huge
+            for _, level in ipairs(step.niveaux or {}) do low = math.min(low, level) end
+            lows[index] = low
+            if seenIds[step.id] then table.insert(orderBad, step.id .. " en double") end
+            seenIds[step.id] = true
+            if step.id ~= phase.id .. "-" .. index then moved = moved + 1 end
+        end
+        for index = 1, #lows do
+            local rest = math.huge
+            for later = index, #lows do rest = math.min(rest, lows[later]) end
+            if lows[index] > rest + 1 then table.insert(orderBad, phase.steps[index].id) end
+        end
+        if phase.steps[1] and phase.steps[1].id ~= phase.id .. "-1" then table.insert(orderBad, phase.id .. " tête") end
+    end
+    check(#orderBad == 0 and moved > 0, "plan réel : hubs par le plus court chemin sans sauter de niveau, ids gardés ("
+        .. moved .. " déplacés ; " .. table.concat(orderBad, ", ") .. ")")
     local lakeNames = {}
     for _, option in ipairs(ns.ZoneOptions(phaseIds["comte-lac"])) do table.insert(lakeNames, option.court or option.title) end
     print("ZONES comte-lac : " .. table.concat(lakeNames, " | "))

@@ -10,6 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import autoroute
 from voyages import VOYAGES  # noqa: E402
+from ordre import ordonner  # noqa: E402
 
 # Lieux connus (repère Forever, celui de QuestieDB) : un hub à moins de 9 unités prend ce nom.
 LIEUX = {
@@ -42,8 +43,8 @@ META = {
                "Ne t'attarde pas : le paysage t'attend sur la route normale."),
     "r-elwynn": ("Elwynn : Comté-de-l'Or et l'est", "Forêt d'Elwynn · Comté-de-l'Or", "INV_Misc_Candle_01",
                  "Descends au sud de l'abbaye jusqu'à Comté-de-l'Or ; lie ta pierre de foyer à l'auberge.",
-                 "Comté-de-l'Or, puis l'est de la forêt et la garnison de l'ouest. Les étapes suivent le niveau des "
-                 "quêtes : prends tout un hub, fais-le, rends-le, passe au suivant."),
+                 "Comté-de-l'Or, puis l'est de la forêt et la garnison de l'ouest. Les hubs s'enchaînent par le "
+                 "chemin le plus court, sans sauter de niveau : prends tout un hub, fais-le, rends-le, passe au suivant."),
     "r-marche": ("La Marche de l'Ouest", "Marche de l'Ouest · Colline des sentinelles", "INV_Gizmo_02",
                  "À l'ouest de Comté-de-l'Or par la route ; prends le point de vol de la Colline des sentinelles.",
                  "Les fermes du nord en passant, puis la Colline et les quêtes de Forever d'Alba Fairmoon. "
@@ -253,6 +254,8 @@ def build_phase(skel, res, data):
             step["ou"] = [{"zone": ZONES.get(m, ""), "map": m, "x": h["pos"][0], "y": h["pos"][1],
                            "nom": h["name"] or direction(h["pos"])}]
         steps.append(step)
+    # Les identifiants suivent le niveau (rang ci-dessus) ; l'ordre de la liste suit le trajet le plus court.
+    steps = ordonner(steps)
     phase = {
         "id": skel["id"],
         "title": title,

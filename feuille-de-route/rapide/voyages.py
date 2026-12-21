@@ -26,6 +26,7 @@ ELWYNN, MARCHE, HURLEVENT, FORGEFER, DUN_MOROGH, LOCH = 1429, 1436, 1453, 1455, 
 PALUNS, SOMBRIVAGE, ORNEVAL, PENOMBRE, STRANGLE = 1437, 1439, 1440, 1431, 1434
 HAUTEBRANDE, ARATHI, INGRATES, RIVES, TANARIS = 1424, 1417, 1418, 2548, 1446
 MILLE_POINTES, FERALAS, UNGORO, AZSHARA, GANGREBOIS = 1441, 1444, 1449, 1447, 1448
+HINTERLANDS, GORGE, FOUDROYEES = 1425, 1427, 1419
 BERCEAU, HYJAL, MALETERRES_O, MALETERRES_E = 1452, 2482, 1422, 1423
 
 
@@ -89,6 +90,7 @@ VOYAGES = {
         pv(PENOMBRE, 2409, "Sombre-Comté"),
     ],
     "r-strangle": [
+        vol(PENOMBRE, "Sombre-Comté"),
         {"type": "marche", "sur": PENOMBRE, "vers": STRANGLE, "texte": "À pied : Strangleronce",
          "note": "au sud de Sombre-Comté, la route descend dans la jungle"},
         pv(STRANGLE, 2859, "Baie-du-Butin", etape="r-strangle-2"),
@@ -116,6 +118,7 @@ VOYAGES = {
     ],
     "r-strangle2": [
         vol(STRANGLE, "Baie-du-Butin"),
+        pv(STRANGLE, 2859, "Baie-du-Butin"),
     ],
     "r-tanaris": [
         vol(RIVES, "Fort-Lointain"),
@@ -128,31 +131,40 @@ VOYAGES = {
          "texte": "À pied : Feathermoon", "note": "au nord par Mille pointes, puis à l'ouest ; bac de la côte Oubliée"},
         pv(FERALAS, 8019, "Feathermoon"),
     ],
+    "r-hinterlands": [
+        vol(HAUTEBRANDE, "Austrivage"),
+        {"type": "marche", "sur": HAUTEBRANDE, "vers": HINTERLANDS, "pnj": 8018,
+         "texte": "À pied : nid-de-l'Aigle", "note": "au nord-est d'Austrivage"},
+        pv(HINTERLANDS, 8018, "nid-de-l'Aigle"),
+    ],
+    "r-gorge": [
+        vol(LOCH, "Thelsamar"),
+        {"type": "marche", "sur": LOCH, "vers": GORGE, "pnj": 2941,
+         "texte": "À pied : le Thorium", "note": "à l'ouest du Loch Modan, par les Badlands ou la porte"},
+        pv(GORGE, 2941, "le Thorium"),
+    ],
     "r-ungoro": [
         vol(TANARIS, "Gadgetzan"),
         {"type": "marche", "sur": TANARIS, "vers": UNGORO, "pnj": 10583, "texte": "À pied : Un'Goro",
          "note": "à l'ouest de Tanaris, le chemin descend dans le cratère"},
         pv(UNGORO, 10583, "Marshal"),
     ],
-    "r-azshara": [
-        vol(ORNEVAL, "Astranaar"),
-        {"type": "marche", "sur": ORNEVAL, "vers": AZSHARA, "pnj": 12577, "texte": "À pied : Azshara",
-         "note": "à l'est à travers la forêt"},
-        pv(AZSHARA, 12577, "Talrendis"),
-    ],
-    "r-gangrebois": [
-        vol(ORNEVAL, "Astranaar"),
-        {"type": "marche", "sur": ORNEVAL, "vers": GANGREBOIS, "texte": "À pied : Gangrebois",
-         "note": "au nord jusqu'au Sanctuaire d'émeraude"},
+    "r-foudroyees": [
+        vol(PENOMBRE, "Sombre-Comté"),
+        {"type": "marche", "sur": PENOMBRE, "vers": FOUDROYEES, "pnj": 8609,
+         "texte": "À pied : Rempart-du-Néant", "note": "à l'est par le Défilé de Deuillevent et le Marais des Chagrins"},
+        pv(FOUDROYEES, 8609, "Rempart"),
     ],
     "r-berceau": [
-        {"type": "marche", "sur": GANGREBOIS, "vers": BERCEAU, "x": 65.2, "y": 7.9, "pnj": 11138,
-         "texte": "À pied : Long-guet", "note": "par le tunnel des Grumegueules, au nord"},
+        vol(ORNEVAL, "Astranaar"),
+        {"type": "marche", "sur": ORNEVAL, "par": [GANGREBOIS], "vers": BERCEAU, "x": 65.2, "y": 7.9, "pnj": 11138,
+         "texte": "À pied : Long-guet", "note": "nord d'Orneval, puis tunnel des Grumegueules"},
         pv(BERCEAU, 11138, "Long-guet"),
     ],
     "r-hyjal": [
+        vol(BERCEAU, "Long-guet"),
         {"type": "marche", "sur": BERCEAU, "vers": HYJAL, "texte": "À pied : mont Hyjal",
-         "note": "au sud, par la gorge qui monte au mont"},
+         "note": "au sud de Long-guet, par la gorge qui monte au mont"},
     ],
     "r-maleterres-o": [
         vol(SOMBRIVAGE, "Auberdine"),

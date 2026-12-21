@@ -30,6 +30,9 @@ LIEUX = {
     1446: [("Gadgetzan", 52, 28), ("Port Gentepression", 67, 22)],
     1444: [("Le bastion de Feathermoon", 31, 43), ("Thalanaar", 89, 46)],
     1449: [("Le refuge des Marshal", 44, 8)],
+    1425: [("Le nid-de-l'Aigle", 14, 45)],
+    1427: [("La halte du Thorium", 38, 28)],
+    1419: [("Le Rempart-du-Néant", 66, 20)],
     1448: [("Le Sanctuaire d'émeraude", 51, 82), ("La clairière de Griffebranche", 62, 24)],
     1447: [("La pointe de Talrendis", 12, 78)],
     1452: [("Long-guet", 61, 38), ("Le camp de Donova Snowden", 31, 45)],
@@ -70,16 +73,16 @@ META = {
                    "Spell_Shadow_Twilight",
                    "Vol pour Hurlevent, puis à l'est par Elwynn jusqu'à Sombre-Comté ; prends le point de vol.",
                    "Sombre-Comté d'abord, puis l'ouest de la forêt et la colline des Corbeaux."),
-    "r-strangle": ("Strangleronce : Nesingwary et le camp rebelle", "Strangleronce · expédition Nesingwary",
+    "r-strangle": ("Strangleronce (1/2) : camp rebelle et Nesingwary", "Strangleronce · expédition Nesingwary",
                    "Ability_Mount_JungleTiger",
-                   "Au sud de Sombre-Comté, la route descend dans la jungle jusqu'au camp rebelle.",
-                   "Les chasses de Nesingwary et le camp rebelle : beaucoup d'XP, aucun élite. Descends prendre le "
-                   "point de vol de Baie-du-Butin : tu reviens vers 40."),
+                   "Vol pour Sombre-Comté, puis au sud vers le camp rebelle.",
+                   "Passage court (30–34) : chasses de Nesingwary et camp rebelle uniquement, avant d'aller à "
+                   "Arathi et aux Terres ingrates. Prends le vol de Baie-du-Butin si tu descends."),
     "r-hautebrande": ("Hautebrande : Austrivage", "Contreforts de Hautebrande · Austrivage",
                       "INV_Misc_Head_Murloc_01",
                       "Vol pour Menethil, puis le bateau de Forever pour Austrivage ; prends le point de vol.",
-                      "Les quêtes d'Austrivage et de la côte, avec celles des montagnes d'Alterac qui partent du "
-                      "village."),
+                      "Fait avant Strangleronce pour ne pas laisser ses quêtes 27–32 devenir grises. Inclus les "
+                      "quêtes d'Alterac qui partent d'Austrivage."),
     "r-arathi": ("Hautes-terres Arathies", "Hautes-terres Arathies · Refuge de l'Ornière", "INV_Banner_02",
                  "D'Austrivage, à l'est par la route jusqu'au Refuge de l'Ornière ; prends le point de vol.",
                  "Le Refuge de l'Ornière et les quêtes de Forever au donjon de Stromgarde, sans ses élites."),
@@ -92,10 +95,18 @@ META = {
                 "À l'est des Terres ingrates ; prends le point de vol de Fort-Lointain, au sud.",
                 "La zone ajoutée par Forever est la plus rentable de 36 à 45 : près de 80 quêtes solo. Son port "
                 "gobelin, sur la côte est, te servira pour Tanaris."),
-    "r-strangle2": ("Retour à Strangleronce : Baie-du-Butin", "Strangleronce · Baie-du-Butin", "INV_Misc_Fish_02",
+    "r-strangle2": ("Strangleronce (2/2) : Baie-du-Butin", "Strangleronce · Baie-du-Butin", "INV_Misc_Fish_02",
                     "Vol pour Baie-du-Butin.",
-                    "Les quêtes de haut niveau de la vallée : Baie-du-Butin, la côte et la fin des chasses de "
-                    "Nesingwary."),
+                    "Deuxième passage : Baie-du-Butin, la côte et la fin des chasses de Nesingwary."),
+    "r-hinterlands": ("Les Hinterlands : nid-de-l'Aigle", "Hinterlands · nid-de-l'Aigle", "INV_Feather_07",
+                      "Vol pour Austrivage ou Refuge de l'Ornière, puis au nord-est jusqu'au nid-de-l'Aigle.",
+                      "Gros bloc de quêtes autour du nid-de-l'Aigle avant la Gorge des Vents brûlants."),
+    "r-gorge": ("Gorge des Vents brûlants", "Gorge des Vents brûlants · halte du Thorium", "INV_Misc_Gem_Ruby_01",
+                "Vol pour Forgefer puis Thelsamar / Loch Modan, au sud-ouest jusqu'à la halte du Thorium.",
+                "Zone très compacte et rentable (46–50), pilier des routes rapides Alliance."),
+    "r-foudroyees": ("Les Terres Foudroyées", "Terres Foudroyées · Rempart-du-Néant", "INV_Misc_Horn_01",
+                     "Vol pour Hurlevent puis Sombre-Comté, à l'est par le Défilé de Deuillevent.",
+                     "Ramasse tous les objets animaux en une seule boucle avant les Maleterres."),
     "r-tanaris": ("Tanaris : Gadgetzan", "Tanaris · Gadgetzan", "INV_Drink_Waterskin_01",
                   "Vol pour Fort-Lointain, puis le bateau du port gobelin des Rives Claires pour Port Gentepression ; "
                   "Gadgetzan est au nord-ouest.",
@@ -115,13 +126,13 @@ META = {
                   "D'Astranaar, à l'est à travers la forêt jusqu'à Azshara ; prends le point de vol de la pointe de "
                   "Talrendis.",
                   "Une zone que peu de monde fait : ses quêtes sont libres et bien payées."),
-    "r-berceau": ("Berceau-de-l'Hiver : Long-guet", "Berceau-de-l'Hiver · Long-guet", "Spell_Frost_IceStorm",
-                  "Au nord de Gangrebois, le tunnel des Grumegueules mène à Long-guet ; prends le point de vol.",
-                  "Long-guet et le camp de Donova Snowden. Le mont Hyjal est juste au sud."),
+    "r-berceau": ("Berceau-de-l'Hiver : Long-guet (renfort)", "Berceau-de-l'Hiver · Long-guet", "Spell_Frost_IceStorm",
+                  "Vol pour le mont Hyjal ou Long-guet (depuis Orneval / tunnel des Grumegueules).",
+                  "Complément si tu n'es pas encore 60 après les Maleterres et Hyjal."),
     "r-hyjal": ("Le mont Hyjal", "Mont Hyjal", "Spell_Nature_ProtectionformNature",
-                "Au sud du Berceau-de-l'Hiver, par la gorge qui monte au mont.",
+                "Depuis le Berceau-de-l'Hiver, par la gorge qui monte au mont Hyjal.",
                 "La zone ajoutée par Forever pèse plus de 500 000 XP de quêtes entre 55 et 60 : la meilleure fin de "
-                "route. Ses quêtes demandent le niveau 54 à 57 ; en retard, finis d'abord le Berceau."),
+                "route (remplace avantageusement Gangrebois et Azshara)."),
     "r-maleterres-o": ("Maleterres de l'Ouest : camp du Noroît", "Maleterres de l'Ouest · camp du Noroît",
                        "Spell_Shadow_PlagueCloud",
                        "Bateau d'Auberdine pour Hurlevent, vol pour Austrivage, puis au nord jusqu'au camp du Noroît.",
@@ -136,6 +147,7 @@ ZONES = {1429: "Forêt d'Elwynn", 1436: "Marche de l'Ouest", 1432: "Loch Modan",
          1437: "Paluns", 1431: "Bois de la Pénombre", 1434: "Strangleronce", 1424: "Contreforts de Hautebrande",
          1416: "Montagnes d'Alterac", 1417: "Hautes-terres Arathies", 1418: "Terres ingrates", 2548: "Rives Claires",
          1446: "Tanaris", 1444: "Feralas", 1449: "Cratère d'Un'Goro", 1448: "Gangrebois", 1447: "Azshara",
+         1425: "Hinterlands", 1427: "Gorge des Vents brûlants", 1419: "Terres Foudroyées",
          1452: "Berceau-de-l'Hiver", 2482: "Mont Hyjal", 1422: "Maleterres de l'Ouest", 1423: "Maleterres de l'Est"}
 
 

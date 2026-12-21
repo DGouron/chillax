@@ -1244,8 +1244,34 @@ if MODE ~= "real" then
     ns.GuideMapLines()
     check(ml ~= nil and ml:GetFrameLevel() == 2119,
         "carte : calque du trait relevé au-dessus d'OpenMap (2091+) et sous AREA_POI (2120)")
+    local ms = ns.GuideMapStats and ns.GuideMapStats()
+    check(ms ~= nil and ms.legs >= 1 and ms.strokes > ms.legs and ms.chevrons >= 1,
+        "carte : trait en pointillés avec chevrons directionnels")
+    -- Vérification du tracé joueur -> repère 1 quand le joueur est éloigné sur la même carte.
+    local oldSpot = ns.PlayerSpot
+    ns.PlayerSpot = function() return { map = 1431, x = 10, y = 62 } end
+    ns.GuideMapLines()
+    local msP = ns.GuideMapStats and ns.GuideMapStats()
+    check(msP ~= nil and msP.playerLeg == true,
+        "carte : segment prioritaire affiché du joueur vers le repère 1")
+    ns.PlayerSpot = oldSpot
     WorldMapFrame.GetPinFrameLevelsManager = savedMgr
     ns.GuideMapLines()
+    -- RoadGraph : réseau routier + contournement des obstacles (A*).
+    local rgZones, rgNodes = ns.RoadGraph.Count()
+    check(rgZones >= 16 and rgNodes >= 100, "routes : graphe chargé (" .. rgZones .. " zones, " .. rgNodes .. " nœuds)")
+    local dsPath = ns.RoadGraph.FindPath(1439, 37.7, 43.4, 43.5, 76.3)
+    check(#dsPath >= 4, "routes : Sombrivage suit la route d'Auberdine au Bosquet (" .. #dsPath .. " pts)")
+    local rrPath = ns.RoadGraph.FindPath(1433, 45, 47, 55, 65)
+    check(#rrPath >= 3, "routes : Les Carmines contourne le lac par le pont (" .. #rrPath .. " pts)")
+    local lmPath = ns.RoadGraph.FindPath(1432, 35, 48, 64, 48)
+    check(#lmPath >= 4, "routes : Loch Modan contourne le loch (" .. #lmPath .. " pts)")
+    local sgPath = ns.RoadGraph.FindPath(1427, 38, 31, 64, 61)
+    check(#sgPath >= 3, "routes : Gorge des Vents brûlants contourne le Chaudron (" .. #sgPath .. " pts)")
+    local shortPath = ns.RoadGraph.FindPath(1439, 37.7, 43.4, 38.5, 44.0)
+    check(#shortPath == 2, "routes : court trajet sans obstacle reste direct")
+    local unkPath = ns.RoadGraph.FindPath(9999, 10, 10, 50, 50)
+    check(#unkPath == 2, "routes : zone inconnue revient à un segment direct")
     local beforeSame = #worldIcons
     ns.GuidePick()
     check(#worldIcons == beforeSame, "carte : même geste, même cible, la tournée ne se recalcule pas")

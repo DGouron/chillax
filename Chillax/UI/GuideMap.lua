@@ -131,12 +131,43 @@ end
 -- tout en restant sous nos repères numérotés (PIN_FRAME_LEVEL_AREA_POI / pastilles HBD).
 local LINE_FRAME_LEVEL = 2015
 local OPENMAP_ART_RANGE = 80
+local DASH_PX, GAP_PX = 9, 6
+local CHEVRON_STEP_PX, CHEVRON_MIN_LEG_PX = 78, 30
+local CHEVRON_ARM_PX, CHEVRON_HALF_PX = 6, 4.2
+local MAX_STROKES = 260
+local PLAYER_COLOR = { 1.0, 0.85, 0.35 }
 local lineBorders = {}
-local lastMapId, lastW, lastH, lastScale, lastTriedLevel, linesDirty
+local lastMapId, lastW, lastH, lastScale, lastTriedLevel, lastPx, lastPy, linesDirty
+local lastStats = { legs = 0, strokes = 0, chevrons = 0, playerLeg = false }
 
 local function hideLines()
     for _, line in ipairs(lines) do line:Hide() end
     for _, border in ipairs(lineBorders) do border:Hide() end
+end
+
+local function emitStroke(layer, idx, x1, y1, x2, y2, thick, borderThick, r, g, b, alpha)
+    if idx > MAX_STROKES then return idx end
+    local border = lineBorders[idx]
+    if not border then
+        border = layer:CreateLine(nil, "OVERLAY", nil, -1)
+        lineBorders[idx] = border
+    end
+    local line = lines[idx]
+    if not line then
+        line = layer:CreateLine(nil, "OVERLAY", nil, 0)
+        lines[idx] = line
+    end
+    border:SetColorTexture(0, 0, 0, alpha * 0.6)
+    border:SetThickness(borderThick)
+    border:SetStartPoint("TOPLEFT", layer, x1, -y1)
+    border:SetEndPoint("TOPLEFT", layer, x2, -y2)
+    border:Show()
+    line:SetColorTexture(r, g, b, alpha)
+    line:SetThickness(thick)
+    line:SetStartPoint("TOPLEFT", layer, x1, -y1)
+    line:SetEndPoint("TOPLEFT", layer, x2, -y2)
+    line:Show()
+    return idx
 end
 
 local function canChangeLevel()
@@ -208,7 +239,20 @@ local function ensureLineLayer(canvas)
                 local wanted = targetLineLevel(map)
                 levelChanged = lineLayer:GetFrameLevel() ~= wanted and lastTriedLevel ~= wanted
             end
-            if linesDirty or levelChanged or m ~= lastMapId or w ~= lastW or h ~= lastH or math.abs(s - (lastScale or 1)) > 0.05 then
+            local playerMoved = false
+            if #shown.path > 0 and ns.PlayerSpot then
+                local spot = ns.PlayerSpot()
+                if spot and spot.map == m then
+                    if not lastPx or not lastPy
+                        or math.abs(spot.x - lastPx) > 0.5
+                        or math.abs(spot.y - lastPy) > 0.5 then
+                        playerMoved = true
+                    end
+                elseif lastPx or lastPy then
+                    playerMoved = true
+                end
+            end
+            if linesDirty or levelChanged or playerMoved or m ~= lastMapId or w ~= lastW or h ~= lastH or math.abs(s - (lastScale or 1)) > 0.05 then
                 ns.Safe("carte tournée", ns.GuideMapLines)
             end
         end)
@@ -216,11 +260,86 @@ local function ensureLineLayer(canvas)
     return lineLayer
 end
 
--- Relie les repères dans l'ordre de la tournée, sur la carte affichée seulement. Renvoie le nombre de
--- traits dessinés.
+-- Relie le joueur au 1er repère puis les repères dans l'ordre de la tournée (pointillés + chevrons
+-- directionnels), en suivant le réseau routier ns.RoadGraph quand disponible.
+-- Renvoie le nombre de tronçons tracés.
+local function drawPolyline(layer, pts, width, height, scale, used, tint, alpha, chevronsCount)
+    if #pts < 2 or used >= MAX_STROKES then return used, chevronsCount end
+    local invScale = 1 / math.max(scale or 1, 0.1)
+    local thick = 2.6 * invScale
+    local borderThick = thick + 1.8 * invScale
+    local dashLen = DASH_PX * invScale
+    local gapLen = GAP_PX * invScale
+    local period = dashLen + gapLen
+    local chevronStep = CHEVRON_STEP_PX * invScale
+    local chevronMin = CHEVRON_MIN_LEG_PX * invScale
+    local arm = CHEVRON_ARM_PX * invScale
+    local half = CHEVRON_HALF_PX * invScale
+    -- Longueur totale de la polyligne en pixels canvas pour centrer les chevrons courts.
+    local totalLen = 0
+    for i = 1, #pts - 1 do
+        local dx = (pts[i + 1].x - pts[i].x) / 100 * width
+        local dy = (pts[i + 1].y - pts[i].y) / 100 * height
+        totalLen = totalLen + math.sqrt(dx * dx + dy * dy)
+    end
+    local nextChevron = totalLen >= chevronMin and math.min(totalLen * 0.5, chevronStep * 0.6) or nil
+    local distSoFar = 0
+    for i = 1, #pts - 1 do
+        local x1, y1 = pts[i].x / 100 * width, pts[i].y / 100 * height
+        local x2, y2 = pts[i + 1].x / 100 * width, pts[i + 1].y / 100 * height
+        local dx, dy = x2 - x1, y2 - y1
+        local segLen = math.sqrt(dx * dx + dy * dy)
+        if segLen > 0.5 then
+            local ux, uy = dx / segLen, dy / segLen
+            local pos = 0
+            while pos < segLen and used < MAX_STROKES do
+                local phase = (distSoFar + pos) % period
+                if phase < dashLen then
+                    local step = math.min(dashLen - phase, segLen - pos)
+                    if step > 0.6 then
+                        used = used + 1
+                        emitStroke(layer, used,
+                            x1 + ux * pos, y1 + uy * pos,
+                            x1 + ux * (pos + step), y1 + uy * (pos + step),
+                            thick, borderThick, tint[1], tint[2], tint[3], alpha)
+                    end
+                    pos = pos + step + gapLen
+                else
+                    pos = pos + (period - phase)
+                end
+            end
+            while nextChevron and nextChevron <= distSoFar + segLen and used + 2 <= MAX_STROKES do
+                local along = nextChevron - distSoFar
+                if along >= arm * 0.5 and along <= segLen - arm * 0.5 then
+                    local cx, cy = x1 + ux * along, y1 + uy * along
+                    local nx, ny = -uy, ux
+                    local lx, ly = cx - ux * arm + nx * half, cy - uy * arm + ny * half
+                    local rx, ry = cx - ux * arm - nx * half, cy - uy * arm - ny * half
+                    used = used + 1
+                    emitStroke(layer, used, lx, ly, cx, cy, thick, borderThick, tint[1], tint[2], tint[3], math.min(1, alpha + 0.1))
+                    used = used + 1
+                    emitStroke(layer, used, rx, ry, cx, cy, thick, borderThick, tint[1], tint[2], tint[3], math.min(1, alpha + 0.1))
+                    chevronsCount = chevronsCount + 1
+                end
+                nextChevron = nextChevron + chevronStep
+            end
+            distSoFar = distSoFar + segLen
+        end
+    end
+    return used, chevronsCount
+end
+
+local function routePoints(mapID, from, to)
+    if ns.RoadGraph and ns.RoadGraph.FindPath then
+        return ns.RoadGraph.FindPath(mapID, from.x, from.y, to.x, to.y)
+    end
+    return { { x = from.x, y = from.y }, { x = to.x, y = to.y } }
+end
+
 local function drawLines()
     linesDirty = false
     hideLines()
+    lastStats = { legs = 0, strokes = 0, chevrons = 0, playerLeg = false }
     local map = _G.WorldMapFrame
     if not map or not map:IsShown() or not map.GetCanvas or not map.GetMapID then return 0 end
     local canvas = map:GetCanvas()
@@ -242,44 +361,46 @@ local function drawLines()
         end
     end
     if layer.Show then layer:Show() end
-    -- Le trait garde la même épaisseur à l'écran quand on zoome la carte.
     local scale = map.GetCanvasScale and map:GetCanvasScale() or 1
     lastMapId, lastW, lastH, lastScale = mapID, width, height, scale
-    local thick = 3 / math.max(scale or 1, 0.1)
-    local count = 0
+    local used, chevrons, legs, playerLeg = 0, 0, 0, false
+    -- Tronçon prioritaire : position du joueur -> repère 1 (or vif, masqué si déjà sur place).
+    local spot = ns.PlayerSpot and ns.PlayerSpot()
+    if spot and spot.map == mapID then
+        lastPx, lastPy = spot.x, spot.y
+        local first = #shown.path >= 1 and shown.pins[shown.path[1]]
+        if first and first.map == mapID then
+            local gap = ns.Gap and ns.Gap(spot, first.map, first.x, first.y)
+            local arrive = (ns.GUIDE and ns.GUIDE.arrive) or 1.5
+            if not gap or gap > arrive then
+                local pts = routePoints(mapID, spot, first)
+                used, chevrons = drawPolyline(layer, pts, width, height, scale, used, PLAYER_COLOR, 0.95, chevrons)
+                legs = legs + 1
+                playerLeg = true
+            end
+        end
+    else
+        lastPx, lastPy = nil, nil
+    end
+    -- Tournée numérotée : 1 -> 2 -> 3...
     for step = 1, #shown.path - 1 do
         local from, to = shown.pins[shown.path[step]], shown.pins[shown.path[step + 1]]
         if from and to and from.map == mapID and to.map == mapID then
-            count = count + 1
-            local border = lineBorders[count]
-            if not border then
-                border = layer:CreateLine(nil, "OVERLAY", nil, -1)
-                lineBorders[count] = border
-            end
-            local line = lines[count]
-            if not line then
-                line = layer:CreateLine(nil, "OVERLAY", nil, 0)
-                lines[count] = line
-            end
-            local x1, y1 = from.x / 100 * width, -from.y / 100 * height
-            local x2, y2 = to.x / 100 * width, -to.y / 100 * height
-            local alpha = math.max(0.55, 0.92 - (step - 1) * 0.07)
-            border:SetColorTexture(0, 0, 0, alpha * 0.55)
-            border:SetThickness(thick + 2 / math.max(scale or 1, 0.1))
-            border:SetStartPoint("TOPLEFT", layer, x1, y1)
-            border:SetEndPoint("TOPLEFT", layer, x2, y2)
-            border:Show()
             local tint = color((ns.GESTURE_LOOK[to.kind] or { "", "gold" })[2])
-            line:SetColorTexture(tint[1], tint[2], tint[3], alpha)
-            line:SetThickness(thick)
-            line:SetStartPoint("TOPLEFT", layer, x1, y1)
-            line:SetEndPoint("TOPLEFT", layer, x2, y2)
-            line:Show()
+            local alpha = math.max(0.55, 0.90 - (step - 1) * 0.07)
+            local pts = routePoints(mapID, from, to)
+            used, chevrons = drawPolyline(layer, pts, width, height, scale, used, tint, alpha, chevrons)
+            legs = legs + 1
         end
     end
-    return count
+    lastStats = { legs = legs, strokes = used, chevrons = chevrons, playerLeg = playerLeg }
+    return legs
 end
 ns.GuideMapLines = drawLines
+
+function ns.GuideMapStats()
+    return lastStats
+end
 
 local function hookMap()
     local map = _G.WorldMapFrame

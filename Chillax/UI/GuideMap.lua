@@ -141,10 +141,18 @@ local function drawLines()
     local mapID = map:GetMapID()
     local width, height = canvas and canvas:GetWidth(), canvas and canvas:GetHeight()
     if not width or width == 0 or not height or height == 0 then return 0 end
-    if not lineLayer then
+    if not lineLayer or (lineLayer.GetParent and lineLayer:GetParent() ~= canvas) then
         lineLayer = CreateFrame("Frame", nil, canvas)
-        lineLayer:SetAllPoints(canvas)
+        lines = {}
     end
+    lineLayer:ClearAllPoints()
+    lineLayer:SetAllPoints(canvas)
+    -- Place le calque des traits au-dessus des tuiles de la carte (DetailLayer) mais sous les repères HBD/Questie (2000+).
+    if lineLayer.SetFrameLevel then
+        local base = (canvas.GetFrameLevel and canvas:GetFrameLevel()) or 0
+        lineLayer:SetFrameLevel(math.min(1800, math.max(100, base + 1500)))
+    end
+    if lineLayer.Show then lineLayer:Show() end
     -- Le trait garde la même épaisseur à l'écran quand on zoome la carte.
     local scale = map.GetCanvasScale and map:GetCanvasScale() or 1
     local count = 0
@@ -158,7 +166,7 @@ local function drawLines()
                 lines[count] = line
             end
             local tint = color((ns.GESTURE_LOOK[to.kind] or { "", "gold" })[2])
-            line:SetColorTexture(tint[1], tint[2], tint[3], math.max(0.35, 0.8 - (step - 1) * 0.08))
+            line:SetColorTexture(tint[1], tint[2], tint[3], math.max(0.45, 0.85 - (step - 1) * 0.08))
             line:SetThickness(3 / math.max(scale or 1, 0.1))
             line:SetStartPoint("TOPLEFT", lineLayer, from.x / 100 * width, -from.y / 100 * height)
             line:SetEndPoint("TOPLEFT", lineLayer, to.x / 100 * width, -to.y / 100 * height)
@@ -174,9 +182,27 @@ local function hookMap()
     if hooked or not map then return end
     hooked = true
     local function redraw() ns.Safe("carte tournée", drawLines) end
-    if map.HookScript then map:HookScript("OnShow", redraw) end
-    if hooksecurefunc and map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", redraw) end
-    if hooksecurefunc and map.OnCanvasScaleChanged then hooksecurefunc(map, "OnCanvasScaleChanged", redraw) end
+    -- Redessine aussi après la fin du layout / chargement des tuiles (OnShow, OnMapChanged, RefreshAllData).
+    local function redrawDeferred()
+        redraw()
+        if C_Timer and C_Timer.After then
+            C_Timer.After(0, redraw)
+            C_Timer.After(0.15, redraw)
+        end
+    end
+    if map.HookScript then
+        map:HookScript("OnShow", redrawDeferred)
+        map:HookScript("OnHide", hideLines)
+    end
+    if hooksecurefunc then
+        if map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", redrawDeferred) end
+        if map.SetMapID then hooksecurefunc(map, "SetMapID", redrawDeferred) end
+        if map.RefreshAllData then hooksecurefunc(map, "RefreshAllData", redrawDeferred) end
+        if map.OnCanvasScaleChanged then hooksecurefunc(map, "OnCanvasScaleChanged", redraw) end
+        if map.ScrollContainer and map.ScrollContainer.OnCanvasSizeChanged then
+            hooksecurefunc(map.ScrollContainer, "OnCanvasSizeChanged", redrawDeferred)
+        end
+    end
 end
 
 -- Synchronisation ----------------------------------------------------------------------------
@@ -210,6 +236,10 @@ function ns.GuideMapSync(hub, pos, key)
     shown = { pins = pins, path = path }
     drawLines()
     return #pins
+end
+
+function ns.GuideMapLayer()
+    return lineLayer
 end
 
 -- Pour les tests : les repères posés, { map, x, y, label }.

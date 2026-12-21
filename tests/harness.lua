@@ -46,7 +46,8 @@ local function widget(kind, name)
     function w:CreateFontString() return widget("FontString") end
     function w:CreateTexture() return widget("Texture") end
     function w:CreateLine() lines = lines + 1; return widget("Line") end
-    function w:GetFrameLevel() return 1 end
+    function w:SetFrameLevel(lvl) self._level = lvl end
+    function w:GetFrameLevel() return self._level or 1 end
     function w:GetStringWidth() return 6 * #(tostring(self.text or "")) end
     function w:SetBackdrop() end
     table.insert(frames, w)
@@ -1223,6 +1224,9 @@ if MODE ~= "real" then
         and floats[1] == 1 and floats[2] == 0 and pinsShown[1].label:match("^1"),
         "carte : la tournée numérotée sur la carte du monde, ses premiers repères sur la minicarte")
     check(ns.GuideMapLines() >= 1, "carte : un trait relie les repères dans l'ordre")
+    local ml = ns.GuideMapLayer and ns.GuideMapLayer()
+    check(ml ~= nil and (not ml.GetFrameLevel or ml:GetFrameLevel() >= 100),
+        "carte : calque du trait placé au-dessus des tuiles de la carte")
     local beforeSame = #worldIcons
     ns.GuidePick()
     check(#worldIcons == beforeSame, "carte : même geste, même cible, la tournée ne se recalcule pas")

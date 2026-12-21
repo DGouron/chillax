@@ -48,6 +48,8 @@ local function widget(kind, name)
     function w:CreateLine() lines = lines + 1; return widget("Line") end
     function w:SetFrameLevel(lvl) self._level = lvl end
     function w:GetFrameLevel() return self._level or 1 end
+    function w:SetParent(p) self.parent = p end
+    function w:GetParent() return self.parent end
     function w:GetStringWidth() return 6 * #(tostring(self.text or "")) end
     function w:SetBackdrop() end
     table.insert(frames, w)
@@ -1227,6 +1229,23 @@ if MODE ~= "real" then
     local ml = ns.GuideMapLayer and ns.GuideMapLayer()
     check(ml ~= nil and (not ml.GetFrameLevel or ml:GetFrameLevel() >= 2010),
         "carte : calque du trait placé au-dessus des tuiles (niveau 2015, sous Questie 2016+)")
+    -- Compatibilité OpenMap : si PIN_FRAME_LEVEL_OPENMAP_STITCH (+80) et PIN_FRAME_LEVEL_AREA_POI sont relevés,
+    -- le trait monte au-dessus des tuiles continues tout en restant juste sous les pastilles numérotées.
+    local savedMgr = WorldMapFrame.GetPinFrameLevelsManager
+    WorldMapFrame.GetPinFrameLevelsManager = function()
+        return {
+            GetValidFrameLevel = function(_, key)
+                if key == "PIN_FRAME_LEVEL_OPENMAP_STITCH" then return 2010 end
+                if key == "PIN_FRAME_LEVEL_AREA_POI" then return 2120 end
+                return nil
+            end,
+        }
+    end
+    ns.GuideMapLines()
+    check(ml ~= nil and ml:GetFrameLevel() == 2119,
+        "carte : calque du trait relevé au-dessus d'OpenMap (2091+) et sous AREA_POI (2120)")
+    WorldMapFrame.GetPinFrameLevelsManager = savedMgr
+    ns.GuideMapLines()
     local beforeSame = #worldIcons
     ns.GuidePick()
     check(#worldIcons == beforeSame, "carte : même geste, même cible, la tournée ne se recalcule pas")

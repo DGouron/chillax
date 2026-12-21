@@ -126,26 +126,74 @@ local function clearPins()
 end
 
 -- Le trait de la carte du monde ----------------------------------------------------------------
--- Même calque que Questie (2015, juste sous ses icônes à 2016+) et RestedXP (2010+) : au-dessus des
--- tuiles de carte et du brouillard de guerre, qui dépassent souvent le niveau 1800 sur Forever.
+-- Au-dessus des tuiles de carte et du brouillard de guerre (2015 sur Forever, comme Questie), et
+-- relevé dynamiquement au-dessus de la carte continue d'OpenMap (PIN_FRAME_LEVEL_OPENMAP_STITCH + 80)
+-- tout en restant sous nos repères numérotés (PIN_FRAME_LEVEL_AREA_POI / pastilles HBD).
 local LINE_FRAME_LEVEL = 2015
+local OPENMAP_ART_RANGE = 80
 local lineBorders = {}
-local lastMapId, lastW, lastH, lastScale, linesDirty
+local lastMapId, lastW, lastH, lastScale, lastTriedLevel, linesDirty
 
 local function hideLines()
     for _, line in ipairs(lines) do line:Hide() end
     for _, border in ipairs(lineBorders) do border:Hide() end
 end
 
+local function canChangeLevel()
+    return not (InCombatLockdown and InCombatLockdown())
+end
+
+local function targetLineLevel(map)
+    local minFloor = LINE_FRAME_LEVEL
+    local target = minFloor
+    local fl = map and map.GetPinFrameLevelsManager and map:GetPinFrameLevelsManager()
+    if fl and fl.GetValidFrameLevel then
+        local okStitch, stitch = pcall(fl.GetValidFrameLevel, fl, "PIN_FRAME_LEVEL_OPENMAP_STITCH")
+        if okStitch and type(stitch) == "number" and stitch > 0 then
+            -- OpenMap réserve ART_RANGE = 80 niveaux au-dessus de PIN_FRAME_LEVEL_OPENMAP_STITCH.
+            local overStitch = stitch + OPENMAP_ART_RANGE + 1
+            if overStitch > minFloor then minFloor = overStitch end
+        end
+        target = minFloor
+        local okPoi, poi = pcall(fl.GetValidFrameLevel, fl, "PIN_FRAME_LEVEL_AREA_POI")
+        if okPoi and type(poi) == "number" and poi > 1 then
+            local underPoi = poi - 1
+            if underPoi > target then target = underPoi end
+        end
+    end
+    -- Si les repères HBD affichés ont été relevés (ou bridés) autrement, on suit juste dessous
+    -- sans jamais redescendre sous les tuiles d'OpenMap (minFloor).
+    local minPin
+    for _, pin in ipairs(worldPins) do
+        if pin.IsShown and pin:IsShown() and pin.GetFrameLevel then
+            local okLvl, lvl = pcall(pin.GetFrameLevel, pin)
+            if okLvl and type(lvl) == "number" and lvl > 1 then
+                local underPin = lvl - 1
+                if not minPin or underPin < minPin then minPin = underPin end
+            end
+        end
+    end
+    if minPin and minPin >= minFloor then
+        if target > minPin or (target == minFloor and minPin > minFloor) then
+            target = minPin
+        end
+    end
+    return target
+end
+
 local function ensureLineLayer(canvas)
     if lineLayer and (not lineLayer.GetParent or lineLayer:GetParent() == canvas) then
         return lineLayer
     end
+    if lineLayer then
+        if lineLayer.Hide then lineLayer:Hide() end
+        if lineLayer.SetScript then lineLayer:SetScript("OnUpdate", nil) end
+    end
     lineLayer = CreateFrame("Frame", nil, canvas)
-    lines, lineBorders = {}, {}
+    lines, lineBorders, lastTriedLevel = {}, {}, nil
     lineLayer:SetAllPoints(canvas)
     -- Un pilote OnUpdate sur le canvas ne tourne que quand la carte est ouverte : aucun coût fermé,
-    -- et il redessine aussitôt après un changement de zone, de taille ou de zoom (comme Questie).
+    -- et il redessine aussitôt après un changement de zone, de taille, de zoom ou de calque (OpenMap).
     if lineLayer.SetScript then
         lineLayer:SetScript("OnUpdate", function()
             local map = _G.WorldMapFrame
@@ -155,7 +203,12 @@ local function ensureLineLayer(canvas)
             local m = map:GetMapID()
             local w, h = c:GetWidth() or 0, c:GetHeight() or 0
             local s = (map.GetCanvasScale and map:GetCanvasScale()) or 1
-            if linesDirty or m ~= lastMapId or w ~= lastW or h ~= lastH or math.abs(s - (lastScale or 1)) > 0.05 then
+            local levelChanged = false
+            if canChangeLevel() and lineLayer.GetFrameLevel then
+                local wanted = targetLineLevel(map)
+                levelChanged = lineLayer:GetFrameLevel() ~= wanted and lastTriedLevel ~= wanted
+            end
+            if linesDirty or levelChanged or m ~= lastMapId or w ~= lastW or h ~= lastH or math.abs(s - (lastScale or 1)) > 0.05 then
                 ns.Safe("carte tournée", ns.GuideMapLines)
             end
         end)
@@ -181,7 +234,13 @@ local function drawLines()
         local strata = canvas:GetFrameStrata()
         if strata then layer:SetFrameStrata(strata) end
     end
-    if layer.SetFrameLevel then layer:SetFrameLevel(LINE_FRAME_LEVEL) end
+    if layer.SetFrameLevel and canChangeLevel() then
+        local wanted = targetLineLevel(map)
+        lastTriedLevel = wanted
+        if not layer.GetFrameLevel or layer:GetFrameLevel() ~= wanted then
+            pcall(layer.SetFrameLevel, layer, wanted)
+        end
+    end
     if layer.Show then layer:Show() end
     -- Le trait garde la même épaisseur à l'écran quand on zoome la carte.
     local scale = map.GetCanvasScale and map:GetCanvasScale() or 1
@@ -227,7 +286,7 @@ local function hookMap()
     if hooked or not map then return end
     hooked = true
     local function markDirty()
-        linesDirty = true
+        linesDirty, lastTriedLevel = true, nil
         ns.Safe("carte tournée", drawLines)
     end
     if map.HookScript then

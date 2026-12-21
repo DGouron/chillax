@@ -126,14 +126,47 @@ local function clearPins()
 end
 
 -- Le trait de la carte du monde ----------------------------------------------------------------
+-- Même calque que Questie (2015, juste sous ses icônes à 2016+) et RestedXP (2010+) : au-dessus des
+-- tuiles de carte et du brouillard de guerre, qui dépassent souvent le niveau 1800 sur Forever.
+local LINE_FRAME_LEVEL = 2015
+local lineBorders = {}
+local lastMapId, lastW, lastH, lastScale, linesDirty
 
 local function hideLines()
     for _, line in ipairs(lines) do line:Hide() end
+    for _, border in ipairs(lineBorders) do border:Hide() end
+end
+
+local function ensureLineLayer(canvas)
+    if lineLayer and (not lineLayer.GetParent or lineLayer:GetParent() == canvas) then
+        return lineLayer
+    end
+    lineLayer = CreateFrame("Frame", nil, canvas)
+    lines, lineBorders = {}, {}
+    lineLayer:SetAllPoints(canvas)
+    -- Un pilote OnUpdate sur le canvas ne tourne que quand la carte est ouverte : aucun coût fermé,
+    -- et il redessine aussitôt après un changement de zone, de taille ou de zoom (comme Questie).
+    if lineLayer.SetScript then
+        lineLayer:SetScript("OnUpdate", function()
+            local map = _G.WorldMapFrame
+            if not map or not map:IsShown() or not map.GetCanvas or not map.GetMapID then return end
+            local c = map:GetCanvas()
+            if not c then return end
+            local m = map:GetMapID()
+            local w, h = c:GetWidth() or 0, c:GetHeight() or 0
+            local s = (map.GetCanvasScale and map:GetCanvasScale()) or 1
+            if linesDirty or m ~= lastMapId or w ~= lastW or h ~= lastH or math.abs(s - (lastScale or 1)) > 0.05 then
+                ns.Safe("carte tournée", ns.GuideMapLines)
+            end
+        end)
+    end
+    return lineLayer
 end
 
 -- Relie les repères dans l'ordre de la tournée, sur la carte affichée seulement. Renvoie le nombre de
 -- traits dessinés.
 local function drawLines()
+    linesDirty = false
     hideLines()
     local map = _G.WorldMapFrame
     if not map or not map:IsShown() or not map.GetCanvas or not map.GetMapID then return 0 end
@@ -141,35 +174,47 @@ local function drawLines()
     local mapID = map:GetMapID()
     local width, height = canvas and canvas:GetWidth(), canvas and canvas:GetHeight()
     if not width or width == 0 or not height or height == 0 then return 0 end
-    if not lineLayer or (lineLayer.GetParent and lineLayer:GetParent() ~= canvas) then
-        lineLayer = CreateFrame("Frame", nil, canvas)
-        lines = {}
+    local layer = ensureLineLayer(canvas)
+    layer:ClearAllPoints()
+    layer:SetAllPoints(canvas)
+    if layer.SetFrameStrata and canvas.GetFrameStrata then
+        local strata = canvas:GetFrameStrata()
+        if strata then layer:SetFrameStrata(strata) end
     end
-    lineLayer:ClearAllPoints()
-    lineLayer:SetAllPoints(canvas)
-    -- Place le calque des traits au-dessus des tuiles de la carte (DetailLayer) mais sous les repères HBD/Questie (2000+).
-    if lineLayer.SetFrameLevel then
-        local base = (canvas.GetFrameLevel and canvas:GetFrameLevel()) or 0
-        lineLayer:SetFrameLevel(math.min(1800, math.max(100, base + 1500)))
-    end
-    if lineLayer.Show then lineLayer:Show() end
+    if layer.SetFrameLevel then layer:SetFrameLevel(LINE_FRAME_LEVEL) end
+    if layer.Show then layer:Show() end
     -- Le trait garde la même épaisseur à l'écran quand on zoome la carte.
     local scale = map.GetCanvasScale and map:GetCanvasScale() or 1
+    lastMapId, lastW, lastH, lastScale = mapID, width, height, scale
+    local thick = 3 / math.max(scale or 1, 0.1)
     local count = 0
     for step = 1, #shown.path - 1 do
         local from, to = shown.pins[shown.path[step]], shown.pins[shown.path[step + 1]]
         if from and to and from.map == mapID and to.map == mapID then
             count = count + 1
+            local border = lineBorders[count]
+            if not border then
+                border = layer:CreateLine(nil, "OVERLAY", nil, -1)
+                lineBorders[count] = border
+            end
             local line = lines[count]
             if not line then
-                line = lineLayer:CreateLine(nil, "OVERLAY")
+                line = layer:CreateLine(nil, "OVERLAY", nil, 0)
                 lines[count] = line
             end
+            local x1, y1 = from.x / 100 * width, -from.y / 100 * height
+            local x2, y2 = to.x / 100 * width, -to.y / 100 * height
+            local alpha = math.max(0.55, 0.92 - (step - 1) * 0.07)
+            border:SetColorTexture(0, 0, 0, alpha * 0.55)
+            border:SetThickness(thick + 2 / math.max(scale or 1, 0.1))
+            border:SetStartPoint("TOPLEFT", layer, x1, y1)
+            border:SetEndPoint("TOPLEFT", layer, x2, y2)
+            border:Show()
             local tint = color((ns.GESTURE_LOOK[to.kind] or { "", "gold" })[2])
-            line:SetColorTexture(tint[1], tint[2], tint[3], math.max(0.45, 0.85 - (step - 1) * 0.08))
-            line:SetThickness(3 / math.max(scale or 1, 0.1))
-            line:SetStartPoint("TOPLEFT", lineLayer, from.x / 100 * width, -from.y / 100 * height)
-            line:SetEndPoint("TOPLEFT", lineLayer, to.x / 100 * width, -to.y / 100 * height)
+            line:SetColorTexture(tint[1], tint[2], tint[3], alpha)
+            line:SetThickness(thick)
+            line:SetStartPoint("TOPLEFT", layer, x1, y1)
+            line:SetEndPoint("TOPLEFT", layer, x2, y2)
             line:Show()
         end
     end
@@ -181,26 +226,21 @@ local function hookMap()
     local map = _G.WorldMapFrame
     if hooked or not map then return end
     hooked = true
-    local function redraw() ns.Safe("carte tournée", drawLines) end
-    -- Redessine aussi après la fin du layout / chargement des tuiles (OnShow, OnMapChanged, RefreshAllData).
-    local function redrawDeferred()
-        redraw()
-        if C_Timer and C_Timer.After then
-            C_Timer.After(0, redraw)
-            C_Timer.After(0.15, redraw)
-        end
+    local function markDirty()
+        linesDirty = true
+        ns.Safe("carte tournée", drawLines)
     end
     if map.HookScript then
-        map:HookScript("OnShow", redrawDeferred)
+        map:HookScript("OnShow", markDirty)
         map:HookScript("OnHide", hideLines)
     end
     if hooksecurefunc then
-        if map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", redrawDeferred) end
-        if map.SetMapID then hooksecurefunc(map, "SetMapID", redrawDeferred) end
-        if map.RefreshAllData then hooksecurefunc(map, "RefreshAllData", redrawDeferred) end
-        if map.OnCanvasScaleChanged then hooksecurefunc(map, "OnCanvasScaleChanged", redraw) end
+        if map.OnMapChanged then hooksecurefunc(map, "OnMapChanged", markDirty) end
+        if map.SetMapID then hooksecurefunc(map, "SetMapID", markDirty) end
+        if map.RefreshAllData then hooksecurefunc(map, "RefreshAllData", markDirty) end
+        if map.OnCanvasScaleChanged then hooksecurefunc(map, "OnCanvasScaleChanged", markDirty) end
         if map.ScrollContainer and map.ScrollContainer.OnCanvasSizeChanged then
-            hooksecurefunc(map.ScrollContainer, "OnCanvasSizeChanged", redrawDeferred)
+            hooksecurefunc(map.ScrollContainer, "OnCanvasSizeChanged", markDirty)
         end
     end
 end

@@ -1225,8 +1225,8 @@ if MODE ~= "real" then
         "carte : la tournée numérotée sur la carte du monde, ses premiers repères sur la minicarte")
     check(ns.GuideMapLines() >= 1, "carte : un trait relie les repères dans l'ordre")
     local ml = ns.GuideMapLayer and ns.GuideMapLayer()
-    check(ml ~= nil and (not ml.GetFrameLevel or ml:GetFrameLevel() >= 100),
-        "carte : calque du trait placé au-dessus des tuiles de la carte")
+    check(ml ~= nil and (not ml.GetFrameLevel or ml:GetFrameLevel() >= 2010),
+        "carte : calque du trait placé au-dessus des tuiles (niveau 2015, sous Questie 2016+)")
     local beforeSame = #worldIcons
     ns.GuidePick()
     check(#worldIcons == beforeSame, "carte : même geste, même cible, la tournée ne se recalcule pas")

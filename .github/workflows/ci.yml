@@ -44,6 +44,7 @@ jobs:
           git diff --exit-code Chillax/Plan.lua
           ! grep -q "Chillax_Sync" Chillax/Plan.lua
           python3 -I tools/sync_specs.py --check
+          python3 -I tools/routes_carte.py --check
 
       - name: Lancer la suite de tests Lua (syntaxe 5.1 + fengari)
         run: tests/run-all.sh

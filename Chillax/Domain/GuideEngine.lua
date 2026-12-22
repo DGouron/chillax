@@ -1113,6 +1113,10 @@ function ns.LearnPassages()
             end
         end
     end
+    if lastSpot and lastSpot.map == pos.map and not (IsSwimming and IsSwimming()) and not (IsFalling and IsFalling())
+        and not (IsIndoors and IsIndoors()) then
+        ns.RoadGraph.Learn(pos.map, lastSpot.x, lastSpot.y, pos.x, pos.y)
+    end
     lastSpot = pos
 end
 

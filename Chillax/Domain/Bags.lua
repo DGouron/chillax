@@ -244,7 +244,7 @@ end
 
 -- Index détaillé des besoins de métiers par itemID : sépare métiers principaux vs secondaires
 -- et étape en cours (`focus`) vs étapes futures.
-local function buildNeedIndex()
+local function readNeedIndex()
     local byId = {}
     for _, objectif in ipairs(ns.plan.objectifs or {}) do
         if objectif.skill and ns.Skill(objectif.skill) then
@@ -287,6 +287,29 @@ local function buildNeedIndex()
         end
     end
     return byId
+end
+
+-- Relire la route des métiers coûte cher (chaque étape relit toutes les lignes de métier) et chaque case de
+-- sac la demande : on la garde jusqu'à ce qu'un métier, le niveau, l'or ou une case cochée change.
+-- NEED_MAX_AGE rattrape un changement que le jeu n'aurait pas signalé.
+local NEED_MAX_AGE = 5
+local needIndex, needPlan, needAt
+
+function ns.ClearNeedIndex()
+    needIndex = nil
+end
+
+local function buildNeedIndex()
+    local now = GetTime and GetTime() or 0
+    if not needIndex or needPlan ~= ns.plan.objectifs or now - needAt > NEED_MAX_AGE or now < needAt then
+        needIndex, needPlan, needAt = readNeedIndex(), ns.plan.objectifs, now
+    end
+    return needIndex
+end
+
+ns.Listen("STATE_CHANGED", ns.ClearNeedIndex)
+for _, event in ipairs({ "SKILL_LINES_CHANGED", "PLAYER_LEVEL_UP", "PLAYER_MONEY", "PLAYER_ENTERING_WORLD" }) do
+    ns.On(event, ns.ClearNeedIndex)
 end
 
 -- Calcule la quantité possédée d'un produit (sacs + banque + conversion des bruts en sacs/banque).
@@ -548,11 +571,21 @@ function ns.SortBags()
     return { groups = groups, totals = totals, used = bags.used, total = bags.total, partial = bags.partial }
 end
 
-ns.On("BAG_UPDATE", function()
+-- BAG_UPDATE tombe en rafale (un par sac touché, plusieurs par objet vendu) : le cache se vide tout de suite,
+-- mais banque, badges et alertes ne se refont qu'une fois par rafale.
+local BAGS_DELAY = 0.2
+local bagsQueued = false
+local function queueBagsChanged()
     bagCache = nil
-    if bankOpen then scanBank() end
-    ns.Fire("BAGS_CHANGED")
-end)
+    if bagsQueued then return end
+    bagsQueued = true
+    C_Timer.After(BAGS_DELAY, function()
+        bagsQueued = false
+        if bankOpen then ns.Safe("banque", scanBank) end
+        ns.Fire("BAGS_CHANGED")
+    end)
+end
+ns.On("BAG_UPDATE", queueBagsChanged)
 ns.On("BANKFRAME_OPENED", function()
     bankOpen = true
     ns.Safe("banque", scanBank)
@@ -568,8 +601,5 @@ ns.Listen("BAGS_CHANGED", function()
 end)
 -- Un nom d'objet pas encore en cache arrive plus tard : on relit les sacs à ce moment-là.
 ns.On("GET_ITEM_INFO_RECEIVED", function()
-    if bagCache and bagCache.partial then
-        bagCache = nil
-        ns.Fire("BAGS_CHANGED")
-    end
+    if bagCache and bagCache.partial then queueBagsChanged() end
 end)

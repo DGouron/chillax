@@ -1105,7 +1105,7 @@ if MODE ~= "real" then
     C_QuestLog.GetLogIndexForQuestID = function(id) return ({ [901] = 1, [902] = 2 })[id] end
     GetQuestLogSpecialItemInfo = function(index) if index == 2 then return "|Hitem:9500|h[Totem de piste]|h" end end
     GetItemSpell = function(id) return ({ [13536] = "Réveil", [9500] = "Pister" })[id] end
-    fire("BAG_UPDATE", 0)
+    fire("BAG_UPDATE", 0); runTimers()
     local shownItems = {}
     for _, item in ipairs(ns.QuestItemsShown()) do table.insert(shownItems, item.id .. "/" .. tostring(item.quest)) end
     local first = _G.ChillaxQuestItem1
@@ -2639,6 +2639,44 @@ do
     local countSold, copperSold = ns.SellJunk(true)
     check(countSold == 3 and copperSold == 105 and #sold == 1 and sold[1] == "0:3",
         "vente : vend uniquement la pile de gris (3 × 35 pc = 105 pc)")
+
+    -- Vente par lots : cinq gris d'un coup, la suite plus tard, et plus rien une fois le marchand fermé
+    -- (« utiliser » un objet l'équiperait) ni dans une case qui a changé entre-temps.
+    local junkBag, savedBag0 = {}, bagData[0]
+    local function fillJunk()
+        for slot = 1, 12 do
+            junkBag[slot] = { itemID = 7777, stackCount = 1, quality = 0, hyperlink = "|Hitem:7777::::::::20|h[Os cassé]|h" }
+        end
+    end
+    fillJunk(); bagData[0] = junkBag; runTimers(); sold = {}
+    fire("MERCHANT_SHOW")
+    local firstBatch = #sold
+    junkBag[8] = { itemID = 7778, stackCount = 1, quality = 2, hyperlink = "|Hitem:7778::::::::20|h[Épée verte]|h" }
+    runTimers()
+    check(firstBatch == 5 and #sold == 11 and not table.concat(sold, ","):find("0:8", 1, true),
+        "vente : par lots de cinq, sans toucher une case qui a changé (" .. firstBatch .. ", " .. #sold .. ")")
+    fillJunk(); sold = {}
+    fire("MERCHANT_SHOW"); fire("MERCHANT_CLOSED"); runTimers()
+    check(#sold == 5, "vente : s'arrête dès que le marchand est fermé (" .. #sold .. ")")
+    bagData[0] = savedBag0
+
+    -- Coût : la route des métiers se lit une fois pour tout le sac, une rafale ne prévient qu'une fois.
+    local routeReads, bagSignals, savedRouteState = 0, 0, ns.RouteState
+    ns.RouteState = function(objectif) routeReads = routeReads + 1 return savedRouteState(objectif) end
+    ns.Listen("BAGS_CHANGED", function() bagSignals = bagSignals + 1 end)
+    ns.ClearNeedIndex()
+    for id = 1, 80 do ns.ItemBadgeKind({ id = 90000 + id, quality = 1 }) end
+    check(routeReads == #ns.plan.objectifs, "sacs : 80 cases, une seule lecture de la route des métiers (" .. routeReads .. ")")
+    for bag = 0, 4 do fire("BAG_UPDATE", bag) end
+    runTimers()
+    check(bagSignals == 1, "sacs : une rafale de BAG_UPDATE ne prévient qu'une fois (" .. bagSignals .. ")")
+    local savedSkill = ns.Skill
+    ns.Skill = function(name) if name == "Forge" then return { name = "Forge", rank = 30, max = 75 } end end
+    fire("SKILL_LINES_CHANGED")
+    check(ns.ProfessionNeed(2840) == nil and ns.ProfessionNeed(2841).state == "now",
+        "sacs : un métier qui monte met les besoins à jour tout de suite")
+    ns.Skill, ns.RouteState = savedSkill, savedRouteState
+    fire("SKILL_LINES_CHANGED"); fire("BAG_UPDATE"); runTimers()
 
     -- Marchand : repère des besoins métier
     GetMerchantNumItems = function() return 2 end

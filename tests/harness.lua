@@ -1233,6 +1233,45 @@ if MODE ~= "real" then
         "hub suivant : prise en passant, pas en faisant un détour (" .. tostring(nearby and nearby.kind) .. ")")
     check(ns.PickGesture({ aheadPick }, { map = 1431, x = 60, y = 50 }) == nil, "hub suivant : jamais un but à lui seul")
     ns.plan.rapide[1].steps = savedSteps
+    do
+    -- L'ordre planifié : un objectif isolé tout près dans l'autre sens se fait d'abord, au lieu d'y revenir à la fin.
+    local function goal(id, x)
+        return { kind = "faire", quest = id, name = "Q" .. id, state = "0", points = { { map = 1431, x = x, y = 50, crowd = 3 } } }
+    end
+    local lineHub = { step = { id = "plan" }, gestures = { goal(1, 62), goal(2, 34), goal(3, 74), goal(4, 86), goal(5, 98) } }
+    local start = { map = 1431, x = 49, y = 50 }
+    local function questsOf(order)
+        local out, length, here = {}, 0, start
+        for _, item in ipairs(ns.GestureTour(lineHub, start, nil, order)) do
+            out[#out + 1] = item.gesture.quest
+            length = length + ns.Gap(here, 1431, item.point.x, item.point.y)
+            here = item.point
+        end
+        return table.concat(out, ","), length
+    end
+    ns.PlanReset()
+    local nearestOrder, nearestLength = questsOf(false)
+    local plannedOrder, plannedLength = questsOf()
+    check(nearestOrder == "1,3,4,5,2" and plannedOrder == "2,1,3,4,5" and plannedLength < nearestLength * 0.8,
+        string.format("tournée : ordre planifié %s (%.0f au lieu de %.0f)", plannedOrder, plannedLength, nearestLength))
+    local picked = ns.PickGesture(lineHub.gestures, start, nil, ns.PlanHub(lineHub, start))
+    local onSpot = ns.PickGesture(lineHub.gestures, { map = 1431, x = 73, y = 50 }, nil, ns.PlanHub(lineHub, start))
+    check(picked.quest == 2 and onSpot.quest == 3, "tournée : la flèche suit le plan, sauf si tu es déjà dans un autre camp")
+    -- Calcul étalé : avec un chronomètre, il rend la main à chaque tranche et l'ordre arrive ensuite, le même.
+    local tick, frames = 0, 0
+    debugprofilestop = function() tick = tick + 2 return tick end
+    ns.PlanReset()
+    runTimers()
+    local early = ns.PlanHub(lineHub, start)
+    while #timers > 0 and frames < 5000 do
+        local list = timers; timers = {}; frames = frames + 1
+        for _, fn in ipairs(list) do fn() end
+    end
+    debugprofilestop = nil
+    local late = ns.PlanHub(lineHub, start)
+    check(early == nil and frames > 5 and late and late[2] == 1, "tournée : calcul étalé sur " .. frames .. " images")
+    ns.PlanReset()
+    end
     -- Tournée sur la carte : un repère par lieu, numéroté au premier passage, trait dans l'ordre.
     local tourPins, tourPath = ns.TourPins({
         { gesture = { kind = "prendre" }, point = { map = 1431, x = 50, y = 50 } },
@@ -1282,8 +1321,24 @@ if MODE ~= "real" then
     check(ml ~= nil and ml:GetFrameLevel() == 2119,
         "carte : calque du trait relevé au-dessus d'OpenMap (2091+) et sous AREA_POI (2120)")
     local ms = ns.GuideMapStats and ns.GuideMapStats()
-    check(ms ~= nil and ms.legs >= 1 and ms.strokes > ms.legs and ms.chevrons >= 1,
-        "carte : trait en pointillés avec chevrons directionnels")
+    check(ms ~= nil and ms.legs >= 1 and ms.strokes >= ms.legs and ms.strokes <= 60,
+        "carte : trait continu, peu de morceaux (" .. ms.strokes .. " pour " .. ms.legs .. " tronçons)")
+    do
+    -- La forme : les virages s'arrondissent sans quitter la route, les lignes droites restent droites.
+    local bend = { { x = 10, y = 10 }, { x = 50, y = 10 }, { x = 50, y = 60 } }
+    local curve = ns.RouteLine.Curve(bend, 1000, 667)
+    local sharpest, astray = 0, 0
+    for i = 2, #curve - 1 do
+        local a, b, c = curve[i - 1], curve[i], curve[i + 1]
+        local turn = math.abs((math.atan2 or math.atan)(c.y - b.y, c.x - b.x) - (math.atan2 or math.atan)(b.y - a.y, b.x - a.x))
+        sharpest = math.max(sharpest, turn)
+    end
+    local sharp = { { x = 100, y = 66.7, at = 0 }, { x = 500, y = 66.7, at = 400 }, { x = 500, y = 400.2, at = 733 } }
+    for _, p in ipairs(curve) do astray = math.max(astray, (select(3, ns.RouteLine.Locate(sharp, p.x, p.y)))) end
+    check(#curve >= 6 and sharpest < 0.35 and astray < 20 and curve[1].x == 100 and curve[#curve].x == 500,
+        string.format("trait : virage arrondi (%.2f rad au plus par morceau, %.0f unités d'écart)", sharpest, astray))
+    check(#ns.RouteLine.Curve({ bend[1], bend[2] }, 1000, 667) == 2, "trait : une ligne droite reste un seul morceau")
+    end
     -- Vérification du tracé joueur -> repère 1 quand le joueur est éloigné sur la même carte.
     local oldSpot = ns.PlayerSpot
     ns.PlayerSpot = function() return { map = 1431, x = 10, y = 62 } end
@@ -1291,6 +1346,27 @@ if MODE ~= "real" then
     local msP = ns.GuideMapStats and ns.GuideMapStats()
     check(msP ~= nil and msP.playerLeg == true,
         "carte : segment prioritaire affiché du joueur vers le repère 1")
+    do
+    -- Le joueur avance sur la route : la tête suit sans nouveau chemin. Il s'en écarte : un seul nouveau chemin.
+    local paths, findPath = 0, ns.RoadGraph.FindPath
+    ns.RoadGraph.FindPath = function(...) paths = paths + 1 return findPath(...) end
+    ns.GuideMapLines()
+    paths = 0
+    local firstPin = ns.GuideMapShown()[1]
+    local layerTick = ns.GuideMapLayer().scripts.OnUpdate
+    local route = findPath(1431, 10, 62, firstPin.x, firstPin.y)
+    local walked = { map = 1431, x = 10, y = 62 }
+    ns.PlayerSpot = function() return walked end
+    for part = 1, 10 do
+        walked = { map = 1431, x = 10 + (route[2].x - 10) * part / 12, y = 62 + (route[2].y - 62) * part / 12 }
+        layerTick(nil, 0.06)
+    end
+    check(paths == 0 and ns.GuideMapStats().playerLeg, "trait : la tête suit le joueur sans recalculer la route")
+    walked = { map = 1431, x = walked.x, y = walked.y - 12 }
+    for _ = 1, 20 do layerTick(nil, 0.06) end
+    check(paths == 1 and ns.GuideMapStats().playerLeg, "trait : hors de la route, un seul nouveau chemin (" .. paths .. ")")
+    ns.RoadGraph.FindPath = findPath
+    end
     ns.PlayerSpot = oldSpot
     WorldMapFrame.GetPinFrameLevelsManager = savedMgr
     ns.GuideMapLines()
@@ -1309,9 +1385,26 @@ if MODE ~= "real" then
     check(#shortPath == 2, "routes : court trajet sans obstacle reste direct")
     local unkPath = ns.RoadGraph.FindPath(9999, 10, 10, 50, 50)
     check(#unkPath == 2, "routes : zone inconnue revient à un segment direct")
+    do
+    -- La route se rejoint au plus court, au milieu d'un tronçon s'il le faut : jamais de demi-tour vers un nœud.
+    local joinPath = ns.RoadGraph.FindPath(1434, 38.5, 24, 30, 75)
+    local lowest = 100
+    for _, p in ipairs(joinPath) do lowest = math.min(lowest, p.y) end
+    check(#joinPath >= 4 and lowest >= 23.9, "routes : on rejoint la route sans revenir en arrière (" .. lowest .. ")")
+    check(ns.RoadGraph.Walk(1432, 35, 48, 64, 48) > 1.2 * ns.Gap({ map = 1432, x = 35, y = 48 }, 1432, 64, 48),
+        "routes : la distance à pied compte le détour du loch")
+    end
     local beforeSame = #worldIcons
     ns.GuidePick()
     check(#worldIcons == beforeSame, "carte : même geste, même cible, la tournée ne se recalcule pas")
+    do
+    -- Le journal bouge (un monstre tué) : le hub est refait, mais ni la tournée ni les repères.
+    local tours, gestureTour = 0, ns.GestureTour
+    ns.GestureTour = function(...) tours = tours + 1 return gestureTour(...) end
+    ns.GuideRefresh(); ns.GuideRefresh()
+    check(tours == 0 and #worldIcons == beforeSame, "carte : un monstre tué ne refait ni la tournée ni les repères (" .. tours .. ")")
+    ns.GestureTour = gestureTour
+    end
     ns.SetGuideOption("carte", false)
     ns.GuideRefresh()
     check(removed > 0 and #ns.GuideMapShown() == 0 and ns.GuideMapLines() == 0, "carte : réglage coupé, repères et trait retirés")

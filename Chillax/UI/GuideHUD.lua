@@ -304,6 +304,7 @@ local function syncMap(pos)
     if not ns.GuideMapSync then return end
     local key = (travel and "trajet:" or "") .. (gesture and (gesture.kind .. (gesture.quest or "")) or "-")
         .. (aim and aim.x and (":" .. math.floor(aim.x) .. "," .. math.floor(aim.y)) or "")
+        .. "#" .. ns.PlanRevision()
     ns.Safe("carte tournée", function() ns.GuideMapSync(hub, pos, key) end)
 end
 
@@ -316,7 +317,7 @@ function ns.GuidePick()
     -- Circuit de chasse : le camp que la flèche visait, quitté, ne se revise pas tout de suite.
     ns.CircuitTick(gesture, aim, pos)
     local gap
-    gesture, aim, gap, detour = ns.PickGesture(hub.gestures, pos)
+    gesture, aim, gap, detour = ns.PickGesture(hub.gestures, pos, nil, ns.PlanHub(hub, pos))
     if gesture and (gesture.timed or detour) then
         travel = nil
     elseif pos or not (travel and travel.phase == hub.phase) then

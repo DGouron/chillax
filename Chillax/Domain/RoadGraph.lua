@@ -10,6 +10,8 @@ ns.RoadGraph = RoadGraph
 local ROAD_FACTOR = 0.65
 -- En dessous de cette distance (en % de hauteur de carte) et sans obstacle, on va en ligne droite.
 local MIN_ROAD_DIST = 7
+-- La route doit coûter au moins 10 % de moins que la ligne droite : sinon, un crochet pour presque rien.
+local ROAD_GAIN = 0.9
 local DEFAULT_ASPECT = 1.5
 local HUGE = math.huge
 
@@ -427,80 +429,77 @@ local function getAdj(mapID, zone)
     return adj
 end
 
-local function nearestNode(zone, x, y, aspect)
-    local bestFree, bestFreeD = nil, HUGE
-    local bestAny, bestAnyD = nil, HUGE
-    for i = 1, #zone.nodes do
-        local n = zone.nodes[i]
-        local d = dist(x, y, n[1], n[2], aspect)
-        if d < bestAnyD then bestAny, bestAnyD = i, d end
-        if d < bestFreeD and not isBlocked(zone, x, y, n[1], n[2]) then
-            bestFree, bestFreeD = i, d
-        end
+-- Où quitter le hors-piste pour la route (et l'inverse) : pour chaque nœud, le moins cher entre y aller tout
+-- droit et rejoindre d'abord une de ses routes au point le plus proche. Rend cost[nœud], via[nœud] (ce point,
+-- ou nil) et la liste des entrées { edge, x, y, d } pour les trajets qui restent sur un seul tronçon.
+local function ramps(zone, x, y, aspect)
+    local nodes, cost, via, entries = zone.nodes, {}, {}, {}
+    for i = 1, #nodes do
+        local n = nodes[i]
+        cost[i] = isBlocked(zone, x, y, n[1], n[2]) and HUGE or dist(x, y, n[1], n[2], aspect)
     end
-    if bestFree then return bestFree, bestFreeD end
-    return bestAny, bestAnyD
-end
-
-local function aStar(zone, adj, startIdx, goalIdx, aspect)
-    local nodes = zone.nodes
-    local gScore = { [startIdx] = 0 }
-    local fScore = { [startIdx] = dist(nodes[startIdx][1], nodes[startIdx][2], nodes[goalIdx][1], nodes[goalIdx][2], aspect) * ROAD_FACTOR }
-    local cameFrom = {}
-    local open = { [startIdx] = true }
-    local closed = {}
-    while true do
-        local cur, bestF = nil, HUGE
-        for idx in pairs(open) do
-            local f = fScore[idx] or HUGE
-            if f < bestF then cur, bestF = idx, f end
-        end
-        if not cur then return nil, HUGE end
-        if cur == goalIdx then
-            local path = { cur }
-            while cameFrom[cur] do
-                cur = cameFrom[cur]
-                table.insert(path, 1, cur)
-            end
-            return path, gScore[goalIdx]
-        end
-        open[cur] = nil
-        closed[cur] = true
-        local cn = nodes[cur]
-        for _, edge in ipairs(adj[cur]) do
-            local nxt = edge.to
-            if not closed[nxt] then
-                local nn = nodes[nxt]
-                local tentative = gScore[cur] + dist(cn[1], cn[2], nn[1], nn[2], aspect) * ROAD_FACTOR * edge.w
-                if tentative < (gScore[nxt] or HUGE) then
-                    cameFrom[nxt] = cur
-                    gScore[nxt] = tentative
-                    fScore[nxt] = tentative + dist(nn[1], nn[2], nodes[goalIdx][1], nodes[goalIdx][2], aspect) * ROAD_FACTOR
-                    open[nxt] = true
+    for i = 1, #zone.edges do
+        local edge = zone.edges[i]
+        local a, b, w = nodes[edge[1]], nodes[edge[2]], (edge[3] or 1) * ROAD_FACTOR
+        local ex, ey = (b[1] - a[1]) * aspect, b[2] - a[2]
+        local t = (((x - a[1]) * aspect) * ex + (y - a[2]) * ey) / math.max(ex * ex + ey * ey, 1e-6)
+        if t > 0 and t < 1 then
+            local px, py = a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t
+            if not isBlocked(zone, x, y, px, py) then
+                local d = dist(x, y, px, py, aspect)
+                local entry = { edge = i, x = px, y = py, d = d }
+                entries[#entries + 1] = entry
+                for side = 1, 2 do
+                    local node = edge[side]
+                    local total = d + dist(px, py, nodes[node][1], nodes[node][2], aspect) * w
+                    if total < cost[node] then cost[node], via[node] = total, entry end
                 end
             end
         end
     end
+    return cost, via, entries
 end
 
--- Retire une éventuelle petite marche arrière vers le 1er / dernier nœud quand la route part droit devant.
-local function trimBacktrack(zone, pts)
-    if #pts >= 3 then
-        local p0, p1, p2 = pts[1], pts[2], pts[3]
-        local dot = (p1.x - p0.x) * (p2.x - p1.x) + (p1.y - p0.y) * (p2.y - p1.y)
-        if dot < 0 and not isBlocked(zone, p0.x, p0.y, p2.x, p2.y) then
-            table.remove(pts, 2)
+-- Le moins cher par la route : coût et points intermédiaires (Dijkstra depuis toutes les entrées à la fois ;
+-- une zone a une quinzaine de nœuds). Rend HUGE si aucune entrée n'est accessible.
+local function byRoad(mapID, zone, fromX, fromY, toX, toY, aspect)
+    local nodes, adj = zone.nodes, getAdj(mapID, zone)
+    local cost, viaIn, entriesIn = ramps(zone, fromX, fromY, aspect)
+    local exit, viaOut, entriesOut = ramps(zone, toX, toY, aspect)
+    local best, bestNode, points = HUGE, nil, nil
+    for _, a in ipairs(entriesIn) do
+        for _, b in ipairs(entriesOut) do
+            if a.edge == b.edge then
+                local total = a.d + b.d + dist(a.x, a.y, b.x, b.y, aspect) * (zone.edges[a.edge][3] or 1) * ROAD_FACTOR
+                if total < best then best, points = total, { a, b } end
+            end
         end
     end
-    if #pts >= 3 then
-        local n = #pts
-        local p0, p1, p2 = pts[n - 2], pts[n - 1], pts[n]
-        local dot = (p2.x - p1.x) * (p1.x - p0.x) + (p2.y - p1.y) * (p1.y - p0.y)
-        if dot < 0 and not isBlocked(zone, p0.x, p0.y, p2.x, p2.y) then
-            table.remove(pts, n - 1)
+    local came, closed = {}, {}
+    while true do
+        local cur, curCost = nil, best
+        for i = 1, #nodes do
+            if not closed[i] and cost[i] < curCost then cur, curCost = i, cost[i] end
+        end
+        if not cur then break end
+        closed[cur] = true
+        if curCost + exit[cur] < best then best, bestNode = curCost + exit[cur], cur end
+        for _, edge in ipairs(adj[cur]) do
+            local a, b = nodes[cur], nodes[edge.to]
+            local total = curCost + dist(a[1], a[2], b[1], b[2], aspect) * ROAD_FACTOR * edge.w
+            if total < cost[edge.to] then cost[edge.to], came[edge.to], viaIn[edge.to] = total, cur, nil end
         end
     end
-    return pts
+    if not bestNode then return best, points end
+    points = {}
+    if viaOut[bestNode] then points[1] = viaOut[bestNode] end
+    local node = bestNode
+    while node do
+        table.insert(points, 1, { x = nodes[node][1], y = nodes[node][2] })
+        if not came[node] and viaIn[node] then table.insert(points, 1, viaIn[node]) end
+        node = came[node]
+    end
+    return best, points
 end
 
 function RoadGraph.HasZone(mapID)
@@ -526,31 +525,30 @@ function RoadGraph.FindPath(mapID, fromX, fromY, toX, toY)
     local dDirect = dist(fromX, fromY, toX, toY, aspect)
     local blocked = isBlocked(zone, fromX, fromY, toX, toY)
     if not blocked and dDirect < MIN_ROAD_DIST then return direct end
-    local startIdx, dStart = nearestNode(zone, fromX, fromY, aspect)
-    local goalIdx, dGoal = nearestNode(zone, toX, toY, aspect)
-    if not startIdx or not goalIdx then return direct end
-    if startIdx == goalIdx then
-        if not blocked then return direct end
-        local n = zone.nodes[startIdx]
-        return { { x = fromX, y = fromY }, { x = n[1], y = n[2] }, { x = toX, y = toY } }
-    end
-    local nodePath, roadCost = aStar(zone, getAdj(mapID, zone), startIdx, goalIdx, aspect)
-    if not nodePath or #nodePath == 0 then return direct end
-    local totalCost = dStart + roadCost + dGoal
-    if not blocked and totalCost >= dDirect then return direct end
+    local cost, points = byRoad(mapID, zone, fromX, fromY, toX, toY, aspect)
+    if not points or (not blocked and cost >= dDirect * ROAD_GAIN) then return direct end
     local pts = { { x = fromX, y = fromY } }
-    for _, idx in ipairs(nodePath) do
-        local n = zone.nodes[idx]
+    for _, p in ipairs(points) do
         local prev = pts[#pts]
-        if dist(prev.x, prev.y, n[1], n[2], aspect) > 0.5 then
-            pts[#pts + 1] = { x = n[1], y = n[2] }
-        end
+        if dist(prev.x, prev.y, p.x, p.y, aspect) > 0.5 then pts[#pts + 1] = { x = p.x, y = p.y } end
     end
     local prev = pts[#pts]
-    if dist(prev.x, prev.y, toX, toY, aspect) > 0.5 then
+    if #pts > 1 and dist(prev.x, prev.y, toX, toY, aspect) <= 0.5 then
+        prev.x, prev.y = toX, toY
+    else
         pts[#pts + 1] = { x = toX, y = toY }
     end
-    return trimBacktrack(zone, pts)
+    return pts
+end
+
+-- Ce qu'il faut vraiment marcher entre deux points d'une carte (même unité que ns.Gap) : la ligne droite,
+-- ou le détour quand un lac ou une crête la coupe.
+function RoadGraph.Walk(mapID, fromX, fromY, toX, toY)
+    local zone = GRAPHS[mapID]
+    if zone and isBlocked(zone, fromX, fromY, toX, toY) then
+        return RoadGraph.Length(RoadGraph.FindPath(mapID, fromX, fromY, toX, toY), mapID)
+    end
+    return dist(fromX, fromY, toX, toY, getAspect(mapID))
 end
 
 -- Longueur d'une polyligne en unités % hauteur de carte (pratique pour les tests).

@@ -256,6 +256,53 @@ local function npcSpot(npcId, prefer)
     return found, ns.Safe("nom PNJ", function() return ns.Questie.NpcName(npcId) end)
 end
 
+-- Voisinage des points d'une quête, par grille : comparer chaque point à tous les autres gelait le jeu une
+-- seconde sur les quêtes à mille apparitions. `crowd` compte les voisins à moins de ns.GUIDE.camp et s'arrête
+-- à ns.GUIDE.voisins : au-delà, c'est un camp, le nombre exact ne sert à personne. Rend la liste allégée des
+-- apparitions collées (moins d'ECART) : la flèche dit « tu y es » de plus loin que ça.
+local ECART = 1.2
+local function thinPoints(list)
+    local camp, enough = ns.GUIDE.camp, ns.GUIDE.voisins
+    local grid, spots, kept = {}, {}, {}
+    local function aspectOf(map)
+        local size = ns.MapYards(map)
+        return size and size.w / size.h or ASPECT
+    end
+    for _, point in ipairs(list) do
+        local px, py = point.x * aspectOf(point.map), point.y
+        local column = math.floor(px / camp) * 1000 + math.floor(py / camp)
+        local cells = grid[point.map] or {}
+        grid[point.map] = cells
+        cells[column] = cells[column] or {}
+        local cell = cells[column]
+        cell[#cell + 1] = point
+        point.px, point.py, point.cell = px, py, column
+    end
+    for _, point in ipairs(list) do
+        local crowd = 0
+        for column = -1, 1 do
+            for row = -1, 1 do
+                for _, other in ipairs(crowd < enough and grid[point.map][point.cell + column * 1000 + row] or {}) do
+                    if other ~= point then
+                        local dx, dy = other.px - point.px, other.py - point.py
+                        if dx * dx + dy * dy <= camp * camp then crowd = crowd + 1 end
+                        if crowd >= enough then break end
+                    end
+                end
+            end
+        end
+        point.crowd = crowd
+        local spot = table.concat({ point.map, math.floor(point.px / ECART), math.floor(point.py / ECART),
+            point.objective or 0, point.action or "", crowd >= enough and 1 or 0 }, ":")
+        if not spots[spot] then
+            spots[spot] = true
+            kept[#kept + 1] = point
+        end
+    end
+    for _, point in ipairs(list) do point.px, point.py, point.cell = nil, nil, nil end
+    return kept
+end
+
 -- Où se fait ce qui reste d'une quête, sur les cartes de la zone. La clé suit l'état des objectifs :
 -- un objectif rempli retire ses points sans vider tout le cache à chaque monstre tué.
 -- Chaque point garde son objectif et compte ses voisins (`crowd`) : un camp plutôt qu'un monstre égaré.
@@ -271,16 +318,7 @@ local function objectivePoints(questID, maps, signature)
             end
         end
     end
-    for _, point in ipairs(list) do
-        local crowd = 0
-        for _, other in ipairs(list) do
-            if other ~= point then
-                local gap = ns.Gap(point, other.map, other.x, other.y)
-                if gap and gap <= ns.GUIDE.camp then crowd = crowd + 1 end
-            end
-        end
-        point.crowd = crowd
-    end
+    list = thinPoints(list)
     points[key] = list
     return list
 end
@@ -324,7 +362,7 @@ end
 function makeObjectives(hub, questID, entry)
     local info = questInfo(questID) or {}
     return {
-        kind = "faire", quest = questID, name = (entry and entry.title) or info.name or ("Quête " .. questID),
+        kind = "faire", quest = questID, state = entry and signature(entry), name = (entry and entry.title) or info.name or ("Quête " .. questID),
         note = nextObjective(entry), texts = objectiveTexts(entry),
         points = objectivePoints(questID, hub.maps, entry and signature(entry)),
         follow = function() return makeTurnIn(hub, questID, nil) end,
@@ -585,6 +623,7 @@ end
 
 local function isVisited(gesture, point, at)
     if not gesture.quest then return false end
+    if next(visited) == nil then return false end
     local left = visited[pointKey(gesture.quest, point)]
     return left ~= nil and at - left < ns.GUIDE.revisite
 end
@@ -610,6 +649,16 @@ function ns.CircuitTick(gesture, point, pos)
             inside = { quest = gesture.quest, point = point, points = gesture.points }
         end
     end
+end
+
+-- La chasse de cette quête a commencé : au moins un de ses camps vient d'être quitté.
+local function huntStarted(gesture)
+    if next(visited) == nil then return false end
+    local at = clockNow()
+    for _, point in ipairs(gesture.points or {}) do
+        if isVisited(gesture, point, at) then return true end
+    end
+    return false
 end
 
 function ns.CircuitReset() visited, inside = {}, nil end
@@ -764,6 +813,38 @@ function ns.ChronoDetour(gestures, timed, pos, spent)
     end
 end
 
+-- Le geste qui suit celui-ci une fois fait (prendre → faire → rendre), calculé une seule fois.
+function ns.FollowUp(gesture)
+    if gesture.next == nil then gesture.next = gesture.follow and gesture.follow() or false end
+    return gesture.next or nil
+end
+
+-- L'objectif que veut l'ordre planifié (ns.PlanHub : rang par quête), son point et son écart. Rien si le
+-- plan ne classe aucun geste, si la chasse a commencé (le circuit de camps décide), ou si tu es déjà dans
+-- le camp d'une autre quête : autant la faire, tu y es.
+local function planned(gestures, order, measure)
+    local first, firstRank
+    for _, gesture in ipairs(gestures) do
+        local rank = gesture.kind == "faire" and not gesture.ahead and order[gesture.quest]
+        if rank then
+            if huntStarted(gesture) then return nil end
+            if not firstRank or rank < firstRank then first, firstRank = gesture, rank end
+        end
+    end
+    if not first then return nil end
+    local gap, point = measure(first)
+    if not gap then return nil end
+    if gap > ns.GUIDE.camp then
+        for _, gesture in ipairs(gestures) do
+            if gesture ~= first and gesture.kind == "faire" and not gesture.ahead then
+                local other = measure(gesture)
+                if other and other <= ns.GUIDE.camp then return nil end
+            end
+        end
+    end
+    return first, point, gap
+end
+
 -- La quête chronométrée la plus pressée parmi des gestes, ou nil.
 function ns.ChronoGesture(gestures)
     local urgent
@@ -775,19 +856,33 @@ end
 
 -- Le prochain geste depuis `pos` : le geste, son point visé ({ map, x, y } ou nil), la distance, et les
 -- secondes de détour quand un geste rapide passe avant une quête chronométrée (le chrono tient).
-function ns.PickGesture(gestures, pos, spent)
+-- `order` : l'ordre des objectifs prévu par ns.PlanHub ; sans lui, l'objectif le plus proche.
+function ns.PickGesture(gestures, pos, spent, order)
     local timed = ns.ChronoGesture(gestures)
     if timed then
         local detour, point, gap, extra = ns.ChronoDetour(gestures, timed, pos, spent)
         if detour then return detour, point, gap, extra end
     end
+    -- Un geste se mesure une fois par choix, pas une fois par règle.
+    local gaps, spots = {}, {}
+    local function measure(gesture)
+        if gaps[gesture] == nil then
+            local gap, point = reach(gesture, pos)
+            gaps[gesture], spots[gesture] = gap or false, point or false
+        end
+        return gaps[gesture] or nil, spots[gesture] or nil
+    end
     for _, rule in ipairs(ns.GUIDE_ORDER) do
         local best, bestGap, bestPoint
+        if order and rule.kind == "faire" then
+            local goal, point, gap = planned(gestures, order, measure)
+            if goal then return goal, point, gap end
+        end
         for _, gesture in ipairs(gestures) do
             -- Une quête du hub suivant ne se prend qu'à portée : on ne part pas la chercher.
             if (not rule.kind or gesture.kind == rule.kind) and (not rule.timed or gesture.timed)
                 and (rule.near or not gesture.ahead) then
-                local gap, point = reach(gesture, pos)
+                local gap, point = measure(gesture)
                 -- Hub suivant : vraiment sur ton passage (rayon d'un camp), pas tout le quartier.
                 local near = gap ~= nil and gap <= (gesture.ahead and ns.GUIDE.camp or ns.GUIDE.proche)
                 if (not rule.near or near) and (not best or (gap or HUGE) < bestGap) then
@@ -801,11 +896,15 @@ end
 
 -- La tournée du hub : on rejoue la règle en supposant chaque geste fait (une quête prise passe à ses
 -- objectifs, des objectifs faits au rendu), depuis l'endroit du geste d'avant.
-function ns.GestureTour(hub, pos, limit)
+-- `order` : un ordre à essayer, false pour aucun ; absent, celui de ns.PlanHub.
+-- `pause` : appelée entre deux gestes, pour étaler un long calcul sur plusieurs images.
+function ns.GestureTour(hub, pos, limit, order, pause)
     local pool, tour, here, spent, speed = {}, {}, pos, 0, pace()
+    if order == nil and ns.PlanHub then order = ns.PlanHub(hub, pos) end
     for _, gesture in ipairs(hub and hub.gestures or {}) do pool[#pool + 1] = gesture end
     while #tour < (limit or ns.GUIDE.tournee) do
-        local gesture, point, _, detour = ns.PickGesture(pool, here, spent)
+        if pause then pause() end
+        local gesture, point, _, detour = ns.PickGesture(pool, here, spent, order)
         if not gesture then break end
         tour[#tour + 1] = { gesture = gesture, point = point, detour = detour }
         -- Le temps passe aussi dans la tournée : un chrono ne tient pas deux fois le même détour.
@@ -813,7 +912,7 @@ function ns.GestureTour(hub, pos, limit)
         for index, other in ipairs(pool) do
             if other == gesture then table.remove(pool, index) break end
         end
-        local follow = gesture.follow and gesture.follow()
+        local follow = ns.FollowUp(gesture)
         if follow then pool[#pool + 1] = follow end
         if point and point.map then here = { map = point.map, x = point.x, y = point.y } end
     end

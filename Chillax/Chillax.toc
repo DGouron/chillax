@@ -51,6 +51,7 @@ Domain\Livres.lua
 Domain\Chrono.lua
 Domain\RoadGraph.lua
 Domain\GuideEngine.lua
+Domain\TourPlanner.lua
 Domain\Director.lua
 
 Sync\ImportExport.lua
@@ -73,4 +74,5 @@ UI\QuestItems.lua
 UI\QuestRewards.lua
 UI\Tooltips.lua
 UI\BagBadges.lua
+UI\RouteLine.lua
 UI\GuideMap.lua

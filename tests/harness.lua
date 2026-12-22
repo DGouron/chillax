@@ -1394,6 +1394,80 @@ if MODE ~= "real" then
     check(ns.RoadGraph.Walk(1432, 35, 48, 64, 48) > 1.2 * ns.Gap({ map = 1432, x = 35, y = 48 }, 1432, 64, 48),
         "routes : la distance à pied compte le détour du loch")
     end
+    do
+    local graph = ns.RoadGraph
+    -- Chaque trajet entre deux points dégagés contourne tous les obstacles, dans les 23 zones.
+    local function crossesWall(map, path)
+        local function side(ax, ay, bx, by, cx, cy) return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) end
+        for i = 1, #path - 1 do
+            local a, b = path[i], path[i + 1]
+            for _, w in ipairs(ns.ROADS[map].blocks or {}) do
+                if side(a.x, a.y, b.x, b.y, w[1], w[2]) * side(a.x, a.y, b.x, b.y, w[3], w[4]) < 0
+                    and side(w[1], w[2], w[3], w[4], a.x, a.y) * side(w[1], w[2], w[3], w[4], b.x, b.y) < 0 then return true end
+            end
+        end
+        return false
+    end
+    local missing = {}
+    for _, phase in ipairs(ns.plan.rapide) do
+        for _, map in ipairs(phase.maps or {}) do if not graph.HasZone(map) then missing[#missing + 1] = map end end
+    end
+    check(#missing == 0, "routes : toutes les zones de la route rapide sont relevées (" .. table.concat(missing, ",") .. ")")
+    local trips, through, where = 0, 0, ""
+    for map, zone in pairs(ns.ROADS) do
+        for i = 1, #zone.nodes, 5 do
+            for j = i + 7, #zone.nodes, 9 do
+                local a, b = zone.nodes[i], zone.nodes[j]
+                trips = trips + 1
+                if crossesWall(map, graph.FindPath(map, a[1], a[2], b[1], b[2])) then
+                    through = through + 1
+                    where = where .. " " .. map .. ":" .. i .. "-" .. j
+                end
+            end
+        end
+    end
+    check(trips > 200 and through == 0, "routes : aucun trajet ne coupe un obstacle (" .. through .. " sur " .. trips .. where .. ")")
+    -- Un col : franchi dans un sens, rien (un saut) ; dans les deux, la crête s'ouvre là et nulle part ailleurs.
+    ns.db.cols = nil; graph.Reset()
+    local wall = ns.ROADS[1431].blocks[3]
+    local mx, my = (wall[1] + wall[3]) / 2, (wall[2] + wall[4]) / 2
+    local out, into = { mx - 0.5, my }, { mx + 0.5, my }
+    local before = graph.Walk(1431, mx - 4, my, mx + 4, my)
+    local once = graph.Learn(1431, out[1], out[2], into[1], into[2])
+    local still = graph.Walk(1431, mx - 4, my, mx + 4, my)
+    local far = graph.Learn(1431, mx - 5, my, mx + 5, my)
+    local twice = graph.Learn(1431, into[1], into[2], out[1], out[2])
+    local after = graph.Walk(1431, mx - 4, my, mx + 4, my)
+    check(not once and still == before and not far and twice and #ns.db.cols[1431] == 1 and after < before / 2,
+        string.format("cols : franchi à pied dans les deux sens, la crête s'ouvre (%.0f au lieu de %.0f)", after, before))
+    local other = ns.ROADS[1431].blocks[8]
+    local ox, oy = (other[1] + other[3]) / 2, (other[2] + other[4]) / 2
+    local elsewhere = graph.Walk(1431, ox + 4, oy, ox - 4, oy)
+    check(elsewhere > 13, "cols : le reste de la crête reste fermé")
+    for i = 1, 40 do
+        local w = ns.ROADS[2482].blocks[i % #ns.ROADS[2482].blocks + 1]
+        local t = 0.1 + 0.8 * (i % 7) / 7
+        local x, y = w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
+        graph.Learn(2482, x - 0.4, y - 0.4, x + 0.4, y + 0.4)
+    end
+    check(#ns.db.cols[2482] <= 20, "cols : liste bornée (" .. #ns.db.cols[2482] .. ")")
+    ns.db.cols = nil; graph.Reset()
+    -- La seconde d'apprentissage : à la nage, rien ; à pied, retenu.
+    local spot, spotWas, swim = nil, ns.PlayerSpot, true
+    local isSwimming = IsSwimming
+    ns.PlayerSpot = function() return spot end
+    IsSwimming = function() return swim end
+    local function step(p) spot = { map = 1431, x = p[1], y = p[2] } ns.LearnPassages() end
+    spot = nil; ns.LearnPassages()
+    step(out); step(into); step(out)
+    local swum = ns.db.cols and ns.db.cols[1431]
+    swim = false
+    step(into); step(out)
+    check(not swum and ns.db.cols[1431][1].aller and ns.db.cols[1431][1].retour, "cols : appris en marchant, pas à la nage")
+    spot = nil; ns.LearnPassages()
+    ns.PlayerSpot, IsSwimming, ns.db.cols = spotWas, isSwimming, nil
+    graph.Reset()
+    end
     local beforeSame = #worldIcons
     ns.GuidePick()
     check(#worldIcons == beforeSame, "carte : même geste, même cible, la tournée ne se recalcule pas")

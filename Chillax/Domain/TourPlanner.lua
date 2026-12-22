@@ -177,11 +177,15 @@ local function distances(list, ends, pos, pause)
         pause()
         local a, best = spots[i], #ends == 0 and 0 or HUGE
         for j = 0, i - 1 do
+            pause()
             local d = walk(pos.map, a.x, a.y, spots[j].x, spots[j].y)
             gap[i][j], gap[j][i] = d, d
         end
         gap[i][i] = 0
-        for _, back in ipairs(ends) do best = math.min(best, walk(pos.map, a.x, a.y, back.x, back.y)) end
+        for _, back in ipairs(ends) do
+            pause()
+            best = math.min(best, walk(pos.map, a.x, a.y, back.x, back.y))
+        end
         home[i], free[i] = best, 0
     end
     return gap, home, free
@@ -193,6 +197,7 @@ local function realLength(hub, pos, rank, pause)
     for _, item in ipairs(ns.GestureTour(hub, pos, ns.PLAN.gestes, rank, pause)) do
         local point = item.point
         if point and point.map == here.map and point.x then
+            pause()
             total = total + ns.RoadGraph.Walk(here.map, here.x, here.y, point.x, point.y)
             here = point
         end

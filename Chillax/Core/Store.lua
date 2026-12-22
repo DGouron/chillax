@@ -204,6 +204,13 @@ function Store.Entrees()
     return ns.db.entrees
 end
 
+-- Cols appris à pied : ChillaxDB.cols[carte] = { { x, y, aller, retour }, ... } (RoadGraph.Learn).
+function Store.Cols()
+    if not ns.db then return {} end
+    ns.db.cols = ns.db.cols or {}
+    return ns.db.cols
+end
+
 function Store.Passages()
     if not ns.db then return {} end
     ns.db.passages = ns.db.passages or {}

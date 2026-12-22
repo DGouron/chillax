@@ -124,6 +124,7 @@ end
 
 local function updateContainerButton(button, bag, slot)
     if not button or bag == nil or slot == nil then return end
+    if not ns.BagBadgesEnabled() then return applyBadge(button, nil) end
     local meta = bagItemMeta(bag, slot)
     applyBadge(button, meta and ns.ItemBadgeKind(meta) or nil)
 end
@@ -211,7 +212,15 @@ local function setupBagBadgeHooks()
 end
 
 ns.On("PLAYER_LOGIN", setupBagBadgeHooks)
-ns.Listen("BAGS_CHANGED", function() ns.Safe("badges sacs", ns.RefreshBagBadges) end)
-ns.Listen("BANK_CHANGED", function() ns.Safe("badges sacs", ns.RefreshBagBadges) end)
-ns.Listen("STATE_CHANGED", function() ns.Safe("badges sacs", ns.RefreshBagBadges) end)
+-- Sacs, banque et état changent souvent ensemble : une seule relecture des badges pour tous.
+local badgesQueued = false
+local function queueBadges()
+    if badgesQueued then return end
+    badgesQueued = true
+    C_Timer.After(0.1, function()
+        badgesQueued = false
+        ns.Safe("badges sacs", ns.RefreshBagBadges)
+    end)
+end
+for _, signal in ipairs({ "BAGS_CHANGED", "BANK_CHANGED", "STATE_CHANGED" }) do ns.Listen(signal, queueBadges) end
 ns.On("MERCHANT_SHOW", function() ns.Safe("badges marchand", updateMerchantFrame) end)

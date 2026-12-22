@@ -1,5 +1,5 @@
 -- Cadre flottant de guidage Ultra fast (ChillaxGuide).
--- Affiche la flèche, le geste ou l'étape de trajet en cours et la liste du hub ;
+-- Affiche la flèche (une icône du geste une fois sur place), le geste ou l'étape de trajet en cours et la liste du hub ;
 -- délègue la logique au moteur (ns.GuideEngine) et le masquage du suivi Questie à ns.Questie.
 
 local _, ns = ...
@@ -11,7 +11,8 @@ end
 
 -- Le cadre ---------------------------------------------------------------------------------
 
-local frame, arrow, kindText, countText, nameText, subText, line, rows
+local MEDIA = "Interface\\AddOns\\Chillax\\Media\\"
+local frame, arrow, hereIcon, kindText, countText, nameText, subText, line, rows
 local hub, gesture, aim, target, travel, detour
 local onTheWay = {} -- quêtes du hub dont un objectif est sur le trajet (ns.OnTheWay)
 local syncQuestItems -- défini plus bas, appelé dès le glisser du cadre
@@ -75,9 +76,14 @@ local function build()
     frame.edge = edge
 
     arrow = frame:CreateTexture(nil, "ARTWORK")
-    arrow:SetTexture("Interface\\AddOns\\Chillax\\Media\\fleche")
+    arrow:SetTexture(MEDIA .. "fleche")
     arrow:SetSize(38, 38)
     arrow:SetPoint("TOPLEFT", 12, -12)
+    -- Texture à part : changer celle de la flèche en marche la ferait clignoter le temps du chargement.
+    hereIcon = frame:CreateTexture(nil, "ARTWORK")
+    hereIcon:SetSize(38, 38)
+    hereIcon:SetPoint("TOPLEFT", 12, -12)
+    hereIcon:Hide()
 
     local function text(fontName, fallback, anchor, x, y, width, justify)
         local fs = frame:CreateFontString(nil, "OVERLAY")
@@ -332,9 +338,10 @@ function ns.GuidePick()
     ns.GuideArrow(pos)
 end
 
--- Oriente la flèche et écrit la distance.
+-- Oriente la flèche et écrit la distance ; sur place, l'icône du geste la remplace.
 function ns.GuideArrow(pos)
     if not frame or not hub then return end
+    hereIcon:Hide()
     if not gesture and not travel then arrow:Hide() return end
     pos = pos or ns.PlayerSpot()
     local muted = hexColor(color("muted"))
@@ -391,13 +398,15 @@ function ns.GuideArrow(pos)
     -- Orientation secrète : pas de rotation possible, on garde la distance et on cache la flèche.
     if ns.IsSecret(facing) then facing = nil end
     if here then
-        arrow:SetRotation(0)
-        arrow:SetVertexColor(unpack(color("done")))
+        local icon, tint = ns.HereIcon(gesture, travel and travel.leg, target)
+        hereIcon:SetTexture(MEDIA .. "ici-" .. icon)
+        hereIcon:SetVertexColor(unpack(color(tint)))
+        hereIcon:Show()
     elseif facing then
         arrow:SetRotation(ns.ArrowAngle(dx, dy, facing))
         arrow:SetVertexColor(unpack(color("gold")))
     end
-    arrow:SetShown(here or facing ~= nil)
+    arrow:SetShown(not here and facing ~= nil)
     local where = here and (hexColor(color("done")) .. "tu y es|r")
         or (distance and ns.GuideEngine.distanceText(distance))
         or string.format("%.0f, %.0f", target.x, target.y)

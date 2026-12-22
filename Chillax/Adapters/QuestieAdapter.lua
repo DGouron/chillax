@@ -124,14 +124,14 @@ function Bridge.NpcName(npcId)
 end
 
 -- Apparitions Questie {[zone] = {{x, y}, ...}} gardées pour une seule carte, avec l'objectif qu'elles servent.
-local function spawnsOn(spawns, map, ZoneDB, out, objective)
+local function spawnsOn(spawns, map, ZoneDB, out, objective, action)
     if type(spawns) ~= "table" then return end
     for areaId, list in pairs(spawns) do
         local okMap, uiMapId = pcall(ZoneDB.GetUiMapIdByAreaId, ZoneDB, areaId)
         if okMap and uiMapId == map and type(list) == "table" then
             for _, point in ipairs(list) do
                 if type(point) == "table" and type(point[1]) == "number" and point[1] >= 0 then
-                    out[#out + 1] = { x = point[1], y = point[2], objective = objective }
+                    out[#out + 1] = { x = point[1], y = point[2], objective = objective, action = action }
                 end
             end
         end
@@ -159,9 +159,20 @@ function Bridge.QuestItemIds(questID)
     return ids
 end
 
+-- Ce qu'on fait au PNJ d'un objectif : le tuer, sauf si Questie lui donne l'icône « parler » ou « utiliser ».
+local function npcAction(data)
+    local Questie = _G.Questie
+    if data.Icon and Questie then
+        if data.Icon == Questie.ICON_TYPE_TALK then return "parler" end
+        if data.Icon == Questie.ICON_TYPE_INTERACT then return "ramasser" end
+    end
+    return "tuer"
+end
+
 -- Où se fait ce qui reste d'une quête sur une carte : les PNJ à tuer, les objets à cliquer, les PNJ et
 -- objets qui lâchent ce qu'elle demande, les lieux à atteindre et la fin des escortes. Les objectifs déjà remplis ne comptent plus : Questie range
--- ObjectiveData dans l'ordre des objectifs du jeu. Chaque point dit son objectif (`objective` = rang).
+-- ObjectiveData dans l'ordre des objectifs du jeu. Chaque point dit son objectif (`objective` = rang)
+-- et le geste à y faire (`action` = tuer, ramasser, parler ou lieu : l'icône du cadre une fois sur place).
 function Bridge.ObjectivePoints(questID, map)
     local QuestieDB, ZoneDB = module("QuestieDB"), module("ZoneDB")
     if not map or not QuestieDB or not QuestieDB.GetQuest or not ZoneDB or not ZoneDB.GetUiMapIdByAreaId then return {} end
@@ -175,43 +186,43 @@ function Bridge.ObjectivePoints(questID, map)
         end
     end
     local points, current = {}, nil
-    local function npc(id)
+    local function npc(id, action)
         if not QuestieDB.QueryNPCSingle then return end
         local okSpawns, spawns = pcall(QuestieDB.QueryNPCSingle, id, "spawns")
-        if okSpawns then spawnsOn(spawns, map, ZoneDB, points, current) end
+        if okSpawns then spawnsOn(spawns, map, ZoneDB, points, current, action) end
     end
     local function object(id)
         if not QuestieDB.QueryObjectSingle then return end
         local okSpawns, spawns = pcall(QuestieDB.QueryObjectSingle, id, "spawns")
-        if okSpawns then spawnsOn(spawns, map, ZoneDB, points, current) end
+        if okSpawns then spawnsOn(spawns, map, ZoneDB, points, current, "ramasser") end
     end
-    local function each(list, fn)
+    local function each(list, fn, action)
         if type(list) ~= "table" then return end
-        for _, id in ipairs(list) do if type(id) == "number" then fn(id) end end
+        for _, id in ipairs(list) do if type(id) == "number" then fn(id, action) end end
     end
     for index, data in ipairs(quest.ObjectiveData) do
         if not finished[index] and type(data) == "table" then
             current = index
             if data.Type == "monster" then
-                npc(data.Id)
+                npc(data.Id, npcAction(data))
             elseif data.Type == "object" then
                 object(data.Id)
             elseif data.Type == "killcredit" then
-                each(data.IdList, npc)
+                each(data.IdList, npc, npcAction(data))
             elseif data.Type == "item" and QuestieDB.QueryItemSingle then
                 local okNpc, drops = pcall(QuestieDB.QueryItemSingle, data.Id, "npcDrops")
-                if okNpc then each(drops, npc) end
+                if okNpc then each(drops, npc, npcAction(data)) end
                 local okObj, objects = pcall(QuestieDB.QueryItemSingle, data.Id, "objectDrops")
                 if okObj then each(objects, object) end
             elseif data.Type == "event" then
                 -- Lieu à atteindre ou fin d'escorte : Questie donne directement ses coordonnées.
                 local before = #points
-                spawnsOn(data.Coordinates, map, ZoneDB, points, current)
+                spawnsOn(data.Coordinates, map, ZoneDB, points, current, "lieu")
                 -- Escorte sans arrivée sur cette carte (données Classic d'une quête que Forever a déplacée) :
                 -- celui qui la termine attend d'ordinaire au bout du chemin.
                 local text = string.lower(tostring(texts[index] or data.Text or ""))
                 if #points == before and text:find("escort", 1, true) and type(quest.Finisher) == "table" then
-                    each(quest.Finisher.NPC, npc)
+                    each(quest.Finisher.NPC, npc, "lieu")
                 end
             end
             -- Objectif décrit par les corrections de Questie, avec ses propres points.

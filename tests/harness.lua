@@ -52,6 +52,7 @@ local function widget(kind, name)
     function w:GetParent() return self.parent end
     function w:GetStringWidth() return 6 * #(tostring(self.text or "")) end
     function w:SetBackdrop() end
+    function w:SetTexture(path) self.texture = path end
     table.insert(frames, w)
     return w
 end
@@ -1136,6 +1137,42 @@ if MODE ~= "real" then
     check(walking:find("FAIRE", 1, true) ~= nil and walking:find("Quête 902", 1, true) ~= nil,
         "guidage : le geste se recalcule depuis ta position (" .. walking:sub(1, 60) .. ")")
     check(walking:find("Loup tué : 3/8", 1, true) ~= nil, "guidage : le cadre dit quel objectif la flèche vise")
+    -- Sur place, l'icône du geste remplace la flèche ; en repartant, la flèche revient.
+    local function guideIcons()
+        local arrowShown, here
+        for _, w in ipairs(frames) do
+            local path = w.kind == "Texture" and type(w.texture) == "string" and w.texture or ""
+            if path:find("Media\\fleche", 1, true) then arrowShown = w:IsShown() end
+            if path:find("Media\\ici-", 1, true) and w:IsShown() then here = path:match("ici%-(%a+)$") end
+        end
+        return arrowShown, here
+    end
+    local farArrow, farIcon = guideIcons()
+    spot.x, spot.y = 55.7, 55.7 -- sur le loup, hors de portée du camp
+    ns.GuidePick()
+    local wolfArrow, wolfIcon = guideIcons()
+    spot.x, spot.y = 49, 51
+    ns.GuidePick()
+    local giverArrow, giverIcon = guideIcons()
+    spot.x, spot.y = 60, 52
+    ns.GuidePick()
+    local backArrow, backIcon = guideIcons()
+    check(farArrow and not farIcon and backArrow and not backIcon, "guidage : loin de la cible, la flèche seule")
+    check(not wolfArrow and wolfIcon == "tuer", "guidage : sur les loups, les épées à la place de la flèche (" .. tostring(wolfIcon) .. ")")
+    check(not giverArrow and giverIcon == "prendre", "guidage : devant le donneur, le point d'exclamation (" .. tostring(giverIcon) .. ")")
+    check(towerPoints[1].action == "lieu" and ns.HereIcon({ kind = "faire" }, nil, towerPoints[1]) == "lieu"
+        and ns.HereIcon({ kind = "faire" }, nil, { action = "ramasser" }) == "ramasser"
+        and ns.HereIcon({ kind = "rendre" }, nil, { entree = "Mine" }) == "entree"
+        and ns.HereIcon(nil, { type = "marche" }, { passage = true }) == "entree"
+        and ns.HereIcon(nil, { type = "bateau" }, { passage = true }) == "bateau",
+        "guidage : une icône par geste, l'entrée de grotte et le passage d'abord")
+    -- Chaque icône a son fichier : une texture absente s'afficherait en vert vif.
+    local missing = {}
+    for _, name in ipairs({ "prendre", "rendre", "tuer", "ramasser", "parler", "lieu", "vol", "foyer", "entree", "bateau", "tram" }) do
+        local _, err = loadfile(ADDON_DIR .. "/Media/ici-" .. name .. ".tga")
+        if tostring(err):find("cannot open", 1, true) then table.insert(missing, name) end
+    end
+    check(#missing == 0, "guidage : toutes les icônes existent (" .. table.concat(missing, ",") .. ")")
     -- Milice du peuple : 15 malandrins, 5 éclaireurs, 5 truands. La flèche vise un truand : le texte aussi.
     local militia = { kind = "faire", note = "Malandrin défias tué : 0/15",
         texts = { [1] = "Malandrin défias tué : 0/15", [2] = "Eclaireur défias tué : 0/5", [3] = "Truand défias tué : 0/5" } }

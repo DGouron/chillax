@@ -267,7 +267,7 @@ local function objectivePoints(questID, maps, signature)
         for _, map in ipairs(maps) do
             local found = ns.Safe("objectifs", function() return ns.Questie.ObjectivePoints(questID, map) end, {}) or {}
             for _, point in ipairs(found) do
-                list[#list + 1] = { map = map, x = point.x, y = point.y, objective = point.objective }
+                list[#list + 1] = { map = map, x = point.x, y = point.y, objective = point.objective, action = point.action }
             end
         end
     end
@@ -868,6 +868,19 @@ ns.LEG_LOOK = {
     pv = { "Point de vol", "teal" },
     foyer = { "Foyer", "violet" },
 }
+
+-- Sur place, la flèche laisse la place à une icône qui dit quoi faire (Media/ici-<nom>.tga, dessinées par
+-- tools/icones_guide.py). `target` = le point visé : une entrée de grotte ou un passage passe avant le geste.
+-- Rend le nom de l'icône et sa couleur.
+local HERE_ICON = { prendre = "prendre", reprendre = "prendre", rendre = "rendre", pv = "vol", vol = "vol",
+    foyer = "foyer", bateau = "bateau", tram = "tram" }
+function ns.HereIcon(gesture, leg, target)
+    local kind = leg and leg.type or gesture and gesture.kind
+    local look = (leg and ns.LEG_LOOK or ns.GESTURE_LOOK)[kind]
+    local icon = HERE_ICON[kind] or (not leg and target and target.action) or "lieu"
+    if target and (target.entree or (target.passage and not HERE_ICON[kind])) then icon = "entree" end
+    return icon, look and look[2] or "done"
+end
 
 -- Réglages : flèche active par défaut en Ultra fast, ou en route normale si objectif épinglé / guideAlways.
 function ns.GuideOn(who)

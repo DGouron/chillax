@@ -610,7 +610,7 @@ function ns.HubGestures(who)
     -- Étape sans quêtes (route normale / donjon / point de repère) : vise le premier lieu `step.ou`.
     if #stepQuests == 0 and type(step.ou) == "table" and #step.ou > 0 then
         local place = step.ou[1]
-        local map, x, y = ns.ResolvePlace and ns.ResolvePlace(place)
+        local map, x, y = ns.ResolvePlace(place)
         if map and x and y then
             table.insert(hub.gestures, {
                 kind = "prendre",

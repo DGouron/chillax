@@ -16,9 +16,9 @@ from pathlib import Path
 ADDON = Path(__file__).resolve().parent.parent / "Chillax"
 
 KNOWN = {
-    "undefined": {"ns.SetManualState"},
+    "undefined": set(),
     "layer": {"ns.C", "ns.OpenTab"},
-    "truncated": {"NextTalent", "NextTrainerLevel", "ResolvePlace", "ScanAHUpgrades", "UpdateTargetMacro"},
+    "truncated": set(),
 }
 
 NAME = r"\b(ns\.Store\.\w+|ns\.\w+|UI\.\w+)"

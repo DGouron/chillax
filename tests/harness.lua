@@ -3369,6 +3369,42 @@ do
         "i18n : les nouveaux libellés s'affichent bien en anglais (enUS)")
     ns.L = savedL
 end
+-- Retours multiples : « local a, b = f and f() » ne gardait que la première valeur.
+do
+    local saved = { print = print, trainerDue = ns.TrainerSpellsDue, trainerNext = ns.NextTrainerLevel, banner = ns.TalentBannerRefresh,
+        talent = ns.NextTalent, names = ns.CurrentGuideTargetNames, macro = ns.UpdateTargetMacro, scan = ns.ScanAHUpgrades,
+        target = ns.GuideTarget }
+    local said
+    local function chill(command)
+        said = ""
+        print = function(...) said = said .. table.concat({ ... }, " ") .. "\n" end
+        SlashCmdList.CHILLAX(command)
+        print = saved.print
+        return said
+    end
+    ns.TrainerSpellsDue = function() return {} end
+    ns.NextTrainerLevel = function() return 26, 3 end
+    check(chill("sorts"):find(ns.T("trainer_uptodate_next", 26, 3), 1, true), "/chill sorts : niveau et nombre des prochains sorts")
+    ns.TalentBannerRefresh = function() return nil end
+    ns.NextTalent = function() return 25, "Rédemption" end
+    check(chill("talent"):find("(niv. 25) : Rédemption", 1, true), "/chill talent : annonce le prochain talent")
+    ns.CurrentGuideTargetNames = function() return { "Hogger" } end
+    ns.UpdateTargetMacro = function() return true, "created" end
+    check(chill("cible"):find(ns.T("cmd_macro_created"), 1, true), "/chill cible : distingue macro créée et mise à jour")
+    ns.UpdateTargetMacro = function() return false, "combat" end
+    check(chill("cible"):find(ns.T("cmd_macro_combat"), 1, true), "/chill cible : dit que le combat bloque la macro")
+    ns.ScanAHUpgrades = function() return false, "cooldown" end
+    check(chill("hv"):find(ns.T("cmd_ah_cd"), 1, true), "/chill hv : dit que le scan est en recharge")
+    -- Étape sans quêtes : la flèche vise son premier lieu.
+    local step = { id = "test-lieu", label = "Le phare", ou = { { map = 1431, x = 40, y = 60 } } }
+    ns.GuideTarget = function() return { id = "test-phase", title = "Test", steps = { step } }, step end
+    local gesture = ns.HubGestures().gestures[1]
+    local point = gesture and gesture.points[1]
+    check(point and gesture.name == "Le phare" and point.map == 1431 and point.x == 40 and point.y == 60,
+        "guidage : une étape sans quêtes vise son lieu")
+    ns.TrainerSpellsDue, ns.NextTrainerLevel, ns.TalentBannerRefresh, ns.NextTalent = saved.trainerDue, saved.trainerNext, saved.banner, saved.talent
+    ns.CurrentGuideTargetNames, ns.UpdateTargetMacro, ns.ScanAHUpgrades, ns.GuideTarget = saved.names, saved.macro, saved.scan, saved.target
+end
 -- Bus d'événements : un écouteur en erreur est signalé et n'arrête pas les suivants.
 do
     local savedErrors, savedLog, got = errors, ns.db.errors, {}

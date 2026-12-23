@@ -51,11 +51,6 @@ local TALENT_META = {
     ["Éclats de glace"] = { tree = "Givre", why = "Critiques Givre beaucoup plus forts." },
 }
 
-function ns.TalentMeta(name)
-    if not name then return nil end
-    return TALENT_META[name]
-end
-
 function ns.TalentBandLabel(class, band)
     local spec = class and ns.TALENT_BANDS[class] and ns.TALENT_BANDS[class][band]
     return spec and ns.GEAR_SPEC_LABEL and ns.GEAR_SPEC_LABEL[spec] or (band and ("Arbre " .. band)) or nil

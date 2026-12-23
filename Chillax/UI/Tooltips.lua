@@ -2,18 +2,10 @@
 -- Hook unique via TooltipDataProcessor.AddTooltipPostCall (avec repli OnTooltipSetItem).
 
 local _, ns = ...
+local formatDelta = ns.UI.formatDelta
 
 local function specLabel(spec)
     return (ns.GEAR_SPEC_LABEL and ns.GEAR_SPEC_LABEL[spec]) or spec or ""
-end
-
-local function formatDelta(value)
-    if not value then return "0" end
-    local rounded = math.floor(value * 10 + 0.5) / 10
-    if rounded == math.floor(rounded) then
-        return string.format("%d", rounded)
-    end
-    return (string.format("%.1f", rounded):gsub("%.", ","))
 end
 
 -- Calcule les lignes Chillax à ajouter à une infobulle d'objet.

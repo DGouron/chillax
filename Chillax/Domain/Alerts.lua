@@ -4,14 +4,6 @@
 
 local _, ns = ...
 
-local function playerFaction()
-    if type(UnitFactionGroup) == "function" then
-        local ok, f = pcall(UnitFactionGroup, "player")
-        if ok and (f == "Alliance" or f == "Horde") then return f end
-    end
-    return "Alliance"
-end
-
 local function norm(text)
     if ns.Normalize then return ns.Normalize(text or "") end
     return (tostring(text or ""):lower():gsub("%s+", " "):gsub("^ ", ""):gsub(" $", ""))
@@ -29,8 +21,6 @@ local function guidNpcId(unit)
     end
     return nil
 end
-
-ns.GuidNpcId = guidNpcId
 
 -- Élites, rares et patrouilles Forever (#6) -----------------------------------------------
 
@@ -75,7 +65,7 @@ function ns.RecordLimitedVendor(mapId, name, x, y, itemIds, faction)
         x = x and (math.floor(x * 10 + 0.5) / 10) or nil,
         y = y and (math.floor(y * 10 + 0.5) / 10) or nil,
         kind = "limite",
-        faction = faction or playerFaction(),
+        faction = faction or ns.PlayerFaction(),
         items = {},
     }
     local seen = {}
@@ -124,7 +114,7 @@ end
 
 function ns.LimitedVendorsInZone(mapId, faction)
     mapId = mapId or (ns.CurrentMap and ns.CurrentMap())
-    faction = faction or playerFaction()
+    faction = faction or ns.PlayerFaction()
     local out = {}
     local store = vendorStore()
     if store then
@@ -155,14 +145,8 @@ local function clearAlertsIfZoneChanged()
     end
 end
 
-local function shouldAlert()
-    local ui = ns.Store and ns.Store.UI and ns.Store.UI()
-    local quiet = ns.Store and ns.Store.IsQuiet and ns.Store.IsQuiet() or false
-    return (not ui or ui.reminders ~= false) and not quiet
-end
-
 local function alertMessage(text, urgent)
-    if not shouldAlert() then return end
+    if ns.Store.IsQuiet() then return end
     print("|cffe2b657Chillax|r : " .. text)
     if urgent and PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
         pcall(PlaySound, SOUNDKIT.RAID_WARNING)

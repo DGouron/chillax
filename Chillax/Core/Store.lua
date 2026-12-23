@@ -149,12 +149,6 @@ function Store.SetChar(key, data)
     ns.db.chars[key] = data
 end
 
-function Store.AllPerso()
-    if not ns.db then return {} end
-    ns.db.perso = ns.db.perso or {}
-    return ns.db.perso
-end
-
 -- Ce qui appartient à un perso et survit aux instantanés : cases cochées, or le plus haut, profil.
 function Store.Perso(key)
     key = key or ns.CharacterKey()
@@ -250,16 +244,10 @@ end
 function Store.MainKey() return ns.db and ns.db.main end
 function Store.SyncName() return ns.sync and ns.sync.name end
 
+-- Rappels et alertes coupés (/chill rappels) : le seul endroit qui le décide.
 function Store.IsQuiet()
     local ui = ns.db and ns.db.ui
     return (ui and ui.reminders == false) or (ns.db and ns.db.quiet == true) or false
-end
-
-function Store.SetQuiet(quiet)
-    if not ns.db then return end
-    ns.db.ui = ns.db.ui or { tab = "route" }
-    ns.db.ui.reminders = not (quiet and true or false)
-    ns.db.quiet = nil
 end
 
 ns.On("ADDON_LOADED", function(name)

@@ -19,6 +19,15 @@ function ns.CharacterKey()
     return (UnitName("player") or "?") .. "-" .. (realm or ns.Store.LastRealm() or "")
 end
 
+-- Camp du joueur ; Alliance tant que le jeu ne répond pas.
+function ns.PlayerFaction()
+    if type(UnitFactionGroup) == "function" then
+        local ok, faction = pcall(UnitFactionGroup, "player")
+        if ok and (faction == "Alliance" or faction == "Horde") then return faction end
+    end
+    return "Alliance"
+end
+
 -- Quêtes ----------------------------------------------------------------------
 
 function ns.QuestDone(questID)

@@ -328,7 +328,6 @@ local function queuePins()
         ns.Safe("repères livres", ns.LivresPins)
     end)
 end
-ns.QueueLivresPins = queuePins
 
 -- Annonce en chat : un livre à trouver dans la zone où tu entres, ou des livres à rendre là où est le bibliothécaire.
 -- Une fois par session et par livre.

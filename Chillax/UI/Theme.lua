@@ -133,6 +133,14 @@ function UI.money(copper)
     return silver .. " pa"
 end
 
+-- Écart de score d'équipement : « 3 », « 2,5 ».
+function UI.formatDelta(value)
+    if not value then return "0" end
+    local rounded = math.floor(value * 10 + 0.5) / 10
+    if rounded == math.floor(rounded) then return string.format("%d", rounded) end
+    return (string.format("%.1f", rounded):gsub("%.", ","))
+end
+
 function UI.plural(count, word, words)
     return count .. " " .. (count > 1 and (words or (word .. "s")) or word)
 end

@@ -121,11 +121,10 @@ local function queueNews(delay)
         newsQueued = false
         if not ns.Store.DB() then return end
         local lines = ns.Safe("annonces de route", ns.RouteNews, {}) or {}
-        if ns.Store.UI().reminders == false or ns.Store.IsQuiet() then return end
+        if ns.Store.IsQuiet() then return end
         for _, line in ipairs(lines) do print("|cffe2b657Chillax|r : " .. line) end
     end)
 end
-ns.QueueNews = queueNews
 
 -- Le serveur marque la quête rendue et le niveau un instant après l'événement.
 for _, event in ipairs({ "QUEST_TURNED_IN", "PLAYER_LEVEL_UP" }) do

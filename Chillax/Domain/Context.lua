@@ -123,7 +123,7 @@ end
 local announced = {}
 
 function ns.RemindHere()
-    if not ns.Store.DB() or ns.Store.UI().reminders == false or ns.Store.IsQuiet() then return {} end
+    if not ns.Store.DB() or ns.Store.IsQuiet() then return {} end
     local lines = {}
     for _, thing in ipairs(ns.ThingsHere()) do
         local key = thing.kind .. ":" .. tostring(thing.label)

@@ -99,7 +99,7 @@ flowchart TB
 | `data/` | Schéma JSON canonique (`schemas/pack.schema.json`) et poids de stats par classe/spé (`specs/`). |
 | `tools/` | Validateur de packs JSON (`validate_pack.py`) et règles d’architecture de l’addon (`check_architecture.py`). |
 | `web/` | Companion Web **Vite + React + TypeScript**, déployé automatiquement sur GitHub Pages. |
-| `tests/` | Syntaxe Lua 5.1 (`luaparse`), banc Lua (`fengari`) et fixtures CI ; tests unitaires Vitest dans `web/`. |
+| `tests/` | Syntaxe Lua 5.1 (`luaparse`), banc Lua (`fengari`, `specs/` par domaine), tests de mutation (`mutation/`) et fixtures CI ; tests unitaires Vitest dans `web/`. |
 
 ---
 
@@ -119,6 +119,19 @@ python3 -I tools/validate_pack.py feuille-de-route/plan.json tests/fixtures/plan
 python3 -I tools/check_architecture.py
 tests/run-all.sh
 ```
+
+#### Que vaut une vérification ? Les tests de mutation
+
+`tests/mutation/run.js` glisse de petites fautes dans des copies de l’addon (`<` au lieu de `<=`, `and` au lieu de `or`, un retour supprimé…) et relance le banc à chaque fois. Une faute qui laisse le banc vert est un comportement que rien ne protège : elle est listée avec son fichier et sa ligne.
+
+```sh
+sudo apt install lua5.1                                  # ou : pip install lupa
+node tests/mutation/run.js Domain/Route.lua              # tout un fichier
+node tests/mutation/run.js --sample 80 Domain/Bags.lua   # 80 fautes tirées au sort, toujours les mêmes
+node tests/mutation/run.js --changed origin/main         # seulement les lignes que ta branche modifie
+```
+
+Les tests qui en sortent vivent dans `tests/specs/`, un fichier par domaine, lancés par `tests/harness.lua`. Une faute qui ne change aucun comportement va dans `tests/mutation/equivalents.json`, avec sa raison.
 
 ### Lancer le Companion Web en local
 

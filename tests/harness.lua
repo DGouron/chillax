@@ -2784,7 +2784,7 @@ if MODE ~= "real" then
                 entryIDs = { id * 10 }, visibleEdges = n.edges or {}, isAvailable = not n.locked, meetsEdgeRequirements = true, isVisible = true }
         end,
         GetEntryInfo = function(_, entryID) return { definitionID = entryID } end,
-        GetDefinitionInfo = function(definitionID) return { spellID = traitNodes[definitionID // 10].spell } end,
+        GetDefinitionInfo = function(definitionID) return { spellID = traitNodes[math.floor(definitionID / 10)].spell } end,
         GetTreeCurrencyInfo = function() if currency then return { { quantity = currency, traitCurrencyID = 1 } } end return {} end,
     }
     UnitClass = function() return "Prêtre", "PRIEST" end
@@ -3439,6 +3439,15 @@ do
     errors, ns.db.errors = savedErrors, savedLog
     check(got.event == "ab" and got.signal and reported == 2 and logged == 2,
         "bus : une erreur est signalée et les écouteurs suivants tournent")
+end
+-- Vérifications par domaine : chaque cas de specs/ part d'un état neuf (voir specs/kit.lua).
+if MODE ~= "real" then
+    local folder = debug.getinfo(1, "S").source:match("^@(.*)harness%.lua$") .. "specs/"
+    runTimers()
+    local kit = assert(loadfile(folder .. "kit.lua"))(ns, check)
+    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director" }) do
+        assert(loadfile(folder .. name .. ".lua"))(ns, kit)
+    end
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

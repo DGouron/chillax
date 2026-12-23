@@ -1,0 +1,158 @@
+{
+  "Domain/Route.lua": [
+    {
+      "avant": "if candidate.id == slot then table.insert(options, candidate) break end",
+      "apres": "if candidate.id == slot then table.insert(options, candidate) do end end",
+      "raison": "L’identifiant est unique : continuer la recherche ne trouve rien d’autre."
+    },
+    {
+      "avant": "local at = math.max((levels.level[questID] or 0) - ns.ROUGE + 1, levels.required[questID] or 0)",
+      "apres": "local at = math.max((levels.level[questID] or 1) - ns.ROUGE + 1, levels.required[questID] or 0)",
+      "raison": "Un niveau inconnu donne un seuil négatif dans les deux cas : le niveau requis l’emporte."
+    },
+    {
+      "avant": "state.behind = index < lastDone and not state.status.allDone",
+      "apres": "state.behind = index <= lastDone and not state.status.allDone",
+      "raison": "L’étape lastDone est elle-même finie : la seconde condition l’exclut déjà."
+    },
+    {
+      "avant": "if not bestScore or score < bestScore then best, bestScore = leg, score end",
+      "apres": "if not bestScore or score <= bestScore then best, bestScore = leg, score end",
+      "raison": "Le rang de l’étape entre dans le score : deux scores ne sont jamais égaux."
+    }
+  ],
+  "Domain/Chrono.lua": [
+    {
+      "avant": "local function now() return GetTime and GetTime() or 0 end",
+      "apres": "local function now() return GetTime and GetTime() or 1 end",
+      "raison": "GetTime existe toujours dans le jeu : le repli ne sert jamais."
+    }
+  ],
+  "Domain/GuideProgress.lua": [
+    {
+      "avant": "local now = GetTime and GetTime() or 0",
+      "apres": "local now = GetTime and GetTime() or 1",
+      "raison": "GetTime existe toujours dans le jeu : le repli ne sert jamais."
+    },
+    {
+      "avant": "local order, count = {}, 0",
+      "apres": "local order, count = {}, 1",
+      "raison": "Les numéros d’ordre ne servent qu’à être comparés entre eux."
+    },
+    {
+      "avant": "count = count + 1",
+      "apres": "count = count + 2",
+      "raison": "Les numéros d’ordre ne servent qu’à être comparés entre eux."
+    },
+    {
+      "avant": "if not order[previous] or not order[current] or order[previous] > order[current] then return end",
+      "apres": "if not order[previous] or not order[current] or order[previous] >= order[current] then return end",
+      "raison": "Le hub d’avant est différent du hub actuel : la fonction est déjà sortie sinon."
+    }
+  ],
+  "Domain/GuideGestures.lua": [
+    {
+      "avant": "local now = GetTime and GetTime() or 0",
+      "apres": "local now = GetTime and GetTime() or 1",
+      "raison": "GetTime existe toujours dans le jeu : le repli ne sert jamais."
+    },
+    {
+      "avant": "for column = -1, 1 do",
+      "apres": "for column = -2, 1 do",
+      "raison": "Chercher une cellule plus loin ne trouve que des points hors du rayon du camp."
+    },
+    {
+      "avant": "for column = -1, 1 do",
+      "apres": "for column = -1, 2 do",
+      "raison": "Chercher une cellule plus loin ne trouve que des points hors du rayon du camp."
+    },
+    {
+      "avant": "for row = -1, 1 do",
+      "apres": "for row = -2, 1 do",
+      "raison": "Chercher une cellule plus loin ne trouve que des points hors du rayon du camp."
+    },
+    {
+      "avant": "for _, other in ipairs(crowd < enough and grid[point.map][point.cell + column * 1000 + row] or {}) do",
+      "apres": "for _, other in ipairs(crowd < enough and grid[point.map][point.cell - column * 1000 + row] or {}) do",
+      "raison": "La boucle va de -1 à 1 : le voisinage est symétrique."
+    },
+    {
+      "avant": "for _, other in ipairs(crowd < enough and grid[point.map][point.cell + column * 1000 + row] or {}) do",
+      "apres": "for _, other in ipairs(crowd < enough and grid[point.map][point.cell + column * 1000 - row] or {}) do",
+      "raison": "La boucle va de -1 à 1 : le voisinage est symétrique."
+    },
+    {
+      "avant": "point.objective or 0, point.action or \"\", crowd >= enough and 1 or 0 }, \":\")",
+      "apres": "point.objective or 0, point.action or \"\", crowd >= enough and 2 or 0 }, \":\")",
+      "raison": "Une étiquette de clé : 1 ou 2, elle ne sert qu’à distinguer."
+    }
+  ],
+  "Domain/GuideChoice.lua": [
+    {
+      "avant": "local function clockNow() return GetTime and GetTime() or 0 end",
+      "apres": "local function clockNow() return GetTime and GetTime() or 1 end",
+      "raison": "GetTime existe toujours dans le jeu : le repli ne sert jamais."
+    },
+    {
+      "avant": "if next(visited) == nil then return false end",
+      "apres": "if next(visited) == nil then do end end",
+      "raison": "Raccourci de vitesse : la table vide donne la même réponse plus bas."
+    },
+    {
+      "avant": "if next(visited) == nil then return false end",
+      "apres": "if next(visited) == nil then do end end",
+      "raison": "Raccourci de vitesse : la table vide donne la même réponse plus bas."
+    },
+    {
+      "avant": "if other == gesture then table.remove(pool, index) break end",
+      "apres": "if other == gesture then table.remove(pool, index) do end end",
+      "raison": "Un geste n’est qu’une fois dans la liste : continuer ne retire rien d’autre."
+    }
+  ],
+  "Domain/TourPlanner.lua": [
+    {
+      "avant": "local costs, ids = { 0 }, { 0 }",
+      "apres": "local costs, ids = { 1 }, { 0 }",
+      "raison": "Un décalage commun à tous les tours : leur comparaison ne change pas."
+    },
+    {
+      "avant": "if total < best then best = total end",
+      "apres": "if total <= best then best = total end",
+      "raison": "À égalité, la valeur gardée est la même."
+    },
+    {
+      "avant": "if length >= before - 1e-6 then break end",
+      "apres": "if length >= before - 1e-6 then do end end",
+      "raison": "Arrêt anticipé : les passes suivantes n’améliorent plus rien."
+    },
+    {
+      "avant": "if length >= before - 1e-6 then break end",
+      "apres": "if length > before - 1e-6 then break end",
+      "raison": "Arrêt anticipé : une passe de plus n’améliore rien."
+    },
+    {
+      "avant": "gap[i][i] = 0",
+      "apres": "gap[i][i] = 1",
+      "raison": "La distance d’un camp à lui-même n’est jamais lue : une quête ne suit pas elle-même."
+    }
+  ],
+  "Domain/RoadGraph.lua": [
+    {
+      "avant": "if not closed[i] and cost[i] < curCost then cur, curCost = i, cost[i] end",
+      "apres": "if not closed[i] and cost[i] <= curCost then cur, curCost = i, cost[i] end",
+      "raison": "À égalité, l’ordre de visite ne change pas les coûts trouvés."
+    },
+    {
+      "avant": "if not closed[i] and cost[i] < curCost then cur, curCost = i, cost[i] end",
+      "apres": "if not closed[i] and cost[i] <= curCost then cur, curCost = i, cost[i] end",
+      "raison": "À égalité, l’ordre de visite ne change pas les coûts trouvés."
+    }
+  ],
+  "Domain/Director.lua": [
+    {
+      "avant": "if mapLookup[map] and mapLookup[map] == clean then match = true break end",
+      "apres": "if mapLookup[map] and mapLookup[map] == clean then match = true do end end",
+      "raison": "Une carte de plus qui correspond ne change pas la réponse."
+    }
+  ]
+}

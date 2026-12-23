@@ -58,3 +58,32 @@ jobs:
           npm ci
           npm test
           npm run build
+
+  # Informatif : liste les petites fautes que les tests laissent passer sur les lignes modifiées par la PR.
+  mutation:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: tests/package-lock.json
+
+      - name: Installer Lua 5.1 et les dépendances de test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.1
+          npm ci --prefix tests
+
+      - name: Tests de mutation sur les lignes modifiées
+        env:
+          BASE: ${{ github.base_ref }}
+        run: node tests/mutation/run.js --changed "origin/$BASE" --sample 40

@@ -60,6 +60,7 @@ Sync\ImportExport.lua
 UI\Theme.lua
 UI\Widgets.lua
 UI\Shell.lua
+UI\Commands.lua
 UI\Views\Route.lua
 UI\Views\Metiers.lua
 UI\Views\Sac.lua

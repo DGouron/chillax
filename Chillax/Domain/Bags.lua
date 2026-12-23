@@ -54,13 +54,6 @@ local function madeInto(key)
     if bolt then return bolt[1], bolt[2], "tissu" end
 end
 
-local function rawTarget(entry)
-    local byId = entry and entry.id and RAW_BY_ID[entry.id]
-    if byId then return byId.into, byId.ratio, byId.kind, true end
-    local into, ratio, kind = madeInto(entry and entry.key or "")
-    return into, ratio, kind, false
-end
-
 local function bagSlots(bag)
     if C_Container and C_Container.GetContainerNumSlots then return C_Container.GetContainerNumSlots(bag) or 0 end
     return GetContainerNumSlots and GetContainerNumSlots(bag) or 0

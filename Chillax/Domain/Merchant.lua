@@ -74,11 +74,9 @@ function ns.ShouldAutoSell(info)
     if type(info) ~= "table" or not info.id then return false end
     if info.quality ~= 0 then return false end
     if info.locked or info.hasNoValue then return false end
-    -- Garde-fou : si un métier du plan réclame cet itemID, on ne le vend jamais.
-    if ns.ProfessionNeed then
-        local need = ns.ProfessionNeed(info.id)
-        if need and need.state ~= "surplus" then return false end
-    end
+    -- Garde-fou : si un métier du plan réclame cet itemID, on ne le vend jamais. Même en « surplus », qui
+    -- commence dès que tu as juste assez : la vente part par piles entières et entamerait ce qu'il faut.
+    if ns.ProfessionNeed(info.id) then return false end
     local price = info.sellPrice
     if price == nil then price = itemSellPrice(info.id) end
     return type(price) == "number" and price > 0

@@ -20,25 +20,6 @@ local function finish(code, verdict)
     exit(code)
 end
 
--- Lua 5.1 lit un motif comme une chaîne C : « \0 » dans une classe y est une erreur, alors que fengari
--- (Lua 5.3) l'accepte. Le banc complet dans un vrai Lua 5.1 signale ces motifs ; ici on veut seulement
--- que la référence passe, on traduit donc « \0 » en « %z ».
-local plainFind = string.find
-for _, name in ipairs({ "gsub", "find", "match", "gmatch" }) do
-    local original = string[name]
-    string[name] = function(text, pattern, ...)
-        if type(pattern) == "string" and plainFind(pattern, "\0", 1, true) then
-            local clean = {}
-            for i = 1, #pattern do
-                local range = pattern:sub(i + 1, i + 1) == "-" and "\1" or ""
-                clean[i] = pattern:byte(i) == 0 and "%z" .. range or pattern:sub(i, i)
-            end
-            pattern = table.concat(clean)
-        end
-        return original(text, pattern, ...)
-    end
-end
-
 -- Le xpcall de WoW transmet ses arguments à la fonction, pas celui de Lua 5.1.
 local protect = xpcall
 function xpcall(body, handler, ...)

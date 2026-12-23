@@ -54,7 +54,8 @@ end
 -- --- JSON minimal (Lua 5.1 pur) -------------------------------------------------------------
 
 local function escapeJsonStr(s)
-    return (s:gsub('[\\"\0-\31]', function(ch)
+    -- « %z » et pas « \0 » : Lua 5.1 coupe le motif au premier zéro et lève une erreur.
+    return (s:gsub('[\\"%z\1-\31]', function(ch)
         if ch == "\\" then return "\\\\" end
         if ch == '"' then return '\\"' end
         if ch == "\n" then return "\\n" end

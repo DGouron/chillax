@@ -35,7 +35,7 @@ read_globals = {
     "GameFontHighlight", "GameFontHighlightSmall",
     -- Addons tiers optionnels & libs
     "Questie", "QuestieLoader", "Questie_BaseFrame", "TomTom", "LibStub",
-    "Auctionator", "bit", "time", "date", "hooksecurefunc", "wipe",
+    "Auctionator", "geterrorhandler", "bit", "time", "date", "hooksecurefunc", "wipe",
     "unpack", "tinsert", "tremove", "strtrim", "strsplit",
 }
 

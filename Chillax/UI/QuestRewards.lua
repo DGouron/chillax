@@ -2,8 +2,8 @@
 -- en priorité, ou meilleur prix de revente quand aucune récompense n'est une amélioration.
 
 local _, ns = ...
+local formatDelta = ns.UI.formatDelta
 
-local UPGRADE_ICON = "Interface\\Icons\\UI_Promotion_Icon"
 local UPGRADE_FALLBACK = "↑"
 local GOLD_ICON = "Interface\\MoneyFrame\\UI-GoldIcon"
 
@@ -53,13 +53,6 @@ local function hideAll(prefix)
     for id, frame in pairs(rewardIcons) do
         if id:sub(1, #prefix) == prefix then frame:Hide() end
     end
-end
-
-local function formatDelta(value)
-    if not value then return "0" end
-    local rounded = math.floor(value * 10 + 0.5) / 10
-    if rounded == math.floor(rounded) then return string.format("%d", rounded) end
-    return (string.format("%.1f", rounded):gsub("%.", ","))
 end
 
 local function formatGold(copper)

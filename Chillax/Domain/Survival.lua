@@ -6,19 +6,13 @@ local _, ns = ...
 local breathActive = false
 local breathWarned = false
 
-local function shouldAlert()
-    local ui = ns.Store and ns.Store.UI and ns.Store.UI()
-    local quiet = ns.Store and ns.Store.IsQuiet and ns.Store.IsQuiet() or false
-    return (not ui or ui.reminders ~= false) and not quiet
-end
-
 -- Alerte noyade (< 35 % de souffle restant)
 function ns.CheckBreath(value, maxValue)
     if type(value) ~= "number" or type(maxValue) ~= "number" or maxValue <= 0 then return false end
     local ratio = value / maxValue
     if ratio < 0.35 and not breathWarned then
         breathWarned = true
-        if shouldAlert() then
+        if not ns.Store.IsQuiet() then
             print("|cffe2b657Chillax|r : " .. ns.T("breath_alert"))
             if PlaySound and SOUNDKIT and SOUNDKIT.RAID_WARNING then
                 pcall(PlaySound, SOUNDKIT.RAID_WARNING)

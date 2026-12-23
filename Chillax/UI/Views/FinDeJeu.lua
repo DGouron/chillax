@@ -89,14 +89,7 @@ local function renderEndgame()
         local stepKey = st.id
         local label = step.label .. (note and ("  (" .. note .. ")") or "")
         addCheck(label, st.done, not st.auto, function(checked)
-            if ns.SetManualState then
-                ns.SetManualState(stepKey, checked)
-            elseif ns.Store and ns.Store.Perso then
-                local etapes = ns.Store.Perso().etapes or {}
-                ns.Store.Perso().etapes = etapes
-                etapes[stepKey] = { done = checked, at = time and time() or 0 }
-                ns.Fire("STATE_CHANGED")
-            end
+            ns.SetManual(stepKey, checked)
             UI.render()
         end, st.done and C.done or C.ink, 14)
     end

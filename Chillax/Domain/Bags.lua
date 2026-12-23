@@ -61,14 +61,11 @@ local function rawTarget(entry)
     return into, ratio, kind, false
 end
 
-function ns.ProductFromRaw(entry)
-    return rawTarget(entry)
-end
-
 local function bagSlots(bag)
     if C_Container and C_Container.GetContainerNumSlots then return C_Container.GetContainerNumSlots(bag) or 0 end
     return GetContainerNumSlots and GetContainerNumSlots(bag) or 0
 end
+ns.BagSlots = bagSlots
 
 local function bagItem(bag, slot)
     if C_Container and C_Container.GetContainerItemInfo then
@@ -407,8 +404,7 @@ end
 local announcedReady = {}
 function ns.CheckProfessionReady()
     if not (ns.Store and ns.Store.DB and ns.Store.DB()) then return {} end
-    local ui = ns.Store.UI and ns.Store.UI() or {}
-    local quiet = ns.Store.IsQuiet and ns.Store.IsQuiet() or false
+    local quiet = ns.Store.IsQuiet()
     local index = buildNeedIndex()
     local messages = {}
     for productId, slot in pairs(index) do
@@ -425,7 +421,7 @@ function ns.CheckProfessionReady()
                             local msg = string.format("%s — assez de %s (%d/%d) pour « %s ».",
                                 per.skill, name, math.min(totalHave, per.now), per.now, per.focusLabel or per.stepLabel)
                             table.insert(messages, msg)
-                            if ui.reminders ~= false and not quiet then
+                            if not quiet then
                                 print("|cffe2b657Chillax|r : " .. msg)
                             end
                         end

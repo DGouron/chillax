@@ -99,14 +99,6 @@ local function nodeIdByName(name, faction)
     return partial
 end
 
-local function playerFaction()
-    if type(UnitFactionGroup) == "function" then
-        local ok, f = pcall(UnitFactionGroup, "player")
-        if ok and (f == "Alliance" or f == "Horde") then return f end
-    end
-    return "Alliance"
-end
-
 local function learnedStore()
     local db = ns.Store and ns.Store.DB and ns.Store.DB()
     if not db then return nil end
@@ -115,13 +107,13 @@ local function learnedStore()
 end
 
 local function flightKey(fromName, toName, faction)
-    return (faction or playerFaction()) .. ":" .. norm(fromName) .. "->" .. norm(toName)
+    return (faction or ns.PlayerFaction()) .. ":" .. norm(fromName) .. "->" .. norm(toName)
 end
 
 -- Durée estimée d'un vol en secondes (mesurée par Chillax en priorité, sinon base Forever).
 function ns.FlightDuration(fromName, toName, faction)
     if not fromName or not toName then return nil end
-    faction = faction or playerFaction()
+    faction = faction or ns.PlayerFaction()
     local store = learnedStore()
     local key = flightKey(fromName, toName, faction)
     if store and type(store[key]) == "number" and store[key] > 0 then

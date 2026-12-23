@@ -116,9 +116,7 @@ function ns.TrainerLevelAlert(newLevel, who)
 end
 
 ns.On("PLAYER_LEVEL_UP", function(newLevel)
-    local ui = ns.Store and ns.Store.UI and ns.Store.UI()
-    local quiet = ns.Store and ns.Store.IsQuiet and ns.Store.IsQuiet() or false
-    if (ui and ui.reminders == false) or quiet then return end
+    if ns.Store.IsQuiet() then return end
     local msg = ns.TrainerLevelAlert(newLevel)
     if msg then print("|cffe2b657Chillax|r : " .. msg) end
 end)

@@ -16,11 +16,6 @@ local function moneyText(copper)
     return table.concat(parts, " ")
 end
 
-local function bagSlots(bag)
-    if C_Container and C_Container.GetContainerNumSlots then return C_Container.GetContainerNumSlots(bag) or 0 end
-    return GetContainerNumSlots and GetContainerNumSlots(bag) or 0
-end
-
 local function slotInfo(bag, slot)
     if C_Container and C_Container.GetContainerItemInfo then
         local info = C_Container.GetContainerItemInfo(bag, slot)
@@ -100,7 +95,7 @@ local selling = 0
 function ns.SellJunk(silent)
     local queue, plannedCount, plannedCopper = {}, 0, 0
     for bag = 0, (NUM_BAG_SLOTS or 4) do
-        for slot = 1, bagSlots(bag) do
+        for slot = 1, ns.BagSlots(bag) do
             local info = slotInfo(bag, slot)
             if info and ns.ShouldAutoSell(info) then
                 table.insert(queue, { bag = bag, slot = slot, id = info.id })
@@ -113,8 +108,7 @@ function ns.SellJunk(silent)
     selling = selling + 1
     local run, index, soldCount, soldCopper = selling, 1, 0, 0
     local function report()
-        local quiet = ns.Store and ns.Store.IsQuiet and ns.Store.IsQuiet() or false
-        if soldCount == 0 or silent or quiet then return end
+        if soldCount == 0 or silent or ns.Store.IsQuiet() then return end
         print("|cffe2b657Chillax|r : " .. ns.T("merchant_sold_junk", soldCount, moneyText(soldCopper)))
     end
     local function sellBatch()

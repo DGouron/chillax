@@ -77,7 +77,7 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    UI["UI/ — Theme, Widgets, Shell (RegisterTab), Views/*, GuideHUD"]
+    UI["UI/ — Theme, Widgets, Shell (RegisterTab), Commands, Views/*, GuideHUD"]
     Sync["Sync/ — ImportExport (CHILLAX1 Base64 + JSON)"]
     Domain["Domain/ — Route, GuideEngine, GearAdvisor, Bags, Livres, Chrono, Talents, PackRegistry"]
     Adapters["Adapters/ — QuestieAdapter, WaypointAdapter, MapPinsAdapter"]

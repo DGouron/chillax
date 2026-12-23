@@ -7,6 +7,20 @@ local frame = CreateFrame("Frame")
 ns.handlers = {}
 ns.listeners = {}
 
+-- Un écouteur en erreur n'empêche pas les suivants de tourner. L'erreur va dans /chill debug et au
+-- gestionnaire du jeu, comme si elle n'avait pas été interceptée (BugSack garde la pile d'appels).
+local function onHandlerError(message)
+    if ns.Store then ns.Store.LogError("événement", message) end
+    geterrorhandler()(message)
+end
+
+-- Le xpcall de WoW transmet les arguments à la fonction, contrairement à celui de Lua 5.1 standard.
+local function callAll(handlers, ...)
+    for _, handler in ipairs(handlers) do
+        xpcall(handler, onHandlerError, ...)
+    end
+end
+
 function ns.On(event, handler)
     if not ns.handlers[event] then
         ns.handlers[event] = {}
@@ -17,9 +31,7 @@ function ns.On(event, handler)
 end
 
 frame:SetScript("OnEvent", function(_, event, ...)
-    for _, handler in ipairs(ns.handlers[event]) do
-        handler(...)
-    end
+    callAll(ns.handlers[event], ...)
 end)
 
 -- Forever rend certaines valeurs « secrètes » (position, orientation, vitesse… en combat ou en instance) :
@@ -39,9 +51,7 @@ function ns.Listen(name, handler)
 end
 
 function ns.Fire(name)
-    for _, handler in ipairs(ns.listeners[name] or {}) do
-        handler()
-    end
+    if ns.listeners[name] then callAll(ns.listeners[name]) end
 end
 
 -- Forever renvoie les zones en deux langues : « Bois de la Pénombre (Duskwood) ». On garde le français.
@@ -59,14 +69,7 @@ end
 function ns.Safe(label, fn, fallback)
     local ok, result = pcall(fn)
     if ok then return result end
-    if ns.Store and ns.Store.LogError then
-        ns.Store.LogError(label, tostring(result))
-    elseif ns.db then
-        ns.db.errors = ns.db.errors or {}
-        local list = ns.db.errors
-        if #list >= 10 then table.remove(list, 1) end
-        table.insert(list, { label = label, message = tostring(result), at = time() })
-    end
+    if ns.Store then ns.Store.LogError(label, result) end
     return fallback
 end
 

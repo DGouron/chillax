@@ -6,6 +6,8 @@ lines = 0
 local errors = {}
 local calls = {}
 
+function geterrorhandler() return function(message) table.insert(errors, tostring(message)) end end
+
 local function widget(kind, name)
     local w = { kind = kind, scripts = {}, shown = kind ~= "Frame-panel", events = {}, checked = false, enabled = true, text = "" }
     setmetatable(w, { __index = function(t, k)
@@ -3366,6 +3368,21 @@ do
         and ns.T("eg_kind_acces") == "Raid Attunement",
         "i18n : les nouveaux libellés s'affichent bien en anglais (enUS)")
     ns.L = savedL
+end
+-- Bus d'événements : un écouteur en erreur est signalé et n'arrête pas les suivants.
+do
+    local savedErrors, savedLog, got = errors, ns.db.errors, {}
+    errors, ns.db.errors = {}, {}
+    ns.On("TEST_BUS", function() error("panne") end)
+    ns.On("TEST_BUS", function(a, b) got.event = a .. b end)
+    ns.Listen("TEST_BUS", function() error("panne") end)
+    ns.Listen("TEST_BUS", function() got.signal = true end)
+    fire("TEST_BUS", "a", "b")
+    ns.Fire("TEST_BUS")
+    local reported, logged = #errors, #ns.db.errors
+    errors, ns.db.errors = savedErrors, savedLog
+    check(got.event == "ab" and got.signal and reported == 2 and logged == 2,
+        "bus : une erreur est signalée et les écouteurs suivants tournent")
 end
 SlashCmdList.CHILLAX("debug")
 print("Erreurs :", #errors)

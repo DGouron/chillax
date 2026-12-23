@@ -203,7 +203,7 @@ end)
 command({ "sorts", "formateur" }, function()
     local missing = ns.TrainerSpellsDue(nil, nil, true)
     if #missing == 0 then
-        local nextLevel, count = ns.NextTrainerLevel and ns.NextTrainerLevel()
+        local nextLevel, count = ns.NextTrainerLevel()
         if nextLevel then
             say(ns.T("trainer_uptodate_next", nextLevel, count))
         else
@@ -232,7 +232,7 @@ command({ "talent", "talents" }, function()
     elseif info then
         say(info.count .. " point(s) libre(s), aucun talent du plan trouvé dans ton arbre (onglet Talents, /chill talent debug).")
     else
-        local level, name = ns.NextTalent and ns.NextTalent()
+        local level, name = ns.NextTalent()
         if level and name then
             say("aucun point libre. Prochain (niv. " .. level .. ") : " .. name .. ".")
         else
@@ -272,7 +272,7 @@ end)
 
 command({ "cible" }, function()
     local names = ns.CurrentGuideTargetNames()
-    local ok, status = ns.UpdateTargetMacro and ns.UpdateTargetMacro(names, 8)
+    local ok, status = ns.UpdateTargetMacro(names, 8)
     if ok then
         say(ns.T("cmd_macro_ok", ns.T(status == "created" and "cmd_macro_created" or "cmd_macro_updated"), table.concat(names, ", ")))
     else
@@ -285,7 +285,7 @@ command({ "cible off" }, function()
 end)
 
 command({ "hv" }, function()
-    local ok, err = ns.ScanAHUpgrades and ns.ScanAHUpgrades()
+    local ok, err = ns.ScanAHUpgrades()
     if ok then
         say(ns.T("cmd_ah_started"))
     else

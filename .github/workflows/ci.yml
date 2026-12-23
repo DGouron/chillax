@@ -38,6 +38,9 @@ jobs:
             tests/fixtures/plan-db.json \
             data/packs/horde-durotar.example.json
 
+      - name: Vérifier les règles d'architecture de l'addon
+        run: python3 -I tools/check_architecture.py
+
       - name: Vérifier que Plan.lua et les poids de spécialisations sont synchronisés
         run: |
           python3 -I feuille-de-route/sync.py --no-sv

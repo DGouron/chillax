@@ -97,7 +97,7 @@ flowchart TB
 | `Chillax/` | Addon WoW (`Core/`, `Locale/`, `Adapters/`, `Domain/`, `Sync/`, `UI/`, `Plan.lua` généré). |
 | `feuille-de-route/` | Source unique du plan (`plan.json`), script `sync.py` et générateurs QuestieDB / Wowhead FR. |
 | `data/` | Schéma JSON canonique (`schemas/pack.schema.json`) et poids de stats par classe/spé (`specs/`). |
-| `tools/` | Validateur de packs JSON (`validate_pack.py`). |
+| `tools/` | Validateur de packs JSON (`validate_pack.py`) et règles d’architecture de l’addon (`check_architecture.py`). |
 | `web/` | Companion Web **Vite + React + TypeScript**, déployé automatiquement sur GitHub Pages. |
 | `tests/` | Syntaxe Lua 5.1 (`luaparse`), banc Lua (`fengari`) et fixtures CI ; tests unitaires Vitest dans `web/`. |
 
@@ -116,6 +116,7 @@ python3 -I feuille-de-route/sync.py --no-sv
 
 # 3. Valider le plan JSON et lancer toute la suite de tests
 python3 -I tools/validate_pack.py feuille-de-route/plan.json tests/fixtures/plan-db.json
+python3 -I tools/check_architecture.py
 tests/run-all.sh
 ```
 

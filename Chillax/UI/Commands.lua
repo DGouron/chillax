@@ -40,12 +40,14 @@ SLASH_CHILLAX1 = "/chill"
 SLASH_CHILLAX2 = "/chillax"
 SLASH_CHILLAX3 = "/fdr"
 SlashCmdList.CHILLAX = function(message)
-    message = (message or ""):lower()
+    local typed = message or ""
+    message = typed:lower()
     local run = exact[message]
     if run then return run() end
     for _, entry in ipairs(withArg) do
         local argument = message:match(entry.pattern)
-        if argument then return entry.run(argument) end
+        -- Second argument : tel que tapé, majuscules comprises (un code d'import y est sensible).
+        if argument then return entry.run(argument, typed:sub(#typed - #argument + 1)) end
     end
     ns.TogglePanel()
 end
@@ -104,7 +106,7 @@ end)
 command({ "export" }, function() ns.OpenExportDialog() end)
 command({ "import" }, function() ns.OpenImportDialog() end)
 
-commandWithArg("import%s", ".*", function(raw)
+commandWithArg("import%s", ".*", function(_, raw)
     if raw == "" then return ns.OpenImportDialog() end
     local ok, info = ns.ImportState(raw)
     if ok then
@@ -167,7 +169,7 @@ commandWithArg("guide", "%a*", function(argument)
     local settings = ns.FastSettings()
     if argument == "carte" then
         ns.SetGuideOption("carte", settings.carte == false)
-        return say("tournée sur la carte " .. (settings.carte == false and "affichée." or "masquée."))
+        return say("tournée sur la carte " .. (ns.FastSettings().carte ~= false and "affichée." or "masquée."))
     elseif argument == "normal" or argument == "always" or argument == "adaptatif" then
         ns.SetGuideAlways(not ns.GuideAlways())
         return say("guidage adaptatif en route normale " .. (ns.GuideAlways() and "activé." or "coupé."))

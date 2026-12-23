@@ -52,6 +52,10 @@ Domain\Chrono.lua
 Domain\RoadData.lua
 Domain\RoadGraph.lua
 Domain\GuideEngine.lua
+Domain\GuideGestures.lua
+Domain\GuideChoice.lua
+Domain\GuideTravel.lua
+Domain\GuideProgress.lua
 Domain\TourPlanner.lua
 Domain\Director.lua
 

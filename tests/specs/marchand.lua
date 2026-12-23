@@ -131,3 +131,14 @@ case("composants chez le marchand", function()
     GetMerchantNumItems = nil
     equal(wanted(), "", "composants : API absente, aucune erreur")
 end)
+
+case("gris réclamé par un métier", function()
+    local need
+    ns.ProfessionNeed = function() return need end
+    local grey = { id = 1, quality = 0, sellPrice = 5 }
+    equal(ns.ShouldAutoSell(grey), true, "vente : un gris dont aucun métier ne veut part")
+    for _, state in ipairs({ "now", "later", "ready", "surplus" }) do
+        need = { state = state }
+        equal(ns.ShouldAutoSell(grey), false, "vente : un gris réclamé par un métier reste (" .. state .. ")")
+    end
+end)

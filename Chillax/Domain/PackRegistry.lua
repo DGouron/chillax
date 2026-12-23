@@ -91,11 +91,14 @@ function ns.LoadDataPacks(faction)
     return loaded
 end
 
+-- La version du .toc, le seul endroit où elle s'écrit.
+local VERSION = ns.Safe("version", function() return C_AddOns.GetAddOnMetadata(ns.ADDON, "Version") end) or "?"
+
 -- Enregistre le plan intégré comme pack de base Alliance.
 ns.RegisterPack({
     id = "chillax-builtin-alliance",
     name = "Chillax Alliance (intégré)",
-    version = "3.2.0",
+    version = VERSION,
     faction = "Alliance",
     classes = { "PALADIN", "PRIEST", "MAGE", "WARRIOR", "HUNTER", "ROGUE", "WARLOCK", "DRUID" },
     locales = { "frFR", "enUS" },
@@ -104,7 +107,7 @@ ns.RegisterPack({
 
 -- API publique globale pour les addons de données externes (LoadOnDemand : Chillax_Data_Horde, etc.).
 _G.ChillaxAPI = _G.ChillaxAPI or {}
-_G.ChillaxAPI.Version = "3.2.0"
+_G.ChillaxAPI.Version = VERSION
 _G.ChillaxAPI.RegisterPack = function(manifest, data)
     return ns.RegisterPack(manifest, data)
 end

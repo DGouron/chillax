@@ -3405,6 +3405,26 @@ do
     ns.TrainerSpellsDue, ns.NextTrainerLevel, ns.TalentBannerRefresh, ns.NextTalent = saved.trainerDue, saved.trainerNext, saved.banner, saved.talent
     ns.CurrentGuideTargetNames, ns.UpdateTargetMacro, ns.ScanAHUpgrades, ns.GuideTarget = saved.names, saved.macro, saved.scan, saved.target
 end
+-- Commandes : l'état annoncé est le nouveau, un code d'import garde ses majuscules, la version vient du .toc.
+do
+    local savedPrint, savedImport, savedFast, said, received = print, ns.ImportState, ns.Perso().rapide, "", nil
+    ns.Perso().rapide = nil
+    local answers = {}
+    for turn = 1, 3 do
+        said = ""
+        print = function(text) said = said .. tostring(text) end
+        SlashCmdList.CHILLAX("guide carte")
+        print = savedPrint
+        answers[turn] = said:find("masquée", 1, true) and "masquée" or said:find("affichée", 1, true) and "affichée" or "?"
+    end
+    check(table.concat(answers, ",") == "masquée,affichée,masquée", "/chill guide carte : dit le nouvel état (" .. table.concat(answers, ",") .. ")")
+    ns.ImportState = function(raw) received = raw; return true, 0 end
+    print = function() end
+    SlashCmdList.CHILLAX("Import CHILLAX1:AbCd")
+    print, ns.ImportState, ns.Perso().rapide = savedPrint, savedImport, savedFast
+    check(received == "CHILLAX1:AbCd", "/chill import : le code garde ses majuscules (" .. tostring(received) .. ")")
+    check(ChillaxAPI.Version == C_AddOns.GetAddOnMetadata(), "version : celle du .toc, pas une copie")
+end
 -- Bus d'événements : un écouteur en erreur est signalé et n'arrête pas les suivants.
 do
     local savedErrors, savedLog, got = errors, ns.db.errors, {}

@@ -62,30 +62,79 @@ function ns.QuestBand(level, required, who)
     return nil
 end
 
+local function anyStarted(quests, who)
+    for _, id in pairs(quests) do
+        if who.done(id) or who.inLog(id) then return true end
+    end
+    return false
+end
+
+-- Peux-tu encore obtenir cette quête ? Non si tu as pris ou fait celle qui l'exclut (deux versions d'une
+-- même quête), ou s'il lui manque une quête d'avant que la route ne te fera plus faire (grise, ou
+-- elle-même impossible). Sans Questie, on ne sait pas : oui.
+local possible -- défini plus bas : les deux s'appellent l'une l'autre
+function ns.QuestReachable(questID, who, seen)
+    local links = ns.Questie and ns.Questie.QuestLinks and ns.Questie.QuestLinks(questID)
+    if not links or not who or not (links.single or links.group or links.exclusive) then return true end
+    if seen and seen[questID] then return true end -- boucle dans les données : pas de quoi condamner la quête
+    seen = seen or {}
+    if links.exclusive and anyStarted(links.exclusive, who) then return false end
+    seen[questID] = true
+    local open = true
+    for _, id in pairs(links.group or {}) do open = open and possible(math.abs(id), who, seen) end
+    if open and links.single then
+        open = false
+        for _, id in pairs(links.single) do open = open or possible(math.abs(id), who, seen) end
+    end
+    seen[questID] = nil
+    return open
+end
+
+-- Une quête d'avant : prise ou faite, elle ou son autre version, ou encore à faire.
+function possible(id, who, seen)
+    if who.done(id) or who.inLog(id) then return true end
+    local links = ns.Questie.QuestLinks(id)
+    if not links or (links.exclusive and anyStarted(links.exclusive, who)) then return true end
+    return ns.QuestBand(links.level, nil, who) ~= "grise" and ns.QuestReachable(id, who, seen)
+end
+
 -- Une quête compte pour le hub si elle est rendue ; sinon, si elle est à ton niveau et que tu l'as prise
 -- ou qu'elle se prend au hub (un bonus lancé par un objet ne compte que pris). Grise ou trop haute, elle
--- ne bloque pas : la route rapide suit ton niveau réel.
+-- ne bloque pas : la route rapide suit ton niveau réel. Impossible à obtenir, elle ne compte pas du tout
+-- (pas vérifié pour une trop haute : elle attend de toute façon).
+-- Dernier résultat : le niveau qu'attend la moins haute des quêtes trop hautes.
 function ns.StepCounts(step, who, retired)
     who = who or ns.Me()
     local bonus = {}
     for _, questID in ipairs(step.bonus or {}) do bonus[questID] = true end
     local levels = ns.StepLevels(step)
-    local counted, doneCount, touched, ahead = 0, 0, false, 0
+    local counted, doneCount, touched, ahead, awaited = 0, 0, false, 0, nil
     for _, questID in ipairs(ns.StepQuests(step, who, retired)) do
         local done = who.done(questID)
         local inLog = who.inLog(questID)
         local band = ns.QuestBand(levels.level[questID], levels.required[questID], who)
+        if not done and not inLog and not band and not ns.QuestReachable(questID, who) then
+            band = "impossible"
+        end
         if done or (not band and (inLog or not bonus[questID])) then
             counted = counted + 1
             if done then doneCount = doneCount + 1 end
         elseif band == "haute" and not inLog and not bonus[questID] then
             ahead = ahead + 1
+            local at = math.max((levels.level[questID] or 0) - ns.ROUGE + 1, levels.required[questID] or 0)
+            awaited = math.min(awaited or at, at)
         end
         touched = touched or done or inLog
     end
     local needed = counted - math.min(step.marge or 0, math.max(counted - 1, 0))
     -- ahead : quêtes trop hautes pour toi. Un hub qui n'a que ça attend ton niveau, il n'est pas fait.
-    return counted, doneCount, needed, touched, ahead
+    return counted, doneCount, needed, touched, ahead, awaited
+end
+
+-- Un hub qui n'a plus que des quêtes trop hautes : il attend ton niveau.
+function ns.StepWaits(step, who, retired)
+    local counted, _, _, _, ahead = ns.StepCounts(step, who, retired)
+    return counted == 0 and ahead > 0
 end
 
 function ns.StepStatus(step, who, retired)
@@ -330,11 +379,67 @@ function ns.Legs(who)
     return legs
 end
 
+-- Restes d'une zone (Ultra fast) : ce qu'il y reste ne vaut plus d'y retourner.
+--   part   : tu es déjà dans la zone suivante, et il reste au plus cette part des quêtes ;
+--   quetes : tu es ailleurs, au niveau de sortie de la zone, et il reste au plus ce nombre de quêtes,
+--            sans aucune à y finir ou à y rendre ;
+--   attente : il n'y a plus que des quêtes trop hautes, à ce nombre de niveaux ou plus.
+ns.RESTES = { part = 0.25, quetes = 3, attente = 2 }
+
+-- Une quête prise t'attache-t-elle à cette zone ? Pas si elle se rend ailleurs et n'a plus rien à y faire.
+local function tiesTo(phase, questID)
+    local info = ns.Questie and ns.Questie.QuestInfo and ns.Safe("quête", function() return ns.Questie.QuestInfo(questID) end)
+    if not info then return true end
+    local complete = info.delivery or (C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(questID))
+    if not complete or not info.finisherId or not ns.Questie.NpcPosition then return true end
+    local spot = ns.Safe("position PNJ", function() return ns.Questie.NpcPosition(info.finisherId, phase.maps and phase.maps[1]) end)
+    return not spot or ns.PhaseHasMap(phase, spot.map)
+end
+
+-- Ce qui reste d'une phase : quêtes à ta portée pas faites, total compté, attaches, niveau attendu.
+-- Nil si tu as décoché un de ses hubs : tu veux y revenir.
+local function leftovers(phase, status, who)
+    local rest, total, tied, awaited = 0, 0, false, nil
+    local retired = ns.RetiredSteps(who)
+    for index, step in ipairs(phase.steps) do
+        local state = status.statuses[index]
+        if not state.hidden and not step.option then
+            local manual = who.manual(step.id)
+            if manual and not manual.done and not state.done then return nil end
+            local counted, doneCount, _, _, _, at = ns.StepCounts(step, who, retired)
+            total = total + counted
+            if not state.done then
+                rest = rest + counted - doneCount
+                if at then awaited = math.min(awaited or at, at) end
+                for _, questID in ipairs(ns.StepQuests(step, who, retired)) do
+                    if not tied and who.inLog(questID) and tiesTo(phase, questID) then tied = true end
+                end
+            end
+        end
+    end
+    return rest, total, tied, awaited
+end
+
+-- La phase en cours est-elle à laisser pour la suivante ? Seulement pour le perso connecté : la réponse
+-- dépend d'où il est. En vol, on ne fait que passer.
+local function leaves(phase, status, following, who)
+    if not (phase.rapide and following and who.current) then return false end
+    if ns.PhaseFit(following, who.level) ~= "ok" then return false end
+    local rest, total, tied, awaited = leftovers(phase, status, who)
+    if not rest then return false end
+    if rest == 0 and awaited then return awaited - who.level >= ns.RESTES.attente end
+    local here = ns.CurrentMap()
+    if not here or ns.PhaseHasMap(phase, here) or (UnitOnTaxi and UnitOnTaxi("player")) then return false end
+    if ns.PhaseHasMap(following, here) and rest <= total * ns.RESTES.part then return true end
+    return not tied and rest <= ns.RESTES.quetes and type(phase.range) == "table" and who.level >= phase.range[2]
+end
+
 -- L'état de chaque phase du trajet pour ce perso : avancement, place par rapport au niveau, et
 -- `behind` quand une phase plus loin est déjà bouclée : la route ne te renvoie jamais en arrière
 -- (une étape bloquante sautée, comme dix dynamites à trouver, ne fige pas tout le trajet).
 -- `relayed` : après l'Ultra fast, les phases sous le niveau de sortie sont passées, la route normale
 -- reprend là où le mode t'a laissé.
+-- `left` : ses restes ne valent plus le retour (ns.RESTES) ; elle compte aussi comme laissée derrière.
 function ns.LegStates(who)
     who = who or ns.Me()
     local handoff = ns.FastHandoff(who)
@@ -352,11 +457,21 @@ function ns.LegStates(who)
             and type(phase.range) == "table" and phase.range[2] < handoff
         state.skipped = state.behind or state.relayed or (state.fit == "depassee" and not state.status.allDone)
     end
+    local open = {}
+    for _, phase in ipairs(legs) do
+        if not states[phase].skipped and not states[phase].status.allDone then open[#open + 1] = phase end
+    end
+    for index, phase in ipairs(open) do
+        local state = states[phase]
+        if not leaves(phase, state.status, open[index + 1], who) then break end
+        state.left, state.behind, state.skipped = true, true, true
+    end
     return legs, states
 end
 
 -- La route est linéaire : la prochaine étape est la première étape obligatoire non faite du trajet,
 -- en sautant les phases que ton niveau a dépassées ou que tu as laissées derrière toi.
+-- En Ultra fast, un hub qui n'a que des quêtes trop hautes cède la place aux autres hubs de sa zone.
 -- Une mule n'a pas de route.
 function ns.NextStep(who)
     who = who or ns.Me()
@@ -365,11 +480,14 @@ function ns.NextStep(who)
     for _, phase in ipairs(legs) do
         local state = states[phase]
         if not state.skipped then
+            local waiting
             for index, step in ipairs(phase.steps) do
                 if not step.option and not state.status.statuses[index].done then
-                    return phase, step
+                    if not phase.rapide or not ns.StepWaits(step, who) then return phase, step end
+                    waiting = waiting or step
                 end
             end
+            if waiting then return phase, waiting end
         end
     end
 end

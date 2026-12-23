@@ -53,7 +53,32 @@ function Bridge.QuestInfo(questID)
         -- Pas de donneur : un objet du décor à cliquer (avis de recherche, caisse, cadavre).
         starterObjectId = type(objects) == "table" and objects[1] or nil,
         nextQuest = quest.nextQuestInChain,
+        -- Rien à faire que la porter à celui qui la termine : le jeu ne la dit jamais « terminée ».
+        delivery = type(quest.ObjectiveData) == "table" and next(quest.ObjectiveData) == nil,
     }
+end
+
+-- Ce qui ouvre ou ferme une quête : { level, single, group, exclusive } (listes d'ids, ou nil).
+-- `single` : une seule de ces quêtes suffit ; `group` : toutes ; `exclusive` : en faire une ferme celle-ci.
+-- Données fixes de Questie, gardées une fois lues. Champ par champ : construire l'objet complet de chaque
+-- quête de la route coûterait un à-coup.
+local links = {}
+function Bridge.QuestLinks(questID)
+    if links[questID] then return links[questID] end
+    local QuestieDB = module("QuestieDB")
+    if not QuestieDB or not QuestieDB.QueryQuestSingle then return nil end
+    local function field(name)
+        local ok, value = pcall(QuestieDB.QueryQuestSingle, questID, name)
+        return ok and value or nil
+    end
+    local level = field("questLevel")
+    if not level then return nil end -- inconnue, ou base pas encore prête : on redemandera
+    local function list(name)
+        local value = field(name)
+        return type(value) == "table" and next(value) ~= nil and value or nil
+    end
+    links[questID] = { level = level, single = list("preQuestSingle"), group = list("preQuestGroup"), exclusive = list("exclusiveTo") }
+    return links[questID]
 end
 
 -- XP que rapporte une quête du journal à ton niveau : l'API du jeu d'abord, Questie sinon.

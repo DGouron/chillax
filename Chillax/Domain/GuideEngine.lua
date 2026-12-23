@@ -345,6 +345,14 @@ local function signature(entry)
     return table.concat(parts)
 end
 
+-- Prête à rendre : finie, ou une simple livraison (aucun objectif, le jeu ne la dit pas finie).
+local function ready(questID, entry)
+    if entry.complete then return true end
+    if entry.failed or #(entry.objectives or {}) > 0 then return false end
+    local info = questInfo(questID)
+    return info ~= nil and info.delivery == true
+end
+
 local makeTurnIn, makeObjectives
 
 -- Rendre : le PNJ qui la reprend, de préférence sur la carte où tu es.
@@ -488,10 +496,11 @@ function ns.HubGestures(who)
     end
     local hub = { phase = phase, step = step, maps = maps, prefer = maps[1], gestures = {}, current = {} }
 
-    local log, timed = {}, {}
+    local log, timed, finished = {}, {}, {}
     for _, entry in ipairs(ns.Safe("journal", ns.QuestLog, {}) or {}) do
         log[entry.id] = entry
         if entry.timeLeft and not entry.failed then timed[#timed + 1] = entry end
+        if entry.complete and entry.finisherId then finished[#finished + 1] = entry end
     end
     -- Une quête chronométrée se fait où qu'elle soit : ses objectifs d'abord sur ta carte.
     local timedMaps = {}
@@ -528,11 +537,15 @@ function ns.HubGestures(who)
             return
         end
         -- Le chrono passe avant le niveau : une quête prise et chronométrée se termine.
-        if entry and not entry.timeLeft and offLevel(questID, entry) and not entry.complete then return end
+        if entry and not entry.timeLeft and offLevel(questID, entry) and not ready(questID, entry) then return end
         if entry then
             local where = entry.timeLeft and timedHub or hub
-            local gesture = entry.complete and makeTurnIn(where, questID, entry) or makeObjectives(where, questID, entry)
-            local row = { quest = questID, name = gesture.name, complete = entry.complete, note = gesture.note }
+            local complete = ready(questID, entry)
+            local gesture = complete and makeTurnIn(where, questID, entry) or makeObjectives(where, questID, entry)
+            -- À rendre hors de la zone et de ta carte : elle reste dans le journal, sans retenir le hub.
+            gesture.ailleurs = complete and gesture.map ~= nil and gesture.map ~= here
+                and not contains(maps, gesture.map) or nil
+            local row = { quest = questID, name = gesture.name, complete = complete, note = gesture.note }
             table.insert(hub.gestures, gesture)
             if entry.timeLeft then
                 markTimed(gesture, now + entry.timeLeft)
@@ -546,7 +559,9 @@ function ns.HubGestures(who)
             local available = ns.Questie and ns.Questie.IsAvailable and ns.Safe("disponible", function()
                 return ns.Questie.IsAvailable(questID)
             end)
-            if available ~= false then table.insert(hub.gestures, makePickUp(hub, questID)) end
+            if available ~= false and ns.QuestReachable(questID, who) then
+                table.insert(hub.gestures, makePickUp(hub, questID))
+            end
         end
     end
     for _, questID in ipairs(stepQuests) do
@@ -561,6 +576,11 @@ function ns.HubGestures(who)
     end
     -- Chronométrée prise hors de la route (autre zone, quête libre) : elle compte quand même.
     for _, entry in ipairs(timed) do add(entry.id, false) end
+    -- Finie et rendue ici, d'où qu'elle vienne : de l'XP au passage (une escorte qui finit dans la zone d'après).
+    for _, entry in ipairs(finished) do
+        local spot = not seen[entry.id] and npcSpot(entry.finisherId, here or hub.prefer)
+        if spot and (spot.map == here or contains(maps, spot.map)) then add(entry.id, false) end
+    end
     -- Hub suivant : ses quêtes à prendre, seulement quand tu passes à côté (règles « à portée »). Prises
     -- en avance, elles rejoignent ce hub comme les autres quêtes du journal : pas de retour au même endroit.
     local nextStep
@@ -705,7 +725,8 @@ end
 --   1. prendre ce qui est à portée (on vide le hub avant de partir),
 --   2. rendre ce qui est à portée (l'XP tout de suite, et la suite de la quête se débloque),
 --   3. faire l'objectif le plus proche (les objectifs proches s'enchaînent sans retour),
---   4. rendre le reste, 5. prendre le reste, 6. le point de vol et le foyer s'ils sont loin.
+--   4. rendre le reste, 5. prendre le reste, 6. le point de vol et le foyer s'ils sont loin,
+--   7. rendre ce qui se rend hors de la zone.
 -- Une quête ratée se reprend comme une quête à prendre (« reprendre »), juste après elle.
 ns.GUIDE_ORDER = {
     { timed = true },
@@ -720,6 +741,7 @@ ns.GUIDE_ORDER = {
     { kind = "reprendre" },
     { kind = "pv" },
     { kind = "foyer" },
+    { ailleurs = true },
 }
 
 -- Le temps, pour une quête chronométrée -----------------------------------------------------------
@@ -881,7 +903,8 @@ function ns.PickGesture(gestures, pos, spent, order)
         for _, gesture in ipairs(gestures) do
             -- Une quête du hub suivant ne se prend qu'à portée : on ne part pas la chercher.
             if (not rule.kind or gesture.kind == rule.kind) and (not rule.timed or gesture.timed)
-                and (rule.near or not gesture.ahead) then
+                and (rule.near or not gesture.ahead) and (not gesture.ailleurs or rule.ailleurs or rule.timed)
+                and (not rule.ailleurs or gesture.ailleurs) then
                 local gap, point = measure(gesture)
                 -- Hub suivant : vraiment sur ton passage (rayon d'un camp), pas tout le quartier.
                 local near = gap ~= nil and gap <= (gesture.ahead and ns.GUIDE.camp or ns.GUIDE.proche)
@@ -1198,6 +1221,24 @@ local function legTarget(leg, pos, hub)
     if leg.sur and leg.vers then return ns.Passage(leg.sur, leg.vers) end
 end
 
+-- D'une carte dont aucune étape ne part, la première étape n'a pas de sens (partir de Menethil pour
+-- Sombrivage quand tu es en Orneval) : à pied par le passage que tu connais, sinon en vol si tu as déjà
+-- le point de vol de la zone, sur ce continent.
+local function directLeg(phase, legs, pos)
+    for _, map in ipairs(phase.maps or {}) do
+        if ns.Passage(pos.map, map) then
+            return { type = "marche", sur = pos.map, vers = map, texte = "À pied : " .. (ns.MapName(map) or phase.title) }
+        end
+    end
+    for _, leg in ipairs(legs) do
+        if leg.type == "pv" and ns.PhaseHasMap(phase, leg.sur) and ns.LegDone(leg)
+            and ns.WorldGap(pos, leg.sur, 50, 50) then
+            local lieu = (leg.texte or ""):match(": (.+)$") or ns.MapName(leg.sur) or phase.title
+            return { type = "vol", vers = leg.sur, lieu = lieu, texte = "Vol pour " .. lieu }
+        end
+    end
+end
+
 -- Le trajet en cours, ou nil : tu es sur une carte de la phase, ou un geste du hub est sur ta carte
 -- (`gap` connu). { phase, legs, index, leg, target }.
 function ns.Travel(hub, pos, gap)
@@ -1206,6 +1247,13 @@ function ns.Travel(hub, pos, gap)
     if ns.PhaseHasMap(hub.phase, pos.map) then return nil end
     local index = ns.TravelLegIndex(legs, pos.map)
     if not index then return nil end
+    local planned = legs[index]
+    if planned.sur and planned.sur ~= pos.map and not contains(planned.par or {}, pos.map) then
+        local direct = directLeg(hub.phase, legs, pos)
+        if direct then
+            return { phase = hub.phase, legs = { direct }, index = 1, leg = direct, target = legTarget(direct, pos, hub) }
+        end
+    end
     return { phase = hub.phase, legs = legs, index = index, leg = legs[index], target = legTarget(legs[index], pos, hub) }
 end
 
@@ -1228,7 +1276,7 @@ local emptyStep, emptySince
 
 local function questGestures(found)
     local count = 0
-    for _, item in ipairs(found.gestures) do if item.quest and not item.ahead then count = count + 1 end end
+    for _, item in ipairs(found.gestures) do if item.quest and not item.ahead and not item.ailleurs then count = count + 1 end end
     return count
 end
 
@@ -1282,10 +1330,31 @@ local function stepOrder()
     return order
 end
 
+-- Zones laissées avec des restes (ns.RESTES) : leurs hubs sont cochés, pour que repasser par là (le
+-- bateau d'Auberdine) ne rouvre pas la zone. Un message le dit ; décocher un hub y ramène.
+local function leaveBehind(found)
+    local legs, states = ns.LegStates()
+    local names, steps = {}, {}
+    for _, phase in ipairs(legs) do
+        if phase == found.phase then break end
+        if states[phase].left then
+            names[#names + 1] = phase.title
+            for index, step in ipairs(phase.steps) do
+                if not step.option and not states[phase].status.statuses[index].done then steps[#steps + 1] = step.id end
+            end
+        end
+    end
+    if #steps == 0 then return end
+    print(string.format("|cffe2b657Chillax|r : %s laissé derrière, ce qu'il y reste ne vaut plus le détour. "
+        .. "Décoche un de ses hubs dans l'onglet Route pour y revenir.", table.concat(names, ", ")))
+    for _, id in ipairs(steps) do ns.SetManual(id, true) end
+end
+
 local function keepForward(found)
     if not (found and found.phase and found.phase.rapide) then return end
     local fast = found and ns.Store.Perso().rapide
     if not fast then return end
+    leaveBehind(found)
     local previous, current = fast.hub, found.step.id
     if previous == current then return end
     fast.hub = current

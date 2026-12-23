@@ -2291,6 +2291,204 @@ if MODE == "real" then
     ns.Perso().zones = savedZones
     ns.db.ui.sel.route = nil
 end
+-- Route rapide qui suit le joueur : quêtes impossibles, zone laissée avec ses restes, hub trop haut, livraison
+-- lointaine. Le cas de départ : au niveau 22 en Orneval, la route renvoyait en Sombrivage pour des quêtes
+-- dont celle d'avant, grise, n'était pas faite.
+if MODE ~= "real" then
+    local saved = { rapide = ns.plan.rapide, level = UnitLevel, flag = C_QuestLog.IsQuestFlaggedCompleted, map = currentMap,
+        index = C_QuestLog.GetLogIndexForQuestID, entries = C_QuestLog.GetNumQuestLogEntries, info = C_QuestLog.GetInfo,
+        complete = C_QuestLog.IsComplete, objectives = C_QuestLog.GetQuestObjectives, taxi = UnitOnTaxi, bridge = ns.Questie,
+        fast = ns.Perso().rapide, etapes = ns.Perso().etapes, passages = ns.db.passages, pv = ns.Perso().pv, print = print }
+    local level, done, log, complete, info, links, npcs = 22, {}, {}, {}, {}, {}, {}
+    UnitLevel = function() return level end
+    C_QuestLog.IsQuestFlaggedCompleted = function(id) return done[id] == true end
+    C_QuestLog.GetLogIndexForQuestID = function(id) for i, q in ipairs(log) do if q.questID == id then return i end end end
+    C_QuestLog.GetNumQuestLogEntries = function() return #log end
+    C_QuestLog.GetInfo = function(i) return log[i] end
+    C_QuestLog.IsComplete = function(id) return complete[id] == true end
+    C_QuestLog.GetQuestObjectives = function(id) return (info[id] or {}).texts or {} end
+    UnitOnTaxi = function() return false end
+    local available = {}
+    ns.Questie = setmetatable({
+        QuestInfo = function(id) return info[id] or { name = "Quête " .. id, level = 20, requiredLevel = 10 } end,
+        QuestLinks = function(id) return links[id] end,
+        IsAvailable = function(id) return available[id] ~= false end,
+        AvailableReady = function() return true end,
+        NpcPosition = function(id) return npcs[id] end,
+        NpcName = function(id) return "PNJ " .. id end,
+        ObjectivePoints = function() return {} end,
+    }, { __index = saved.bridge })
+    local function step(id, quests, level_, extra)
+        local out = { id = id, label = id, quests = quests, niveaux = {}, requis = {}, ou = { { zone = "Zone", map = 1439, x = 50, y = 50 } } }
+        for i = 1, #quests do out.niveaux[i], out.requis[i] = level_, 10 end
+        for key, value in pairs(extra or {}) do out[key] = value end
+        return out
+    end
+    local first = { id = "za", rapide = true, title = "Zone A", range = { 12, 20 }, maps = { 1439 }, steps = {
+        step("za1", { 7001, 7002, 7003, 7004, 7005, 7006, 7007, 7008 }, 20), step("za2", { 7011, 7012 }, 20), step("za3", { 7021, 7022 }, 20) } }
+    local second = { id = "zb", rapide = true, title = "Zone B", range = { 19, 29 }, maps = { 1440 },
+        steps = { step("zb1", { 7101, 7102 }, 21), step("zb2", { 7111 }, 21) } }
+    local third = { id = "zc", rapide = true, title = "Zone C", range = { 23, 31 }, maps = { 1437 }, steps = { step("zc1", { 7201 }, 25) } }
+    ns.plan.rapide = { first, second, third }
+    local function reset()
+        level, done, log, complete, info, links, npcs, available = 22, {}, {}, {}, {}, {}, {}, {}
+        ns.Perso().rapide, ns.Perso().etapes = nil, {}
+        ns.SetFast(true)
+        for id = 7001, 7008 do done[id] = true end
+    end
+    local function nextId() local _, found = ns.NextStep(); return found and found.id end
+
+    -- Quêtes impossibles.
+    reset(); currentMap = 1439
+    links[7011], links[7012] = { single = { 7090 } }, { single = { 7090 } }
+    links[7090] = { level = 14 }
+    check(nextId() == "za3", "route vivante : la quête d'avant est grise et pas faite → sa suite ne retient pas le hub (" .. tostring(nextId()) .. ")")
+    links[7090].level = 18
+    check(nextId() == "za2", "route vivante : une quête d'avant encore à ton niveau garde sa suite")
+    links[7090].level, done[7090] = 14, true
+    check(nextId() == "za2", "route vivante : la quête d'avant faite, même grise, garde sa suite")
+    done[7090], log = nil, { { title = "Avant", questID = 7090, level = 14 } }
+    check(nextId() == "za2", "route vivante : la quête d'avant dans le journal garde sa suite")
+    log, links = {}, { [7011] = { exclusive = { 7091 } }, [7012] = { group = { 7092, 7093 } }, [7092] = { level = 18 }, [7093] = { level = 14 } }
+    done[7091] = true
+    check(not ns.QuestReachable(7011, ns.Me()), "route vivante : l'autre version de la quête est faite → impossible")
+    check(not ns.QuestReachable(7012, ns.Me()), "route vivante : il faut toutes les quêtes d'avant, une grise suffit à bloquer")
+    done[7093] = true
+    check(ns.QuestReachable(7012, ns.Me()), "route vivante : la quête grise du groupe faite, la suite est possible")
+    done[7093], links[7093].exclusive, done[7094] = nil, { 7094 }, true
+    check(ns.QuestReachable(7012, ns.Me()), "route vivante : l'autre version de la quête d'avant ouvre aussi la suite")
+    links = { [7011] = { single = { 7012 }, level = 20 }, [7012] = { single = { 7011 }, level = 20 } }
+    check(ns.QuestReachable(7011, ns.Me()), "route vivante : une boucle dans les données ne fige rien")
+    links = { [7011] = { single = { 7095, 7096 } }, [7095] = { level = 14 }, [7096] = { level = 20 } }
+    check(ns.QuestReachable(7011, ns.Me()), "route vivante : une seule des quêtes d'avant suffit")
+
+    links = { [7011] = { single = { 7095, 7096 } }, [7095] = { single = { 7097 }, level = 20 },
+        [7096] = { single = { 7097 }, level = 20 }, [7097] = { level = 14 } }
+    check(not ns.QuestReachable(7011, ns.Me()), "route vivante : deux chemins vers la même quête grise, tous deux fermés")
+    -- L'adapter : lu dans Questie champ par champ, une seule fois ; une quête inconnue sera redemandée.
+    local asked, known, savedQuery = 0, false, fakeDB.QueryQuestSingle
+    fakeDB.QueryQuestSingle = function(id, name)
+        asked = asked + 1
+        return known and ({ questLevel = 17, preQuestSingle = { 7098 }, preQuestGroup = {} })[name] or nil
+    end
+    check(saved.bridge.QuestLinks(7099) == nil, "questie : quête inconnue, pas de liens")
+    known = true
+    local read = saved.bridge.QuestLinks(7099)
+    local before = asked
+    check(read.level == 17 and read.single[1] == 7098 and read.group == nil and read.exclusive == nil
+        and saved.bridge.QuestLinks(7099) == read and asked == before, "questie : les liens d'une quête, lus une seule fois")
+    fakeDB.QueryQuestSingle = savedQuery
+
+    -- Restes d'une zone : 8 quêtes faites sur 12, il en reste 4 (un tiers), puis 3 (un quart).
+    reset(); currentMap = 1440
+    check(nextId() == "za2", "restes : en zone B avec un tiers de la zone A à faire, on finit la zone A")
+    done[7011] = true
+    check(nextId() == "zb1", "restes : en zone B avec un quart ou moins à faire en A, la route continue en B")
+    check(select(2, ns.LegStates())[first].left and select(2, ns.LegStates())[first].skipped, "restes : la zone A est marquée laissée")
+    currentMap = 1439
+    check(nextId() == "za2", "restes : encore dans la zone A, on finit ses quêtes")
+    UnitOnTaxi, currentMap = function() return true end, 1440
+    check(nextId() == "za2", "restes : survoler la zone B ne fait pas quitter la zone A")
+    UnitOnTaxi, level = function() return false end, 16
+    check(nextId() == "za2", "restes : la zone B encore trop haute, on reste sur la zone A")
+    level, currentMap = 19, 1453
+    check(nextId() == "za2", "restes : ailleurs, sous le niveau de sortie, on revient finir la zone A")
+    level = 20
+    check(nextId() == "zb1", "restes : ailleurs, au niveau de sortie avec trois quêtes ou moins, on passe à la suite")
+    log, info[7012] = { { title = "En cours", questID = 7012, level = 20 } },
+        { name = "En cours", level = 20, requiredLevel = 10, finisherId = 91, texts = { { text = "Ours : 0/5", finished = false } } }
+    npcs[91] = { map = 1439, x = 40, y = 40 }
+    check(nextId() == "za2", "restes : une quête en cours dans la zone A y ramène")
+    complete[7012], npcs[91] = true, { map = 1457, x = 40, y = 40 }
+    check(nextId() == "zb1", "restes : finie et à rendre dans une autre zone, elle n'y ramène pas")
+    log, complete, ns.Perso().etapes = {}, {}, { za3 = { done = false, at = 1 } }
+    currentMap = 1440
+    check(nextId() == "za2", "restes : un hub décoché à la main garde la zone ouverte")
+
+    -- Le guidage coche la zone laissée : repasser par la zone A (le bateau) ne la rouvre pas.
+    reset(); currentMap, done[7011] = 1440, true
+    local said = {}
+    print = function(text) said[#said + 1] = tostring(text) end
+    ns.GuideRefresh()
+    print = saved.print
+    local told = 0
+    for _, line in ipairs(said) do if line:find("Zone A laissé derrière", 1, true) then told = told + 1 end end
+    check((ns.ManualState("za2") or {}).done and (ns.ManualState("za3") or {}).done and not ns.ManualState("zb1") and told == 1,
+        "restes : les hubs laissés sont cochés et le chat le dit une fois (" .. told .. ")")
+    currentMap = 1439
+    check(nextId() == "zb1", "restes : de passage en zone A ensuite, la route reste sur la zone B")
+
+    -- Hub trop haut : les autres hubs de la zone d'abord ; plus rien à faire, la zone suivante si l'attente est longue.
+    reset(); currentMap = 1440
+    for _, id in ipairs({ 7011, 7012, 7021, 7022 }) do done[id] = true end
+    second.steps[1], level = step("zb1", { 7101, 7102 }, 28), 22
+    check(nextId() == "zb2", "attente : un hub trop haut cède la place au hub suivant de la zone")
+    done[7111] = true
+    check(nextId() == "zc1", "attente : plus que du trop haut (deux niveaux d'écart), on passe à la zone suivante")
+    level = 23
+    check(nextId() == "zb1", "attente : à un niveau près, on attend dans la zone")
+    level = 24
+    check(nextId() == "zb1" and not ns.StepWaits(second.steps[1], ns.Me()), "attente : au bon niveau, le hub redevient à faire")
+    level, third.range = 22, { 30, 35 }
+    check(nextId() == "zb1", "attente : la zone suivante trop haute aussi, on reste")
+    third.range, second.steps[1] = { 23, 31 }, step("zb1", { 7101, 7102 }, 21)
+
+    -- Livraison lointaine : rendue, pas « à faire », et le hub vide se passe quand même.
+    reset(); currentMap = 1439
+    log = { { title = "Livraison", questID = 7012, level = 20 } }
+    info[7012] = { name = "Livraison", level = 20, requiredLevel = 10, finisherId = 92, delivery = true }
+    npcs[92], available[7011] = { map = 1457, x = 30, y = 30 }, false
+    local hub = ns.HubGestures()
+    local far, others = nil, 0
+    for _, gesture in ipairs(hub.gestures) do
+        if gesture.quest == 7012 then far = gesture elseif not gesture.ahead then others = others + 1 end
+    end
+    check(hub.step.id == "za2" and far and far.kind == "rendre" and far.ailleurs and others == 0,
+        "livraison : sans objectif, elle est à rendre, et se rend hors de la zone")
+    local now, savedTime = 5000, GetTime
+    GetTime = function() return now end
+    ns.GuideEngine.skipEmptyHub(hub)
+    now = now + ns.GUIDE.vide + 1
+    print = function() end
+    local passed = ns.GuideEngine.skipEmptyHub(hub)
+    print, GetTime = saved.print, savedTime
+    check(passed and (ns.ManualState("za2") or {}).done, "livraison : elle ne retient pas un hub où il n'y a plus rien")
+    local near = { kind = "prendre", quest = 1, map = 1439, x = 90, y = 90 }
+    check(ns.PickGesture({ far, near }, { map = 1439, x = 10, y = 10 }) == near, "livraison : ce qui se fait dans la zone passe avant")
+    check(ns.PickGesture({ far }, { map = 1439, x = 10, y = 10 }) == far, "livraison : seule, elle reste proposée")
+    -- Une escorte de la zone A qui se termine en zone B se rend en passant.
+    reset(); currentMap = 1440
+    for _, id in ipairs({ 7011, 7012, 7021 }) do done[id] = true end
+    log, complete[7022] = { { title = "Escorte", questID = 7022, level = 18 } }, true
+    info[7022], npcs[93] = { name = "Escorte", level = 18, requiredLevel = 10, finisherId = 93 }, { map = 1440, x = 22, y = 53 }
+    local turnIn
+    hub = ns.HubGestures()
+    for _, gesture in ipairs(hub.gestures) do if gesture.quest == 7022 then turnIn = gesture end end
+    check(hub.step.id == "zb1" and turnIn and turnIn.kind == "rendre" and not turnIn.ailleurs,
+        "route vivante : une quête d'une autre zone, finie et rendue ici, est proposée")
+
+    -- Trajet depuis une carte qu'aucune étape ne prévoit.
+    reset()
+    first.voyage = { { type = "marche", sur = 1432, vers = 1437, texte = "À pied : Menethil" },
+        { type = "bateau", sur = 1437, vers = 1439, texte = "Bateau pour Auberdine" },
+        { type = "pv", sur = 1439, pnj = 94, texte = "Point de vol : Auberdine" } }
+    local fake = { phase = first, step = first.steps[2], gestures = {} }
+    ns.db.passages, ns.Perso().pv = nil, nil
+    check(ns.Travel(fake, { map = 1440, x = 30, y = 30 }).leg.texte == "À pied : Menethil", "trajet : sans rien de mieux, le trajet du plan")
+    ns.db.passages = { [1440] = { [1439] = { x = 30, y = 1 } } }
+    local walkLeg = ns.Travel(fake, { map = 1440, x = 30, y = 30 })
+    check(walkLeg.leg.type == "marche" and walkLeg.leg.vers == 1439 and walkLeg.target.x == 30 and #walkLeg.legs == 1,
+        "trajet : de la zone voisine, à pied par le passage connu, pas par Menethil")
+    check(ns.Travel(fake, { map = 1432, x = 30, y = 30 }).leg.vers == 1437, "trajet : sur une carte du trajet, le plan ne change pas")
+    first.voyage = nil
+
+    ns.plan.rapide, UnitLevel, currentMap, UnitOnTaxi, ns.Questie = saved.rapide, saved.level, saved.map, saved.taxi, saved.bridge
+    C_QuestLog.IsQuestFlaggedCompleted, C_QuestLog.GetLogIndexForQuestID = saved.flag, saved.index
+    C_QuestLog.GetNumQuestLogEntries, C_QuestLog.GetInfo = saved.entries, saved.info
+    C_QuestLog.IsComplete, C_QuestLog.GetQuestObjectives = saved.complete, saved.objectives
+    ns.Perso().rapide, ns.Perso().etapes, ns.Perso().pv, ns.db.passages = saved.fast, saved.etapes, saved.pv, saved.passages
+    ns.GuideRefresh()
+end
 if MODE ~= "real" then
     -- Phase 3 : Locale (enUS fallback + frFR), Item IDs, GearAdvisor (Paladin & Prêtre), Talents, PackRegistry.
     ns.SetLocale("enUS")

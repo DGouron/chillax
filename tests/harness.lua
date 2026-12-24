@@ -3460,7 +3460,7 @@ if MODE ~= "real" then
     local folder = debug.getinfo(1, "S").source:match("^@(.*)harness%.lua$") .. "specs/"
     runTimers()
     local kit = assert(loadfile(folder .. "kit.lua"))(ns, check)
-    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director", "bonus" }) do
+    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director", "bonus", "duvet" }) do
         assert(loadfile(folder .. name .. ".lua"))(ns, kit)
     end
 end

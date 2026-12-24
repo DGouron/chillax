@@ -252,6 +252,9 @@ end
 -- Les quêtes du journal prises ailleurs dans la zone comptent aussi : on ne les laisse pas en plan.
 function ns.HubGestures(who)
     who = who or ns.Me()
+    -- Détour demandé (/chill duvet) : il prend la place de la route le temps de la chaîne.
+    local detour = ns.DuvetHub(who)
+    if detour then return detour end
     local phase, step = ns.GuideTarget(who)
     if not phase or not step then return nil end
     local here = ns.CurrentMap()
@@ -347,6 +350,9 @@ function ns.HubGestures(who)
         local spot = not seen[entry.id] and npcSpot(entry.finisherId, here or hub.prefer)
         if spot and (spot.map == here or contains(maps, spot.map)) then add(entry.id, false) end
     end
+    -- La chaîne du sac de couchage, si sa prochaine halte est ici ; pas pendant un trajet vers la zone.
+    local duvet = contains(maps, here) and ns.DuvetGesture(here, who)
+    if duvet and not seen[duvet.quest] then table.insert(hub.gestures, duvet) end
     -- Hub suivant : ses quêtes à prendre, seulement quand tu passes à côté (règles « à portée »). Prises
     -- en avance, elles rejoignent ce hub comme les autres quêtes du journal : pas de retour au même endroit.
     local nextStep

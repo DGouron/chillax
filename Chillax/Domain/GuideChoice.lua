@@ -60,6 +60,15 @@ local function huntStarted(gesture)
     return false
 end
 
+-- Tous les points de cette quête viennent d'être visités.
+function ns.CircuitDone(gesture)
+    local at = clockNow()
+    for _, point in ipairs(gesture.points or {}) do
+        if not isVisited(gesture, point, at) then return false end
+    end
+    return #(gesture.points or {}) > 0
+end
+
 function ns.CircuitReset() visited, inside = {}, nil end
 
 local function reach(gesture, pos)
@@ -412,7 +421,7 @@ end
 function ns.GuideOn(who)
     who = who or ns.Me()
     if ns.FastSettings(who).guide == false then return false end
-    if ns.FastActive(who) then return true end
+    if ns.FastActive(who) or ns.DuvetGuided(who) then return true end
     return (ns.PinnedGoal and ns.PinnedGoal(who) ~= nil) or ns.GuideAlways(who)
 end
 

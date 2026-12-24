@@ -188,6 +188,18 @@ commandWithArg("guide", "%a*", function(argument)
     say(state .. ", " .. questie .. hint .. ".")
 end)
 
+command({ "duvet", "couchage" }, function()
+    if ns.DuvetGuided() then
+        ns.SetDuvet(false)
+        return say(ns.T("duvet_off"))
+    end
+    local halte, rank = ns.DuvetHalte()
+    if not halte then return say(ns.T("duvet_none")) end
+    ns.SetDuvet(true)
+    say(ns.T("duvet_on", rank, halte.lieu, halte.route))
+    if ns.FastSettings().guide == false then say(ns.T("duvet_no_arrow")) end
+end)
+
 commandWithArg("bonus", "%a*", function(value)
     if value == "on" or value == "off" then
         ns.SetBonus(value == "on")

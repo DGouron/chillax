@@ -48,6 +48,8 @@ local function widget(kind, name)
     function w:CreateFontString() return widget("FontString") end
     function w:CreateTexture() return widget("Texture") end
     function w:CreateLine() lines = lines + 1; return widget("Line") end
+    function w:SetStartPoint(_, _, x, y) self.from = { x, y } end
+    function w:SetEndPoint(_, _, x, y) self.to = { x, y } end
     function w:SetFrameLevel(lvl) self._level = lvl end
     function w:GetFrameLevel() return self._level or 1 end
     function w:SetParent(p) self.parent = p end
@@ -3460,7 +3462,7 @@ if MODE ~= "real" then
     local folder = debug.getinfo(1, "S").source:match("^@(.*)harness%.lua$") .. "specs/"
     runTimers()
     local kit = assert(loadfile(folder .. "kit.lua"))(ns, check)
-    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director", "bonus", "duvet" }) do
+    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director", "bonus", "duvet", "minicarte" }) do
         assert(loadfile(folder .. name .. ".lua"))(ns, kit)
     end
 end

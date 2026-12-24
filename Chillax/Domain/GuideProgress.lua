@@ -13,7 +13,7 @@ local emptyStep, emptySince
 
 local function questGestures(found)
     local count = 0
-    for _, item in ipairs(found.gestures) do if item.quest and not item.ahead and not item.ailleurs then count = count + 1 end end
+    for _, item in ipairs(found.gestures) do if item.quest and not item.ahead and not item.ailleurs and not item.duvet then count = count + 1 end end
     return count
 end
 

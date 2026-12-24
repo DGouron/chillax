@@ -1074,6 +1074,21 @@ if MODE ~= "real" then
         and guideJoined:find("hub 0/4", 1, true) ~= nil, "guidage : le cadre dit quoi, où et à combien")
     check(guideJoined:find("à rendre", 1, true) ~= nil and guideJoined:find("3/8", 1, true) ~= nil,
         "guidage : les quêtes en cours du hub, comme un suivi")
+    do
+        local active, hint, scene = ns.ActiveBonus, ns.BonusHint, nil
+        ns.ActiveBonus = function() return { { id = "onyxia", label = "Onyxia", left = 6120 }, { id = "repas", label = "Repas", left = 540 } } end
+        texts = {}; ns.GuidePick()
+        check(joinTexts():find("Onyxia 1 h 42 · Repas 9 min", 1, true) ~= nil, "guidage : les bonus actifs au bas du cadre")
+        ns.BonusHint = function(s) scene = s return "Mange avant : Plat" end
+        texts = {}; ns.GuidePick()
+        local shown = joinTexts()
+        check(shown:find("Mange avant : Plat", 1, true) ~= nil and shown:find("Onyxia 1 h 42", 1, true) == nil and scene.travel == false,
+            "guidage : le conseil du moment prend la ligne")
+        ns.SetBonus(false); texts = {}; ns.GuidePick()
+        check(joinTexts():find("Mange avant", 1, true) == nil, "guidage : /chill bonus off vide la ligne")
+        ns.SetBonus(true)
+        ns.ActiveBonus, ns.BonusHint = active, hint
+    end
     check(not questieFrame:IsShown() and ns.QuestieHidden(), "guidage : le suivi Questie est caché")
     questieFrame:Show()
     check(not questieFrame:IsShown(), "guidage : Questie qui se remontre est recaché")
@@ -3445,7 +3460,7 @@ if MODE ~= "real" then
     local folder = debug.getinfo(1, "S").source:match("^@(.*)harness%.lua$") .. "specs/"
     runTimers()
     local kit = assert(loadfile(folder .. "kit.lua"))(ns, check)
-    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director" }) do
+    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director", "bonus" }) do
         assert(loadfile(folder .. name .. ".lua"))(ns, kit)
     end
 end

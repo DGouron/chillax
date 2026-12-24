@@ -145,12 +145,11 @@ local function boundAt(lieu)
     return bind ~= nil and lieu ~= nil and plain(bind) == plain(lieu)
 end
 
--- Recharge restante de la pierre de foyer (itemID 6948) en secondes (0 si prête).
-local HEARTH_ITEM = 6948
-function ns.HearthCooldown()
+-- Recharge restante d'un objet en secondes (0 si prêt).
+function ns.ItemCooldown(id)
     local get = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
     if type(get) ~= "function" then return 0 end
-    local ok, start, duration, enabled = pcall(get, HEARTH_ITEM)
+    local ok, start, duration, enabled = pcall(get, id)
     if not ok or type(start) ~= "number" or type(duration) ~= "number" or enabled == 0 or enabled == false then
         return 0
     end
@@ -158,6 +157,9 @@ function ns.HearthCooldown()
     local now = GetTime and GetTime() or 0
     return math.max(0, (start + duration) - now)
 end
+
+local HEARTH_ITEM = 6948
+function ns.HearthCooldown() return ns.ItemCooldown(HEARTH_ITEM) end
 
 -- Conseil pierre de foyer (#7) : la garder pour un long retour si le trajet est court,
 -- ou indiquer si elle se rechargera pendant le trajet.

@@ -223,6 +223,13 @@ function Store.Livres()
     return ns.db.livres
 end
 
+-- Grands buffs reçus : { { id, at, realm }, ... } (Domain/Bonus.lua).
+function Store.Bonus()
+    if not ns.db then return {} end
+    ns.db.bonus = ns.db.bonus or {}
+    return ns.db.bonus
+end
+
 function Store.Nodes()
     if not ns.db then return {} end
     ns.db.gisements = ns.db.gisements or {}

@@ -12,7 +12,7 @@ end
 -- Le cadre ---------------------------------------------------------------------------------
 
 local MEDIA = "Interface\\AddOns\\Chillax\\Media\\"
-local frame, arrow, hereIcon, kindText, countText, nameText, subText, line, rows
+local frame, arrow, hereIcon, kindText, countText, nameText, subText, line, rows, footer
 local hub, gesture, aim, target, travel, detour
 local onTheWay = {} -- quêtes du hub dont un objectif est sur le trajet (ns.OnTheWay)
 local syncQuestItems -- défini plus bas, appelé dès le glisser du cadre
@@ -113,6 +113,8 @@ local function build()
         }
     end
 
+    footer = text("small", GameFontHighlightSmall, "BOTTOMLEFT", 14, 8, WIDTH - 28)
+
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
@@ -136,6 +138,9 @@ local function build()
         GameTooltip:AddLine(ns.T("hud_tip_click"), 1, 1, 1)
         GameTooltip:AddLine(ns.T("hud_tip_right"), 1, 1, 1)
         GameTooltip:AddLine(ns.T("hud_tip_drag"), 0.6, 0.6, 0.64)
+        for _, bonus in ipairs(ns.BonusOn() and ns.ActiveBonus() or {}) do
+            GameTooltip:AddLine(ns.BonusLine(bonus), unpack(color("gold")))
+        end
         GameTooltip:Show()
     end)
     frame:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
@@ -219,9 +224,29 @@ local function fillTravel()
     frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
 end
 
+-- Une seule ligne sous la liste : le bonus à prendre maintenant, sinon ceux qui courent.
+local function footerText()
+    if not ns.BonusOn() then return nil end
+    local pos = ns.PlayerSpot()
+    local hint = ns.BonusHint({
+        travel = travel ~= nil,
+        hunting = gesture and gesture.kind == "faire" and aim and aim.action == "tuer"
+            or not gesture and ns.GrindTarget(hub) ~= nil,
+        distance = gesture and aim and (ns.Aim(pos, aim) or math.huge) or nil,
+    })
+    if hint then return hexColor(color("gold")) .. hint .. "|r" end
+    local parts = {}
+    for _, bonus in ipairs(ns.ActiveBonus()) do table.insert(parts, ns.BonusLine(bonus)) end
+    if #parts == 0 then return nil end
+    return hexColor(color("muted")) .. table.concat(parts, " · ") .. "|r"
+end
+
 local function setRowsHeight(shown)
-    if shown > 0 then line:Show() else line:Hide() end
-    frame:SetHeight(TOP_H + (shown > 0 and (12 + shown * ROW_H) or 0))
+    local bonus = ns.Safe("bonus", footerText)
+    footer:SetText(bonus or "")
+    line:SetShown(shown > 0 or bonus ~= nil)
+    local below = shown * ROW_H + (bonus and ROW_H or 0)
+    frame:SetHeight(TOP_H + (below > 0 and (12 + below) or 0))
 end
 
 local function fillLegRows()

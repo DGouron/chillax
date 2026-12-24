@@ -1,6 +1,7 @@
 -- La tournée sur la carte (l'idée de l'affichage de RestedXP, en plus sobre) : les prochains gestes du
--- guidage, numérotés dans l'ordre, sur la carte du monde et la minicarte, reliés par un trait sur la
--- carte du monde. Passe par HereBeDragons-Pins (ns.MapPins, fourni par Questie ou TomTom) : sans elle,
+-- guidage, numérotés dans l'ordre, sur la carte du monde et la minicarte, reliés par un trait (celui de la
+-- minicarte est dans UI/MinimapLine.lua). Passe par HereBeDragons-Pins (ns.MapPins, fourni par Questie ou
+-- TomTom) : sans elle,
 -- rien ne s'affiche et rien ne casse. La tournée ne se recalcule que si le hub, le geste ou sa cible
 -- changent (pas à chaque seconde : c'est une simulation de plusieurs gestes).
 
@@ -428,6 +429,7 @@ function ns.GuideMapSync(hub, pos, key)
         if lastHub or #shown.pins > 0 then
             clearPins()
             hideLines()
+            ns.MinimapLine.Set(nil)
         end
         lastHub, lastKey, shown = nil, nil, { pins = {}, path = {} }
         return 0
@@ -457,9 +459,11 @@ function ns.GuideMapSync(hub, pos, key)
             local mini = pinFrame(miniPins, rank, MINI_SIZE)
             dress(mini, data, rank)
             ns.MapPins.AddMinimapIcon(REF, mini, data.map, data.x / 100, data.y / 100, false, rank == 1)
+            ns.MinimapLine.Raise(mini)
         end
     end
     shown = { pins = pins, path = path }
+    ns.MinimapLine.Set(pins, path)
     drawLines()
     return #pins
 end

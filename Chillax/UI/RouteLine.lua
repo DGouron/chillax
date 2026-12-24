@@ -17,7 +17,8 @@ RouteLine.LOOK = { virage = 0.045, pas = 0.2, ecart = 0.006, vitesse = 42, espac
 local LOOK = RouteLine.LOOK
 
 -- Points d'une route (0-100) -> courbe { x, y, at } en unités du canvas ; `at` = longueur depuis le départ.
-function RouteLine.Curve(points, width, height)
+-- `bend` : rayon d'arrondi des virages, si ce n'est pas celui de la carte du monde.
+function RouteLine.Curve(points, width, height, bend)
     local raw, curve = {}, {}
     for index, point in ipairs(points) do raw[index] = { x = point.x / 100 * width, y = point.y / 100 * height } end
     local function add(x, y)
@@ -33,7 +34,7 @@ function RouteLine.Curve(points, width, height)
         local la, lb = math.sqrt(ax * ax + ay * ay), math.sqrt(bx * bx + by * by)
         if la > 0.01 and lb > 0.01 then
             -- La moitié de chaque côté au plus : deux virages voisins se rejoignent sans cassure.
-            local radius = math.min(LOOK.virage * width, la / 2, lb / 2)
+            local radius = math.min(bend or LOOK.virage * width, la / 2, lb / 2)
             local cosine = math.max(-1, math.min(1, -(ax * bx + ay * by) / (la * lb)))
             local pieces = math.max(1, math.min(10, math.ceil(math.acos(cosine) / LOOK.pas)))
             local x1, y1 = corner.x + ax / la * radius, corner.y + ay / la * radius

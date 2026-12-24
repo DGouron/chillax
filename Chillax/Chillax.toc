@@ -83,4 +83,5 @@ UI\QuestRewards.lua
 UI\Tooltips.lua
 UI\BagBadges.lua
 UI\RouteLine.lua
+UI\MinimapLine.lua
 UI\GuideMap.lua

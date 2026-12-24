@@ -188,6 +188,21 @@ commandWithArg("guide", "%a*", function(argument)
     say(state .. ", " .. questie .. hint .. ".")
 end)
 
+commandWithArg("bonus", "%a*", function(value)
+    if value == "on" or value == "off" then
+        ns.SetBonus(value == "on")
+        ns.Fire("STATE_CHANGED")
+    end
+    say(ns.T("bonus_state", ns.T(ns.BonusOn() and "state_on" or "state_off")))
+    ns.ReadBonus()
+    for _, bonus in ipairs(ns.ActiveBonus()) do print("  • " .. ns.BonusLine(bonus)) end
+    local hours = {}
+    for index, seen in ipairs(ns.BonusHours("onyxia")) do
+        if index <= 3 then table.insert(hours, ns.T("bonus_hour", seen.hour, seen.count)) end
+    end
+    if #hours > 0 then print("  " .. ns.T("bonus_hours", table.concat(hours, ", "))) end
+end)
+
 command({ "rappels" }, function()
     local ui = ns.Store.UI()
     ui.reminders = ui.reminders == false

@@ -49,6 +49,7 @@ Domain\Journal.lua
 Domain\Profil.lua
 Domain\Livres.lua
 Domain\Chrono.lua
+Domain\Bonus.lua
 Domain\RoadData.lua
 Domain\RoadGraph.lua
 Domain\GuideEngine.lua

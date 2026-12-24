@@ -193,6 +193,7 @@ local FR = {
     bonus_hint_repas = "Mange avant : %s",
     bonus_hint_sac = "Une pause ? Sac de couchage prêt (3 min)",
     bonus_hint_sac_relance = "Sac de couchage : 1 min relance le bonus",
+    bonus_chasse = "monstres d'abord",
     bonus_quit_sac = "pas de repos ici : déplie ton sac de couchage avant de te déconnecter.",
     bonus_quit_foyer = "pas de repos ici : ton foyer est prêt, l'auberge t'en donnerait.",
     bonus_quit = "pas de repos ici : une auberge ou une capitale t'en donnerait.",

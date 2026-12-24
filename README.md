@@ -55,7 +55,7 @@
 | `/chill profil <route\|mule>` | Choisit le profil du personnage |
 | `/chill export` · `/chill import` | Génère ou colle une chaîne `CHILLAX1:` pour synchroniser avec le web |
 | `/chill rappels` | Active / coupe les rappels de passage en chat |
-| `/chill bonus [on\|off]` | Bonus actifs (Onyxia, repas, sac de couchage), heures où Onyxia tombe ; active / coupe les conseils |
+| `/chill bonus [on\|off]` | Bonus actifs (Onyxia, repas, sac de couchage), heures où Onyxia tombe, monstres d’abord sous un grand buff ; active / coupe les conseils |
 | `/chill talent` · `/chill talent debug` | Réaffiche le bandeau du prochain talent ; diagnostic de l’arbre lu en jeu |
 | `/chill debug` · `/chill reset` | Affiche les erreurs protégées ou remet la fenêtre au centre |
 

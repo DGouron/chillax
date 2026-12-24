@@ -185,6 +185,43 @@ case("déconnexion", function()
     equal(#kit.said, 1, "déconnexion : muet avec les rappels coupés")
 end)
 
+-- Sous un grand buff, les monstres à tuer passent avant les cueillettes, même plus proches.
+case("monstres d'abord", function()
+    local state = world()
+    C_Map.GetMapWorldSize = function() return 2000, 2000 end
+    ns.CircuitReset()
+    local function goal(quest, y, action, map)
+        return { kind = "faire", quest = quest, points = { { map = map or 1431, x = 50, y = y, action = action } } }
+    end
+    local herbs, wolves = goal(1, 55, "ramasser"), goal(2, 70, "tuer")
+    local here = { map = 1431, x = 50, y = 50 }
+    local function pick(list, order) return (ns.PickGesture(list, here, nil, order)).quest end
+    equal(pick({ herbs, wolves }), 1, "chasse : sans buff, le plus proche")
+    state.auras = { aura(REPAS, 900, 900) }
+    ns.ReadBonus()
+    equal(pick({ herbs, wolves }), 1, "chasse : un repas ne change pas l'ordre")
+    state.auras = { aura(ONYXIA, 7200, 7200) }
+    ns.ReadBonus()
+    equal(pick({ herbs, wolves }), 2, "chasse : sous Onyxia, les monstres d'abord")
+    equal(pick({ herbs, wolves }, { [1] = 1, [2] = 2 }), 2, "chasse : le buff passe avant l'ordre prévu")
+    equal(pick({ herbs }), 1, "chasse : rien à tuer, la cueillette reste")
+    equal(pick({ herbs, goal(2, 70, "tuer", 9999) }), 1, "chasse : des monstres sur une autre carte n'éloignent pas")
+    equal(pick({ herbs, wolves, { kind = "rendre", quest = 3, map = 1431, x = 50, y = 51 } }), 3, "chasse : un rendu à portée passe avant")
+    equal(pick({ herbs, wolves, { kind = "rendre", quest = 3, map = 1431, x = 50, y = 95 } }), 2, "chasse : un rendu lointain attend")
+    local timed = goal(4, 90, "ramasser")
+    timed.timed = true
+    equal(pick({ wolves, timed }), 4, "chasse : une quête chronométrée commande toujours")
+    local ahead = goal(5, 60, "tuer")
+    ahead.ahead = true
+    equal(pick({ herbs, ahead }), 1, "chasse : le hub suivant ne compte pas")
+    ns.SetBonus(false)
+    equal(pick({ herbs, wolves }), 1, "chasse : /chill bonus off rend l'ordre habituel")
+    ns.SetBonus(true)
+    kit.now = kit.now + 7081
+    equal(pick({ herbs, wolves }), 1, "chasse : buff presque fini, ordre habituel")
+    equal(kit.text(ns.IsHunt(wolves), ns.IsHunt(herbs), ns.IsHunt(nil)), "true false false", "chasse : reconnue à ses monstres")
+end)
+
 case("commande", function()
     local state = world()
     ns.GuideOn = function() return false end

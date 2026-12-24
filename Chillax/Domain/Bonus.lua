@@ -8,8 +8,9 @@ local MAX_LEVEL = 60
 local SLEEPING_BAG = 211527
 
 -- faim : portée (m) d'un monstre à tuer pour rappeler le repas ; sac : relance le sac sous ce reste (s) ;
--- neuf : un grand buff reçu depuis moins longtemps (s) vient de tomber ; vus : dates gardées.
-ns.BONUS = { faim = 120, sac = 600, neuf = 120, vus = 100 }
+-- neuf : un grand buff reçu depuis moins longtemps (s) vient de tomber ; vus : dates gardées ;
+-- chasse : reste (s) sous lequel un grand buff ne change plus l'ordre des quêtes.
+ns.BONUS = { faim = 120, sac = 600, neuf = 120, vus = 100, chasse = 120 }
 
 -- Forever a ses propres sorts à côté de ceux de Classic. Un rang absent d'ici est reconnu par son nom.
 local KINDS = {
@@ -109,6 +110,21 @@ function ns.Bonus(id)
     local left = bonus.expires and bonus.expires - GetTime()
     if left and left <= 0 then return nil end
     return bonus, left
+end
+
+-- Le grand buff actif qui dure le plus longtemps, s'il lui reste de quoi servir : { id, … }, secondes. Nil
+-- avec les conseils coupés : /chill bonus off rend aussi l'ordre habituel.
+function ns.WorldBuff()
+    if not ns.BonusOn() then return nil end
+    local best, bestLeft
+    for _, kind in ipairs(KINDS) do
+        local bonus, left = ns.Bonus(kind.id)
+        if bonus and bonus.world and (left or math.huge) >= ns.BONUS.chasse
+            and (not best or (left or math.huge) > bestLeft) then
+            best, bestLeft = bonus, left or math.huge
+        end
+    end
+    return best, bestLeft
 end
 
 -- Les bonus actifs, les grands buffs d'abord : { { id, label, left } }.

@@ -106,6 +106,8 @@ end
 --   3. faire l'objectif le plus proche (les objectifs proches s'enchaînent sans retour),
 --   4. rendre le reste, 5. prendre le reste, 6. le point de vol et le foyer s'ils sont loin,
 --   7. rendre ce qui se rend hors de la zone.
+-- Sous un grand buff (ns.WorldBuff : Onyxia…), la règle 3 vise d'abord les monstres à tuer : le buff
+-- s'use pendant la marche et les cueillettes, qui attendent. Ce qui est à portée passe toujours avant.
 -- Une quête ratée se reprend comme une quête à prendre (« reprendre »), juste après elle.
 ns.GUIDE_ORDER = {
     { timed = true },
@@ -255,6 +257,28 @@ function ns.ChronoGesture(gestures)
     return urgent
 end
 
+-- Une quête où il reste des monstres à tuer.
+function ns.IsHunt(gesture)
+    if not gesture or gesture.kind ~= "faire" then return false end
+    for _, point in ipairs(gesture.points or {}) do
+        if point.action == "tuer" then return true end
+    end
+    return false
+end
+
+-- Sous un grand buff : les gestes sans les objectifs qui ne tuent rien, s'il reste de quoi chasser sur
+-- ta carte. Sinon la liste telle quelle.
+local function huntFirst(gestures, measure)
+    if not ns.WorldBuff() then return gestures end
+    local kept, hunts = {}, false
+    for _, gesture in ipairs(gestures) do
+        local hunt = ns.IsHunt(gesture)
+        if hunt and not gesture.ahead and measure(gesture) then hunts = true end
+        if hunt or gesture.kind ~= "faire" or gesture.timed then kept[#kept + 1] = gesture end
+    end
+    return hunts and kept or gestures
+end
+
 -- Le prochain geste depuis `pos` : le geste, son point visé ({ map, x, y } ou nil), la distance, et les
 -- secondes de détour quand un geste rapide passe avant une quête chronométrée (le chrono tient).
 -- `order` : l'ordre des objectifs prévu par ns.PlanHub ; sans lui, l'objectif le plus proche.
@@ -273,6 +297,7 @@ function ns.PickGesture(gestures, pos, spent, order)
         end
         return gaps[gesture] or nil, spots[gesture] or nil
     end
+    gestures = huntFirst(gestures, measure)
     for _, rule in ipairs(ns.GUIDE_ORDER) do
         local best, bestGap, bestPoint
         if order and rule.kind == "faire" then

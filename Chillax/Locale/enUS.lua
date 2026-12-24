@@ -193,6 +193,7 @@ local EN = {
     bonus_hint_repas = "Eat first: %s",
     bonus_hint_sac = "Taking a break? Sleeping bag ready (3 min)",
     bonus_hint_sac_relance = "Sleeping bag: 1 min renews the bonus",
+    bonus_chasse = "kills first",
     bonus_quit_sac = "no rest here: unroll your sleeping bag before logging out.",
     bonus_quit_foyer = "no rest here: your hearthstone is ready, the inn would give some.",
     bonus_quit = "no rest here: an inn or a capital city would give some.",

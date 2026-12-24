@@ -238,6 +238,8 @@ local function footerText()
     local parts = {}
     for _, bonus in ipairs(ns.ActiveBonus()) do table.insert(parts, ns.BonusLine(bonus)) end
     if #parts == 0 then return nil end
+    -- Dit pourquoi la flèche laisse une cueillette plus proche.
+    if ns.IsHunt(gesture) and not travel and ns.WorldBuff() then table.insert(parts, ns.T("bonus_chasse")) end
     return hexColor(color("muted")) .. table.concat(parts, " · ") .. "|r"
 end
 

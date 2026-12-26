@@ -1078,6 +1078,12 @@ if MODE ~= "real" then
         "guidage : les quêtes en cours du hub, comme un suivi")
     do
         local active, hint, scene = ns.ActiveBonus, ns.BonusHint, nil
+        local offerOf, accept, dismiss, stop = ns.DetourOffer, ns.AcceptDetour, ns.DismissDetour, ns.StopDetour
+        local offered, acted = nil, {}
+        ns.DetourOffer = function() return offered end
+        ns.AcceptDetour = function(o) acted[#acted + 1] = "oui:" .. o.kind end
+        ns.DismissDetour = function(o) acted[#acted + 1] = "non:" .. o.kind end
+        ns.StopDetour = function() acted[#acted + 1] = "fin" end
         ns.ActiveBonus = function() return { { id = "onyxia", label = "Onyxia", left = 6120 }, { id = "repas", label = "Repas", left = 540 } } end
         texts = {}; ns.GuidePick()
         check(joinTexts():find("Onyxia 1 h 42 · Repas 9 min", 1, true) ~= nil, "guidage : les bonus actifs au bas du cadre")
@@ -1088,6 +1094,36 @@ if MODE ~= "real" then
             "guidage : le conseil du moment prend la ligne")
         ns.SetBonus(false); texts = {}; ns.GuidePick()
         check(joinTexts():find("Mange avant", 1, true) == nil, "guidage : /chill bonus off vide la ligne")
+        local lineButton = _G.ChillaxGuideDetour
+        check(not lineButton:IsShown(), "détour : sans proposition, la ligne ne se clique pas")
+        offered = { kind = "quete", text = "Détour ? Robe · Serres", details = { "Robe, mieux que Vieille robe" } }
+        texts = {}; ns.GuidePick()
+        check(lineButton:IsShown() and joinTexts():find("Détour ? Robe · Serres", 1, true) ~= nil, "détour : proposé au bas du cadre")
+        lineButton:GetScript("OnClick")(lineButton, "LeftButton")
+        lineButton:GetScript("OnClick")(lineButton, "RightButton")
+        texts = {}; lineButton:GetScript("OnEnter")(lineButton)
+        ns.SetBonus(true); ns.BonusHint = function() return nil end
+        offered = { kind = "equipement", text = "Équipement faible : baguette", details = {} }
+        texts = {}; ns.GuidePick()
+        check(not lineButton:IsShown() and joinTexts():find("Onyxia 1 h 42", 1, true) ~= nil, "équipement : ne cache pas les bonus actifs")
+        -- En détour : la raison prend la ligne, le titre dit DÉTOUR, le clic droit rend la route.
+        local gestures = ns.HubGestures
+        ns.HubGestures = function(...)
+            local hub = gestures(...)
+            hub.detour, hub.gestures = true, { hub.gestures[1] }
+            hub.gestures[1].why = "Robe, mieux que Vieille robe"
+            return hub
+        end
+        texts = {}; ns.GuideRefresh()
+        local onDetour = joinTexts()
+        check(onDetour:find("Pourquoi : ", 1, true) ~= nil and onDetour:find("mieux que Vieille robe", 1, true) ~= nil
+            and onDetour:find("DÉTOUR · ", 1, true) ~= nil and onDetour:find("Onyxia", 1, true) == nil,
+            "détour : le cadre dit que c'en est un, et pourquoi")
+        lineButton:GetScript("OnClick")(lineButton, "RightButton")
+        check(table.concat(acted, " ") == "oui:quete non:quete fin", "détour : clic y va, clic droit écarte ou reprend la route")
+        ns.HubGestures = gestures
+        ns.DetourOffer, ns.AcceptDetour, ns.DismissDetour, ns.StopDetour = offerOf, accept, dismiss, stop
+        ns.BonusHint = hint; ns.SetBonus(false); ns.GuideRefresh()
         ns.SetBonus(true)
         ns.ActiveBonus, ns.BonusHint = active, hint
     end
@@ -3464,7 +3500,7 @@ if MODE ~= "real" then
     local folder = debug.getinfo(1, "S").source:match("^@(.*)harness%.lua$") .. "specs/"
     runTimers()
     local kit = assert(loadfile(folder .. "kit.lua"))(ns, check)
-    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director", "bonus", "duvet", "minicarte" }) do
+    for _, name in ipairs({ "route", "guidage", "tournee", "routes", "chrono", "sac", "marchand", "director", "bonus", "duvet", "detours", "minicarte" }) do
         assert(loadfile(folder .. name .. ".lua"))(ns, kit)
     end
 end

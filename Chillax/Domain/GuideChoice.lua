@@ -421,7 +421,7 @@ end
 function ns.GuideOn(who)
     who = who or ns.Me()
     if ns.FastSettings(who).guide == false then return false end
-    if ns.FastActive(who) or ns.DuvetGuided(who) then return true end
+    if ns.FastActive(who) or ns.OnDetour(who) then return true end
     return (ns.PinnedGoal and ns.PinnedGoal(who) ~= nil) or ns.GuideAlways(who)
 end
 

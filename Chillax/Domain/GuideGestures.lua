@@ -119,6 +119,8 @@ local function ready(questID, entry)
     return info ~= nil and info.delivery == true
 end
 
+function ns.QuestReady(entry) return ready(entry.id, entry) end
+
 local makeTurnIn, makeObjectives
 
 -- Rendre : le PNJ qui la reprend, de préférence sur la carte où tu es.
@@ -261,8 +263,8 @@ end
 -- Les quêtes du journal prises ailleurs dans la zone comptent aussi : on ne les laisse pas en plan.
 function ns.HubGestures(who)
     who = who or ns.Me()
-    -- Détour demandé (/chill duvet) : il prend la place de la route le temps de la chaîne.
-    local detour = ns.DuvetHub(who)
+    -- Détour demandé (sac de couchage, récompense) : il prend la place de la route jusqu'à sa fin.
+    local detour = ns.DuvetHub(who) or ns.DetourHub(who)
     if detour then return detour end
     local phase, step = ns.GuideTarget(who)
     if not phase or not step then return nil end
@@ -359,7 +361,11 @@ function ns.HubGestures(who)
     -- Finie (ou simple livraison) et rendue ici, d'où qu'elle vienne : de l'XP au passage, et parfois une suite.
     for _, entry in ipairs(finished) do
         local spot = not seen[entry.id] and npcSpot(entry.finisherId, here or hub.prefer)
-        if spot and (spot.map == here or contains(maps, spot.map)) then add(entry.id, false) end
+        if spot and (spot.map == here or contains(maps, spot.map)) then
+            local before = #hub.gestures
+            add(entry.id, false)
+            if #hub.gestures > before then hub.gestures[#hub.gestures].why = ns.T("why_passage") end
+        end
     end
     -- La chaîne du sac de couchage, si sa prochaine halte est ici ; pas pendant un trajet vers la zone.
     local duvet = contains(maps, here) and ns.DuvetGesture(here, who)
@@ -378,7 +384,7 @@ function ns.HubGestures(who)
                 local before = #hub.gestures
                 add(questID, true)
                 local added = hub.gestures[#hub.gestures]
-                if #hub.gestures > before and added.kind == "prendre" then added.ahead = true end
+                if #hub.gestures > before and added.kind == "prendre" then added.ahead, added.why = true, ns.T("why_avance") end
             end
         end
     end
@@ -389,7 +395,8 @@ function ns.HubGestures(who)
             if not seen[questID] and unlocked(questID) then
                 local before = #hub.gestures
                 add(questID, true)
-                if #hub.gestures > before then hub.gestures[#hub.gestures].ahead = true end
+                local added = hub.gestures[#hub.gestures]
+                if #hub.gestures > before then added.ahead, added.why = true, ns.T("why_suite") end
             end
         end
     end

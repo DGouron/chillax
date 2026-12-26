@@ -200,6 +200,11 @@ command({ "duvet", "couchage" }, function()
     if ns.FastSettings().guide == false then say(ns.T("duvet_no_arrow")) end
 end)
 
+command({ "detour", "détour", "detours" }, function()
+    ns.SetDetours(not ns.DetoursOn())
+    say(ns.T(ns.DetoursOn() and "detour_on" or "detour_off"))
+end)
+
 commandWithArg("bonus", "%a*", function(value)
     if value == "on" or value == "off" then
         ns.SetBonus(value == "on")

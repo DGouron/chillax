@@ -59,6 +59,7 @@ Domain\GuideChoice.lua
 Domain\GuideTravel.lua
 Domain\GuideProgress.lua
 Domain\TourPlanner.lua
+Domain\Detours.lua
 Domain\Director.lua
 
 Sync\ImportExport.lua

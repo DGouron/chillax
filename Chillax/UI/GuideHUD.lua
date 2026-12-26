@@ -12,7 +12,7 @@ end
 -- Le cadre ---------------------------------------------------------------------------------
 
 local MEDIA = "Interface\\AddOns\\Chillax\\Media\\"
-local frame, arrow, hereIcon, kindText, countText, nameText, subText, line, rows, footer
+local frame, arrow, hereIcon, kindText, countText, nameText, subText, line, rows, footer, footerButton
 local hub, gesture, aim, target, travel, detour
 local onTheWay = {} -- quêtes du hub dont un objectif est sur le trajet (ns.OnTheWay)
 local syncQuestItems -- défini plus bas, appelé dès le glisser du cadre
@@ -114,6 +114,37 @@ local function build()
     end
 
     footer = text("small", GameFontHighlightSmall, "BOTTOMLEFT", 14, 8, WIDTH - 28)
+    -- La ligne du bas se clique seulement quand elle propose un détour ou en explique un.
+    footerButton = CreateFrame("Button", "ChillaxGuideDetour", frame)
+    footerButton:SetPoint("BOTTOMLEFT", 6, 4)
+    footerButton:SetSize(WIDTH - 12, ROW_H + 2)
+    footerButton:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+    footerButton:SetScript("OnClick", function(self, button)
+        if self.offer and button == "RightButton" then
+            ns.DismissDetour(self.offer)
+        elseif self.offer then
+            ns.AcceptDetour(self.offer)
+        elseif button == "RightButton" then
+            ns.StopDetour()
+        end
+        if GameTooltip then GameTooltip:Hide() end
+    end)
+    footerButton:SetScript("OnEnter", function(self)
+        if not GameTooltip then return end
+        local offer = self.offer
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetText(ns.T(not offer and "detour_tip_encours" or offer.kind == "equipement" and "detour_tip_faible" or "detour_tip"))
+        for _, detail in ipairs(offer and offer.details or { self.why }) do GameTooltip:AddLine(detail, 1, 1, 1, true) end
+        if offer and offer.kind ~= "equipement" then
+            GameTooltip:AddLine(ns.T("detour_tip_oui"), unpack(color("gold")))
+        elseif offer and offer.place then
+            GameTooltip:AddLine(ns.T("detour_tip_carte"), unpack(color("gold")))
+        end
+        GameTooltip:AddLine(ns.T(offer and "detour_tip_non" or "detour_tip_fin"), 0.6, 0.6, 0.64)
+        GameTooltip:Show()
+    end)
+    footerButton:SetScript("OnLeave", function() if GameTooltip then GameTooltip:Hide() end end)
+    footerButton:Hide()
 
     frame:SetScript("OnDragStart", function(self) self:StartMoving() end)
     frame:SetScript("OnDragStop", function(self)
@@ -164,6 +195,11 @@ local function build()
     end)
 end
 
+-- « DÉTOUR · RENDRE » hors de la route, « RENDRE » sinon.
+local function badge(label)
+    return (hub.detour and (ns.T("detour_badge") .. " · ") or "") .. string.upper(label)
+end
+
 -- Remplit le haut du cadre : le geste, son lieu ; la flèche se règle à part, en continu.
 local function fillGesture()
     local look = gesture and ns.GESTURE_LOOK[gesture.kind]
@@ -189,7 +225,8 @@ local function fillGesture()
         return
     end
     local tint = color(look[2])
-    kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r")
+    kindText:SetText(hexColor(tint) .. badge(look[1]) .. "|r")
+    if hub.detour then countText:SetText("") end
     nameText:SetText(gesture.name)
     nameText:SetTextColor(unpack(color("ink")))
     frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
@@ -216,16 +253,32 @@ local function fillTravel()
     local leg = travel.leg
     local look = ns.LEG_LOOK[leg.type] or { "Trajet", "azure" }
     local tint = color(look[2])
-    kindText:SetText(hexColor(tint) .. string.upper(look[1]) .. "|r")
-    countText:SetText(hexColor(color("muted")) .. string.format("trajet %d/%d", travel.index, #travel.legs) .. "|r")
+    kindText:SetText(hexColor(tint) .. badge(look[1]) .. "|r")
+    countText:SetText(hub.detour and "" or hexColor(color("muted")) .. string.format("trajet %d/%d", travel.index, #travel.legs) .. "|r")
     nameText:SetText(leg.texte)
     nameText:SetTextColor(unpack(color("ink")))
     subText:SetTextColor(unpack(color("muted")))
     frame.edge:SetColorTexture(tint[1], tint[2], tint[3], 0.9)
 end
 
--- Une seule ligne sous la liste : le bonus à prendre maintenant, sinon ceux qui courent.
+-- Une seule ligne sous la liste, par priorité : pourquoi ce détour, le bonus à prendre maintenant, un détour
+-- proposé, les bonus qui courent, l'équipement faible.
+local bonusText
 local function footerText()
+    local why = gesture and gesture.why or hub.detour and hub.gestures[1] and hub.gestures[1].why
+    footerButton.offer, footerButton.why = nil, hub.detour and why or nil
+    if why then return hexColor(color("gold")) .. ns.T("why_label") .. "|r" .. hexColor(color("muted")) .. why .. "|r" end
+    local hint, running = bonusText()
+    if hint then return hint end
+    local offer = ns.DetourOffer()
+    -- L'équipement peut attendre : il ne cache pas les bonus qui courent.
+    if offer and offer.kind == "equipement" and running then offer = nil end
+    footerButton.offer = offer
+    return offer and (hexColor(color("teal")) .. offer.text .. "|r") or running
+end
+
+-- Le conseil du moment, puis à défaut les bonus actifs.
+function bonusText()
     if not ns.BonusOn() then return nil end
     local pos = ns.PlayerSpot()
     local hint = ns.BonusHint({
@@ -240,12 +293,13 @@ local function footerText()
     if #parts == 0 then return nil end
     -- Dit pourquoi la flèche laisse une cueillette plus proche.
     if ns.IsHunt(gesture) and not travel and ns.WorldBuff() then table.insert(parts, ns.T("bonus_chasse")) end
-    return hexColor(color("muted")) .. table.concat(parts, " · ") .. "|r"
+    return nil, hexColor(color("muted")) .. table.concat(parts, " · ") .. "|r"
 end
 
 local function setRowsHeight(shown)
     local bonus = ns.Safe("bonus", footerText)
     footer:SetText(bonus or "")
+    footerButton:SetShown(footerButton.offer ~= nil or footerButton.why ~= nil)
     line:SetShown(shown > 0 or bonus ~= nil)
     local below = shown * ROW_H + (bonus and ROW_H or 0)
     frame:SetHeight(TOP_H + (below > 0 and (12 + below) or 0))

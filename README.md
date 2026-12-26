@@ -57,6 +57,7 @@
 | `/chill rappels` | Active / coupe les rappels de passage en chat |
 | `/chill bonus [on\|off]` | Bonus actifs (Onyxia, repas, sac de couchage), heures où Onyxia tombe, monstres d’abord sous un grand buff ; active / coupe les conseils |
 | `/chill duvet` | Guide vers la chaîne cachée du sac de couchage (Alliance, niveau 14) ; à nouveau pour reprendre la route |
+| `/chill detour` | Coupe / remet les propositions de détour au bas du cadre (clic : y aller ; clic droit : écarter, ou reprendre la route) |
 | `/chill talent` · `/chill talent debug` | Réaffiche le bandeau du prochain talent ; diagnostic de l’arbre lu en jeu |
 | `/chill debug` · `/chill reset` | Affiche les erreurs protégées ou remet la fenêtre au centre |
 

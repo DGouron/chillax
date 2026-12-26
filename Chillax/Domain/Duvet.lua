@@ -63,7 +63,7 @@ local function gestureOf(halte, rank)
         points[index] = { map = point[1], x = point[2], y = point[3], action = "ramasser" }
     end
     return {
-        kind = "faire", duvet = true, quest = halte.quest or CHAIN[#CHAIN], state = "duvet" .. rank,
+        kind = "faire", duvet = true, why = ns.T("duvet_why"), quest = halte.quest or CHAIN[#CHAIN], state = "duvet" .. rank,
         name = ns.T("duvet_title", rank, #HALTES), npc = halte.objet .. ", " .. halte.lieu, points = points,
     }
 end
@@ -102,6 +102,7 @@ function ns.DuvetHub(who)
     for index, point in ipairs(gesture.points) do maps[index] = point.map end
     local title = ns.T("duvet_label")
     return {
+        detour = true,
         phase = { id = "duvet", title = title, maps = maps, voyage = {
             { type = "marche", vers = first.map, texte = "À pied : " .. (ns.MapName(first.map) or halte.lieu), note = halte.route },
         } },
@@ -129,7 +130,8 @@ ns.On("ZONE_CHANGED_NEW_AREA", function()
         if not ns.Store.DB() or ns.Store.IsQuiet() then return end
         ns.Safe("sac de couchage", function()
             local text, rank = ns.DuvetProposal(ns.CurrentMap())
-            if not text or proposed[rank] then return end
+            -- Flèche allumée : la ligne du cadre le propose déjà, sans message (ns.DetourOffer).
+            if not text or proposed[rank] or ns.GuideOn() and ns.DetoursOn() then return end
             proposed[rank] = true
             print(CHAT .. text)
         end)

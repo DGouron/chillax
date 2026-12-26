@@ -601,6 +601,14 @@ case("livraisons hors de la zone et suites", function()
     state.info[2].delivery, state.places[12].map = false, FAR
     equal(count(), "2/1", "livraison : des objectifs à faire ici, elle compte encore")
 
+    -- Prise dans une autre zone de la route, elle se rend en arrivant ici.
+    state.log, state.info[60] = { { id = 60, title = "Lettre", objectives = {}, finisherId = 12 } }, { finisherId = 12, delivery = true }
+    state.step = second
+    equal(state.kinds():find("60") == nil, true, "livraison : d'une autre zone, rendue encore ailleurs, on n'en parle pas")
+    state.places[12].map = MAP
+    equal(state.kinds():match("%S+60%S*"), "rendre60", "livraison : arrivé dans sa zone, elle est à rendre")
+    state.log, state.step = {}, first
+
     -- Une quête à ton niveau mais fermée, à côté d'une trop haute : le hub est passé au lieu de bloquer.
     ns.Questie.AvailableReady = function() return true end
     local stuck = { phase = state.phase, step = { id = "c5", label = "Bloqué", quests = { 6, 3 }, niveaux = { 20, 30 } }, gestures = { { kind = "rendre", quest = 2, ailleurs = true } } }

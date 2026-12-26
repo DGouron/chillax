@@ -114,7 +114,7 @@ end
 --   2. rendre ce qui est à portée (l'XP tout de suite, et la suite de la quête se débloque),
 --   3. faire l'objectif le plus proche (les objectifs proches s'enchaînent sans retour),
 --   4. rendre le reste, 5. prendre le reste, 6. le point de vol et le foyer s'ils sont loin,
---   7. rendre ce qui se rend hors de la zone.
+--   7. rendre ce qui se rend hors de la zone (jamais sur la route rapide : seulement en y passant).
 -- Sous un grand buff (ns.WorldBuff : Onyxia…), la règle 3 vise d'abord les monstres à tuer : le buff
 -- s'use pendant la marche et les cueillettes, qui attendent. Ce qui est à portée passe toujours avant.
 -- Une quête ratée se reprend comme une quête à prendre (« reprendre »), juste après elle.
@@ -317,7 +317,7 @@ function ns.PickGesture(gestures, pos, spent, order)
             -- Une quête du hub suivant ne se prend qu'à portée : on ne part pas la chercher.
             if (not rule.kind or gesture.kind == rule.kind) and (not rule.timed or gesture.timed)
                 and (rule.near or not gesture.ahead) and (not gesture.ailleurs or rule.ailleurs or rule.timed)
-                and (not rule.ailleurs or gesture.ailleurs) then
+                and (not rule.ailleurs or gesture.ailleurs) and (not gesture.enPassant or rule.timed) then
                 local gap, point = measure(gesture)
                 -- Hub suivant : vraiment sur ton passage (rayon d'un camp), pas tout le quartier.
                 local near = gap ~= nil and gap <= (gesture.ahead and ns.GUIDE.camp or ns.GUIDE.proche)

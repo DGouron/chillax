@@ -278,7 +278,7 @@ function ns.HubGestures(who)
     for _, entry in ipairs(ns.Safe("journal", ns.QuestLog, {}) or {}) do
         log[entry.id] = entry
         if entry.timeLeft and not entry.failed then timed[#timed + 1] = entry end
-        if entry.complete and entry.finisherId then finished[#finished + 1] = entry end
+        if entry.finisherId and ready(entry.id, entry) then finished[#finished + 1] = entry end
     end
     -- Une quête chronométrée se fait où qu'elle soit : ses objectifs d'abord sur ta carte.
     local timedMaps = {}
@@ -323,6 +323,8 @@ function ns.HubGestures(who)
             -- À rendre hors de la zone et de ta carte : elle reste dans le journal, sans retenir le hub.
             gesture.ailleurs = complete and gesture.map ~= nil and gesture.map ~= here
                 and not contains(maps, gesture.map) or nil
+            -- Sur la route rapide, pas de détour exprès : elle se rend quand tu passes dans sa zone.
+            gesture.enPassant = gesture.ailleurs and phase.rapide or nil
             local row = { quest = questID, name = gesture.name, complete = complete, note = gesture.note }
             table.insert(hub.gestures, gesture)
             if entry.timeLeft then
@@ -354,7 +356,7 @@ function ns.HubGestures(who)
     end
     -- Chronométrée prise hors de la route (autre zone, quête libre) : elle compte quand même.
     for _, entry in ipairs(timed) do add(entry.id, false) end
-    -- Finie et rendue ici, d'où qu'elle vienne : de l'XP au passage (une escorte qui finit dans la zone d'après).
+    -- Finie (ou simple livraison) et rendue ici, d'où qu'elle vienne : de l'XP au passage, et parfois une suite.
     for _, entry in ipairs(finished) do
         local spot = not seen[entry.id] and npcSpot(entry.finisherId, here or hub.prefer)
         if spot and (spot.map == here or contains(maps, spot.map)) then add(entry.id, false) end

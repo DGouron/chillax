@@ -181,6 +181,15 @@ local function makeStop(leg)
     }
 end
 
+-- Une suite de quête que Questie dit prenable maintenant.
+local function unlocked(questID)
+    local questie = ns.Questie
+    if not questie or not questie.QuestLinks or not questie.IsAvailable then return false end
+    local links = ns.Safe("suite", function() return questie.QuestLinks(questID) end)
+    if not links or not (links.single or links.group) then return false end
+    return ns.Safe("disponible", function() return questie.IsAvailable(questID) end) == true
+end
+
 local function contains(list, value)
     for _, item in ipairs(list) do if item == value then return true end end
     return false
@@ -269,7 +278,7 @@ function ns.HubGestures(who)
     for _, entry in ipairs(ns.Safe("journal", ns.QuestLog, {}) or {}) do
         log[entry.id] = entry
         if entry.timeLeft and not entry.failed then timed[#timed + 1] = entry end
-        if entry.complete and entry.finisherId then finished[#finished + 1] = entry end
+        if entry.finisherId and ready(entry.id, entry) then finished[#finished + 1] = entry end
     end
     -- Une quête chronométrée se fait où qu'elle soit : ses objectifs d'abord sur ta carte.
     local timedMaps = {}
@@ -314,6 +323,8 @@ function ns.HubGestures(who)
             -- À rendre hors de la zone et de ta carte : elle reste dans le journal, sans retenir le hub.
             gesture.ailleurs = complete and gesture.map ~= nil and gesture.map ~= here
                 and not contains(maps, gesture.map) or nil
+            -- Sur la route rapide, pas de détour exprès : elle se rend quand tu passes dans sa zone.
+            gesture.enPassant = gesture.ailleurs and phase.rapide or nil
             local row = { quest = questID, name = gesture.name, complete = complete, note = gesture.note }
             table.insert(hub.gestures, gesture)
             if entry.timeLeft then
@@ -345,7 +356,7 @@ function ns.HubGestures(who)
     end
     -- Chronométrée prise hors de la route (autre zone, quête libre) : elle compte quand même.
     for _, entry in ipairs(timed) do add(entry.id, false) end
-    -- Finie et rendue ici, d'où qu'elle vienne : de l'XP au passage (une escorte qui finit dans la zone d'après).
+    -- Finie (ou simple livraison) et rendue ici, d'où qu'elle vienne : de l'XP au passage, et parfois une suite.
     for _, entry in ipairs(finished) do
         local spot = not seen[entry.id] and npcSpot(entry.finisherId, here or hub.prefer)
         if spot and (spot.map == here or contains(maps, spot.map)) then add(entry.id, false) end
@@ -368,6 +379,17 @@ function ns.HubGestures(who)
                 add(questID, true)
                 local added = hub.gestures[#hub.gestures]
                 if #hub.gestures > before and added.kind == "prendre" then added.ahead = true end
+            end
+        end
+    end
+    -- Hubs déjà passés : une quête qu'une autre vient de débloquer, seulement quand tu es à côté du donneur.
+    for _, other in ipairs(phase.rapide and phase.steps or {}) do
+        if other == step then break end
+        for _, questID in ipairs(ns.StepQuests(other, who)) do
+            if not seen[questID] and unlocked(questID) then
+                local before = #hub.gestures
+                add(questID, true)
+                if #hub.gestures > before then hub.gestures[#hub.gestures].ahead = true end
             end
         end
     end

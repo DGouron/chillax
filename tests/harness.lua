@@ -2474,7 +2474,9 @@ if MODE ~= "real" then
     check(passed and (ns.ManualState("za2") or {}).done, "livraison : elle ne retient pas un hub où il n'y a plus rien")
     local near = { kind = "prendre", quest = 1, map = 1439, x = 90, y = 90 }
     check(ns.PickGesture({ far, near }, { map = 1439, x = 10, y = 10 }) == near, "livraison : ce qui se fait dans la zone passe avant")
-    check(ns.PickGesture({ far }, { map = 1439, x = 10, y = 10 }) == far, "livraison : seule, elle reste proposée")
+    check(ns.PickGesture({ far }, { map = 1439, x = 10, y = 10 }) == nil, "livraison : seule, la flèche ne part pas hors de la route")
+    far.enPassant = nil
+    check(ns.PickGesture({ far }, { map = 1439, x = 10, y = 10 }) == far, "livraison : hors de l'Ultra fast, elle reste proposée")
     -- Une escorte de la zone A qui se termine en zone B se rend en passant.
     reset(); currentMap = 1440
     for _, id in ipairs({ 7011, 7012, 7021 }) do done[id] = true end

@@ -582,6 +582,57 @@ case("gestes d'un hub", function()
     equal(ns.HubGestures(), nil, "hub : pas de cible, pas de hub")
 end)
 
+-- Astranaar, prêtre niveau 23 : il ne restait que deux livraisons pour les Serres-Rocheuses, hors de la route, et
+-- une suite dont la quête d'avant est dans le hub d'après. Le hub ne finissait jamais, la flèche partait là-bas.
+case("livraisons hors de la zone et suites", function()
+    local state = hubWorld()
+    state.me = who(22, { 1 }, { 2 })
+    local first = { id = "c1", quests = { 1, 2, 3 }, niveaux = { 20, 20, 30 } }
+    local second = { id = "c2", quests = { 4 }, niveaux = { 21 } }
+    state.set(first, second)
+    ns.plan.rapide = { state.phase }
+    state.info[2] = { finisherId = 12, delivery = true }
+    state.places[12] = { map = FAR, x = 1, y = 1 }
+    local function count() local counted, done = ns.StepCounts(first, state.me) return counted .. "/" .. done end
+    equal(count(), "1/1", "livraison : à rendre hors de la zone, elle ne compte plus pour le hub")
+    equal(ns.StepStatus(first, state.me).done, true, "livraison : le hub est fini, la route continue")
+    state.places[12].map = OTHER
+    equal(count(), "2/1", "livraison : à rendre dans la zone, elle compte")
+    state.info[2].delivery, state.places[12].map = false, FAR
+    equal(count(), "2/1", "livraison : des objectifs à faire ici, elle compte encore")
+
+    -- Prise dans une autre zone de la route, elle se rend en arrivant ici.
+    state.log, state.info[60] = { { id = 60, title = "Lettre", objectives = {}, finisherId = 12 } }, { finisherId = 12, delivery = true }
+    state.step = second
+    equal(state.kinds():find("60") == nil, true, "livraison : d'une autre zone, rendue encore ailleurs, on n'en parle pas")
+    state.places[12].map = MAP
+    equal(state.kinds():match("%S+60%S*"), "rendre60", "livraison : arrivé dans sa zone, elle est à rendre")
+    state.log, state.step = {}, first
+
+    -- Une quête à ton niveau mais fermée, à côté d'une trop haute : le hub est passé au lieu de bloquer.
+    ns.Questie.AvailableReady = function() return true end
+    local stuck = { phase = state.phase, step = { id = "c5", label = "Bloqué", quests = { 6, 3 }, niveaux = { 20, 30 } }, gestures = { { kind = "rendre", quest = 2, ailleurs = true } } }
+    Engine.skipEmptyHub(stuck)
+    kit.now = kit.now + ns.GUIDE.vide
+    equal(Engine.skipEmptyHub(stuck), true, "hub bloqué : passé, même avec une quête trop haute")
+    stuck.step = { id = "c6", label = "Haut", quests = { 3 }, niveaux = { 30 } }
+    Engine.skipEmptyHub(stuck)
+    kit.now = kit.now + ns.GUIDE.vide
+    equal(Engine.skipEmptyHub(stuck), false, "hub trop haut : il attend toujours ton niveau")
+
+    -- La suite débloquée d'un hub passé : en passant à côté du donneur, pas de retour exprès.
+    local links = {}
+    ns.Questie.QuestLinks = function(id) return links[id] end
+    first.quests, first.niveaux, state.step, state.me = { 1, 7, 8 }, nil, second, who(22, { 1 })
+    state.set({ id = "c0", quests = { 1, 7, 8 } }, second)
+    state.step = second
+    links[7] = { level = 21, single = { 4 } }
+    state.closed[7] = true
+    equal(state.kinds(), "prendre4", "suite : pas encore débloquée, ni une quête simplement laissée")
+    state.closed[7], state.me = nil, who(22, { 1, 4 })
+    equal(state.kinds(), "prendre7+", "suite : débloquée, à prendre seulement en passant")
+end)
+
 case("à rendre", function()
     local state = hubWorld()
     state.set({ id = "c1", quests = { 1, 2, 3 } })

@@ -22,9 +22,9 @@ local function skipEmptyHub(found, onRetry)
         emptyStep = nil
         return false
     end
-    -- Un hub qui n'a plus que des quêtes trop hautes pour toi attend ton niveau : on ne le passe pas.
-    local ahead = found and select(5, ns.StepCounts(found.step)) or 0
-    if not found or questGestures(found) > 0 or ahead > 0 then
+    -- Un hub qui n'a plus que des quêtes trop hautes pour toi attend ton niveau : on ne le passe pas. S'il
+    -- compte aussi une quête à ton niveau mais pas prenable (sa quête d'avant est dans un autre hub), il est passé.
+    if questGestures(found) > 0 or ns.StepWaits(found.step) then
         emptyStep = nil
         return false
     end

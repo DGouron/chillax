@@ -181,6 +181,15 @@ local function makeStop(leg)
     }
 end
 
+-- Une suite de quête que Questie dit prenable maintenant.
+local function unlocked(questID)
+    local questie = ns.Questie
+    if not questie or not questie.QuestLinks or not questie.IsAvailable then return false end
+    local links = ns.Safe("suite", function() return questie.QuestLinks(questID) end)
+    if not links or not (links.single or links.group) then return false end
+    return ns.Safe("disponible", function() return questie.IsAvailable(questID) end) == true
+end
+
 local function contains(list, value)
     for _, item in ipairs(list) do if item == value then return true end end
     return false
@@ -368,6 +377,17 @@ function ns.HubGestures(who)
                 add(questID, true)
                 local added = hub.gestures[#hub.gestures]
                 if #hub.gestures > before and added.kind == "prendre" then added.ahead = true end
+            end
+        end
+    end
+    -- Hubs déjà passés : une quête qu'une autre vient de débloquer, seulement quand tu es à côté du donneur.
+    for _, other in ipairs(phase.rapide and phase.steps or {}) do
+        if other == step then break end
+        for _, questID in ipairs(ns.StepQuests(other, who)) do
+            if not seen[questID] and unlocked(questID) then
+                local before = #hub.gestures
+                add(questID, true)
+                if #hub.gestures > before then hub.gestures[#hub.gestures].ahead = true end
             end
         end
     end

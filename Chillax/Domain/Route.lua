@@ -98,16 +98,39 @@ function possible(id, who, seen)
     return ns.QuestBand(links.level, nil, who) ~= "grise" and ns.QuestReachable(id, who, seen)
 end
 
+-- Une quête prise t'attache-t-elle à cette zone ? Pas si elle se rend ailleurs et n'a plus rien à y faire.
+local function tiesTo(phase, questID)
+    local info = ns.Questie and ns.Questie.QuestInfo and ns.Safe("quête", function() return ns.Questie.QuestInfo(questID) end)
+    if not info then return true end
+    local complete = info.delivery or (C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(questID))
+    if not complete or not info.finisherId or not ns.Questie.NpcPosition then return true end
+    local spot = ns.Safe("position PNJ", function() return ns.Questie.NpcPosition(info.finisherId, phase.maps and phase.maps[1]) end)
+    return not spot or ns.PhaseHasMap(phase, spot.map)
+end
+
+-- La zone rapide d'un hub.
+local zoneCache = setmetatable({}, { __mode = "k" })
+local function fastPhaseOf(step)
+    if not zoneCache[step] then
+        for _, phase in ipairs(ns.plan.rapide or {}) do
+            for _, other in ipairs(phase.steps or {}) do zoneCache[other] = phase end
+        end
+    end
+    return zoneCache[step]
+end
+
 -- Une quête compte pour le hub si elle est rendue ; sinon, si elle est à ton niveau et que tu l'as prise
 -- ou qu'elle se prend au hub (un bonus lancé par un objet ne compte que pris). Grise ou trop haute, elle
 -- ne bloque pas : la route rapide suit ton niveau réel. Impossible à obtenir, elle ne compte pas du tout
--- (pas vérifié pour une trop haute : elle attend de toute façon).
+-- (pas vérifié pour une trop haute : elle attend de toute façon). Prise et à rendre hors de la zone, elle ne
+-- compte plus : rien ne reste à faire ici, et le hub ne doit pas t'envoyer dans une zone hors de la route.
 -- Dernier résultat : le niveau qu'attend la moins haute des quêtes trop hautes.
 function ns.StepCounts(step, who, retired)
     who = who or ns.Me()
     local bonus = {}
     for _, questID in ipairs(step.bonus or {}) do bonus[questID] = true end
     local levels = ns.StepLevels(step)
+    local zone = fastPhaseOf(step)
     local counted, doneCount, touched, ahead, awaited = 0, 0, false, 0, nil
     for _, questID in ipairs(ns.StepQuests(step, who, retired)) do
         local done = who.done(questID)
@@ -116,6 +139,7 @@ function ns.StepCounts(step, who, retired)
         if not done and not inLog and not band and not ns.QuestReachable(questID, who) then
             band = "impossible"
         end
+        if inLog and not done and zone and not tiesTo(zone, questID) then band = "ailleurs" end
         if done or (not band and (inLog or not bonus[questID])) then
             counted = counted + 1
             if done then doneCount = doneCount + 1 end
@@ -385,16 +409,6 @@ end
 --            sans aucune à y finir ou à y rendre ;
 --   attente : il n'y a plus que des quêtes trop hautes, à ce nombre de niveaux ou plus.
 ns.RESTES = { part = 0.25, quetes = 3, attente = 2 }
-
--- Une quête prise t'attache-t-elle à cette zone ? Pas si elle se rend ailleurs et n'a plus rien à y faire.
-local function tiesTo(phase, questID)
-    local info = ns.Questie and ns.Questie.QuestInfo and ns.Safe("quête", function() return ns.Questie.QuestInfo(questID) end)
-    if not info then return true end
-    local complete = info.delivery or (C_QuestLog and C_QuestLog.IsComplete and C_QuestLog.IsComplete(questID))
-    if not complete or not info.finisherId or not ns.Questie.NpcPosition then return true end
-    local spot = ns.Safe("position PNJ", function() return ns.Questie.NpcPosition(info.finisherId, phase.maps and phase.maps[1]) end)
-    return not spot or ns.PhaseHasMap(phase, spot.map)
-end
 
 -- Ce qui reste d'une phase : quêtes à ta portée pas faites, total compté, attaches, niveau attendu.
 -- Nil si tu as décoché un de ses hubs : tu veux y revenir.
